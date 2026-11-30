@@ -1,4 +1,15 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import {
+  AnimatePresence,
+  LayoutGroup,
+  MotionConfig,
+  MotionValue,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { RibbonTab, Language, UserRole } from '../../types';
 import { translations } from '../../data/locales';
 import {
@@ -16,6 +27,7 @@ import {
   ShieldCheck,
   Download,
   LogOut,
+  PanelLeftOpen,
 } from 'lucide-react';
 
 export interface SidebarProps {
@@ -93,6 +105,103 @@ function normalizeSearchText(text: string): string {
     .trim();
 }
 
+interface MagneticDockButtonProps {
+  mouseY: MotionValue<number>;
+  isActive?: boolean;
+  isHovered?: boolean;
+  label: string;
+  onClick: () => void;
+  onHoverStart: (rect: DOMRect) => void;
+  onHoverEnd: () => void;
+  children: React.ReactNode;
+  accentClass?: string;
+}
+
+const MagneticDockButton: React.FC<MagneticDockButtonProps> = ({
+  mouseY,
+  isActive = false,
+  isHovered = false,
+  label,
+  onClick,
+  onHoverStart,
+  onHoverEnd,
+  children,
+  accentClass,
+}) => {
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  const distance = useTransform(mouseY, (val) => {
+    if (!Number.isFinite(val)) return 140;
+    const bounds = btnRef.current?.getBoundingClientRect();
+    if (!bounds) return 140;
+    return val - (bounds.top + bounds.height / 2);
+  });
+
+  const rawScale = useTransform(distance, [-110, 0, 110], [1, 1.22, 1]);
+  const rawOffsetX = useTransform(distance, [-110, 0, 110], [0, 4, 0]);
+
+  const scale = useSpring(rawScale, { stiffness: 360, damping: 24, mass: 0.25 });
+  const x = useSpring(rawOffsetX, { stiffness: 360, damping: 24, mass: 0.25 });
+
+  return (
+    <motion.button
+      ref={btnRef}
+      type="button"
+      style={{ scale, x }}
+      whileTap={{ scale: 0.92 }}
+      onClick={onClick}
+      onMouseEnter={() => {
+        const rect = btnRef.current?.getBoundingClientRect();
+        if (rect) onHoverStart(rect);
+      }}
+      onFocus={() => {
+        const rect = btnRef.current?.getBoundingClientRect();
+        if (rect) onHoverStart(rect);
+      }}
+      onMouseLeave={onHoverEnd}
+      onBlur={onHoverEnd}
+      className={`relative w-11 h-11 rounded-2xl flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 transition-colors duration-150 ${
+        isActive
+          ? 'text-white'
+          : isHovered
+          ? 'text-white'
+          : accentClass || 'text-slate-300/80 hover:text-white'
+      }`}
+      title={label}
+      aria-label={label}
+    >
+      {isHovered && !isActive && (
+        <motion.span
+          layoutId="dockHoverGlass"
+          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+          className="absolute inset-0 rounded-2xl bg-white/[0.09] border border-white/[0.14] shadow-[0_6px_18px_rgba(0,0,0,0.3)]"
+          aria-hidden="true"
+        />
+      )}
+
+      {isActive && (
+        <motion.span
+          layoutId="dockActiveGlass"
+          transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+          className="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/[0.2] via-amber-300/[0.14] to-cyan-400/[0.12] border border-white/[0.28] shadow-[0_8px_24px_rgba(245,158,11,0.18),inset_0_1px_0_rgba(255,255,255,0.35)]"
+          aria-hidden="true"
+        />
+      )}
+
+      {isActive && (
+        <motion.span
+          layoutId="dockActivePip"
+          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+          className="absolute -left-2 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full bg-gradient-to-b from-amber-300 to-cyan-300 shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+          aria-hidden="true"
+        />
+      )}
+
+      <span className="relative z-10 flex items-center justify-center">{children}</span>
+    </motion.button>
+  );
+};
+
 export const Sidebar: React.FC<SidebarProps> = ({
   tabs,
   activeTabId,
@@ -110,15 +219,59 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [expandedTabId, setExpandedTabId] = useState<string | null>(activeTabId || null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [hoveredPointer, setHoveredPointer] = useState<{ x: number; y: number } | null>(null);
+  const [hoveredDockId, setHoveredDockId] = useState<string | null>(null);
+  const [hoveredExpandedTabId, setHoveredExpandedTabId] = useState<string | null>(null);
+  const [hoveredLeafId, setHoveredLeafId] = useState<string | null>(null);
+  const [flyoutState, setFlyoutState] = useState<{
+    tab: RibbonTab;
+    top: number;
+    left: number;
+  } | null>(null);
+
   const searchInputRef = useRef<HTMLInputElement>(null);
   const asideRef = useRef<HTMLElement>(null);
+  const closeFlyoutTimerRef = useRef<number | null>(null);
+
+  // Smooth cursor coordinates (zero React re-renders during mouse movement)
+  const rawPointerX = useMotionValue<number>(-999);
+  const rawPointerY = useMotionValue<number>(-999);
+  const cursorClientY = useMotionValue<number>(Infinity);
+
+  const smoothPointerX = useSpring(rawPointerX, { stiffness: 300, damping: 32, mass: 0.4 });
+  const smoothPointerY = useSpring(rawPointerY, { stiffness: 300, damping: 32, mass: 0.4 });
+  const spotlightBackground = useMotionTemplate`radial-gradient(240px circle at ${smoothPointerX}px ${smoothPointerY}px, rgba(255, 255, 255, 0.12), rgba(251, 191, 36, 0.06) 36%, transparent 72%)`;
 
   useEffect(() => {
     if (activeTabId) {
       setExpandedTabId(activeTabId);
     }
   }, [activeTabId]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (isTyping) return;
+      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        setIsCollapsed(!isCollapsed);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCollapsed, setIsCollapsed]);
+
+  useEffect(() => {
+    return () => {
+      if (closeFlyoutTimerRef.current) {
+        window.clearTimeout(closeFlyoutTimerRef.current);
+      }
+    };
+  }, []);
 
   const tr = translations[language] || translations.vi;
   const normalizedQuery = normalizeSearchText(searchQuery);
@@ -152,20 +305,65 @@ export const Sidebar: React.FC<SidebarProps> = ({
       .filter((t): t is RibbonTab => t !== null);
   }, [tabs, tr, isSearching, normalizedQuery]);
 
+  const cancelFlyoutClose = useCallback(() => {
+    if (closeFlyoutTimerRef.current) {
+      window.clearTimeout(closeFlyoutTimerRef.current);
+      closeFlyoutTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleFlyoutClose = useCallback(() => {
+    cancelFlyoutClose();
+    closeFlyoutTimerRef.current = window.setTimeout(() => {
+      setFlyoutState(null);
+      setHoveredDockId(null);
+    }, 150);
+  }, [cancelFlyoutClose]);
+
+  const openFlyoutForTab = useCallback(
+    (tab: RibbonTab, rect: DOMRect) => {
+      cancelFlyoutClose();
+      setHoveredDockId(tab.id);
+      const viewportH = typeof window !== 'undefined' ? window.innerHeight : 800;
+      const estimatedItemCount = tab.groups.reduce((s, g) => s + g.items.length, 0);
+      const estimatedHeight = Math.min(460, 74 + estimatedItemCount * 42 + tab.groups.length * 22);
+      const clampedTop = Math.max(
+        14,
+        Math.min(rect.top - 8, viewportH - estimatedHeight - 16)
+      );
+      setFlyoutState({
+        tab,
+        top: clampedTop,
+        left: rect.right + 14,
+      });
+    },
+    [cancelFlyoutClose]
+  );
+
   const handleToggleTabDropdown = (tab: RibbonTab) => {
-    if (isCollapsed) {
-      setIsCollapsed(false);
-      setExpandedTabId(tab.id);
+    if (isCollapsed && !isOpen) {
+      const firstItem = tab.groups[0]?.items[0];
+      if (firstItem) {
+        onTabChange(tab.id);
+        onItemClick(firstItem.id);
+        setExpandedTabId(tab.id);
+        setFlyoutState(null);
+      } else {
+        setIsCollapsed(false);
+        setExpandedTabId(tab.id);
+      }
       return;
     }
     setExpandedTabId((prev) => (prev === tab.id ? null : tab.id));
   };
 
-  // Auto-hide sidebar cleanly when clicking any leaf destination item ("tab cuối")
+  // Auto-hide / collapse sidebar cleanly when selecting a leaf destination
   const handleSelectItem = (tabId: string, itemId: string) => {
     onTabChange(tabId);
     onItemClick(itemId);
     setExpandedTabId(tabId);
+    setFlyoutState(null);
+    setHoveredDockId(null);
     if (isSearching) {
       setSearchQuery('');
     }
@@ -174,348 +372,593 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const handleCollapsedSearchClick = () => {
+    setFlyoutState(null);
     setIsCollapsed(false);
     window.setTimeout(() => {
       searchInputRef.current?.focus();
-    }, 180);
+    }, 220);
   };
 
   const handleSidebarMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = asideRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setHoveredPointer({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    if (rect) {
+      rawPointerX.set(e.clientX - rect.left);
+      rawPointerY.set(e.clientY - rect.top);
+    }
+    cursorClientY.set(e.clientY);
+  };
+
+  const handleSidebarMouseLeave = () => {
+    rawPointerX.set(-999);
+    rawPointerY.set(-999);
+    cursorClientY.set(Infinity);
+    setHoveredExpandedTabId(null);
+    setHoveredLeafId(null);
+    scheduleFlyoutClose();
   };
 
   const effectiveCollapsed = isCollapsed && !isOpen;
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {/* Mobile drawer backdrop */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs transition-opacity duration-300 md:hidden"
-          onClick={() => setIsOpen(false)}
-          aria-hidden="true"
-        />
-      )}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm md:hidden"
+            onClick={() => setIsOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
 
-      <aside
-        ref={asideRef}
-        onMouseMove={handleSidebarMouseMove}
-        onMouseLeave={() => setHoveredPointer(null)}
-        className={`fixed inset-y-0 left-0 z-50 md:relative md:inset-auto md:z-20 flex flex-col h-full w-[264px] bg-[#070f1d]/82 backdrop-blur-xl border-r border-slate-800/80 shadow-2xl md:shadow-none transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none select-none shrink-0 overflow-hidden safe-area-top safe-area-bottom ${
+      {/* Outer Floating Glass Shell Container */}
+      <div
+        className={`fixed inset-y-0 left-0 z-50 md:relative md:inset-auto md:z-30 flex h-full shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:py-3 md:pl-3 ${
           isOpen
             ? 'translate-x-0 pointer-events-auto'
             : '-translate-x-full pointer-events-none md:pointer-events-auto md:translate-x-0'
-        } ${effectiveCollapsed ? 'md:w-[72px]' : 'md:w-[260px]'}`}
-        style={{
-          backgroundImage: hoveredPointer
-            ? `radial-gradient(240px circle at ${hoveredPointer.x}px ${hoveredPointer.y}px, rgba(99, 102, 241, 0.14), transparent 70%), radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.09) 0%, rgba(11, 15, 23, 0) 48%)`
-            : 'radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.10) 0%, rgba(11, 15, 23, 0) 48%)',
-        }}
+        }`}
       >
-        {/* Header: Brand + Collapse toggle */}
-        <div
-          className={`h-14 flex items-center shrink-0 border-b border-slate-800/70 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            effectiveCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+        <aside
+          ref={asideRef}
+          onMouseMove={handleSidebarMouseMove}
+          onMouseLeave={handleSidebarMouseLeave}
+          className={`relative flex flex-col h-full overflow-hidden select-none safe-area-top safe-area-bottom transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none bg-[#0b1220]/72 backdrop-blur-2xl border-r md:border border-white/[0.14] md:rounded-[28px] shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] ${
+            effectiveCollapsed ? 'w-[268px] md:w-[74px]' : 'w-[268px] md:w-[266px]'
           }`}
         >
-          <button
-            type="button"
-            onClick={() => setIsCollapsed(!effectiveCollapsed)}
-            className="group flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
-            title={effectiveCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+          {/* Cursor-following glass radial spotlight (GPU-composited) */}
+          <motion.div
+            className="pointer-events-none absolute inset-0 z-0 opacity-90"
+            style={{ background: spotlightBackground }}
+            aria-hidden="true"
+          />
+
+          {/* Top glass rim specular glaze */}
+          <div
+            className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent z-10"
+            aria-hidden="true"
+          />
+
+          {/* Header: Brand + Collapse / Expand toggle */}
+          <div
+            className={`relative z-10 h-16 flex items-center shrink-0 border-b border-white/[0.08] transition-all duration-300 ${
+              effectiveCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+            }`}
           >
-            <img
-              src="/app-logo.png"
-              alt="Lá & Cà Phê Bistro, Tea & Cafe"
-              className="w-8 h-8 object-contain shrink-0 drop-shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-active:scale-95"
-            />
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => {
+                setFlyoutState(null);
+                setIsCollapsed(!effectiveCollapsed);
+              }}
+              className="group flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
+              title={effectiveCollapsed ? 'Mở rộng menu (phím M)' : 'Thu gọn thành thanh dock (phím M)'}
+            >
+              <div className="w-10 h-10 rounded-2xl bg-white/[0.08] border border-white/[0.15] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] flex items-center justify-center shrink-0 transition-colors group-hover:border-amber-300/45 group-hover:bg-white/[0.12]">
+                <img
+                  src="/app-logo.png"
+                  alt="Lá & Cà Phê Bistro, Tea & Cafe"
+                  className="w-7 h-7 object-contain drop-shadow-sm"
+                />
+              </div>
+              {!effectiveCollapsed && (
+                <div className="text-left min-w-0">
+                  <div className="font-bold text-white text-sm tracking-tight whitespace-nowrap truncate">
+                    Lá &amp; Cà Phê
+                  </div>
+                  <div className="text-[10px] text-amber-300/80 font-medium whitespace-nowrap truncate">
+                    Bistro · Tea · Cafe
+                  </div>
+                </div>
+              )}
+            </motion.button>
+
+            {/* Desktop collapse button */}
             {!effectiveCollapsed && (
-              <span className="font-bold text-slate-100 text-sm tracking-tight whitespace-nowrap truncate transition-transform duration-200 group-hover:translate-x-0.5">
-                Lá &amp; Cà Phê
-              </span>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setIsCollapsed(true)}
+                className="hidden md:flex w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.14] text-slate-300 hover:text-white items-center justify-center cursor-pointer shrink-0 transition-colors"
+                title="Thu gọn menu (phím M)"
+                aria-label="Thu gọn menu"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </motion.button>
             )}
-          </button>
 
-          {/* Desktop collapse button */}
-          {!effectiveCollapsed && (
+            {/* Mobile close button */}
             <button
               type="button"
-              onClick={() => setIsCollapsed(true)}
-              className="hidden md:flex w-7 h-7 rounded-full bg-slate-800/90 hover:bg-indigo-500/25 border border-slate-700/70 hover:border-indigo-400/50 text-slate-300 hover:text-white items-center justify-center transition-all duration-200 hover:scale-105 active:scale-90 cursor-pointer shrink-0"
-              title="Thu gọn menu (phím M)"
-              aria-label="Thu gọn menu"
+              onClick={() => setIsOpen(false)}
+              className="md:hidden w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0"
+              aria-label="Đóng menu"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-          )}
-
-          {/* Mobile close button */}
-          <button
-            type="button"
-            onClick={() => setIsOpen(false)}
-            className="md:hidden w-7 h-7 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700/70 text-slate-300 hover:text-white flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer shrink-0"
-            aria-label="Đóng menu"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Expand button when collapsed on desktop */}
-        {effectiveCollapsed && (
-          <div className="hidden md:flex justify-center pt-2.5 pb-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsCollapsed(false)}
-              className="w-10 h-8 rounded-lg bg-slate-900/90 hover:bg-indigo-500/20 border border-slate-800 hover:border-indigo-500/40 text-slate-300 hover:text-indigo-200 flex items-center justify-center transition-all duration-200 hover:scale-105 hover:shadow-[0_0_16px_rgba(99,102,241,0.22)] active:scale-95 cursor-pointer"
-              title="Mở rộng menu (phím M)"
-              aria-label="Mở rộng menu"
-            >
-              <ChevronRight className="w-4 h-4 transition-transform duration-200 hover:translate-x-0.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
-        )}
 
-        {/* Search Input */}
-        <div
-          className={`shrink-0 ${
-            effectiveCollapsed ? 'px-3 py-2 flex justify-center' : 'px-3 pt-3 pb-2'
-          }`}
-        >
-          {effectiveCollapsed ? (
-            <button
-              type="button"
-              onClick={handleCollapsedSearchClick}
-              className="w-10 h-10 rounded-lg bg-[#060911] hover:bg-indigo-500/15 border border-slate-800/90 hover:border-indigo-500/40 text-slate-400 hover:text-indigo-200 flex items-center justify-center transition-all duration-200 hover:scale-105 hover:shadow-[0_0_14px_rgba(99,102,241,0.2)] active:scale-95 cursor-pointer"
-              title="Tìm kiếm chức năng"
-              aria-label="Tìm kiếm chức năng"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-          ) : (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#060911] border border-slate-800/90 focus-within:border-indigo-500/60 focus-within:shadow-[0_0_14px_rgba(99,102,241,0.16)] transition-all duration-200">
-              <Search className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm kiếm..."
-                className="w-full bg-transparent text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none min-w-0"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="text-slate-500 hover:text-slate-200 transition-transform duration-150 hover:scale-110 active:scale-90 cursor-pointer shrink-0"
-                  aria-label="Xóa tìm kiếm"
+          {/* Search & Quick Expand Trigger */}
+          <div
+            className={`relative z-10 shrink-0 ${
+              effectiveCollapsed ? 'px-2 pt-3 pb-1 flex flex-col items-center gap-2' : 'px-3.5 pt-3.5 pb-2'
+            }`}
+          >
+            {effectiveCollapsed ? (
+              <>
+                <MagneticDockButton
+                  mouseY={cursorClientY}
+                  isHovered={hoveredDockId === '__expand'}
+                  label="Mở rộng cột menu (phím M)"
+                  onClick={() => {
+                    setFlyoutState(null);
+                    setIsCollapsed(false);
+                  }}
+                  onHoverStart={() => {
+                    cancelFlyoutClose();
+                    setFlyoutState(null);
+                    setHoveredDockId('__expand');
+                  }}
+                  onHoverEnd={() => setHoveredDockId((p) => (p === '__expand' ? null : p))}
                 >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                  <PanelLeftOpen className="w-4 h-4 text-amber-300" />
+                </MagneticDockButton>
+
+                <MagneticDockButton
+                  mouseY={cursorClientY}
+                  isHovered={hoveredDockId === '__search'}
+                  label="Tìm kiếm chức năng"
+                  onClick={handleCollapsedSearchClick}
+                  onHoverStart={() => {
+                    cancelFlyoutClose();
+                    setFlyoutState(null);
+                    setHoveredDockId('__search');
+                  }}
+                  onHoverEnd={() => setHoveredDockId((p) => (p === '__search' ? null : p))}
+                >
+                  <Search className="w-4 h-4 text-slate-300" />
+                </MagneticDockButton>
+
+                <div className="w-7 h-px bg-white/[0.1] my-0.5" aria-hidden="true" />
+              </>
+            ) : (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-black/30 border border-white/[0.1] focus-within:border-amber-300/45 focus-within:bg-black/45 transition-all duration-200">
+                <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm kiếm chức năng..."
+                  className="w-full bg-transparent text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none min-w-0"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="text-slate-400 hover:text-white cursor-pointer shrink-0"
+                    aria-label="Xóa tìm kiếm"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Section Heading (Expanded mode) */}
+          {!effectiveCollapsed && (
+            <div className="relative z-10 px-4 pt-1.5 pb-1 text-[11px] font-semibold text-slate-400/80 shrink-0 flex items-center justify-between">
+              <span>Danh mục điều hướng</span>
+              <span className="text-[10px] font-mono text-slate-500">M</span>
+            </div>
+          )}
+
+          {/* Scrollable Navigation Rail / Accordion */}
+          <LayoutGroup id="sidebar-motion-group">
+            <nav
+              className={`relative z-10 flex-1 overflow-y-auto no-scrollbar ${
+                effectiveCollapsed
+                  ? 'px-2 py-1.5 flex flex-col items-center gap-2'
+                  : 'px-2.5 py-1.5 space-y-1'
+              }`}
+            >
+              {effectiveCollapsed ? (
+                /* COMPACT FLOATING GLASS MAGNETIC RAIL (MATCHING VIDEO) */
+                tabs.map((tab) => {
+                  const Icon = TAB_ICONS[tab.id] || LayoutGrid;
+                  const isTabActive = tab.id === activeTabId;
+                  const tabLabel = formatMenuLabel(tr[tab.label] || tab.label);
+
+                  return (
+                    <MagneticDockButton
+                      key={tab.id}
+                      mouseY={cursorClientY}
+                      isActive={isTabActive}
+                      isHovered={hoveredDockId === tab.id}
+                      label={tabLabel}
+                      onClick={() => handleToggleTabDropdown(tab)}
+                      onHoverStart={(rect) => openFlyoutForTab(tab, rect)}
+                      onHoverEnd={scheduleFlyoutClose}
+                    >
+                      <Icon
+                        className={`w-[19px] h-[19px] transition-colors ${
+                          isTabActive ? 'text-amber-300' : 'text-slate-300'
+                        }`}
+                      />
+                    </MagneticDockButton>
+                  );
+                })
+              ) : filteredTabs.length === 0 ? (
+                <div className="px-3 py-6 text-center text-xs text-slate-400">
+                  Không tìm thấy chức năng phù hợp.
+                </div>
+              ) : (
+                /* EXPANDED GLASS FLOATING ACCORDION MENU */
+                filteredTabs.map((tab) => {
+                  const Icon = TAB_ICONS[tab.id] || LayoutGrid;
+                  const isTabActive = tab.id === activeTabId;
+                  const isDropdownOpen = isSearching || expandedTabId === tab.id;
+                  const tabLabel = formatMenuLabel(tr[tab.label] || tab.label);
+                  const hasMultipleGroups = tab.groups.length > 1;
+                  const highlightParentRow = isTabActive && !isDropdownOpen;
+
+                  return (
+                    <div key={tab.id} className="space-y-0.5">
+                      <motion.button
+                        type="button"
+                        whileHover={{ x: 2 }}
+                        whileTap={{ scale: 0.985 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                        onMouseEnter={() => setHoveredExpandedTabId(tab.id)}
+                        onMouseLeave={() =>
+                          setHoveredExpandedTabId((p) => (p === tab.id ? null : p))
+                        }
+                        onClick={() => handleToggleTabDropdown(tab)}
+                        className={`relative w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-2xl text-[13px] font-medium cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 ${
+                          highlightParentRow
+                            ? 'text-white font-semibold'
+                            : isDropdownOpen
+                            ? 'text-white bg-white/[0.06] border border-white/[0.09]'
+                            : isTabActive
+                            ? 'text-amber-200'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                        aria-expanded={isDropdownOpen}
+                      >
+                        {hoveredExpandedTabId === tab.id && !highlightParentRow && (
+                          <motion.span
+                            layoutId="expandedTabHoverGlass"
+                            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                            className="absolute inset-0 rounded-2xl bg-white/[0.07] border border-white/[0.1]"
+                            aria-hidden="true"
+                          />
+                        )}
+
+                        {highlightParentRow && (
+                          <motion.span
+                            layoutId="expandedTabActiveGlass"
+                            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                            className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/[0.16] via-amber-400/[0.12] to-transparent border border-white/[0.2] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+                            aria-hidden="true"
+                          />
+                        )}
+
+                        <span className="relative z-10 flex items-center gap-3 min-w-0">
+                          <span
+                            className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                              isTabActive || isDropdownOpen
+                                ? 'bg-white/[0.12] text-amber-300 border border-white/[0.16]'
+                                : 'bg-white/[0.04] text-slate-300'
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          <span className="truncate whitespace-nowrap">{tabLabel}</span>
+                        </span>
+
+                        <ChevronDown
+                          className={`relative z-10 w-3.5 h-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isDropdownOpen ? 'rotate-180 text-amber-300' : 'text-slate-400'
+                          }`}
+                        />
+                      </motion.button>
+
+                      {/* Smooth Accordion Dropdown per Tab */}
+                      <AnimatePresence initial={false}>
+                        {isDropdownOpen && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{
+                              height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                              opacity: { duration: 0.18 },
+                            }}
+                            className="overflow-hidden"
+                          >
+                            <div className="relative pl-4 pr-0.5 py-1 space-y-1">
+                              <span
+                                className="absolute left-[22px] top-1.5 bottom-1.5 w-px bg-white/[0.1]"
+                                aria-hidden="true"
+                              />
+                              {tab.groups.map((group) => (
+                                <div key={group.id} className="space-y-0.5">
+                                  {hasMultipleGroups && (
+                                    <div className="pl-5 pr-2 pt-1.5 pb-0.5 text-[10.5px] font-semibold text-slate-400/80 whitespace-nowrap truncate">
+                                      {formatMenuLabel(tr[group.label] || group.label)}
+                                    </div>
+                                  )}
+                                  {group.items.map((item) => {
+                                    const ItemIcon = item.icon || Settings;
+                                    const isItemActive = item.id === activeItemId && isTabActive;
+                                    const itemLabel = formatMenuLabel(tr[item.label] || item.label);
+
+                                    return (
+                                      <motion.button
+                                        key={item.id}
+                                        type="button"
+                                        whileHover={{ x: 4 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                                        onMouseEnter={() => setHoveredLeafId(item.id)}
+                                        onMouseLeave={() =>
+                                          setHoveredLeafId((p) => (p === item.id ? null : p))
+                                        }
+                                        onClick={() => handleSelectItem(tab.id, item.id)}
+                                        className={`relative w-full min-h-[38px] flex items-center gap-2.5 pl-5 pr-2.5 py-1.5 rounded-xl text-[12.5px] cursor-pointer text-left focus:outline-none ${
+                                          isItemActive
+                                            ? 'text-white font-semibold'
+                                            : 'text-slate-300/85 hover:text-white font-medium'
+                                        }`}
+                                        title={itemLabel}
+                                      >
+                                        {hoveredLeafId === item.id && !isItemActive && (
+                                          <motion.span
+                                            layoutId="expandedLeafHoverGlass"
+                                            transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                                            className="absolute inset-0 rounded-xl bg-white/[0.07] border border-white/[0.09]"
+                                            aria-hidden="true"
+                                          />
+                                        )}
+
+                                        {isItemActive && (
+                                          <motion.span
+                                            layoutId="expandedLeafActiveGlass"
+                                            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                                            className="absolute inset-0 rounded-xl bg-gradient-to-r from-white/[0.16] via-amber-300/[0.11] to-transparent border border-white/[0.2] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
+                                            aria-hidden="true"
+                                          />
+                                        )}
+
+                                        {isItemActive && (
+                                          <motion.span
+                                            layoutId="expandedLeafPip"
+                                            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                                            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.85)]"
+                                            aria-hidden="true"
+                                          />
+                                        )}
+
+                                        <ItemIcon
+                                          className={`relative z-10 w-3.5 h-3.5 shrink-0 ${
+                                            isItemActive
+                                              ? 'text-amber-300'
+                                              : item.color || 'text-slate-400'
+                                          }`}
+                                        />
+                                        <span className="relative z-10 truncate whitespace-nowrap">
+                                          {itemLabel}
+                                        </span>
+                                      </motion.button>
+                                    );
+                                  })}
+                                </div>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })
+              )}
+            </nav>
+          </LayoutGroup>
+
+          {/* Bottom Utility Dock Actions */}
+          {(onOpenDownload || (onLogout && userRole !== 'qrcode')) && (
+            <div
+              className={`relative z-10 border-t border-white/[0.08] shrink-0 bg-black/20 ${
+                effectiveCollapsed
+                  ? 'p-2 flex flex-col items-center gap-1.5'
+                  : 'p-2.5 space-y-1'
+              }`}
+            >
+              {effectiveCollapsed ? (
+                <>
+                  {onOpenDownload && (
+                    <MagneticDockButton
+                      mouseY={cursorClientY}
+                      isHovered={hoveredDockId === '__download'}
+                      label="Tải ứng dụng (Windows / Android / Apple)"
+                      onClick={() => {
+                        setIsOpen(false);
+                        setIsCollapsed(true);
+                        onOpenDownload();
+                      }}
+                      onHoverStart={() => {
+                        cancelFlyoutClose();
+                        setFlyoutState(null);
+                        setHoveredDockId('__download');
+                      }}
+                      onHoverEnd={() => setHoveredDockId((p) => (p === '__download' ? null : p))}
+                    >
+                      <Download className="w-[18px] h-[18px] text-cyan-300" />
+                    </MagneticDockButton>
+                  )}
+
+                  {onLogout && userRole !== 'qrcode' && (
+                    <MagneticDockButton
+                      mouseY={cursorClientY}
+                      isHovered={hoveredDockId === '__logout'}
+                      label="Đăng xuất"
+                      onClick={onLogout}
+                      onHoverStart={() => {
+                        cancelFlyoutClose();
+                        setFlyoutState(null);
+                        setHoveredDockId('__logout');
+                      }}
+                      onHoverEnd={() => setHoveredDockId((p) => (p === '__logout' ? null : p))}
+                    >
+                      <LogOut className="w-[18px] h-[18px] text-rose-400" />
+                    </MagneticDockButton>
+                  )}
+                </>
+              ) : (
+                <>
+                  {onOpenDownload && (
+                    <motion.button
+                      type="button"
+                      whileHover={{ x: 3 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => {
+                        setIsOpen(false);
+                        setIsCollapsed(true);
+                        onOpenDownload();
+                      }}
+                      className="w-full min-h-[40px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
+                      title="Tải ứng dụng (Windows / Android / Apple)"
+                    >
+                      <Download className="w-4 h-4 text-cyan-300 shrink-0" />
+                      <span className="truncate whitespace-nowrap">Tải ứng dụng</span>
+                    </motion.button>
+                  )}
+
+                  {onLogout && userRole !== 'qrcode' && (
+                    <motion.button
+                      type="button"
+                      whileHover={{ x: 3 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={onLogout}
+                      className="w-full min-h-[40px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-300 hover:text-rose-200 hover:bg-rose-500/15 transition-colors cursor-pointer"
+                      title="Đăng xuất"
+                    >
+                      <LogOut className="w-4 h-4 text-rose-400 shrink-0" />
+                      <span className="truncate whitespace-nowrap">Đăng xuất</span>
+                    </motion.button>
+                  )}
+                </>
               )}
             </div>
           )}
-        </div>
+        </aside>
+      </div>
 
-        {/* Section Heading */}
-        {!effectiveCollapsed && (
-          <div className="px-4 pt-1.5 pb-1 text-[11px] font-medium text-slate-500 shrink-0">
-            Menu
-          </div>
-        )}
-
-        {/* Scrollable Accordion Navigation */}
-        <nav className="flex-1 overflow-y-auto custom-scrollbar px-2.5 py-1 space-y-1">
-          {filteredTabs.length === 0 ? (
-            !effectiveCollapsed && (
-              <div className="px-3 py-6 text-center text-xs text-slate-500">
-                Không tìm thấy chức năng phù hợp.
+      {/* Floating Frosted Glass Submenu Flyout when hovering Compact Dock */}
+      <AnimatePresence>
+        {effectiveCollapsed && flyoutState && (
+          <motion.div
+            key={flyoutState.tab.id}
+            initial={{ opacity: 0, x: -10, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -8, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+            style={{
+              top: flyoutState.top,
+              left: flyoutState.left,
+            }}
+            onMouseEnter={cancelFlyoutClose}
+            onMouseLeave={scheduleFlyoutClose}
+            className="hidden md:flex fixed z-[60] w-64 max-h-[75dvh] flex-col rounded-2xl bg-[#0d1628]/88 backdrop-blur-2xl border border-white/[0.16] shadow-[0_24px_64px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden"
+          >
+            {/* Header of Flyout */}
+            <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-white/[0.03]">
+              <div className="flex items-center gap-2 min-w-0">
+                {(() => {
+                  const TabIcon = TAB_ICONS[flyoutState.tab.id] || LayoutGrid;
+                  return <TabIcon className="w-4 h-4 text-amber-300 shrink-0" />;
+                })()}
+                <span className="text-xs font-bold text-white truncate">
+                  {formatMenuLabel(tr[flyoutState.tab.label] || flyoutState.tab.label)}
+                </span>
               </div>
-            )
-          ) : (
-            filteredTabs.map((tab) => {
-              const Icon = TAB_ICONS[tab.id] || LayoutGrid;
-              const isTabActive = tab.id === activeTabId;
-              const isDropdownOpen = !effectiveCollapsed && (isSearching || expandedTabId === tab.id);
-              const tabLabel = formatMenuLabel(tr[tab.label] || tab.label);
-              const hasMultipleGroups = tab.groups.length > 1;
-              const highlightParentRow = isTabActive && (!isDropdownOpen || effectiveCollapsed);
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            </div>
 
-              return (
-                <div key={tab.id} className="space-y-0.5">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleTabDropdown(tab)}
-                    className={`group relative w-full min-h-[40px] flex items-center rounded-lg text-[13px] font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                      effectiveCollapsed
-                        ? 'justify-center px-2 py-2 hover:scale-105 hover:shadow-[0_0_16px_rgba(99,102,241,0.2)]'
-                        : 'justify-between px-3 py-2'
-                    } ${
-                      highlightParentRow
-                        ? 'bg-indigo-500/15 text-white shadow-[inset_0_0_0_1px_rgba(129,140,248,0.22)]'
-                        : isDropdownOpen
-                        ? 'bg-slate-800/55 text-slate-100'
-                        : isTabActive
-                        ? 'text-indigo-200 hover:bg-slate-800/50'
-                        : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
-                    }`}
-                    title={effectiveCollapsed ? tabLabel : undefined}
-                    aria-expanded={!effectiveCollapsed ? isDropdownOpen : undefined}
-                  >
-                    <span
-                      className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-full bg-indigo-400 shadow-[0_0_12px_rgba(129,140,248,0.85)] transition-all duration-200 ${
-                        highlightParentRow ? 'h-5 opacity-100 scale-y-100' : 'h-3 opacity-0 scale-y-50 group-hover:opacity-45 group-hover:scale-y-75'
-                      }`}
-                      aria-hidden="true"
-                    />
-
-                    <span className="flex items-center gap-3 min-w-0">
-                      <Icon
-                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 ${
-                          isTabActive || isDropdownOpen
-                            ? 'text-indigo-400'
-                            : 'text-slate-400 group-hover:text-indigo-300'
-                        }`}
-                      />
-                      {!effectiveCollapsed && (
-                        <span className="truncate whitespace-nowrap transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5">
-                          {tabLabel}
-                        </span>
-                      )}
-                    </span>
-
-                    {!effectiveCollapsed && (
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isDropdownOpen
-                            ? 'rotate-180 text-indigo-300'
-                            : 'text-slate-500 group-hover:text-slate-200 group-hover:translate-y-0.5'
-                        }`}
-                      />
-                    )}
-                  </button>
-
-                  {/* Smooth Accordion Dropdown per Tab */}
-                  {!effectiveCollapsed && (
-                    <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                        isDropdownOpen
-                          ? 'grid-rows-[1fr] opacity-100'
-                          : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="relative pl-4 pr-0.5 py-1 space-y-1">
-                          <span
-                            className="absolute left-[22px] top-1.5 bottom-1.5 w-px bg-slate-800/90"
-                            aria-hidden="true"
-                          />
-                          {tab.groups.map((group) => (
-                            <div key={group.id} className="space-y-0.5">
-                              {hasMultipleGroups && (
-                                <div className="pl-5 pr-2 pt-1.5 pb-0.5 text-[11px] font-medium text-slate-500 whitespace-nowrap truncate">
-                                  {formatMenuLabel(tr[group.label] || group.label)}
-                                </div>
-                              )}
-                              {group.items.map((item) => {
-                                const ItemIcon = item.icon || Settings;
-                                const isItemActive = item.id === activeItemId && isTabActive;
-                                const itemLabel = formatMenuLabel(tr[item.label] || item.label);
-
-                                return (
-                                  <button
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => handleSelectItem(tab.id, item.id)}
-                                    className={`group/item relative w-full min-h-[36px] flex items-center gap-2.5 pl-5 pr-2.5 py-1.5 rounded-lg text-[12.5px] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer text-left ${
-                                      isItemActive
-                                        ? 'bg-indigo-500/15 text-white font-semibold shadow-[inset_0_0_0_1px_rgba(129,140,248,0.2)]'
-                                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04] font-medium'
-                                    }`}
-                                    title={itemLabel}
-                                  >
-                                    <span
-                                      className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-full bg-indigo-400 shadow-[0_0_10px_rgba(129,140,248,0.85)] transition-all duration-200 ${
-                                        isItemActive
-                                          ? 'h-4 opacity-100 scale-y-100'
-                                          : 'h-2.5 opacity-0 scale-y-50 group-hover/item:opacity-50 group-hover/item:scale-y-75'
-                                      }`}
-                                      aria-hidden="true"
-                                    />
-                                    <ItemIcon
-                                      className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/item:scale-110 ${
-                                        isItemActive
-                                          ? 'text-indigo-300'
-                                          : item.color || 'text-slate-400'
-                                      }`}
-                                    />
-                                    <span className="truncate whitespace-nowrap transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/item:translate-x-1">
-                                      {itemLabel}
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+            {/* Flyout Items */}
+            <div className="p-2 overflow-y-auto custom-scrollbar space-y-2">
+              {flyoutState.tab.groups.map((group) => (
+                <div key={group.id} className="space-y-0.5">
+                  {flyoutState.tab.groups.length > 1 && (
+                    <div className="px-2.5 pt-1 pb-0.5 text-[10px] font-semibold text-slate-400/80 truncate">
+                      {formatMenuLabel(tr[group.label] || group.label)}
                     </div>
                   )}
+                  {group.items.map((item) => {
+                    const ItemIcon = item.icon || Settings;
+                    const isItemActive =
+                      item.id === activeItemId && flyoutState.tab.id === activeTabId;
+                    const itemLabel = formatMenuLabel(tr[item.label] || item.label);
+
+                    return (
+                      <motion.button
+                        key={item.id}
+                        type="button"
+                        whileHover={{ x: 4 }}
+                        whileTap={{ scale: 0.98 }}
+                        transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                        onClick={() => handleSelectItem(flyoutState.tab.id, item.id)}
+                        className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs text-left cursor-pointer transition-colors ${
+                          isItemActive
+                            ? 'bg-gradient-to-r from-white/[0.16] to-amber-400/[0.1] border border-white/[0.2] text-white font-semibold'
+                            : 'text-slate-200/85 hover:text-white hover:bg-white/[0.08] font-medium'
+                        }`}
+                      >
+                        <ItemIcon
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isItemActive ? 'text-amber-300' : item.color || 'text-slate-400'
+                          }`}
+                        />
+                        <span className="truncate whitespace-nowrap">{itemLabel}</span>
+                      </motion.button>
+                    );
+                  })}
                 </div>
-              );
-            })
-          )}
-        </nav>
-
-        {/* Bottom Utility Actions */}
-        {(onOpenDownload || (onLogout && userRole !== 'qrcode')) && (
-          <div className="p-2.5 border-t border-slate-800/80 space-y-1 shrink-0 bg-[#090d14]">
-            {onOpenDownload && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  setIsCollapsed(true);
-                  onOpenDownload();
-                }}
-                className={`group w-full min-h-[38px] flex items-center rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.05] transition-all duration-200 active:scale-[0.98] cursor-pointer ${
-                  effectiveCollapsed ? 'justify-center px-2 hover:scale-105' : 'gap-3 px-3'
-                }`}
-                title="Tải ứng dụng (Windows / Android / Apple)"
-              >
-                <Download className="w-4 h-4 text-cyan-400 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-110" />
-                {!effectiveCollapsed && (
-                  <span className="truncate whitespace-nowrap transition-transform duration-200 group-hover:translate-x-0.5">
-                    Tải ứng dụng
-                  </span>
-                )}
-              </button>
-            )}
-
-            {onLogout && userRole !== 'qrcode' && (
-              <button
-                type="button"
-                onClick={onLogout}
-                className={`group w-full min-h-[38px] flex items-center rounded-lg text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-950/35 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
-                  effectiveCollapsed ? 'justify-center px-2 hover:scale-105' : 'gap-3 px-3'
-                }`}
-                title="Đăng xuất"
-              >
-                <LogOut className="w-4 h-4 text-rose-400/90 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:scale-110" />
-                {!effectiveCollapsed && (
-                  <span className="truncate whitespace-nowrap transition-transform duration-200 group-hover:translate-x-0.5">
-                    Đăng xuất
-                  </span>
-                )}
-              </button>
-            )}
-          </div>
+              ))}
+            </div>
+          </motion.div>
         )}
-      </aside>
-    </>
+      </AnimatePresence>
+    </MotionConfig>
   );
 };

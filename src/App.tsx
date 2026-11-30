@@ -283,7 +283,7 @@ export default function App() {
   const [activeItem, setActiveItem] = useState<string>('dashboard_home');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() =>
-    loadFromStorage('app_sidebar_collapsed', false)
+    loadFromStorage('app_sidebar_collapsed', true)
   );
   const [showAppQR, setShowAppQR] = useState(false);
   const [showAppDownloadModal, setShowAppDownloadModal] = useState(false);
