@@ -9,7 +9,6 @@ import {
   QrCode,
   ScanLine,
   FileText,
-  Calculator,
   Download,
   Eye,
   EyeOff,
@@ -723,10 +722,10 @@ export const Login: React.FC<LoginProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h1 className="text-sm sm:text-base font-bold text-slate-100 tracking-tight">
-              Hệ Thống Quản Lý Nhà Hàng, Trà &amp; Cafe · Tích Hợp HC &amp; Nhân Sự (HRM)
+              Hệ Thống Quản Lý Nhà Hàng, Trà &amp; Cafe
             </h1>
             <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-              Nền tảng hợp nhất cho quán Cafe, Trà &amp; Bistro: khách hàng tự chọn món tại bàn qua Menu điện tử, đồng bộ bếp/quầy bar POS/KDS và quản trị trọn vẹn nhân sự, chấm công QR, tính lương.
+              Nền tảng hợp nhất cho quán Cafe, Trà &amp; Bistro: khách hàng tự chọn món tại bàn qua Menu điện tử, đồng bộ bếp/quầy bar POS/KDS.
             </p>
           </div>
           {onOpenCatalog && (
@@ -741,7 +740,7 @@ export const Login: React.FC<LoginProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <article className="bg-[#081320]/70 backdrop-blur-md border border-cyan-200/12 rounded-xl p-3.5 space-y-1.5">
             <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
               <Coffee className="w-4 h-4 shrink-0" />
@@ -759,16 +758,6 @@ export const Login: React.FC<LoginProps> = ({
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
               Theo dõi sơ đồ bàn Sân vườn, Máy lạnh, Quầy Bar, điều phối hàng đợi KDS, thanh toán POS và cảnh báo định mức nguyên liệu pha chế.
-            </p>
-          </article>
-
-          <article className="bg-[#081320]/70 backdrop-blur-md border border-cyan-200/12 rounded-xl p-3.5 space-y-1.5">
-            <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold">
-              <Calculator className="w-4 h-4 shrink-0" />
-              <h2>Hệ Thống HC &amp; NS · Chấm Công &amp; Lương</h2>
-            </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Giữ nguyên đầy đủ phân hệ Nhân sự: hồ sơ, hợp đồng, chấm công QR &amp; khuôn mặt AI, bảng công ma trận, nghỉ phép, tăng ca và phiếu lương bảo mật.
             </p>
           </article>
         </div>
