@@ -24,6 +24,7 @@ import {
   FnbBankConfig,
   normalizeFnbBankConfig,
 } from '../../lib/vietQr';
+import { isMenuItemSoldOut } from '../../data/fnbData';
 
 const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
 
@@ -202,6 +203,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
   const [name, setName] = useState('');
   const [category, setCategory] = useState<MenuCategory>('COFFEE');
   const [price, setPrice] = useState<number>(45000);
+  const [stockQuantity, setStockQuantity] = useState<number>(25);
   const [prepMinutes, setPrepMinutes] = useState<number>(5);
   const [description, setDescription] = useState('');
   const [supportsDrinkOptions, setSupportsDrinkOptions] = useState<boolean>(true);
@@ -213,6 +215,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
     setName('');
     setCategory('COFFEE');
     setPrice(45000);
+    setStockQuantity(25);
     setPrepMinutes(5);
     setDescription('');
     setSupportsDrinkOptions(true);
@@ -232,6 +235,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
     if (!cleanName || price <= 0) return;
 
     const cleanPrice = Math.round(price);
+    const cleanStock = Math.max(0, Math.round(Number(stockQuantity) || 0));
     onSave({
       id: `menu-${Date.now().toString(36)}`,
       code: code.trim() || `MON-${existingMenuCount + 1}`,
@@ -249,7 +253,9 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
       description: description.trim() || 'Món mới được bổ sung vào thực đơn quán.',
       supportsDrinkOptions,
       isSignature,
-      isAvailable: true,
+      stockQuantity: cleanStock,
+      soldQuantity: 0,
+      isAvailable: cleanStock > 0,
     });
     onClose();
   };
@@ -305,7 +311,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label className="block text-[11px] font-semibold text-slate-300 mb-1">
                 Nhóm món
@@ -339,7 +345,21 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Thời gian làm (phút)
+                Số lượng bán *
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={stockQuantity}
+                onChange={(e) => setStockQuantity(Math.max(0, Number(e.target.value) || 0))}
+                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 font-mono font-bold text-emerald-300 focus:outline-none focus:border-cyan-400"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Thời gian (phút)
               </label>
               <input
                 type="number"
@@ -680,7 +700,6 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return menuItems.filter((item) => {
-      if (!item.isAvailable) return false;
       if (catFilter !== 'ALL' && item.category !== catFilter) return false;
       if (!q) return true;
       return item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
@@ -690,7 +709,14 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
   if (!isOpen) return null;
 
   const handleQuickAdd = (item: MenuItemRecord) => {
-    const qty = quantities[item.id] || 1;
+    if (isMenuItemSoldOut(item)) {
+      setAddedToast(`Món "${item.name}" hiện tại đã bán hết, vui lòng chọn món khác!`);
+      window.setTimeout(() => setAddedToast(null), 2800);
+      return;
+    }
+    const maxQty =
+      typeof item.stockQuantity === 'number' ? Math.max(1, item.stockQuantity) : 99;
+    const qty = Math.min(maxQty, quantities[item.id] || 1);
     const size = item.supportsDrinkOptions ? sizes[item.id] || 'M' : undefined;
     const unitPrice =
       size && item.sizePrices?.[size] ? item.sizePrices[size]! : item.price;
@@ -777,7 +803,10 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
             <div className="py-10 text-center text-slate-500">Không có món phù hợp.</div>
           ) : (
             filtered.map((item) => {
-              const qty = quantities[item.id] || 1;
+              const soldOut = isMenuItemSoldOut(item);
+              const maxQty =
+                typeof item.stockQuantity === 'number' ? item.stockQuantity : undefined;
+              const qty = Math.min(maxQty ?? 99, quantities[item.id] || 1);
               const size = item.supportsDrinkOptions ? sizes[item.id] || 'M' : undefined;
               const price =
                 size && item.sizePrices?.[size] ? item.sizePrices[size]! : item.price;
@@ -785,12 +814,25 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
               return (
                 <div
                   key={item.id}
-                  className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3"
+                  className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
+                    soldOut
+                      ? 'bg-slate-950/45 border-rose-500/25 opacity-75'
+                      : 'bg-slate-950/90 border-slate-800'
+                  }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-white flex items-center gap-2">
+                    <div className="font-bold text-white flex items-center gap-2 flex-wrap">
                       <span className="truncate">{item.name}</span>
                       <span className="text-[10px] font-mono text-slate-500">{item.code}</span>
+                      {soldOut ? (
+                        <span className="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">
+                          Đã bán hết
+                        </span>
+                      ) : typeof maxQty === 'number' ? (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono">
+                          Còn {maxQty}
+                        </span>
+                      ) : null}
                     </div>
                     <div className="text-[11px] font-mono font-bold text-amber-300 mt-0.5">
                       {formatVnd(price)}
@@ -798,7 +840,7 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    {item.supportsDrinkOptions && (
+                    {!soldOut && item.supportsDrinkOptions && (
                       <div className="flex items-center gap-0.5 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
                         {(['S', 'M', 'L'] as const).map((sz) => (
                           <button
@@ -817,41 +859,47 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                       </div>
                     )}
 
-                    <div className="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setQuantities((p) => ({
-                            ...p,
-                            [item.id]: Math.max(1, (p[item.id] || 1) - 1),
-                          }))
-                        }
-                        className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
-                      >
-                        <Minus className="w-3 h-3" />
-                      </button>
-                      <span className="w-5 text-center font-mono font-bold text-white">{qty}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setQuantities((p) => ({
-                            ...p,
-                            [item.id]: (p[item.id] || 1) + 1,
-                          }))
-                        }
-                        className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
-                    </div>
+                    {!soldOut && (
+                      <div className="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setQuantities((p) => ({
+                              ...p,
+                              [item.id]: Math.max(1, (p[item.id] || 1) - 1),
+                            }))
+                          }
+                          className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="w-5 text-center font-mono font-bold text-white">{qty}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setQuantities((p) => ({
+                              ...p,
+                              [item.id]: Math.min(maxQty ?? 99, (p[item.id] || 1) + 1),
+                            }))
+                          }
+                          className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
 
                     <button
                       type="button"
                       onClick={() => handleQuickAdd(item)}
-                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                      className={`px-3 py-1.5 rounded-lg font-extrabold inline-flex items-center gap-1 cursor-pointer ${
+                        soldOut
+                          ? 'bg-rose-950/70 border border-rose-500/40 text-rose-300'
+                          : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                      }`}
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Thêm</span>
+                      <span>{soldOut ? 'Hết món' : 'Thêm'}</span>
                     </button>
                   </div>
                 </div>

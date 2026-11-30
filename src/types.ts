@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'multiauto' | 'hr' | 'report_viewer' | 'user' | 'staff' | 'view_all' | 'qrcode' | 'security' | 'guest';
+export type UserRole = 'admin' | 'multiauto' | 'hr' | 'report_viewer' | 'user' | 'staff' | 'view_all' | 'qrcode' | 'security' | 'guest' | 'customer';
 
 export type Language = 'vi' | 'ko' | 'en';
 
@@ -61,10 +61,16 @@ export interface ProductionPlan {
 export interface UserAccount {
   username: string;
   password?: string;
+  passwordHash?: string;
   fullName: string;
   role: UserRole;
   employeeId?: string;
   department?: string;
+  phone?: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
+  createdAt?: string;
 }
 
 export interface AttendanceRecord {
@@ -798,6 +804,8 @@ export interface MenuItemRecord {
     imageUrl?: string;
     isSignature?: boolean;
     isAvailable: boolean;
+    stockQuantity?: number;
+    soldQuantity?: number;
     prepMinutes: number;
     supportsDrinkOptions?: boolean;
     tags?: string[];
@@ -834,6 +842,42 @@ export interface FnbOrderItem {
 
 export type FnbOrderStatus = 'PENDING' | 'PREPARING' | 'READY' | 'SERVED' | 'PAID' | 'CANCELLED';
 
+export type FnbDeliveryStatus =
+    | 'WAIT_CONFIRM'
+    | 'PREPARING'
+    | 'DELIVERING'
+    | 'DELIVERED'
+    | 'CANCELLED';
+
+export interface FnbStoreLocationConfig {
+    storeName: string;
+    address: string;
+    phone: string;
+    lat: number;
+    lng: number;
+}
+
+export interface DeliveryRouteStep {
+    instruction: string;
+    streetName: string;
+    distanceMeters: number;
+    durationSeconds: number;
+    maneuverType: string;
+    maneuverModifier?: string;
+}
+
+export interface DeliveryRouteResult {
+    origin: { address: string; lat: number; lng: number };
+    destination: { address: string; lat: number; lng: number };
+    distanceKm: number;
+    durationMinutes: number;
+    geometry: Array<[number, number]>;
+    steps: DeliveryRouteStep[];
+    roadSummary: string;
+    mode: 'osrm-live' | 'estimated';
+    note?: string;
+}
+
 export interface FnbOrderRecord {
     id: string;
     orderNumber: string;
@@ -841,12 +885,21 @@ export interface FnbOrderRecord {
     tableName: string;
     customerName?: string;
     customerPhone?: string;
-    orderType: 'DINE_IN' | 'TAKEAWAY';
+    customerUsername?: string;
+    customerAddress?: string;
+    customerLat?: number;
+    customerLng?: number;
+    orderType: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY';
     items: FnbOrderItem[];
     subtotal: number;
     discount: number;
     total: number;
     status: FnbOrderStatus;
+    deliveryStatus?: FnbDeliveryStatus;
+    deliveryDistanceKm?: number;
+    deliveryDurationMinutes?: number;
+    deliveryRouteSummary?: string;
+    deliveryDriverName?: string;
     paymentMethod?: 'CASH' | 'VIETQR' | 'CARD';
     createdAt: string;
     paidAt?: string;

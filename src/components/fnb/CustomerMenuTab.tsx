@@ -17,6 +17,11 @@ import {
   ChevronRight,
   Receipt,
   MapPin,
+  AlertTriangle,
+  Truck,
+  UserPlus,
+  UserCheck,
+  LogOut,
 } from 'lucide-react';
 import {
   FnbOrderItem,
@@ -25,9 +30,11 @@ import {
   FnbTableRecord,
   MenuCategory,
   MenuItemRecord,
+  UserAccount,
 } from '../../types';
-import { FNB_HERO_IMAGE, TOPPING_OPTIONS } from '../../data/fnbData';
+import { FNB_HERO_IMAGE, TOPPING_OPTIONS, isMenuItemSoldOut } from '../../data/fnbData';
 import { AdminAddMenuItemModal } from './AdminFnbModals';
+import { CustomerAuthModal } from './CustomerAuthModal';
 
 interface CustomerMenuTabProps {
   menuItems: MenuItemRecord[];
@@ -37,13 +44,30 @@ interface CustomerMenuTabProps {
   onSelectTableId: (tableId: string) => void;
   onSubmitOrder: (payload: {
     tableId: string;
+    orderType?: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY';
     customerName?: string;
     customerPhone?: string;
+    customerAddress?: string;
+    customerLat?: number;
+    customerLng?: number;
+    customerUsername?: string;
     note?: string;
     items: FnbOrderItem[];
   }) => FnbOrderRecord;
   isGuestMode?: boolean;
   isAdmin?: boolean;
+  currentUser?: UserAccount | null;
+  onRegisterCustomer?: (payload: {
+    fullName: string;
+    phone: string;
+    address: string;
+    password: string;
+  }) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
+  onCustomerLogin?: (
+    phone: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
+  onCustomerLogout?: () => void;
   onAddMenuItem?: (item: MenuItemRecord) => void;
   onBackToLogin?: () => void;
 }
@@ -98,22 +122,46 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   onSubmitOrder,
   isGuestMode = false,
   isAdmin = false,
+  currentUser = null,
+  onRegisterCustomer,
+  onCustomerLogin,
+  onCustomerLogout,
   onAddMenuItem,
   onBackToLogin,
 }) => {
+  const isCustomerAccount = currentUser?.role === 'customer';
   const [activeCategory, setActiveCategory] = useState<'ALL' | MenuCategory>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlySignature, setOnlySignature] = useState(false);
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
+  const [customerModalMode, setCustomerModalMode] = useState<'register' | 'login' | null>(null);
+
+  const [serviceMode, setServiceMode] = useState<'DINE_IN' | 'TAKEAWAY' | 'DELIVERY'>(() => {
+    if (isCustomerAccount || selectedTableId === 'DELIVERY') return 'DELIVERY';
+    if (selectedTableId === 'TAKEAWAY') return 'TAKEAWAY';
+    return 'DINE_IN';
+  });
 
   // Cart state
   const [cart, setCart] = useState<FnbOrderItem[]>([]);
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerName, setCustomerName] = useState(() =>
+    isCustomerAccount ? currentUser?.fullName || '' : ''
+  );
+  const [customerPhone, setCustomerPhone] = useState(() =>
+    isCustomerAccount ? currentUser?.phone || currentUser?.username || '' : ''
+  );
+  const [customerAddress, setCustomerAddress] = useState(() =>
+    isCustomerAccount ? currentUser?.address || '' : ''
+  );
   const [orderNote, setOrderNote] = useState('');
+  const [cartError, setCartError] = useState<string | null>(null);
   const [showMobileCart, setShowMobileCart] = useState(false);
   const [lastSubmittedOrder, setLastSubmittedOrder] = useState<FnbOrderRecord | null>(null);
   const [showOrderTracker, setShowOrderTracker] = useState(false);
+  const [soldOutAlert, setSoldOutAlert] = useState<{ itemName: string; message: string } | null>(
+    null
+  );
+  const soldOutTimerRef = React.useRef<number | null>(null);
 
   // Item customization modal state
   const [customizingItem, setCustomizingItem] = useState<MenuItemRecord | null>(null);
@@ -123,6 +171,64 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   const [customToppings, setCustomToppings] = useState<Array<{ name: string; price: number }>>([]);
   const [customNote, setCustomNote] = useState('');
   const [customQty, setCustomQty] = useState(1);
+
+  const triggerSoldOutNotice = (itemName: string, customMessage?: string) => {
+    if (soldOutTimerRef.current) {
+      window.clearTimeout(soldOutTimerRef.current);
+    }
+    setSoldOutAlert({
+      itemName,
+      message: customMessage || 'Món hiện tại đã bán hết, vui lòng chọn món khác!',
+    });
+    soldOutTimerRef.current = window.setTimeout(() => {
+      setSoldOutAlert(null);
+      soldOutTimerRef.current = null;
+    }, 4500);
+  };
+
+  React.useEffect(() => {
+    return () => {
+      if (soldOutTimerRef.current) {
+        window.clearTimeout(soldOutTimerRef.current);
+      }
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (isCustomerAccount && currentUser) {
+      setCustomerName(currentUser.fullName || '');
+      setCustomerPhone(currentUser.phone || currentUser.username || '');
+      setCustomerAddress(currentUser.address || '');
+      setServiceMode('DELIVERY');
+      if (selectedTableId !== 'DELIVERY') {
+        onSelectTableId('DELIVERY');
+      }
+    }
+  }, [isCustomerAccount, currentUser?.username, currentUser?.fullName, currentUser?.phone, currentUser?.address]);
+
+  React.useEffect(() => {
+    if (selectedTableId === 'DELIVERY') {
+      setServiceMode('DELIVERY');
+    } else if (selectedTableId === 'TAKEAWAY') {
+      setServiceMode('TAKEAWAY');
+    } else if (!isCustomerAccount) {
+      setServiceMode('DINE_IN');
+    }
+  }, [selectedTableId, isCustomerAccount]);
+
+  const handleServiceModeChange = (nextMode: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY') => {
+    setServiceMode(nextMode);
+    setCartError(null);
+    if (nextMode === 'DELIVERY') {
+      onSelectTableId('DELIVERY');
+    } else if (nextMode === 'TAKEAWAY') {
+      onSelectTableId('TAKEAWAY');
+    } else {
+      const firstPhysicalTable =
+        tables.find((t) => t.id !== 'DELIVERY' && t.id !== 'TAKEAWAY')?.id || 'B01';
+      onSelectTableId(firstPhysicalTable);
+    }
+  };
 
   const selectedTable = useMemo(
     () => tables.find((t) => t.id === selectedTableId) || tables[0],
@@ -146,13 +252,19 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
   const activeTableOrders = useMemo(
     () =>
-      orders.filter(
-        (o) =>
-          o.tableId === (selectedTable?.id || selectedTableId) &&
-          o.status !== 'PAID' &&
-          o.status !== 'CANCELLED'
-      ),
-    [orders, selectedTable, selectedTableId]
+      orders.filter((o) => {
+        if (o.status === 'PAID' || o.status === 'CANCELLED') return false;
+        if (isCustomerAccount && currentUser) {
+          return (
+            o.customerUsername === currentUser.username ||
+            (o.orderType === 'DELIVERY' &&
+              Boolean(o.customerPhone) &&
+              o.customerPhone === (currentUser.phone || currentUser.username))
+          );
+        }
+        return o.tableId === (selectedTable?.id || selectedTableId);
+      }),
+    [orders, selectedTable, selectedTableId, isCustomerAccount, currentUser]
   );
 
   const cartCount = useMemo(() => cart.reduce((sum, i) => sum + i.quantity, 0), [cart]);
@@ -161,8 +273,28 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
     [cart]
   );
 
+  const getCartQtyForMenu = (menuItemId: string) =>
+    cart.filter((c) => c.menuItemId === menuItemId).reduce((sum, c) => sum + c.quantity, 0);
+
+  const getAvailableToAdd = (item: MenuItemRecord): number => {
+    if (isMenuItemSoldOut(item)) return 0;
+    if (typeof item.stockQuantity !== 'number') return Infinity;
+    return Math.max(0, item.stockQuantity - getCartQtyForMenu(item.id));
+  };
+
   const openCustomizeModal = (item: MenuItemRecord) => {
-    if (!item.isAvailable) return;
+    if (isMenuItemSoldOut(item)) {
+      triggerSoldOutNotice(item.name);
+      return;
+    }
+    const availableLeft = getAvailableToAdd(item);
+    if (availableLeft <= 0) {
+      triggerSoldOutNotice(
+        item.name,
+        `Món "${item.name}" hiện tại đã bán hết số lượng còn lại (tối đa ${item.stockQuantity} phần), vui lòng chọn món khác!`
+      );
+      return;
+    }
     setCustomizingItem(item);
     setCustomSize('M');
     setCustomSugar('70%');
@@ -173,7 +305,18 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   };
 
   const quickAddItem = (item: MenuItemRecord) => {
-    if (!item.isAvailable) return;
+    if (isMenuItemSoldOut(item)) {
+      triggerSoldOutNotice(item.name);
+      return;
+    }
+    const availableLeft = getAvailableToAdd(item);
+    if (availableLeft <= 0) {
+      triggerSoldOutNotice(
+        item.name,
+        `Món "${item.name}" hiện tại đã bán hết số lượng còn lại (tối đa ${item.stockQuantity} phần), vui lòng chọn món khác!`
+      );
+      return;
+    }
     if (item.supportsDrinkOptions) {
       openCustomizeModal(item);
       return;
@@ -217,6 +360,17 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
   const handleConfirmCustomize = () => {
     if (!customizingItem) return;
+    const availableLeft = getAvailableToAdd(customizingItem);
+    if (availableLeft <= 0) {
+      setCustomizingItem(null);
+      triggerSoldOutNotice(customizingItem.name);
+      return;
+    }
+    const safeQty = Math.min(customQty, availableLeft);
+    if (safeQty <= 0) {
+      triggerSoldOutNotice(customizingItem.name);
+      return;
+    }
     const unitPrice = getCustomUnitPrice();
     const itemToAdd: FnbOrderItem = {
       id: `cart-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -224,7 +378,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       name: customizingItem.name,
       category: customizingItem.category,
       unitPrice,
-      quantity: customQty,
+      quantity: safeQty,
       size: customizingItem.supportsDrinkOptions ? customSize : undefined,
       sugar: customizingItem.supportsDrinkOptions ? customSugar : undefined,
       ice: customizingItem.supportsDrinkOptions ? customIce : undefined,
@@ -236,6 +390,28 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   };
 
   const updateCartItemQty = (id: string, delta: number) => {
+    if (delta > 0) {
+      const target = cart.find((c) => c.id === id);
+      if (target) {
+        const menuItem = menuItems.find((m) => m.id === target.menuItemId);
+        if (menuItem) {
+          if (isMenuItemSoldOut(menuItem)) {
+            triggerSoldOutNotice(menuItem.name);
+            return;
+          }
+          if (
+            typeof menuItem.stockQuantity === 'number' &&
+            getCartQtyForMenu(menuItem.id) + delta > menuItem.stockQuantity
+          ) {
+            triggerSoldOutNotice(
+              menuItem.name,
+              `Món "${menuItem.name}" chỉ còn ${menuItem.stockQuantity} phần, vui lòng chọn món khác!`
+            );
+            return;
+          }
+        }
+      }
+    }
     setCart((prev) =>
       prev
         .map((item) =>
@@ -251,11 +427,63 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
   const handleCheckoutSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setCartError(null);
     if (cart.length === 0) return;
+
+    if (serviceMode === 'DELIVERY') {
+      if (!customerName.trim()) {
+        setCartError('Vui lòng nhập họ tên khách hàng nhận đơn.');
+        return;
+      }
+      if (customerPhone.replace(/\D/g, '').length < 9) {
+        setCartError('Vui lòng nhập số điện thoại liên hệ hợp lệ (tối thiểu 9 số).');
+        return;
+      }
+      if (customerAddress.trim().length < 6) {
+        setCartError('Vui lòng nhập địa chỉ giao hàng chi tiết để cửa hàng lập bản đồ giao đơn.');
+        return;
+      }
+    }
+
+    // Validate live stock before placing order
+    const qtyByMenuId = new Map<string, number>();
+    for (const c of cart) {
+      qtyByMenuId.set(c.menuItemId, (qtyByMenuId.get(c.menuItemId) || 0) + c.quantity);
+    }
+    for (const [menuId, totalQty] of qtyByMenuId.entries()) {
+      const menuItem = menuItems.find((m) => m.id === menuId);
+      if (!menuItem) continue;
+      if (isMenuItemSoldOut(menuItem)) {
+        triggerSoldOutNotice(menuItem.name);
+        return;
+      }
+      if (typeof menuItem.stockQuantity === 'number' && totalQty > menuItem.stockQuantity) {
+        triggerSoldOutNotice(
+          menuItem.name,
+          `Món "${menuItem.name}" chỉ còn ${menuItem.stockQuantity} phần, vui lòng điều chỉnh hoặc chọn món khác!`
+        );
+        return;
+      }
+    }
+
+    const resolvedTableId =
+      serviceMode === 'DELIVERY'
+        ? 'DELIVERY'
+        : serviceMode === 'TAKEAWAY'
+        ? 'TAKEAWAY'
+        : selectedTable?.id && selectedTable.id !== 'DELIVERY' && selectedTable.id !== 'TAKEAWAY'
+        ? selectedTable.id
+        : tables.find((t) => t.id !== 'DELIVERY' && t.id !== 'TAKEAWAY')?.id || 'B01';
+
     const created = onSubmitOrder({
-      tableId: selectedTable?.id || selectedTableId || 'TAKEAWAY',
+      tableId: resolvedTableId,
+      orderType: serviceMode,
       customerName: customerName.trim() || undefined,
       customerPhone: customerPhone.trim() || undefined,
+      customerAddress: serviceMode === 'DELIVERY' ? customerAddress.trim() : undefined,
+      customerLat: serviceMode === 'DELIVERY' && isCustomerAccount ? currentUser?.lat : undefined,
+      customerLng: serviceMode === 'DELIVERY' && isCustomerAccount ? currentUser?.lng : undefined,
+      customerUsername: isCustomerAccount ? currentUser?.username : undefined,
       note: orderNote.trim() || undefined,
       items: cart,
     });
@@ -323,38 +551,106 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       {/* Table Selector & Customer Info */}
       <div className="px-4 py-3 border-b border-slate-800/80 space-y-2.5 shrink-0 bg-slate-950/40">
         <div>
-          <label className="block text-[11px] font-medium text-slate-400 mb-1">
-            Chọn bàn / Hình thức phục vụ
+          <label className="block text-[11px] font-medium text-slate-400 mb-1.5">
+            Hình thức phục vụ
           </label>
-          <select
-            value={selectedTable?.id || selectedTableId}
-            onChange={(e) => onSelectTableId(e.target.value)}
-            className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer"
-          >
-            {tables.map((t) => (
-              <option key={t.id} value={t.id} className="bg-slate-900 text-white">
-                {t.name} ({t.zone}){t.status === 'OCCUPIED' ? ' · Đang có khách' : ''}
-              </option>
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 text-[11px]">
+            {(
+              [
+                { id: 'DINE_IN', label: 'Tại Bàn' },
+                { id: 'TAKEAWAY', label: 'Mang Về' },
+                { id: 'DELIVERY', label: 'Giao Tận Nơi' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleServiceModeChange(opt.id)}
+                className={`py-1.5 px-2 rounded-lg font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  serviceMode === opt.id
+                    ? 'bg-amber-500 text-slate-950 shadow'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
             ))}
-          </select>
+          </div>
         </div>
+
+        {serviceMode === 'DINE_IN' && (
+          <div>
+            <select
+              value={selectedTable?.id || selectedTableId}
+              onChange={(e) => onSelectTableId(e.target.value)}
+              className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer"
+            >
+              {tables
+                .filter((t) => t.id !== 'TAKEAWAY' && t.id !== 'DELIVERY')
+                .map((t) => (
+                  <option key={t.id} value={t.id} className="bg-slate-900 text-white">
+                    {t.name} ({t.zone}){t.status === 'OCCUPIED' ? ' · Đang có khách' : ''}
+                  </option>
+                ))}
+            </select>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-2">
           <input
             type="text"
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="Tên khách (tuỳ chọn)"
+            placeholder={serviceMode === 'DELIVERY' ? 'Họ tên người nhận *' : 'Tên khách (tuỳ chọn)'}
             className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
           />
           <input
             type="tel"
             value={customerPhone}
             onChange={(e) => setCustomerPhone(e.target.value)}
-            placeholder="SĐT (nếu mang về)"
+            placeholder={serviceMode === 'DELIVERY' ? 'SĐT nhận hàng *' : 'SĐT (nếu mang về)'}
             className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
           />
         </div>
+
+        {serviceMode === 'DELIVERY' && (
+          <div className="space-y-2">
+            <textarea
+              rows={2}
+              value={customerAddress}
+              onChange={(e) => setCustomerAddress(e.target.value)}
+              placeholder="Địa chỉ giao hàng chi tiết (số nhà, tên đường, quận/huyện...) *"
+              className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"
+            />
+            {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px]">
+                <span className="text-amber-200 truncate">Đăng ký tài khoản để lưu địa chỉ:</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setCustomerModalMode('register')}
+                    className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold cursor-pointer"
+                  >
+                    Đăng ký
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCustomerModalMode('login')}
+                    className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold cursor-pointer"
+                  >
+                    Đăng nhập
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {cartError && (
+          <div className="p-2 rounded-lg bg-rose-950/75 border border-rose-500/50 text-rose-200 text-[11px] font-medium">
+            {cartError}
+          </div>
+        )}
       </div>
 
       {/* Cart Items */}
@@ -473,7 +769,35 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   );
 
   return (
-    <div className="min-h-full text-slate-100 pb-24 xl:pb-8">
+    <div className="min-h-full text-slate-100 pb-24 xl:pb-8 relative">
+      {/* Floating Sold-Out Notification */}
+      {soldOutAlert && (
+        <div
+          role="alert"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[120] w-[calc(100vw-2rem)] max-w-md rounded-2xl bg-rose-950/95 backdrop-blur-xl border border-rose-400/60 shadow-[0_20px_50px_rgba(136,19,55,0.55)] p-4 flex items-start gap-3 animate-in fade-in slide-in-from-top-4 duration-200"
+        >
+          <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 shrink-0">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-extrabold text-white truncate">
+              {soldOutAlert.itemName}
+            </div>
+            <p className="text-xs text-rose-100 mt-0.5 leading-snug font-medium">
+              {soldOutAlert.message}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSoldOutAlert(null)}
+            className="p-1 rounded-lg text-rose-200 hover:text-white hover:bg-rose-800/60 cursor-pointer shrink-0"
+            title="Đóng thông báo"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-6">
         {/* Guest Top Bar if opened directly from Login / ?menu=1 */}
         {isGuestMode && onBackToLogin && (
@@ -490,18 +814,74 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE
                 </div>
                 <div className="text-[11px] text-amber-300">
-                  Menu Chọn Món Điện Tử Tại Bàn &amp; Mang Về
+                  Menu Chọn Món Điện Tử Tại Bàn, Mang Về &amp; Giao Tận Nơi
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onBackToLogin}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <LogIn className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Đăng Nhập Nhân Viên / Quản Lý</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setCustomerModalMode('register')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Đăng Ký Khách Hàng</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCustomerModalMode('login')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Đăng Nhập Khách</span>
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={onBackToLogin}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <LogIn className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Đăng Nhập Nhân Viên / Quản Lý</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Logged-in Customer Account Banner */}
+        {isCustomerAccount && currentUser && (
+          <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                <UserCheck className="w-4 h-4" />
+              </div>
+              <div className="min-w-0 text-xs">
+                <div className="font-bold text-white flex flex-wrap items-center gap-2">
+                  <span>Khách hàng: {currentUser.fullName}</span>
+                  <span className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-[11px]">
+                    {currentUser.phone || currentUser.username}
+                  </span>
+                </div>
+                {currentUser.address && (
+                  <div className="text-[11px] text-slate-300 truncate mt-0.5">
+                    Địa chỉ giao mặc định: <span className="text-amber-300">{currentUser.address}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+            {onCustomerLogout && (
+              <button
+                type="button"
+                onClick={onCustomerLogout}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-200 hover:text-rose-200 text-xs font-semibold cursor-pointer shrink-0"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Đăng Xuất</span>
+              </button>
+            )}
           </div>
         )}
 
@@ -582,6 +962,19 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                         {st.text}
                       </span>
                     </div>
+                    {ord.orderType === 'DELIVERY' && ord.customerAddress && (
+                      <div className="text-[11px] text-cyan-300 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <Truck className="w-3 h-3 shrink-0" />
+                          <span className="truncate">Giao tới: {ord.customerAddress}</span>
+                        </span>
+                        {ord.deliveryDistanceKm !== undefined && (
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 shrink-0">
+                            {ord.deliveryDistanceKm} km
+                          </span>
+                        )}
+                      </div>
+                    )}
                     <div className="text-[11px] text-slate-300 truncate">
                       {ord.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                     </div>
@@ -709,98 +1102,136 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredMenu.map((item) => (
-                  <article
-                    key={item.id}
-                    className={`group rounded-2xl bg-slate-900/80 border overflow-hidden flex flex-col transition-all ${
-                      item.isAvailable
-                        ? 'border-slate-800 hover:border-amber-500/45 hover:-translate-y-0.5'
-                        : 'border-slate-800/60 opacity-65'
-                    }`}
-                  >
-                    {/* Visual Image / Artwork */}
-                    <div
-                      onClick={() => item.isAvailable && openCustomizeModal(item)}
-                      className="relative aspect-[4/3] w-full overflow-hidden bg-slate-950 cursor-pointer"
+                {filteredMenu.map((item) => {
+                  const soldOut = isMenuItemSoldOut(item);
+                  const hasStockLimit = typeof item.stockQuantity === 'number';
+                  const remainingStock = hasStockLimit ? Math.max(0, item.stockQuantity!) : undefined;
+                  const lowStock = !soldOut && remainingStock !== undefined && remainingStock <= 5;
+
+                  return (
+                    <article
+                      key={item.id}
+                      className={`group rounded-2xl bg-slate-900/80 border overflow-hidden flex flex-col transition-all ${
+                        !soldOut
+                          ? 'border-slate-800 hover:border-amber-500/45 hover:-translate-y-0.5'
+                          : 'border-rose-500/30 opacity-80'
+                      }`}
                     >
-                      {item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={item.name}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        renderFallbackArtwork(item.category)
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
-
-                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-700 text-[10px] font-mono text-slate-200">
-                          {item.code}
-                        </span>
-                        {item.isSignature && (
-                          <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">
-                            Signature
-                          </span>
+                      {/* Visual Image / Artwork */}
+                      <div
+                        onClick={() => openCustomizeModal(item)}
+                        className="relative aspect-[4/3] w-full overflow-hidden bg-slate-950 cursor-pointer"
+                      >
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            referrerPolicy="no-referrer"
+                            className={`w-full h-full object-cover transition-transform duration-500 ${
+                              soldOut ? 'grayscale-[55%]' : 'group-hover:scale-105'
+                            }`}
+                          />
+                        ) : (
+                          renderFallbackArtwork(item.category)
                         )}
-                      </div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
 
-                      {!item.isAvailable && (
-                        <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center">
-                          <span className="px-3 py-1 rounded-lg bg-rose-950 border border-rose-500/50 text-rose-200 text-xs font-bold uppercase tracking-wider">
-                            Tạm hết món
+                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
+                          <span className="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-700 text-[10px] font-mono text-slate-200">
+                            {item.code}
                           </span>
-                        </div>
-                      )}
-
-                      <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 text-[10px] text-slate-300 flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-amber-400" />
-                        <span>{item.prepMinutes} phút</span>
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                      <div className="space-y-1.5">
-                        <h3
-                          onClick={() => item.isAvailable && openCustomizeModal(item)}
-                          className="text-sm font-bold text-white leading-snug group-hover:text-amber-300 transition-colors cursor-pointer"
-                        >
-                          {item.name}
-                        </h3>
-                        <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
-                          {item.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                        <div>
-                          <div className="text-sm font-extrabold text-amber-300 tabular-nums">
-                            {formatVnd(item.price)}
-                          </div>
-                          {item.supportsDrinkOptions && (
-                            <div className="text-[10px] text-slate-500">
-                              Tuỳ chọn Size · Đường · Đá
-                            </div>
+                          {item.isSignature && (
+                            <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">
+                              Signature
+                            </span>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            disabled={!item.isAvailable}
-                            onClick={() => quickAddItem(item)}
-                            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap"
+                        {remainingStock !== undefined && !soldOut && (
+                          <div
+                            className={`absolute top-2.5 right-2.5 px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${
+                              lowStock
+                                ? 'bg-amber-950/90 border-amber-400/50 text-amber-200'
+                                : 'bg-slate-950/85 border-emerald-500/35 text-emerald-300'
+                            }`}
                           >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>{item.supportsDrinkOptions ? 'Chọn món' : 'Thêm'}</span>
-                          </button>
+                            Còn {remainingStock}
+                          </div>
+                        )}
+
+                        {soldOut && (
+                          <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center p-3">
+                            <span className="px-3 py-1.5 rounded-xl bg-rose-950/95 border border-rose-500/60 text-rose-200 text-xs font-extrabold uppercase tracking-wider shadow-lg">
+                              Đã bán hết
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 text-[10px] text-slate-300 flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-amber-400" />
+                          <span>{item.prepMinutes} phút</span>
                         </div>
                       </div>
-                    </div>
-                  </article>
-                ))}
+
+                      {/* Content */}
+                      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div className="space-y-1.5">
+                          <h3
+                            onClick={() => openCustomizeModal(item)}
+                            className="text-sm font-bold text-white leading-snug group-hover:text-amber-300 transition-colors cursor-pointer"
+                          >
+                            {item.name}
+                          </h3>
+                          <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                            {item.description}
+                          </p>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                          <div>
+                            <div className="text-sm font-extrabold text-amber-300 tabular-nums">
+                              {formatVnd(item.price)}
+                            </div>
+                            {soldOut ? (
+                              <div className="text-[10px] font-semibold text-rose-400">
+                                Hết hàng · Chọn món khác
+                              </div>
+                            ) : item.supportsDrinkOptions ? (
+                              <div className="text-[10px] text-slate-500">
+                                Tuỳ chọn Size · Đường · Đá
+                              </div>
+                            ) : null}
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              aria-disabled={soldOut}
+                              onClick={() => quickAddItem(item)}
+                              className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                                soldOut
+                                  ? 'bg-rose-950/80 hover:bg-rose-900/80 border border-rose-500/45 text-rose-200'
+                                  : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                              }`}
+                            >
+                              {soldOut ? (
+                                <>
+                                  <AlertTriangle className="w-3.5 h-3.5" />
+                                  <span>Đã hết</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="w-3.5 h-3.5" />
+                                  <span>{item.supportsDrinkOptions ? 'Chọn món' : 'Thêm'}</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1024,7 +1455,17 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setCustomQty((q) => q + 1)}
+                  onClick={() => {
+                    const maxAvail = customizingItem ? getAvailableToAdd(customizingItem) : Infinity;
+                    if (customQty + 1 > maxAvail) {
+                      triggerSoldOutNotice(
+                        customizingItem.name,
+                        `Món "${customizingItem.name}" chỉ còn ${maxAvail} phần có thể đặt thêm!`
+                      );
+                      return;
+                    }
+                    setCustomQty((q) => q + 1);
+                  }}
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -1049,6 +1490,16 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           existingMenuCount={menuItems.length}
           onClose={() => setShowAddMenuModal(false)}
           onSave={onAddMenuItem}
+        />
+      )}
+
+      {onRegisterCustomer && onCustomerLogin && (
+        <CustomerAuthModal
+          isOpen={customerModalMode !== null}
+          initialMode={customerModalMode || 'register'}
+          onClose={() => setCustomerModalMode(null)}
+          onRegisterCustomer={onRegisterCustomer}
+          onCustomerLogin={onCustomerLogin}
         />
       )}
     </div>

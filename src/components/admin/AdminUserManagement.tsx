@@ -50,6 +50,7 @@ const ROLE_OPTIONS: { role: UserRole; label: string; desc: string }[] = [
   { role: 'view_all', label: 'Xem Toàn Bộ (View All)', desc: 'Quyền xem đa phân hệ' },
   { role: 'qrcode', label: 'Trạm QR Chấm Công (QRCODE)', desc: 'Hiển thị mã QR chấm công tại trang chủ' },
   { role: 'security', label: 'An Ninh / Bảo Vệ Cổng (AN NINH)', desc: 'Quét QR kiểm soát nhân viên ra / vào' },
+  { role: 'customer', label: 'Khách Hàng Đặt Món (Customer)', desc: 'Tài khoản khách hàng đặt đồ uống & giao tận nơi' },
 ];
 
 export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
@@ -384,32 +385,42 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 </div>
 
                 <div className="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 text-slate-300 space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Phòng ban:</span>
-                    <span>{u.department || 'HỆ THỐNG'}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500">
+                      {u.role === 'customer' ? 'Số điện thoại:' : 'Phòng ban:'}
+                    </span>
+                    <span className="font-mono">{u.role === 'customer' ? u.phone || u.username : u.department || 'HỆ THỐNG'}</span>
                   </div>
+                  {u.role === 'customer' && u.address && (
+                    <div className="text-[11px] text-amber-200/90 leading-snug pt-0.5">
+                      <span className="text-slate-500">Địa chỉ: </span>
+                      {u.address}
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-slate-500">Mật khẩu:</span>
                     <span className="font-mono text-slate-400">••••••</span>
                   </div>
-                  <div className="flex justify-between items-center pt-1 border-t border-slate-800/80">
-                    <span className="text-slate-500">Quyền xem Lương:</span>
-                    {canViewSalary ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/50 text-[10px] font-semibold">
-                        <Unlock className="w-3 h-3" />
-                        <span>Được phép xem</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-800/50 text-[10px] font-semibold">
-                        <Lock className="w-3 h-3" />
-                        <span>Đang khóa</span>
-                      </span>
-                    )}
-                  </div>
+                  {u.role !== 'customer' && (
+                    <div className="flex justify-between items-center pt-1 border-t border-slate-800/80">
+                      <span className="text-slate-500">Quyền xem Lương:</span>
+                      {canViewSalary ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/50 text-[10px] font-semibold">
+                          <Unlock className="w-3 h-3" />
+                          <span>Được phép xem</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-800/50 text-[10px] font-semibold">
+                          <Lock className="w-3 h-3" />
+                          <span>Đang khóa</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-2">
-                  {!isRoot && onUpdateSalarySecurity && (
+                  {!isRoot && u.role !== 'customer' && onUpdateSalarySecurity && (
                     <button
                       type="button"
                       onClick={() => toggleAllowedUser(u.username)}

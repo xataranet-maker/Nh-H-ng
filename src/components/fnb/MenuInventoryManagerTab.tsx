@@ -17,6 +17,7 @@ import {
   MenuCategory,
   MenuItemRecord,
 } from '../../types';
+import { isMenuItemSoldOut } from '../../data/fnbData';
 
 interface MenuInventoryManagerTabProps {
   menuItems: MenuItemRecord[];
@@ -89,9 +90,58 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
     [ingredients]
   );
 
+  const menuStats = useMemo(() => {
+    const soldOutCount = menuItems.filter((m) => isMenuItemSoldOut(m)).length;
+    const lowCount = menuItems.filter(
+      (m) => !isMenuItemSoldOut(m) && typeof m.stockQuantity === 'number' && m.stockQuantity <= 5
+    ).length;
+    const activeCount = menuItems.length - soldOutCount;
+    const totalSold = menuItems.reduce((sum, m) => sum + (m.soldQuantity ?? 0), 0);
+    return { soldOutCount, lowCount, activeCount, totalSold };
+  }, [menuItems]);
+
   const toggleMenuAvailability = (id: string) => {
     onUpdateMenuItems(
-      menuItems.map((m) => (m.id === id ? { ...m, isAvailable: !m.isAvailable } : m))
+      menuItems.map((m) => {
+        if (m.id !== id) return m;
+        const currentlySoldOut = isMenuItemSoldOut(m);
+        if (currentlySoldOut) {
+          const nextStock =
+            typeof m.stockQuantity === 'number' && m.stockQuantity <= 0 ? 10 : m.stockQuantity;
+          return { ...m, isAvailable: true, stockQuantity: nextStock };
+        }
+        return { ...m, isAvailable: false };
+      })
+    );
+  };
+
+  const updateMenuStockQuantity = (id: string, nextQty: number) => {
+    const cleanQty = Math.max(0, Math.round(Number.isFinite(nextQty) ? nextQty : 0));
+    onUpdateMenuItems(
+      menuItems.map((m) =>
+        m.id === id
+          ? {
+              ...m,
+              stockQuantity: cleanQty,
+              isAvailable: cleanQty > 0,
+            }
+          : m
+      )
+    );
+  };
+
+  const adjustMenuStock = (id: string, delta: number) => {
+    onUpdateMenuItems(
+      menuItems.map((m) => {
+        if (m.id !== id) return m;
+        const base = typeof m.stockQuantity === 'number' ? m.stockQuantity : 20;
+        const cleanQty = Math.max(0, base + delta);
+        return {
+          ...m,
+          stockQuantity: cleanQty,
+          isAvailable: cleanQty > 0,
+        };
+      })
     );
   };
 
@@ -106,6 +156,8 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
       description: '',
       isSignature: false,
       isAvailable: true,
+      stockQuantity: 25,
+      soldQuantity: 0,
       prepMinutes: 5,
       supportsDrinkOptions: true,
     });
@@ -114,10 +166,20 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
   const handleSaveMenu = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingMenu || !editingMenu.name.trim()) return;
+    const cleanStock =
+      typeof editingMenu.stockQuantity === 'number'
+        ? Math.max(0, Math.round(editingMenu.stockQuantity))
+        : 0;
+    const normalized: MenuItemRecord = {
+      ...editingMenu,
+      stockQuantity: cleanStock,
+      soldQuantity: Math.max(0, Math.round(editingMenu.soldQuantity ?? 0)),
+      isAvailable: cleanStock > 0 ? editingMenu.isAvailable : false,
+    };
     if (isNewMenu) {
-      onUpdateMenuItems([editingMenu, ...menuItems]);
+      onUpdateMenuItems([normalized, ...menuItems]);
     } else {
-      onUpdateMenuItems(menuItems.map((m) => (m.id === editingMenu.id ? editingMenu : m)));
+      onUpdateMenuItems(menuItems.map((m) => (m.id === normalized.id ? normalized : m)));
     }
     setEditingMenu(null);
   };
@@ -264,92 +326,171 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
 
       {/* MENU MANAGEMENT */}
       {subTab === 'MENU' ? (
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-800 bg-slate-950/70 text-[11px] font-bold text-slate-400 uppercase">
-                  <th className="py-3 px-4">Mã</th>
-                  <th className="py-3 px-4">Tên Món &amp; Mô Tả</th>
-                  <th className="py-3 px-4">Nhóm</th>
-                  <th className="py-3 px-4 text-right">Giá Bán</th>
-                  <th className="py-3 px-4 text-center">Trạng Thái Menu</th>
-                  <th className="py-3 px-4 text-right">Thao Tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/70">
-                {filteredMenu.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-950/50">
-                    <td className="py-3 px-4 font-mono font-bold text-cyan-300">{item.code}</td>
-                    <td className="py-3 px-4 max-w-md">
-                      <div className="font-bold text-white flex items-center gap-2">
-                        <span>{item.name}</span>
-                        {item.isSignature && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-semibold">
-                            Signature
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                        {item.description}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-slate-300 whitespace-nowrap">
-                      {CATEGORY_LABELS[item.category]}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-amber-300 tabular-nums whitespace-nowrap">
-                      {formatVnd(item.price)}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <button
-                        type="button"
-                        onClick={() => toggleMenuAvailability(item.id)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer whitespace-nowrap ${
-                          item.isAvailable
-                            ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
-                            : 'bg-rose-500/15 border-rose-500/35 text-rose-300'
-                        }`}
-                      >
-                        {item.isAvailable ? (
-                          <>
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Đang bán</span>
-                          </>
-                        ) : (
-                          <>
-                            <AlertTriangle className="w-3.5 h-3.5" />
-                            <span>Tạm hết</span>
-                          </>
-                        )}
-                      </button>
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsNewMenu(false);
-                            setEditingMenu(item);
-                          }}
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                          title="Chỉnh sửa"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteMenu(item.id)}
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300 cursor-pointer"
-                          title="Xóa món"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
+        <div className="space-y-4">
+          {/* Quick Menu Stock & Sold Summary */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+              <div className="text-[11px] text-slate-400">Món đang mở bán</div>
+              <div className="text-lg font-extrabold text-emerald-300 font-mono tabular-nums mt-0.5">
+                {menuStats.activeCount} / {menuItems.length}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-amber-500/30">
+              <div className="text-[11px] text-amber-300/80">Sắp hết (≤ 5 phần)</div>
+              <div className="text-lg font-extrabold text-amber-300 font-mono tabular-nums mt-0.5">
+                {menuStats.lowCount} món
+              </div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-rose-500/30">
+              <div className="text-[11px] text-rose-300/80">Đã bán hết</div>
+              <div className="text-lg font-extrabold text-rose-300 font-mono tabular-nums mt-0.5">
+                {menuStats.soldOutCount} món
+              </div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-cyan-500/30">
+              <div className="text-[11px] text-cyan-300/80">Tổng SL đã bán ra</div>
+              <div className="text-lg font-extrabold text-cyan-300 font-mono tabular-nums mt-0.5">
+                {menuStats.totalSold.toLocaleString('vi-VN')} phần
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-800 bg-slate-950/70 text-[11px] font-bold text-slate-400 uppercase">
+                    <th className="py-3 px-4">Mã</th>
+                    <th className="py-3 px-4">Tên Món &amp; Mô Tả</th>
+                    <th className="py-3 px-4">Nhóm</th>
+                    <th className="py-3 px-4 text-right">Giá Bán</th>
+                    <th className="py-3 px-4 text-center">Số Lượng Còn</th>
+                    <th className="py-3 px-4 text-center">Đã Bán Ra</th>
+                    <th className="py-3 px-4 text-center">Trạng Thái Menu</th>
+                    <th className="py-3 px-4 text-right">Thao Tác</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {filteredMenu.map((item) => {
+                    const soldOut = isMenuItemSoldOut(item);
+                    const stockVal =
+                      typeof item.stockQuantity === 'number' ? item.stockQuantity : 0;
+                    const soldVal = item.soldQuantity ?? 0;
+                    const isLowStock = !soldOut && stockVal <= 5;
+
+                    return (
+                      <tr key={item.id} className="hover:bg-slate-950/50">
+                        <td className="py-3 px-4 font-mono font-bold text-cyan-300">{item.code}</td>
+                        <td className="py-3 px-4 max-w-xs">
+                          <div className="font-bold text-white flex items-center gap-2">
+                            <span>{item.name}</span>
+                            {item.isSignature && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-semibold">
+                                Signature
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                            {item.description}
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-slate-300 whitespace-nowrap">
+                          {CATEGORY_LABELS[item.category]}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-bold text-amber-300 tabular-nums whitespace-nowrap">
+                          {formatVnd(item.price)}
+                        </td>
+                        <td className="py-3 px-4 text-center whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1">
+                            <button
+                              type="button"
+                              onClick={() => adjustMenuStock(item.id, -1)}
+                              className="w-6 h-6 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer"
+                              title="Giảm 1 phần"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <input
+                              type="number"
+                              min={0}
+                              value={typeof item.stockQuantity === 'number' ? item.stockQuantity : 0}
+                              onChange={(e) =>
+                                updateMenuStockQuantity(item.id, Number(e.target.value))
+                              }
+                              aria-label={`Số lượng còn của ${item.name}`}
+                              className={`w-14 text-center font-mono font-bold text-xs bg-transparent focus:outline-none tabular-nums ${
+                                soldOut
+                                  ? 'text-rose-400'
+                                  : isLowStock
+                                  ? 'text-amber-300'
+                                  : 'text-emerald-300'
+                              }`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => adjustMenuStock(item.id, 1)}
+                              className="w-6 h-6 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer"
+                              title="Tăng 1 phần"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-center font-mono font-bold text-cyan-300 tabular-nums whitespace-nowrap">
+                          {soldVal}
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          <button
+                            type="button"
+                            onClick={() => toggleMenuAvailability(item.id)}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer whitespace-nowrap ${
+                              !soldOut
+                                ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                                : 'bg-rose-500/15 border-rose-500/35 text-rose-300'
+                            }`}
+                          >
+                            {!soldOut ? (
+                              <>
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Đang bán</span>
+                              </>
+                            ) : (
+                              <>
+                                <AlertTriangle className="w-3.5 h-3.5" />
+                                <span>Đã bán hết</span>
+                              </>
+                            )}
+                          </button>
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsNewMenu(false);
+                                setEditingMenu(item);
+                              }}
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                              title="Chỉnh sửa"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteMenu(item.id)}
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300 cursor-pointer"
+                              title="Xóa món"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       ) : (
@@ -522,9 +663,9 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Giá bán chuẩn (VNĐ)</label>
+                <label className="block text-[11px] text-slate-400 mb-1">Giá bán (VNĐ)</label>
                 <input
                   type="number"
                   min={0}
@@ -538,7 +679,44 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Thời gian chuẩn bị (phút)</label>
+                <label className="block text-[11px] text-slate-400 mb-1">SL còn mở bán</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={
+                    typeof editingMenu.stockQuantity === 'number'
+                      ? editingMenu.stockQuantity
+                      : 0
+                  }
+                  onChange={(e) => {
+                    const val = Math.max(0, Number(e.target.value) || 0);
+                    setEditingMenu({
+                      ...editingMenu,
+                      stockQuantity: val,
+                      isAvailable: val > 0,
+                    });
+                  }}
+                  className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-emerald-300 font-mono font-bold"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">SL đã bán ra</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={editingMenu.soldQuantity ?? 0}
+                  onChange={(e) =>
+                    setEditingMenu({
+                      ...editingMenu,
+                      soldQuantity: Math.max(0, Number(e.target.value) || 0),
+                    })
+                  }
+                  className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-cyan-300 font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">Làm (phút)</label>
                 <input
                   type="number"
                   min={1}

@@ -13,6 +13,14 @@ import {
   consumeQrLoginSessionDb,
 } from './lib/tursoDb.ts';
 import { handleApiCors } from './lib/cors.ts';
+import {
+  hashCustomerPasswordServer,
+  verifyCustomerPasswordServer,
+} from './lib/customerAuth.ts';
+import {
+  computeDeliveryRouteServer,
+  geocodeAddressServer,
+} from './lib/deliveryRouting.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProd = process.env.NODE_ENV === 'production';
@@ -187,6 +195,71 @@ async function startServer() {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'QR login operation failed';
       return res.status(400).json({ success: false, error: message });
+    }
+  });
+
+  app.post('/api/customer-auth', (req, res) => {
+    try {
+      res.setHeader('Cache-Control', 'no-store');
+      const body = (req.body || {}) as Record<string, unknown>;
+      const action = String(body.action || '').toUpperCase();
+
+      if (action === 'HASH') {
+        const passwordHash = hashCustomerPasswordServer(String(body.password || ''));
+        return res.status(200).json({ success: true, passwordHash });
+      }
+
+      if (action === 'VERIFY') {
+        const valid = verifyCustomerPasswordServer(
+          String(body.password || ''),
+          String(body.passwordHash || '')
+        );
+        return res.status(200).json({ success: true, valid });
+      }
+
+      return res.status(400).json({ success: false, error: `Unsupported action: ${action}` });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Customer auth operation failed';
+      return res.status(400).json({ success: false, error: message });
+    }
+  });
+
+  app.post('/api/delivery-route', async (req, res) => {
+    try {
+      res.setHeader('Cache-Control', 'no-store');
+      const body = (req.body || {}) as Record<string, unknown>;
+      const action = String(body.action || 'ROUTE').toUpperCase();
+
+      if (action === 'GEOCODE') {
+        const address = String(body.address || '').trim();
+        if (!address) {
+          return res.status(400).json({ success: false, error: 'Thiếu địa chỉ cần định vị' });
+        }
+        const point = await geocodeAddressServer(address);
+        return res.status(200).json({ success: true, point });
+      }
+
+      if (action === 'ROUTE') {
+        const storeAddress = String(body.storeAddress || '').trim();
+        const customerAddress = String(body.customerAddress || '').trim();
+        if (!customerAddress) {
+          return res.status(400).json({ success: false, error: 'Thiếu địa chỉ giao hàng' });
+        }
+        const route = await computeDeliveryRouteServer({
+          storeAddress,
+          storeLat: typeof body.storeLat === 'number' ? body.storeLat : undefined,
+          storeLng: typeof body.storeLng === 'number' ? body.storeLng : undefined,
+          customerAddress,
+          customerLat: typeof body.customerLat === 'number' ? body.customerLat : undefined,
+          customerLng: typeof body.customerLng === 'number' ? body.customerLng : undefined,
+        });
+        return res.status(200).json({ success: true, route });
+      }
+
+      return res.status(400).json({ success: false, error: `Unsupported action: ${action}` });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Delivery routing failed';
+      return res.status(500).json({ success: false, error: message });
     }
   });
 

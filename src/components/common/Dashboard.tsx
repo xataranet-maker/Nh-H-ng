@@ -14,7 +14,7 @@ import {
   FnbOrderItem,
   FnbIngredientRecord,
 } from '../../types';
-import { INITIAL_MENU_ITEMS } from '../../data/fnbData';
+import { INITIAL_MENU_ITEMS, isMenuItemSoldOut } from '../../data/fnbData';
 import { FnbPaymentModal } from '../fnb/FnbPaymentModal';
 import {
   AdminAddItemToTableModal,
@@ -358,7 +358,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const unpaidDashboardTables = employeeTableRows.filter((r) => !r.isPaid && r.items.length > 0);
     const pendingEmpRevenue = unpaidDashboardTables.reduce((s, r) => s + r.subtotal, 0);
     const pendingOtherRevenue = activeOtherOrders.reduce((s, o) => s + o.total, 0);
-    const availableMenuCount = menuItems.filter((m) => m.isAvailable).length;
+    const availableMenuCount = menuItems.filter((m) => !isMenuItemSoldOut(m)).length;
     const lowStockCount = fnbIngredients.filter((i) => i.quantity <= i.minStock).length;
     return {
       paidRevenue,

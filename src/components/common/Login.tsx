@@ -16,14 +16,17 @@ import {
   RotateCw,
   Coffee,
   ChefHat,
+  UserPlus,
 } from 'lucide-react';
 import { AppQRModal } from './AppQRModal';
 import { AppDownloadModal } from './AppDownloadModal';
 import { StaffQRScannerModal } from './StaffQRScannerModal';
 import { AdminContactFooter } from './AdminContactFooter';
+import { CustomerAuthModal } from '../fnb/CustomerAuthModal';
 import { getEffectiveStaffPin } from '../../lib/staffPin';
 import { InstallerDownloadLinks } from '../../lib/installerLinks';
 import { isPackagedAppShell } from '../../lib/apiBase';
+import { normalizePhoneUsername, verifyCustomerPassword } from '../../lib/storeLocation';
 import { GlassyWaveBackdrop } from './GlassyWaveBackdrop';
 
 const REMEMBER_USER_KEY = 'newprotec_remember_login_id';
@@ -38,6 +41,16 @@ interface LoginProps {
   onOpenCustomerMenu?: () => void;
   onOpenCatalog?: () => void;
   onOpenQrcodeGate?: () => void;
+  onRegisterCustomer?: (payload: {
+    fullName: string;
+    phone: string;
+    address: string;
+    password: string;
+  }) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
+  onCustomerLogin?: (
+    phone: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
   installerLinks?: InstallerDownloadLinks | null;
 }
 
@@ -51,6 +64,8 @@ export const Login: React.FC<LoginProps> = ({
   onOpenCustomerMenu,
   onOpenCatalog,
   onOpenQrcodeGate,
+  onRegisterCustomer,
+  onCustomerLogin,
   installerLinks,
 }) => {
   const [username, setUsername] = useState(() => {
@@ -75,6 +90,7 @@ export const Login: React.FC<LoginProps> = ({
   const [showQRModal, setShowQRModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showQRScanner, setShowQRScanner] = useState(false);
+  const [customerModalMode, setCustomerModalMode] = useState<'register' | 'login' | null>(null);
   const showDownloadAction = !isPackagedAppShell();
 
   useEffect(() => {
@@ -89,11 +105,12 @@ export const Login: React.FC<LoginProps> = ({
     }
   }, [rememberMe, username]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const trimmedUser = username.trim();
     const trimmedPass = password.trim();
+    const normalizedPhone = normalizePhoneUsername(trimmedUser);
 
     try {
       if (rememberMe && trimmedUser) {
@@ -103,12 +120,27 @@ export const Login: React.FC<LoginProps> = ({
       // ignore
     }
 
-    // 1. Check non-staff manager / admin / station user accounts first
+    // 1. Check non-staff manager / admin / customer / station user accounts first
     const foundManager = users.find(
-      (u) => (u.username || '').trim().toLowerCase() === trimmedUser.toLowerCase() && u.role !== 'staff'
+      (u) =>
+        u.role !== 'staff' &&
+        ((u.username || '').trim().toLowerCase() === trimmedUser.toLowerCase() ||
+          (u.role === 'customer' &&
+            normalizedPhone.length >= 9 &&
+            normalizePhoneUsername(u.phone || u.username) === normalizedPhone))
     );
 
     if (foundManager) {
+      if (foundManager.passwordHash) {
+        const verified = await verifyCustomerPassword(trimmedPass, foundManager.passwordHash);
+        if (verified) {
+          onLogin(foundManager);
+          return;
+        }
+        setError('Số điện thoại hoặc mật khẩu khách hàng không chính xác.');
+        return;
+      }
+
       const storedPass = (foundManager.password || '').trim();
       const isRootNewprotec = (foundManager.username || '').trim().toLowerCase() === 'newprotec';
       const isMatch =
@@ -433,7 +465,7 @@ export const Login: React.FC<LoginProps> = ({
 
                         <div className="space-y-1.5">
                           <label className="block text-xs font-medium text-slate-200/90 pl-1">
-                            Tài khoản / Mã nhân viên
+                            Tài khoản / Mã nhân viên / SĐT khách hàng
                           </label>
                           <div className="relative flex items-center bg-[#040b14]/75 border border-cyan-200/15 focus-within:border-cyan-400/75 focus-within:shadow-[0_0_22px_rgba(34,211,238,0.18)] rounded-xl transition-all">
                             <User className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
@@ -441,7 +473,7 @@ export const Login: React.FC<LoginProps> = ({
                               type="text"
                               value={username}
                               onChange={(e) => setUsername(e.target.value)}
-                              placeholder="Nhập tài khoản hoặc mã nhân viên"
+                              placeholder="Nhập tài khoản, mã NV hoặc SĐT khách"
                               className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none"
                               required
                             />
@@ -509,8 +541,19 @@ export const Login: React.FC<LoginProps> = ({
                           <div className="flex-grow border-t border-cyan-200/15" />
                         </div>
 
-                        {/* Symmetrical 2-Button Glass Row + Customer Menu */}
+                        {/* Symmetrical 2-Button Glass Row + Customer Menu & Registration */}
                         <div className="space-y-2.5">
+                          {onRegisterCustomer && (
+                            <button
+                              type="button"
+                              onClick={() => setCustomerModalMode('register')}
+                              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-xs font-bold transition-all cursor-pointer"
+                            >
+                              <UserPlus className="w-4 h-4 text-emerald-300 shrink-0" />
+                              <span className="whitespace-nowrap">Khách Hàng: Đăng Ký Tài Khoản Đặt Order</span>
+                            </button>
+                          )}
+
                           {onOpenCustomerMenu && (
                             <button
                               type="button"
@@ -766,6 +809,16 @@ export const Login: React.FC<LoginProps> = ({
           }
         }}
       />
+
+      {onRegisterCustomer && onCustomerLogin && (
+        <CustomerAuthModal
+          isOpen={customerModalMode !== null}
+          initialMode={customerModalMode || 'register'}
+          onClose={() => setCustomerModalMode(null)}
+          onRegisterCustomer={onRegisterCustomer}
+          onCustomerLogin={onCustomerLogin}
+        />
+      )}
     </div>
   );
 };

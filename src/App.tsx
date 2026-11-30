@@ -46,16 +46,25 @@ import {
   removeLeaveRegistrationFromMatrices,
 } from './lib/matrixTimekeeping';
 
-// --- RESTAURANT, TEA & CAFE (MENU CHỌN MÓN, BÀN & BẾP, KHO) ---
+// --- RESTAURANT, TEA & CAFE (MENU CHỌN MÓN, BÀN & BẾP, KHO, GIAO ĐƠN) ---
 import { CustomerMenuTab } from './components/fnb/CustomerMenuTab';
 import { RestaurantPosKitchenTab } from './components/fnb/RestaurantPosKitchenTab';
 import { MenuInventoryManagerTab } from './components/fnb/MenuInventoryManagerTab';
+import { DeliveryManagementTab } from './components/fnb/DeliveryManagementTab';
 import {
   FnbBankConfig,
   loadFnbBankConfig,
   normalizeFnbBankConfig,
   saveFnbBankConfig,
 } from './lib/vietQr';
+import {
+  loadStoreLocationConfig,
+  normalizePhoneUsername,
+  normalizeStoreLocationConfig,
+  saveStoreLocationConfig,
+  hashCustomerPassword,
+  verifyCustomerPassword,
+} from './lib/storeLocation';
 
 // --- MULTI AUTO (NHÂN VIÊN & BẢNG CHẤM CÔNG - LEGACY ROUTE COMPATIBILITY) ---
 import { MultiAutoStaff } from './components/multiauto/MultiAutoStaff';
@@ -116,6 +125,8 @@ import {
   FnbOrderItem,
   FnbTableStatus,
   FnbOrderStatus,
+  FnbDeliveryStatus,
+  FnbStoreLocationConfig,
 } from './types';
 import {
   INITIAL_MENU_ITEMS,
@@ -372,6 +383,9 @@ export default function App() {
     loadFromStorage('app_fnb_ingredients', INITIAL_FNB_INGREDIENTS)
   );
   const [fnbBankConfig, setFnbBankConfig] = useState<FnbBankConfig>(() => loadFnbBankConfig());
+  const [fnbStoreLocation, setFnbStoreLocation] = useState<FnbStoreLocationConfig>(() =>
+    loadStoreLocationConfig()
+  );
   const [matrixVersion, setMatrixVersion] = useState(0);
 
   useEffect(() => {
@@ -466,6 +480,7 @@ export default function App() {
     localStorage.setItem('app_fnb_orders', JSON.stringify(fnbOrders));
     localStorage.setItem('app_fnb_ingredients', JSON.stringify(fnbIngredients));
     saveFnbBankConfig(fnbBankConfig);
+    saveStoreLocationConfig(fnbStoreLocation);
   }, [
     userAccounts,
     language,
@@ -494,11 +509,24 @@ export default function App() {
     fnbOrders,
     fnbIngredients,
     fnbBankConfig,
+    fnbStoreLocation,
   ]);
 
   const allStaff = useMemo(() => [...staffRecords, ...hrStaff], [staffRecords, hrStaff]);
 
   const combinedMenuTables = useMemo<FnbTableRecord[]>(() => {
+    const baseTables = fnbTables.some((t) => t.id === 'DELIVERY')
+      ? fnbTables
+      : [
+          ...fnbTables,
+          {
+            id: 'DELIVERY',
+            name: 'Giao Hàng Tận Nơi',
+            zone: 'MANG VỀ' as const,
+            seats: 0,
+            status: 'AVAILABLE' as const,
+          },
+        ];
     const empTables: FnbTableRecord[] = allStaff.map((staff, idx) => ({
       id: `EMP-${staff.employeeId}`,
       name: `Bàn ${String(idx + 1).padStart(2, '0')} · ${staff.fullName}`,
@@ -513,7 +541,7 @@ export default function App() {
         ? 'OCCUPIED'
         : 'AVAILABLE',
     }));
-    return [...fnbTables, ...empTables];
+    return [...baseTables, ...empTables];
   }, [allStaff, fnbOrders, fnbTables]);
 
   const matchedQrStaff = useMemo(() => {
@@ -635,6 +663,7 @@ export default function App() {
       fnbOrders,
       fnbIngredients,
       fnbBankConfig,
+      fnbStoreLocation,
       matrixSnapshots: getAllStoredMatrixSnapshots(),
       language,
     }),
@@ -665,6 +694,7 @@ export default function App() {
       fnbOrders,
       fnbIngredients,
       fnbBankConfig,
+      fnbStoreLocation,
       matrixVersion,
       language,
     ]
@@ -706,6 +736,9 @@ export default function App() {
     if (Array.isArray(s.fnbIngredients)) setFnbIngredients(s.fnbIngredients);
     if (s.fnbBankConfig && typeof s.fnbBankConfig === 'object') {
       setFnbBankConfig(normalizeFnbBankConfig(s.fnbBankConfig));
+    }
+    if (s.fnbStoreLocation && typeof s.fnbStoreLocation === 'object') {
+      setFnbStoreLocation(normalizeStoreLocationConfig(s.fnbStoreLocation));
     }
     if (s.salarySecurity && typeof s.salarySecurity === 'object') {
       setSalarySecurity(normalizeSalarySecurityConfig(s.salarySecurity));
@@ -1210,25 +1243,90 @@ export default function App() {
     []
   );
 
+  const adjustMenuStockForOrderItems = useCallback(
+    (orderedItems: Array<{ menuItemId: string; quantity: number }>, direction: 'DEDUCT' | 'RESTORE') => {
+      if (!orderedItems.length) return;
+      const qtyByMenuId = new Map<string, number>();
+      for (const line of orderedItems) {
+        if (!line.menuItemId || line.quantity <= 0) continue;
+        qtyByMenuId.set(line.menuItemId, (qtyByMenuId.get(line.menuItemId) ?? 0) + line.quantity);
+      }
+      if (qtyByMenuId.size === 0) return;
+
+      setMenuItems((prev) =>
+        prev.map((menuItem) => {
+          const delta = qtyByMenuId.get(menuItem.id);
+          if (!delta) return menuItem;
+
+          const hasFiniteStock = typeof menuItem.stockQuantity === 'number';
+          if (direction === 'DEDUCT') {
+            const nextStock = hasFiniteStock
+              ? Math.max(0, (menuItem.stockQuantity as number) - delta)
+              : undefined;
+            return {
+              ...menuItem,
+              ...(hasFiniteStock
+                ? { stockQuantity: nextStock, isAvailable: (nextStock ?? 0) > 0 }
+                : {}),
+              soldQuantity: Math.max(0, (menuItem.soldQuantity ?? 0) + delta),
+            };
+          }
+
+          const nextStock = hasFiniteStock ? (menuItem.stockQuantity as number) + delta : undefined;
+          return {
+            ...menuItem,
+            ...(hasFiniteStock
+              ? { stockQuantity: nextStock, isAvailable: (nextStock ?? 0) > 0 }
+              : {}),
+            soldQuantity: Math.max(0, (menuItem.soldQuantity ?? 0) - delta),
+          };
+        })
+      );
+    },
+    []
+  );
+
   const handleSubmitFnbOrder = useCallback(
     (payload: {
       tableId: string;
+      orderType?: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY';
       customerName?: string;
       customerPhone?: string;
+      customerAddress?: string;
+      customerLat?: number;
+      customerLng?: number;
+      customerUsername?: string;
       note?: string;
       items: FnbOrderItem[];
     }): FnbOrderRecord => {
       const targetTable = combinedMenuTables.find((t) => t.id === payload.tableId);
+      const resolvedOrderType: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY' =
+        payload.orderType ||
+        (payload.tableId === 'DELIVERY'
+          ? 'DELIVERY'
+          : payload.tableId === 'TAKEAWAY'
+          ? 'TAKEAWAY'
+          : 'DINE_IN');
       const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
       const nextNum = 101 + fnbOrders.length;
+      const resolvedTableName =
+        resolvedOrderType === 'DELIVERY'
+          ? 'Giao Tận Nơi'
+          : targetTable?.name || (payload.tableId === 'TAKEAWAY' ? 'Mang Về' : payload.tableId);
+
       const newOrder: FnbOrderRecord = {
         id: `ord-${Date.now()}`,
         orderNumber: `ORD-${nextNum}`,
         tableId: payload.tableId,
-        tableName: targetTable?.name || (payload.tableId === 'TAKEAWAY' ? 'Mang Về' : payload.tableId),
+        tableName: resolvedTableName,
         customerName: payload.customerName,
         customerPhone: payload.customerPhone,
-        orderType: payload.tableId === 'TAKEAWAY' ? 'TAKEAWAY' : 'DINE_IN',
+        customerUsername: payload.customerUsername,
+        customerAddress: payload.customerAddress,
+        customerLat: payload.customerLat,
+        customerLng: payload.customerLng,
+        orderType: resolvedOrderType,
+        deliveryStatus: resolvedOrderType === 'DELIVERY' ? 'WAIT_CONFIRM' : undefined,
         items: payload.items,
         subtotal,
         discount: 0,
@@ -1238,14 +1336,85 @@ export default function App() {
         note: payload.note,
       };
       setFnbOrders((prev) => [newOrder, ...prev]);
-      if (payload.tableId !== 'TAKEAWAY') {
+      adjustMenuStockForOrderItems(payload.items, 'DEDUCT');
+      if (payload.tableId !== 'TAKEAWAY' && payload.tableId !== 'DELIVERY') {
         setFnbTables((prev) =>
           prev.map((t) => (t.id === payload.tableId ? { ...t, status: 'OCCUPIED' } : t))
         );
       }
+      if (!currentUser) {
+        window.setTimeout(() => {
+          void performSync(true);
+        }, 300);
+      }
       return newOrder;
     },
-    [combinedMenuTables, fnbOrders.length]
+    [combinedMenuTables, fnbOrders.length, adjustMenuStockForOrderItems, currentUser, performSync]
+  );
+
+  const handleUpdateOrderDeliveryStatus = useCallback(
+    (
+      orderId: string,
+      deliveryStatus: FnbDeliveryStatus,
+      extra?: { deliveryDriverName?: string }
+    ) => {
+      setFnbOrders((prev) =>
+        prev.map((o) => {
+          if (o.id !== orderId) return o;
+          const nextStatus: FnbOrderStatus =
+            deliveryStatus === 'CANCELLED'
+              ? 'CANCELLED'
+              : deliveryStatus === 'DELIVERED'
+              ? 'PAID'
+              : deliveryStatus === 'DELIVERING'
+              ? 'READY'
+              : deliveryStatus === 'PREPARING'
+              ? 'PREPARING'
+              : o.status;
+          return {
+            ...o,
+            deliveryStatus,
+            status: nextStatus,
+            ...(extra?.deliveryDriverName !== undefined
+              ? { deliveryDriverName: extra.deliveryDriverName }
+              : {}),
+            ...(deliveryStatus === 'DELIVERED' && !o.paidAt
+              ? { paidAt: new Date().toLocaleString('vi-VN') }
+              : {}),
+          };
+        })
+      );
+    },
+    []
+  );
+
+  const handleUpdateOrderRouteCache = useCallback(
+    (
+      orderId: string,
+      meta: {
+        deliveryDistanceKm: number;
+        deliveryDurationMinutes: number;
+        deliveryRouteSummary: string;
+        customerLat?: number;
+        customerLng?: number;
+      }
+    ) => {
+      setFnbOrders((prev) =>
+        prev.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                deliveryDistanceKm: meta.deliveryDistanceKm,
+                deliveryDurationMinutes: meta.deliveryDurationMinutes,
+                deliveryRouteSummary: meta.deliveryRouteSummary,
+                ...(meta.customerLat !== undefined ? { customerLat: meta.customerLat } : {}),
+                ...(meta.customerLng !== undefined ? { customerLng: meta.customerLng } : {}),
+              }
+            : o
+        )
+      );
+    },
+    []
   );
 
   const handleUpdateTableStatus = useCallback(
@@ -1259,9 +1428,28 @@ export default function App() {
     []
   );
 
-  const handleUpdateOrderStatus = useCallback((orderId: string, status: FnbOrderStatus) => {
-    setFnbOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
-  }, []);
+  const handleUpdateOrderStatus = useCallback(
+    (orderId: string, status: FnbOrderStatus) => {
+      const targetOrder = fnbOrders.find((o) => o.id === orderId);
+      if (targetOrder) {
+        if (
+          status === 'CANCELLED' &&
+          targetOrder.status !== 'CANCELLED' &&
+          targetOrder.status !== 'PAID'
+        ) {
+          adjustMenuStockForOrderItems(targetOrder.items, 'RESTORE');
+        } else if (
+          targetOrder.status === 'CANCELLED' &&
+          status !== 'CANCELLED' &&
+          status !== 'PAID'
+        ) {
+          adjustMenuStockForOrderItems(targetOrder.items, 'DEDUCT');
+        }
+      }
+      setFnbOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    },
+    [fnbOrders, adjustMenuStockForOrderItems]
+  );
 
   const handleSettleFnbOrder = useCallback(
     (orderId: string, paymentMethod: 'CASH' | 'VIETQR' | 'CARD', discount = 0) => {
@@ -1280,7 +1468,7 @@ export default function App() {
             paidAt: new Date().toLocaleString('vi-VN'),
           };
         });
-        if (settledTableId && settledTableId !== 'TAKEAWAY') {
+        if (settledTableId && settledTableId !== 'TAKEAWAY' && settledTableId !== 'DELIVERY') {
           const stillActive = updatedList.some(
             (o) => o.tableId === settledTableId && o.status !== 'PAID' && o.status !== 'CANCELLED'
           );
@@ -1359,13 +1547,14 @@ export default function App() {
         };
         return [freshOrder, ...prev];
       });
+      adjustMenuStockForOrderItems([payload.item], 'DEDUCT');
       if (payload.tableId !== 'TAKEAWAY' && !payload.tableId.startsWith('EMP-')) {
         setFnbTables((prev) =>
           prev.map((t) => (t.id === payload.tableId ? { ...t, status: 'OCCUPIED' } : t))
         );
       }
     },
-    []
+    [adjustMenuStockForOrderItems]
   );
 
   const handlePayEmployeeTable = useCallback(
@@ -1482,9 +1671,12 @@ export default function App() {
     if (user.role === 'staff') {
       setActiveTab('home');
       setActiveItem('personal_profile');
-    } else if (user.role === 'guest') {
+    } else if (user.role === 'guest' || user.role === 'customer') {
       setActiveTab('Multi');
       setActiveItem('customer_menu');
+      if (user.role === 'customer') {
+        setSelectedMenuTableId('DELIVERY');
+      }
     } else if (user.role === 'qrcode') {
       setActiveTab('home');
       setActiveItem('qr_attendance_kiosk');
@@ -1496,6 +1688,118 @@ export default function App() {
       setActiveItem('dashboard_home');
     }
   }, []);
+
+  const handleRegisterCustomer = useCallback(
+    async (payload: {
+      fullName: string;
+      phone: string;
+      address: string;
+      password: string;
+    }): Promise<{ ok: boolean; error?: string; user?: UserAccount }> => {
+      const normalizedPhone = normalizePhoneUsername(payload.phone);
+      const digitsOnly = normalizedPhone.replace(/\D/g, '');
+      if (digitsOnly.length < 9 || digitsOnly.length > 12) {
+        return { ok: false, error: 'Số điện thoại không hợp lệ (cần 9–12 chữ số).' };
+      }
+
+      const duplicate = userAccounts.some(
+        (u) =>
+          normalizePhoneUsername(u.phone || u.username) === normalizedPhone ||
+          (u.username || '').trim().toLowerCase() === normalizedPhone
+      );
+      if (duplicate) {
+        return {
+          ok: false,
+          error: 'Số điện thoại này đã có tài khoản. Vui lòng chuyển sang tab Đăng nhập.',
+        };
+      }
+
+      const passwordHash = await hashCustomerPassword(payload.password);
+
+      let geoLat: number | undefined;
+      let geoLng: number | undefined;
+      try {
+        const res = await fetch(resolveApiUrl('/api/delivery-route'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'GEOCODE', address: payload.address.trim() }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            success?: boolean;
+            point?: { lat: number; lng: number };
+          };
+          if (json.success && json.point) {
+            geoLat = json.point.lat;
+            geoLng = json.point.lng;
+          }
+        }
+      } catch {
+        // Fallback: DeliveryManagementTab will geocode on demand when opening the order
+      }
+
+      const newUser: UserAccount = {
+        username: normalizedPhone,
+        passwordHash,
+        fullName: payload.fullName.trim(),
+        role: 'customer',
+        phone: payload.phone.trim(),
+        address: payload.address.trim(),
+        lat: geoLat,
+        lng: geoLng,
+        createdAt: new Date().toISOString(),
+      };
+
+      setUserAccounts((prev) => [...prev, newUser]);
+      updatePublicCatalogUrl(false);
+      updatePublicMenuUrl(false);
+      updateQrcodeGateUrl(false);
+      setIsPublicCatalogOpen(false);
+      setIsPublicMenuOpen(false);
+      setIsQrcodeGateOpen(false);
+      handleLogin(newUser);
+      return { ok: true, user: newUser };
+    },
+    [userAccounts, handleLogin]
+  );
+
+  const handleCustomerLogin = useCallback(
+    async (
+      phone: string,
+      password: string
+    ): Promise<{ ok: boolean; error?: string; user?: UserAccount }> => {
+      const normalizedPhone = normalizePhoneUsername(phone);
+      const found = userAccounts.find(
+        (u) =>
+          u.role === 'customer' &&
+          (normalizePhoneUsername(u.phone || u.username) === normalizedPhone ||
+            (u.username || '').trim().toLowerCase() === phone.trim().toLowerCase())
+      );
+      if (!found) {
+        return {
+          ok: false,
+          error: 'Không tìm thấy tài khoản khách hàng với số điện thoại này.',
+        };
+      }
+
+      const matched = found.passwordHash
+        ? await verifyCustomerPassword(password.trim(), found.passwordHash)
+        : (found.password || '').trim() === password.trim();
+      if (!matched) {
+        return { ok: false, error: 'Mật khẩu khách hàng chưa chính xác.' };
+      }
+
+      updatePublicCatalogUrl(false);
+      updatePublicMenuUrl(false);
+      updateQrcodeGateUrl(false);
+      setIsPublicCatalogOpen(false);
+      setIsPublicMenuOpen(false);
+      setIsQrcodeGateOpen(false);
+      handleLogin(found);
+      return { ok: true, user: found };
+    },
+    [userAccounts, handleLogin]
+  );
 
   if (!currentUser) {
     if (qrRouteParams) {
@@ -1676,6 +1980,8 @@ export default function App() {
               }}
               onSubmitOrder={handleSubmitFnbOrder}
               isGuestMode={true}
+              onRegisterCustomer={handleRegisterCustomer}
+              onCustomerLogin={handleCustomerLogin}
               onBackToLogin={() => {
                 updatePublicMenuUrl(false);
                 setIsPublicMenuOpen(false);
@@ -1776,6 +2082,8 @@ export default function App() {
             updateQrcodeGateUrl(true);
             setIsQrcodeGateOpen(true);
           }}
+          onRegisterCustomer={handleRegisterCustomer}
+          onCustomerLogin={handleCustomerLogin}
           installerLinks={installerLinks}
         />
         <PWAPrompt installerLinks={installerLinks} />
@@ -1953,6 +2261,10 @@ export default function App() {
             onSelectTableId={setSelectedMenuTableId}
             onSubmitOrder={handleSubmitFnbOrder}
             isAdmin={currentUser.role === 'admin'}
+            currentUser={currentUser}
+            onRegisterCustomer={handleRegisterCustomer}
+            onCustomerLogin={handleCustomerLogin}
+            onCustomerLogout={() => window.location.reload()}
             onAddMenuItem={handleAddMenuItem}
           />
         );
@@ -1983,6 +2295,23 @@ export default function App() {
             onUpdateMenuItems={setMenuItems}
             ingredients={fnbIngredients}
             onUpdateIngredients={setFnbIngredients}
+          />
+        );
+      case 'fnb_delivery_orders':
+        return (
+          <DeliveryManagementTab
+            orders={fnbOrders}
+            storeLocation={fnbStoreLocation}
+            isAdmin={currentUser.role === 'admin'}
+            canManageDelivery={
+              currentUser.role === 'admin' ||
+              currentUser.role === 'multiauto' ||
+              currentUser.role === 'hr'
+            }
+            onUpdateStoreLocation={setFnbStoreLocation}
+            onUpdateOrderDeliveryStatus={handleUpdateOrderDeliveryStatus}
+            onUpdateOrderRouteCache={handleUpdateOrderRouteCache}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
           />
         );
 

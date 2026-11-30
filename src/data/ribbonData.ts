@@ -27,6 +27,7 @@ import {
   Coffee,
   UtensilsCrossed,
   ChefHat,
+  Truck,
 } from 'lucide-react';
 
 export const ribbonData: RibbonTab[] = [
@@ -52,7 +53,7 @@ export const ribbonData: RibbonTab[] = [
   {
     id: 'Multi',
     label: 'MENU CHỌN MÓN',
-    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all', 'user', 'staff', 'guest'],
+    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all', 'user', 'staff', 'guest', 'customer'],
     groups: [
       {
         id: 'menu_customer_group',
@@ -68,6 +69,20 @@ export const ribbonData: RibbonTab[] = [
         items: [
           { id: 'fnb_tables_orders', label: 'QUẢN LÝ BÀN & BẾP', icon: ChefHat, isLarge: true, color: 'text-emerald-400', allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'] },
           { id: 'fnb_menu_inventory', label: 'THỰC ĐƠN & KHO', icon: UtensilsCrossed, isLarge: true, color: 'text-cyan-400', allowedRoles: ['admin', 'multiauto', 'hr', 'view_all'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'delivery',
+    label: 'QUẢN LÝ GIAO ĐƠN',
+    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'],
+    groups: [
+      {
+        id: 'delivery_ops_group',
+        label: 'GIAO HÀNG & BẢN ĐỒ',
+        items: [
+          { id: 'fnb_delivery_orders', label: 'QUẢN LÝ GIAO ĐƠN', icon: Truck, isLarge: true, color: 'text-cyan-400' },
         ],
       },
     ],

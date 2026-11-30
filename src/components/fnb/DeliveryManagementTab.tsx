@@ -1,0 +1,951 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import {
+  MapPin,
+  Navigation,
+  Truck,
+  Store,
+  Phone,
+  User,
+  Clock,
+  Route,
+  RefreshCw,
+  CheckCircle2,
+  XCircle,
+  Search,
+  Edit3,
+  Save,
+  ExternalLink,
+  ArrowUp,
+  CornerUpLeft,
+  CornerUpRight,
+  RotateCcw,
+  Flag,
+  Loader2,
+  PackageCheck,
+} from 'lucide-react';
+import {
+  DeliveryRouteResult,
+  FnbDeliveryStatus,
+  FnbOrderRecord,
+  FnbOrderStatus,
+  FnbStoreLocationConfig,
+} from '../../types';
+import { resolveApiUrl } from '../../lib/apiBase';
+
+interface DeliveryManagementTabProps {
+  orders: FnbOrderRecord[];
+  storeLocation: FnbStoreLocationConfig;
+  isAdmin?: boolean;
+  canManageDelivery?: boolean;
+  onUpdateStoreLocation: (next: FnbStoreLocationConfig) => void;
+  onUpdateOrderDeliveryStatus: (
+    orderId: string,
+    deliveryStatus: FnbDeliveryStatus,
+    extra?: { deliveryDriverName?: string }
+  ) => void;
+  onUpdateOrderRouteCache?: (
+    orderId: string,
+    meta: {
+      deliveryDistanceKm: number;
+      deliveryDurationMinutes: number;
+      deliveryRouteSummary: string;
+      customerLat?: number;
+      customerLng?: number;
+    }
+  ) => void;
+  onUpdateOrderStatus?: (orderId: string, status: FnbOrderStatus) => void;
+}
+
+const DELIVERY_STATUS_META: Record<
+  FnbDeliveryStatus,
+  { label: string; badgeClass: string }
+> = {
+  WAIT_CONFIRM: {
+    label: 'Chờ xác nhận',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+  },
+  PREPARING: {
+    label: 'Đang chuẩn bị món',
+    badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+  },
+  DELIVERING: {
+    label: 'Đang giao hàng',
+    badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+  },
+  DELIVERED: {
+    label: 'Đã giao thành công',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+  },
+  CANCELLED: {
+    label: 'Đã hủy giao',
+    badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+  },
+};
+
+const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
+
+function resolveEffectiveDeliveryStatus(order: FnbOrderRecord): FnbDeliveryStatus {
+  if (order.deliveryStatus) return order.deliveryStatus;
+  if (order.status === 'CANCELLED') return 'CANCELLED';
+  if (order.status === 'PAID' || order.status === 'SERVED') return 'DELIVERED';
+  if (order.status === 'READY') return 'DELIVERING';
+  if (order.status === 'PREPARING') return 'PREPARING';
+  return 'WAIT_CONFIRM';
+}
+
+function escapeHtml(text: string): string {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+interface DeliveryRouteMapProps {
+  route: DeliveryRouteResult | null;
+  storeName: string;
+  customerName: string;
+}
+
+const DeliveryRouteMap: React.FC<DeliveryRouteMapProps> = ({
+  route,
+  storeName,
+  customerName,
+}) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerGroupRef = useRef<L.LayerGroup | null>(null);
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [21.0285, 105.8542],
+      zoom: 13,
+      zoomControl: true,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const group = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    layerGroupRef.current = group;
+
+    const resizeTimer = window.setTimeout(() => {
+      map.invalidateSize();
+    }, 120);
+
+    return () => {
+      window.clearTimeout(resizeTimer);
+      map.remove();
+      mapRef.current = null;
+      layerGroupRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const group = layerGroupRef.current;
+    if (!map || !group) return;
+
+    group.clearLayers();
+    if (!route) return;
+
+    const originLatLng: [number, number] = [route.origin.lat, route.origin.lng];
+    const destLatLng: [number, number] = [route.destination.lat, route.destination.lng];
+
+    const storeIcon = L.divIcon({
+      className: 'lacaphe-map-pin',
+      iconSize: [38, 38],
+      iconAnchor: [19, 19],
+      html: `<div style="width:38px;height:38px;border-radius:9999px;background:linear-gradient(135deg,#f59e0b,#d97706);border:3px solid #ffffff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#0f172a;font-weight:900;font-size:11px;font-family:sans-serif;">CH</div>`,
+    });
+
+    const customerIcon = L.divIcon({
+      className: 'lacaphe-map-pin',
+      iconSize: [38, 38],
+      iconAnchor: [19, 19],
+      html: `<div style="width:38px;height:38px;border-radius:9999px;background:linear-gradient(135deg,#06b6d4,#0284c7);border:3px solid #ffffff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:900;font-size:11px;font-family:sans-serif;">KH</div>`,
+    });
+
+    const pathCoords =
+      route.geometry && route.geometry.length >= 2
+        ? route.geometry
+        : [originLatLng, destLatLng];
+
+    // Glow underlay + foreground polyline
+    L.polyline(pathCoords, {
+      color: '#0284c7',
+      weight: 9,
+      opacity: 0.28,
+      lineCap: 'round',
+      lineJoin: 'round',
+    }).addTo(group);
+
+    const routeLine = L.polyline(pathCoords, {
+      color: '#22d3ee',
+      weight: 4.5,
+      opacity: 0.95,
+      lineCap: 'round',
+      lineJoin: 'round',
+      dashArray: route.mode === 'estimated' ? '10, 8' : undefined,
+    }).addTo(group);
+
+    const storeMarker = L.marker(originLatLng, { icon: storeIcon }).addTo(group);
+    storeMarker.bindPopup(
+      `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(
+        storeName
+      )} (Cửa hàng)</strong><br/>${escapeHtml(route.origin.address)}</div>`
+    );
+
+    const customerMarker = L.marker(destLatLng, { icon: customerIcon }).addTo(group);
+    customerMarker.bindPopup(
+      `<div style="font-size:12px;line-height:1.4"><strong>Khách: ${escapeHtml(
+        customerName
+      )}</strong><br/>${escapeHtml(route.destination.address)}<br/><em>Quãng đường: ${
+        route.distanceKm
+      } km (~${route.durationMinutes} phút)</em></div>`
+    );
+
+    const bounds = routeLine.getBounds();
+    bounds.extend(originLatLng);
+    bounds.extend(destLatLng);
+    map.fitBounds(bounds, { padding: [46, 46], maxZoom: 16 });
+    map.invalidateSize();
+  }, [route, storeName, customerName]);
+
+  return (
+    <div className="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+      <div ref={containerRef} className="w-full h-full z-0" />
+      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-2">
+        <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-400/50 text-[11px] font-bold text-amber-300 shadow">
+          CH · Cửa hàng
+        </span>
+        <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-cyan-400/50 text-[11px] font-bold text-cyan-300 shadow">
+          KH · Địa chỉ khách
+        </span>
+      </div>
+    </div>
+  );
+};
+
+export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
+  orders,
+  storeLocation,
+  canManageDelivery = true,
+  onUpdateStoreLocation,
+  onUpdateOrderDeliveryStatus,
+  onUpdateOrderRouteCache,
+  onUpdateOrderStatus,
+}) => {
+  const [statusFilter, setStatusFilter] = useState<'ALL' | FnbDeliveryStatus>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedOrderId, setSelectedOrderId] = useState<string>('');
+  const [driverInput, setDriverInput] = useState('');
+
+  // Store address editor
+  const [editingStore, setEditingStore] = useState(false);
+  const [storeNameDraft, setStoreNameDraft] = useState(storeLocation.storeName);
+  const [storeAddressDraft, setStoreAddressDraft] = useState(storeLocation.address);
+  const [storePhoneDraft, setStorePhoneDraft] = useState(storeLocation.phone);
+  const [isSavingStore, setIsSavingStore] = useState(false);
+
+  // Route state cache by key (storeAddress|customerAddress)
+  const [routeCache, setRouteCache] = useState<Record<string, DeliveryRouteResult>>({});
+  const [isLoadingRoute, setIsLoadingRoute] = useState(false);
+  const [routeError, setRouteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setStoreNameDraft(storeLocation.storeName);
+    setStoreAddressDraft(storeLocation.address);
+    setStorePhoneDraft(storeLocation.phone);
+  }, [storeLocation]);
+
+  const deliveryOrders = useMemo(() => {
+    return orders.filter(
+      (o) => o.orderType === 'DELIVERY' || Boolean(o.customerAddress && o.customerAddress.trim())
+    );
+  }, [orders]);
+
+  const filteredOrders = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return deliveryOrders.filter((ord) => {
+      const eff = resolveEffectiveDeliveryStatus(ord);
+      if (statusFilter !== 'ALL' && eff !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        ord.orderNumber.toLowerCase().includes(q) ||
+        (ord.customerName || '').toLowerCase().includes(q) ||
+        (ord.customerPhone || '').toLowerCase().includes(q) ||
+        (ord.customerAddress || '').toLowerCase().includes(q)
+      );
+    });
+  }, [deliveryOrders, statusFilter, searchQuery]);
+
+  const selectedOrder = useMemo(() => {
+    if (selectedOrderId) {
+      const found = deliveryOrders.find((o) => o.id === selectedOrderId);
+      if (found) return found;
+    }
+    return filteredOrders[0] || deliveryOrders[0] || null;
+  }, [selectedOrderId, deliveryOrders, filteredOrders]);
+
+  useEffect(() => {
+    if (selectedOrder) {
+      setDriverInput(selectedOrder.deliveryDriverName || '');
+    }
+  }, [selectedOrder?.id]);
+
+  const routeKey = selectedOrder
+    ? `${storeLocation.address}|${storeLocation.lat},${storeLocation.lng}|${selectedOrder.customerAddress || ''}`
+    : '';
+  const activeRoute = routeKey ? routeCache[routeKey] || null : null;
+
+  const fetchRouteForOrder = async (order: FnbOrderRecord, forceRefresh = false) => {
+    const custAddr = (order.customerAddress || '').trim();
+    if (!custAddr) {
+      setRouteError('Đơn hàng này chưa có địa chỉ giao hàng.');
+      return;
+    }
+    const key = `${storeLocation.address}|${storeLocation.lat},${storeLocation.lng}|${custAddr}`;
+    if (!forceRefresh && routeCache[key]) {
+      setRouteError(null);
+      return;
+    }
+
+    setIsLoadingRoute(true);
+    setRouteError(null);
+    try {
+      const res = await fetch(resolveApiUrl('/api/delivery-route'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'ROUTE',
+          storeAddress: storeLocation.address,
+          storeLat: storeLocation.lat,
+          storeLng: storeLocation.lng,
+          customerAddress: custAddr,
+          customerLat: order.customerLat,
+          customerLng: order.customerLng,
+        }),
+      });
+      const json = (await res.json()) as {
+        success?: boolean;
+        route?: DeliveryRouteResult;
+        error?: string;
+      };
+      if (!res.ok || !json.success || !json.route) {
+        setRouteError(json.error || 'Không thể tải tuyến đường giao hàng.');
+        return;
+      }
+      const resolved = json.route;
+      setRouteCache((prev) => ({ ...prev, [key]: resolved }));
+      onUpdateOrderRouteCache?.(order.id, {
+        deliveryDistanceKm: resolved.distanceKm,
+        deliveryDurationMinutes: resolved.durationMinutes,
+        deliveryRouteSummary: resolved.roadSummary,
+        customerLat: resolved.destination.lat,
+        customerLng: resolved.destination.lng,
+      });
+    } catch {
+      setRouteError('Không thể kết nối máy chủ định tuyến bản đồ.');
+    } finally {
+      setIsLoadingRoute(false);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedOrder) {
+      void fetchRouteForOrder(selectedOrder, false);
+    }
+  }, [selectedOrder?.id, selectedOrder?.customerAddress, storeLocation.address, storeLocation.lat, storeLocation.lng]);
+
+  const handleSaveStoreLocation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanAddr = storeAddressDraft.trim();
+    if (!cleanAddr) return;
+    setIsSavingStore(true);
+    let nextLat = storeLocation.lat;
+    let nextLng = storeLocation.lng;
+    try {
+      const res = await fetch(resolveApiUrl('/api/delivery-route'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'GEOCODE', address: cleanAddr }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          success?: boolean;
+          point?: { lat: number; lng: number };
+        };
+        if (data.success && data.point) {
+          nextLat = data.point.lat;
+          nextLng = data.point.lng;
+        }
+      }
+    } catch {
+      // keep existing coords if offline
+    } finally {
+      setIsSavingStore(false);
+    }
+
+    onUpdateStoreLocation({
+      storeName: storeNameDraft.trim() || storeLocation.storeName,
+      address: cleanAddr,
+      phone: storePhoneDraft.trim() || storeLocation.phone,
+      lat: nextLat,
+      lng: nextLng,
+    });
+    setRouteCache({});
+    setEditingStore(false);
+  };
+
+  const metrics = useMemo(() => {
+    let wait = 0;
+    let delivering = 0;
+    let delivered = 0;
+    deliveryOrders.forEach((o) => {
+      const st = resolveEffectiveDeliveryStatus(o);
+      if (st === 'WAIT_CONFIRM' || st === 'PREPARING') wait += 1;
+      else if (st === 'DELIVERING') delivering += 1;
+      else if (st === 'DELIVERED') delivered += 1;
+    });
+    return {
+      total: deliveryOrders.length,
+      wait,
+      delivering,
+      delivered,
+    };
+  }, [deliveryOrders]);
+
+  const renderStepIcon = (maneuverType: string, modifier?: string) => {
+    if (maneuverType === 'arrive') return <Flag className="w-3.5 h-3.5 text-emerald-400" />;
+    if (maneuverType === 'depart') return <Store className="w-3.5 h-3.5 text-amber-400" />;
+    if (modifier === 'uturn') return <RotateCcw className="w-3.5 h-3.5 text-cyan-300" />;
+    if (modifier && modifier.includes('left')) {
+      return <CornerUpLeft className="w-3.5 h-3.5 text-cyan-300" />;
+    }
+    if (modifier && modifier.includes('right')) {
+      return <CornerUpRight className="w-3.5 h-3.5 text-cyan-300" />;
+    }
+    return <ArrowUp className="w-3.5 h-3.5 text-slate-300" />;
+  };
+
+  const osmDirectionsUrl = activeRoute
+    ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${encodeURIComponent(
+        `${activeRoute.origin.lat},${activeRoute.origin.lng};${activeRoute.destination.lat},${activeRoute.destination.lng}`
+      )}`
+    : null;
+
+  return (
+    <div className="max-w-[1460px] mx-auto px-4 sm:px-6 py-5 space-y-5 text-slate-100">
+      {/* Header + Store Origin Banner */}
+      <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+              <Truck className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                Quản Lý Giao Đơn &amp; Bản Đồ Lộ Trình
+              </h1>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Tự động lập bản đồ từ cửa hàng đến địa chỉ khách hàng đăng ký, tính số km và tuyến đường chi tiết.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5">
+            <Store className="w-4 h-4 text-amber-400 shrink-0" />
+            <div className="text-xs min-w-0">
+              <div className="font-bold text-amber-300 truncate">{storeLocation.storeName}</div>
+              <div className="text-[11px] text-slate-300 truncate max-w-[360px]">
+                Xuất phát: {storeLocation.address}
+              </div>
+            </div>
+            {canManageDelivery && (
+              <button
+                type="button"
+                onClick={() => setEditingStore((v) => !v)}
+                className="ml-2 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <Edit3 className="w-3 h-3 text-cyan-400" />
+                <span>Đổi địa chỉ quán</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {editingStore && (
+          <form
+            onSubmit={handleSaveStoreLocation}
+            className="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
+          >
+            <div>
+              <label className="block text-[11px] text-slate-400 mb-1">Tên cửa hàng</label>
+              <input
+                type="text"
+                value={storeNameDraft}
+                onChange={(e) => setStoreNameDraft(e.target.value)}
+                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                required
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] text-slate-400 mb-1">
+                Địa chỉ cửa hàng (Điểm xuất phát trên Map) *
+              </label>
+              <input
+                type="text"
+                value={storeAddressDraft}
+                onChange={(e) => setStoreAddressDraft(e.target.value)}
+                placeholder="VD: 1 Tràng Tiền, Hoàn Kiếm, Hà Nội"
+                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                required
+              />
+            </div>
+            <div className="flex items-end gap-2">
+              <div className="flex-1">
+                <label className="block text-[11px] text-slate-400 mb-1">SĐT Quán</label>
+                <input
+                  type="text"
+                  value={storePhoneDraft}
+                  onChange={(e) => setStorePhoneDraft(e.target.value)}
+                  className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isSavingStore}
+                className="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                {isSavingStore ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
+                <span>Lưu</span>
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* 4 KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-4 py-3">
+            <div className="text-[11px] text-slate-400 font-medium">Tổng đơn giao hàng</div>
+            <div className="text-xl font-extrabold text-white mt-0.5 tabular-nums">{metrics.total}</div>
+          </div>
+          <div className="rounded-xl bg-slate-950/80 border border-amber-500/25 px-4 py-3">
+            <div className="text-[11px] text-amber-300 font-medium">Chờ xác nhận / Pha chế</div>
+            <div className="text-xl font-extrabold text-amber-300 mt-0.5 tabular-nums">{metrics.wait}</div>
+          </div>
+          <div className="rounded-xl bg-slate-950/80 border border-indigo-500/25 px-4 py-3">
+            <div className="text-[11px] text-indigo-300 font-medium">Đang giao trên đường</div>
+            <div className="text-xl font-extrabold text-indigo-300 mt-0.5 tabular-nums">{metrics.delivering}</div>
+          </div>
+          <div className="rounded-xl bg-slate-950/80 border border-emerald-500/25 px-4 py-3">
+            <div className="text-[11px] text-emerald-300 font-medium">Đã giao thành công</div>
+            <div className="text-xl font-extrabold text-emerald-300 mt-0.5 tabular-nums">{metrics.delivered}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Split Workspace: Orders List (Left) + Map & Route Details (Right) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left Column: Delivery Order List */}
+        <div className="xl:col-span-5 rounded-2xl bg-slate-900/85 border border-slate-800 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-slate-800 space-y-3">
+            <div className="relative flex items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+              <Search className="w-4 h-4 text-slate-500 mr-2 shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Tìm mã đơn, tên khách, SĐT, địa chỉ..."
+                className="w-full bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 text-[11px]">
+              {(
+                [
+                  { id: 'ALL', label: 'Tất cả' },
+                  { id: 'WAIT_CONFIRM', label: 'Chờ xác nhận' },
+                  { id: 'PREPARING', label: 'Chuẩn bị' },
+                  { id: 'DELIVERING', label: 'Đang giao' },
+                  { id: 'DELIVERED', label: 'Đã giao' },
+                  { id: 'CANCELLED', label: 'Đã hủy' },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setStatusFilter(f.id)}
+                  className={`px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
+                    statusFilter === f.id
+                      ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                      : 'bg-slate-950 text-slate-300 border-slate-800 hover:text-white'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-3 space-y-2.5 max-h-[680px] overflow-y-auto custom-scrollbar">
+            {filteredOrders.length === 0 ? (
+              <div className="py-12 text-center space-y-2 text-xs text-slate-400">
+                <Truck className="w-9 h-9 text-slate-600 mx-auto" />
+                <p>Chưa có đơn giao hàng nào phù hợp bộ lọc.</p>
+                <p className="text-[11px] text-slate-500">
+                  Khách hàng đăng ký tài khoản &amp; đặt giao hàng ở tab Menu Chọn Món sẽ tự động xuất hiện tại đây.
+                </p>
+              </div>
+            ) : (
+              filteredOrders.map((ord) => {
+                const effStatus = resolveEffectiveDeliveryStatus(ord);
+                const badge = DELIVERY_STATUS_META[effStatus];
+                const isSelected = selectedOrder?.id === ord.id;
+                const ordKey = `${storeLocation.address}|${storeLocation.lat},${storeLocation.lng}|${ord.customerAddress || ''}`;
+                const cachedRoute = routeCache[ordKey];
+                const kmValue = cachedRoute?.distanceKm ?? ord.deliveryDistanceKm;
+                const minValue = cachedRoute?.durationMinutes ?? ord.deliveryDurationMinutes;
+
+                return (
+                  <button
+                    key={ord.id}
+                    type="button"
+                    onClick={() => setSelectedOrderId(ord.id)}
+                    className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-2 ${
+                      isSelected
+                        ? 'bg-cyan-950/35 border-cyan-400/75 shadow-lg shadow-cyan-950/30'
+                        : 'bg-slate-950/75 border-slate-800 hover:border-slate-700'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-mono font-extrabold text-white">
+                        {ord.orderNumber}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${badge.badgeClass}`}>
+                        {badge.label}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      <span className="font-bold text-amber-200 inline-flex items-center gap-1">
+                        <User className="w-3.5 h-3.5 text-amber-400" />
+                        {ord.customerName || 'Khách hàng'}
+                      </span>
+                      {ord.customerPhone && (
+                        <span className="text-slate-300 font-mono text-[11px] inline-flex items-center gap-1">
+                          <Phone className="w-3 h-3 text-cyan-400" />
+                          {ord.customerPhone}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-[11px] text-slate-300 flex items-start gap-1.5 leading-snug">
+                      <MapPin className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                      <span>{ord.customerAddress || 'Chưa có địa chỉ'}</span>
+                    </div>
+
+                    <div className="text-[11px] text-slate-400 truncate">
+                      {ord.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-2">
+                        {kmValue !== undefined ? (
+                          <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-mono font-bold">
+                            {kmValue} km{minValue ? ` · ~${minValue}p` : ''}
+                          </span>
+                        ) : (
+                          <span className="text-slate-500">Nhấn để xem bản đồ</span>
+                        )}
+                      </div>
+                      <span className="font-extrabold text-amber-300 tabular-nums">
+                        {formatVnd(ord.total)}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Interactive Map + Distance & Street-by-Street Path */}
+        <div className="xl:col-span-7 space-y-4">
+          {!selectedOrder ? (
+            <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-12 text-center space-y-2">
+              <Navigation className="w-10 h-10 text-slate-600 mx-auto" />
+              <div className="text-sm font-bold text-slate-300">
+                Chọn một đơn giao hàng bên trái để xem bản đồ tuyến đường
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-4">
+              {/* Top Route Headline */}
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono font-extrabold">
+                      {selectedOrder.orderNumber}
+                    </span>
+                    <span className="text-sm font-extrabold text-white">
+                      {selectedOrder.customerName || 'Khách hàng'} · {selectedOrder.customerPhone || '---'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-300 flex items-start gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
+                    <span>
+                      Từ <strong className="text-amber-300">{storeLocation.address}</strong> →{' '}
+                      <strong className="text-cyan-300">{selectedOrder.customerAddress}</strong>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void fetchRouteForOrder(selectedOrder, true)}
+                    disabled={isLoadingRoute}
+                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${isLoadingRoute ? 'animate-spin' : ''}`} />
+                    <span>Tính lại đường</span>
+                  </button>
+                  {osmDirectionsUrl && (
+                    <a
+                      href={osmDirectionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-200 inline-flex items-center gap-1.5"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Mở Map lớn</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Distance & Road Summary Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="rounded-xl bg-slate-950/90 border border-cyan-500/35 px-4 py-3">
+                  <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                    <Route className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Tổng số km giao hàng</span>
+                  </div>
+                  <div className="text-xl font-extrabold text-cyan-300 mt-0.5 tabular-nums">
+                    {isLoadingRoute
+                      ? 'Đang tính...'
+                      : activeRoute
+                      ? `${activeRoute.distanceKm} km`
+                      : selectedOrder.deliveryDistanceKm !== undefined
+                      ? `${selectedOrder.deliveryDistanceKm} km`
+                      : '---'}
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-slate-950/90 border border-amber-500/35 px-4 py-3">
+                  <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Thời gian dự kiến</span>
+                  </div>
+                  <div className="text-xl font-extrabold text-amber-300 mt-0.5 tabular-nums">
+                    {isLoadingRoute
+                      ? '...'
+                      : activeRoute
+                      ? `${activeRoute.durationMinutes} phút`
+                      : selectedOrder.deliveryDurationMinutes !== undefined
+                      ? `${selectedOrder.deliveryDurationMinutes} phút`
+                      : '---'}
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-slate-950/90 border border-slate-800 px-4 py-3">
+                  <div className="text-[11px] text-slate-400">Tuyến đường chính</div>
+                  <div className="text-xs font-bold text-slate-100 mt-1 line-clamp-2 leading-snug">
+                    {activeRoute?.roadSummary || selectedOrder.deliveryRouteSummary || 'Đang xác định tuyến đường...'}
+                  </div>
+                </div>
+              </div>
+
+              {routeError && (
+                <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs">
+                  {routeError}
+                </div>
+              )}
+
+              {activeRoute?.note && (
+                <div className="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-[11px]">
+                  {activeRoute.note}
+                </div>
+              )}
+
+              {/* Interactive Map */}
+              <DeliveryRouteMap
+                route={activeRoute}
+                storeName={storeLocation.storeName}
+                customerName={selectedOrder.customerName || 'Khách hàng'}
+              />
+
+              {/* Turn-by-turn Street Instructions */}
+              <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                    <Navigation className="w-3.5 h-3.5" />
+                    <span>Lộ trình đi theo đường nào ({activeRoute?.steps.length || 0} chặng)</span>
+                  </h3>
+                  {activeRoute && (
+                    <span className="text-[11px] font-mono text-slate-400">
+                      {activeRoute.mode === 'osrm-live' ? 'Đường bộ thực tế' : 'Ước lượng khoảng cách'}
+                    </span>
+                  )}
+                </div>
+
+                {activeRoute && activeRoute.steps.length > 0 ? (
+                  <ol className="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+                    {activeRoute.steps.map((step, idx) => (
+                      <li
+                        key={`${idx}-${step.streetName}`}
+                        className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-xs"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-5 h-5 rounded-full bg-slate-800 text-[10px] font-mono font-bold text-slate-300 flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <span className="shrink-0">
+                            {renderStepIcon(step.maneuverType, step.maneuverModifier)}
+                          </span>
+                          <span className="text-slate-200 leading-snug">{step.instruction}</span>
+                        </div>
+                        <span className="text-[11px] font-mono text-cyan-300 shrink-0 tabular-nums">
+                          {step.distanceMeters >= 1000
+                            ? `${(step.distanceMeters / 1000).toFixed(2)} km`
+                            : `${step.distanceMeters} m`}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <div className="text-xs text-slate-500 py-3">
+                    {isLoadingRoute ? 'Đang tải hướng dẫn từng tuyến đường...' : 'Chưa có dữ liệu từng chặng.'}
+                  </div>
+                )}
+              </div>
+
+              {/* Order Items + Dispatch Actions */}
+              <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-white">
+                    Chi tiết đơn ({selectedOrder.items.reduce((s, i) => s + i.quantity, 0)} món)
+                  </span>
+                  <span className="font-extrabold text-amber-300 text-sm tabular-nums">
+                    Tổng thu: {formatVnd(selectedOrder.total)}
+                  </span>
+                </div>
+
+                <div className="space-y-1 text-xs">
+                  {selectedOrder.items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 text-slate-300"
+                    >
+                      <span>
+                        <strong className="text-white">{item.quantity}x</strong> {item.name}
+                        {item.size ? ` (${item.size})` : ''}
+                      </span>
+                      <span className="font-mono text-amber-300 tabular-nums">
+                        {formatVnd(item.unitPrice * item.quantity)}
+                      </span>
+                    </div>
+                  ))}
+                  {selectedOrder.note && (
+                    <div className="text-[11px] text-cyan-300 italic pt-1">
+                      Ghi chú khách: {selectedOrder.note}
+                    </div>
+                  )}
+                </div>
+
+                {canManageDelivery && (
+                  <div className="pt-3 border-t border-slate-800 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={driverInput}
+                        onChange={(e) => setDriverInput(e.target.value)}
+                        placeholder="Tên nhân viên giao hàng / Shipper..."
+                        className="flex-1 min-w-[180px] rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateOrderDeliveryStatus(
+                            selectedOrder.id,
+                            'PREPARING',
+                            { deliveryDriverName: driverInput.trim() || undefined }
+                          )
+                        }
+                        className="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer"
+                      >
+                        Đang chuẩn bị
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateOrderDeliveryStatus(
+                            selectedOrder.id,
+                            'DELIVERING',
+                            { deliveryDriverName: driverInput.trim() || undefined }
+                          )
+                        }
+                        className="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Truck className="w-3.5 h-3.5" />
+                        <span>Xuất phát giao đơn</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUpdateOrderDeliveryStatus(selectedOrder.id, 'DELIVERED', {
+                            deliveryDriverName: driverInput.trim() || undefined,
+                          });
+                          onUpdateOrderStatus?.(selectedOrder.id, 'PAID');
+                        }}
+                        className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <PackageCheck className="w-3.5 h-3.5" />
+                        <span>Đã giao xong</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUpdateOrderDeliveryStatus(selectedOrder.id, 'CANCELLED');
+                          onUpdateOrderStatus?.(selectedOrder.id, 'CANCELLED');
+                        }}
+                        className="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        <span>Hủy đơn</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

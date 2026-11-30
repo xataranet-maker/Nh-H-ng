@@ -28,6 +28,7 @@ import {
   Download,
   LogOut,
   PanelLeftOpen,
+  Truck,
 } from 'lucide-react';
 
 export interface SidebarProps {
@@ -49,6 +50,7 @@ export interface SidebarProps {
 const TAB_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   home: Home,
   Multi: Coffee,
+  delivery: Truck,
   hr_admin: Users,
   security: ShieldCheck,
   admin: ShieldAlert,
