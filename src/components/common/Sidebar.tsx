@@ -137,11 +137,11 @@ const MagneticDockButton: React.FC<MagneticDockButtonProps> = ({
     return val - (bounds.top + bounds.height / 2);
   });
 
-  const rawScale = useTransform(distance, [-110, 0, 110], [1, 1.22, 1]);
-  const rawOffsetX = useTransform(distance, [-110, 0, 110], [0, 4, 0]);
+  const rawScale = useTransform(distance, [-95, 0, 95], [1, 1.18, 1]);
+  const rawOffsetX = useTransform(distance, [-95, 0, 95], [0, 3, 0]);
 
-  const scale = useSpring(rawScale, { stiffness: 360, damping: 24, mass: 0.25 });
-  const x = useSpring(rawOffsetX, { stiffness: 360, damping: 24, mass: 0.25 });
+  const scale = useSpring(rawScale, { stiffness: 380, damping: 25, mass: 0.22 });
+  const x = useSpring(rawOffsetX, { stiffness: 380, damping: 25, mass: 0.22 });
 
   return (
     <motion.button
@@ -160,7 +160,7 @@ const MagneticDockButton: React.FC<MagneticDockButtonProps> = ({
       }}
       onMouseLeave={onHoverEnd}
       onBlur={onHoverEnd}
-      className={`relative w-11 h-11 rounded-2xl flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 transition-colors duration-150 ${
+      className={`relative w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 transition-colors duration-150 ${
         isActive
           ? 'text-white'
           : isHovered
@@ -174,7 +174,7 @@ const MagneticDockButton: React.FC<MagneticDockButtonProps> = ({
         <motion.span
           layoutId="dockHoverGlass"
           transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-          className="absolute inset-0 rounded-2xl bg-white/[0.09] border border-white/[0.14] shadow-[0_6px_18px_rgba(0,0,0,0.3)]"
+          className="absolute inset-0 rounded-xl bg-white/[0.1] border border-white/[0.15]"
           aria-hidden="true"
         />
       )}
@@ -183,16 +183,7 @@ const MagneticDockButton: React.FC<MagneticDockButtonProps> = ({
         <motion.span
           layoutId="dockActiveGlass"
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-          className="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/[0.2] via-amber-300/[0.14] to-cyan-400/[0.12] border border-white/[0.28] shadow-[0_8px_24px_rgba(245,158,11,0.18),inset_0_1px_0_rgba(255,255,255,0.35)]"
-          aria-hidden="true"
-        />
-      )}
-
-      {isActive && (
-        <motion.span
-          layoutId="dockActivePip"
-          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-          className="absolute -left-2 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full bg-gradient-to-b from-amber-300 to-cyan-300 shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+          className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/[0.2] via-amber-300/[0.14] to-cyan-400/[0.1] border border-white/[0.28] shadow-[0_4px_16px_rgba(245,158,11,0.2),inset_0_1px_0_rgba(255,255,255,0.32)]"
           aria-hidden="true"
         />
       )}
@@ -334,7 +325,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       setFlyoutState({
         tab,
         top: clampedTop,
-        left: rect.right + 14,
+        left: rect.right + 12,
       });
     },
     [cancelFlyoutClose]
@@ -418,7 +409,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Outer Floating Glass Shell Container */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 md:relative md:inset-auto md:z-30 flex h-full shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:py-3 md:pl-3 ${
+        className={`fixed inset-y-0 left-0 z-50 md:relative md:inset-auto md:z-30 flex h-full shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:py-3 md:pl-2.5 ${
+          effectiveCollapsed ? 'md:items-center' : 'md:items-stretch'
+        } ${
           isOpen
             ? 'translate-x-0 pointer-events-auto'
             : '-translate-x-full pointer-events-none md:pointer-events-auto md:translate-x-0'
@@ -428,8 +421,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ref={asideRef}
           onMouseMove={handleSidebarMouseMove}
           onMouseLeave={handleSidebarMouseLeave}
-          className={`relative flex flex-col h-full overflow-hidden select-none safe-area-top safe-area-bottom transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none bg-[#0b1220]/72 backdrop-blur-2xl border-r md:border border-white/[0.14] md:rounded-[28px] shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] ${
-            effectiveCollapsed ? 'w-[268px] md:w-[74px]' : 'w-[268px] md:w-[266px]'
+          className={`relative flex flex-col overflow-hidden select-none safe-area-top safe-area-bottom transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none bg-[#0b1220]/66 backdrop-blur-2xl border-r md:border border-white/[0.13] shadow-[0_20px_50px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] ${
+            effectiveCollapsed
+              ? 'h-full md:h-auto md:max-h-[calc(100dvh-24px)] w-[252px] md:w-[54px] md:rounded-[26px]'
+              : 'h-full w-[252px] md:w-[244px] md:rounded-[24px]'
           }`}
         >
           {/* Cursor-following glass radial spotlight (GPU-composited) */}
@@ -441,19 +436,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Top glass rim specular glaze */}
           <div
-            className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent z-10"
+            className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent z-10"
             aria-hidden="true"
           />
 
           {/* Header: Brand + Collapse / Expand toggle */}
           <div
-            className={`relative z-10 h-16 flex items-center shrink-0 border-b border-white/[0.08] transition-all duration-300 ${
-              effectiveCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+            className={`relative z-10 flex items-center shrink-0 border-b border-white/[0.08] transition-all duration-300 ${
+              effectiveCollapsed ? 'h-12 justify-center px-1.5' : 'h-14 justify-between px-3.5'
             }`}
           >
             <motion.button
               type="button"
-              whileHover={{ scale: 1.04 }}
+              whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => {
                 setFlyoutState(null);
@@ -462,16 +457,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="group flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
               title={effectiveCollapsed ? 'Mở rộng menu (phím M)' : 'Thu gọn thành thanh dock (phím M)'}
             >
-              <div className="w-10 h-10 rounded-2xl bg-white/[0.08] border border-white/[0.15] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] flex items-center justify-center shrink-0 transition-colors group-hover:border-amber-300/45 group-hover:bg-white/[0.12]">
-                <img
-                  src="/app-logo.png"
-                  alt="Lá & Cà Phê Bistro, Tea & Cafe"
-                  className="w-7 h-7 object-contain drop-shadow-sm"
-                />
-              </div>
+              <img
+                src="/app-logo.png"
+                alt="Lá & Cà Phê Bistro, Tea & Cafe"
+                className={`${effectiveCollapsed ? 'w-8 h-8' : 'w-9 h-9'} object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] transition-transform group-hover:scale-105`}
+              />
               {!effectiveCollapsed && (
                 <div className="text-left min-w-0">
-                  <div className="font-bold text-white text-sm tracking-tight whitespace-nowrap truncate">
+                  <div className="font-bold text-white text-[13px] tracking-tight whitespace-nowrap truncate">
                     Lá &amp; Cà Phê
                   </div>
                   <div className="text-[10px] text-amber-300/80 font-medium whitespace-nowrap truncate">
@@ -488,11 +481,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setIsCollapsed(true)}
-                className="hidden md:flex w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.14] text-slate-300 hover:text-white items-center justify-center cursor-pointer shrink-0 transition-colors"
+                className="hidden md:flex w-7 h-7 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.14] text-slate-300 hover:text-white items-center justify-center cursor-pointer shrink-0 transition-colors"
                 title="Thu gọn menu (phím M)"
                 aria-label="Thu gọn menu"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-3.5 h-3.5" />
               </motion.button>
             )}
 
@@ -500,17 +493,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="md:hidden w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0"
+              className="md:hidden w-7 h-7 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0"
               aria-label="Đóng menu"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
           {/* Search & Quick Expand Trigger */}
           <div
             className={`relative z-10 shrink-0 ${
-              effectiveCollapsed ? 'px-2 pt-3 pb-1 flex flex-col items-center gap-2' : 'px-3.5 pt-3.5 pb-2'
+              effectiveCollapsed
+                ? 'px-1.5 pt-1.5 pb-1 flex flex-col items-center gap-1'
+                : 'px-3 pt-3 pb-1.5'
             }`}
           >
             {effectiveCollapsed ? (
@@ -548,10 +543,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <Search className="w-4 h-4 text-slate-300" />
                 </MagneticDockButton>
 
-                <div className="w-7 h-px bg-white/[0.1] my-0.5" aria-hidden="true" />
+                <div className="w-5 h-px bg-white/[0.1] my-0.5" aria-hidden="true" />
               </>
             ) : (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-black/30 border border-white/[0.1] focus-within:border-amber-300/45 focus-within:bg-black/45 transition-all duration-200">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/30 border border-white/[0.1] focus-within:border-amber-300/45 focus-within:bg-black/45 transition-all duration-200">
                 <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <input
                   ref={searchInputRef}
@@ -577,7 +572,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Section Heading (Expanded mode) */}
           {!effectiveCollapsed && (
-            <div className="relative z-10 px-4 pt-1.5 pb-1 text-[11px] font-semibold text-slate-400/80 shrink-0 flex items-center justify-between">
+            <div className="relative z-10 px-4 pt-1 pb-1 text-[10.5px] font-semibold text-slate-400/80 shrink-0 flex items-center justify-between">
               <span>Danh mục điều hướng</span>
               <span className="text-[10px] font-mono text-slate-500">M</span>
             </div>
@@ -586,10 +581,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Scrollable Navigation Rail / Accordion */}
           <LayoutGroup id="sidebar-motion-group">
             <nav
-              className={`relative z-10 flex-1 overflow-y-auto no-scrollbar ${
+              className={`relative z-10 overflow-y-auto no-scrollbar ${
                 effectiveCollapsed
-                  ? 'px-2 py-1.5 flex flex-col items-center gap-2'
-                  : 'px-2.5 py-1.5 space-y-1'
+                  ? 'px-1.5 py-1 flex flex-col items-center gap-1'
+                  : 'flex-1 px-2.5 py-1.5 space-y-1'
               }`}
             >
               {effectiveCollapsed ? (
@@ -611,7 +606,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onHoverEnd={scheduleFlyoutClose}
                     >
                       <Icon
-                        className={`w-[19px] h-[19px] transition-colors ${
+                        className={`w-[17px] h-[17px] transition-colors ${
                           isTabActive ? 'text-amber-300' : 'text-slate-300'
                         }`}
                       />
@@ -800,7 +795,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div
               className={`relative z-10 border-t border-white/[0.08] shrink-0 bg-black/20 ${
                 effectiveCollapsed
-                  ? 'p-2 flex flex-col items-center gap-1.5'
+                  ? 'p-1.5 flex flex-col items-center gap-1'
                   : 'p-2.5 space-y-1'
               }`}
             >
@@ -823,7 +818,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }}
                       onHoverEnd={() => setHoveredDockId((p) => (p === '__download' ? null : p))}
                     >
-                      <Download className="w-[18px] h-[18px] text-cyan-300" />
+                      <Download className="w-4 h-4 text-cyan-300" />
                     </MagneticDockButton>
                   )}
 
@@ -840,7 +835,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }}
                       onHoverEnd={() => setHoveredDockId((p) => (p === '__logout' ? null : p))}
                     >
-                      <LogOut className="w-[18px] h-[18px] text-rose-400" />
+                      <LogOut className="w-4 h-4 text-rose-400" />
                     </MagneticDockButton>
                   )}
                 </>
@@ -856,7 +851,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         setIsCollapsed(true);
                         onOpenDownload();
                       }}
-                      className="w-full min-h-[40px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
+                      className="w-full min-h-[38px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
                       title="Tải ứng dụng (Windows / Android / Apple)"
                     >
                       <Download className="w-4 h-4 text-cyan-300 shrink-0" />
@@ -870,7 +865,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       whileHover={{ x: 3 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={onLogout}
-                      className="w-full min-h-[40px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-300 hover:text-rose-200 hover:bg-rose-500/15 transition-colors cursor-pointer"
+                      className="w-full min-h-[38px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-300 hover:text-rose-200 hover:bg-rose-500/15 transition-colors cursor-pointer"
                       title="Đăng xuất"
                     >
                       <LogOut className="w-4 h-4 text-rose-400 shrink-0" />
@@ -899,14 +894,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             onMouseEnter={cancelFlyoutClose}
             onMouseLeave={scheduleFlyoutClose}
-            className="hidden md:flex fixed z-[60] w-64 max-h-[75dvh] flex-col rounded-2xl bg-[#0d1628]/88 backdrop-blur-2xl border border-white/[0.16] shadow-[0_24px_64px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden"
+            className="hidden md:flex fixed z-[60] w-56 max-h-[75dvh] flex-col rounded-2xl bg-[#0d1628]/88 backdrop-blur-2xl border border-white/[0.15] shadow-[0_20px_54px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden"
           >
             {/* Header of Flyout */}
-            <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-white/[0.03]">
+            <div className="px-3.5 py-2.5 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-white/[0.03]">
               <div className="flex items-center gap-2 min-w-0">
                 {(() => {
                   const TabIcon = TAB_ICONS[flyoutState.tab.id] || LayoutGrid;
-                  return <TabIcon className="w-4 h-4 text-amber-300 shrink-0" />;
+                  return <TabIcon className="w-3.5 h-3.5 text-amber-300 shrink-0" />;
                 })()}
                 <span className="text-xs font-bold text-white truncate">
                   {formatMenuLabel(tr[flyoutState.tab.label] || flyoutState.tab.label)}
@@ -916,7 +911,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
 
             {/* Flyout Items */}
-            <div className="p-2 overflow-y-auto custom-scrollbar space-y-2">
+            <div className="p-1.5 overflow-y-auto custom-scrollbar space-y-1.5">
               {flyoutState.tab.groups.map((group) => (
                 <div key={group.id} className="space-y-0.5">
                   {flyoutState.tab.groups.length > 1 && (

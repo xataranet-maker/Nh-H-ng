@@ -408,9 +408,9 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
       <div className="px-3 py-2 bg-slate-950/95 border-b border-cyan-500/30 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <img
-            src="/icon.svg"
+            src="/app-logo.png"
             alt="Logo Lá & Cà Phê"
-            className="w-5 h-5 rounded object-contain shrink-0 bg-slate-900 border border-cyan-500/30"
+            className="w-6 h-6 object-contain shrink-0 drop-shadow-sm"
           />
           <div className="min-w-0">
             <div className="text-[9px] font-extrabold tracking-wider text-white uppercase leading-tight truncate">
