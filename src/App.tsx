@@ -46,7 +46,12 @@ import {
   removeLeaveRegistrationFromMatrices,
 } from './lib/matrixTimekeeping';
 
-// --- MULTI AUTO (NHÂN VIÊN & BẢNG CHẤM CÔNG) ---
+// --- RESTAURANT, TEA & CAFE (MENU CHỌN MÓN, BÀN & BẾP, KHO) ---
+import { CustomerMenuTab } from './components/fnb/CustomerMenuTab';
+import { RestaurantPosKitchenTab } from './components/fnb/RestaurantPosKitchenTab';
+import { MenuInventoryManagerTab } from './components/fnb/MenuInventoryManagerTab';
+
+// --- MULTI AUTO (NHÂN VIÊN & BẢNG CHẤM CÔNG - LEGACY ROUTE COMPATIBILITY) ---
 import { MultiAutoStaff } from './components/multiauto/MultiAutoStaff';
 
 // --- HC & NHÂN SỰ ---
@@ -98,7 +103,20 @@ import {
   StaffLockType,
   AttendanceStatus,
   SecurityGateLogRecord,
+  MenuItemRecord,
+  FnbTableRecord,
+  FnbOrderRecord,
+  FnbIngredientRecord,
+  FnbOrderItem,
+  FnbTableStatus,
+  FnbOrderStatus,
 } from './types';
+import {
+  INITIAL_MENU_ITEMS,
+  INITIAL_FNB_TABLES,
+  INITIAL_FNB_ORDERS,
+  INITIAL_FNB_INGREDIENTS,
+} from './data/fnbData';
 import {
   SALARY_SECURITY_STORAGE_KEY,
   normalizeSalarySecurityConfig,
@@ -162,6 +180,45 @@ const checkIsPublicCatalogUrl = (): boolean => {
   }
 };
 
+const checkIsPublicMenuUrl = (): { open: boolean; tableId: string } => {
+  if (typeof window === 'undefined') return { open: false, tableId: 'B01' };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const menuParam = (params.get('menu') || '').toLowerCase();
+    const tableParam = (params.get('table') || '').trim().toUpperCase();
+    const hash = (window.location.hash || '').toLowerCase();
+    const open =
+      menuParam === '1' ||
+      menuParam === 'true' ||
+      Boolean(tableParam) ||
+      hash === '#menu';
+    return { open, tableId: tableParam || 'B01' };
+  } catch {
+    return { open: false, tableId: 'B01' };
+  }
+};
+
+const updatePublicMenuUrl = (open: boolean, tableId?: string) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    if (open) {
+      url.searchParams.set('menu', '1');
+      if (tableId) url.searchParams.set('table', tableId);
+      window.history.replaceState({}, '', url.toString());
+    } else {
+      url.searchParams.delete('menu');
+      url.searchParams.delete('table');
+      if (url.hash.toLowerCase() === '#menu') {
+        url.hash = '';
+      }
+      window.history.replaceState({}, '', url.toString());
+    }
+  } catch {
+    // ignore URL errors
+  }
+};
+
 const updatePublicCatalogUrl = (open: boolean) => {
   if (typeof window === 'undefined') return;
   try {
@@ -205,9 +262,12 @@ export default function App() {
   const [qrRouteParams, setQrRouteParams] = useState<{ employeeId: string; token: string } | null>(() =>
     parseStaffQrParamsFromUrl()
   );
+  const initialMenuRoute = useMemo(() => checkIsPublicMenuUrl(), []);
   const [isPublicCatalogOpen, setIsPublicCatalogOpen] = useState<boolean>(() =>
     checkIsPublicCatalogUrl()
   );
+  const [isPublicMenuOpen, setIsPublicMenuOpen] = useState<boolean>(initialMenuRoute.open);
+  const [selectedMenuTableId, setSelectedMenuTableId] = useState<string>(initialMenuRoute.tableId);
   const [isQrcodeGateOpen, setIsQrcodeGateOpen] = useState<boolean>(() =>
     checkIsQrcodeGateUrl()
   );
@@ -293,6 +353,18 @@ export default function App() {
   const [installerLinks, setInstallerLinks] = useState<InstallerDownloadLinks>(() =>
     normalizeInstallerLinks(loadFromStorage(INSTALLER_LINKS_STORAGE_KEY, null))
   );
+  const [menuItems, setMenuItems] = useState<MenuItemRecord[]>(() =>
+    loadFromStorage('app_fnb_menu_items', INITIAL_MENU_ITEMS)
+  );
+  const [fnbTables, setFnbTables] = useState<FnbTableRecord[]>(() =>
+    loadFromStorage('app_fnb_tables', INITIAL_FNB_TABLES)
+  );
+  const [fnbOrders, setFnbOrders] = useState<FnbOrderRecord[]>(() =>
+    loadFromStorage('app_fnb_orders', INITIAL_FNB_ORDERS)
+  );
+  const [fnbIngredients, setFnbIngredients] = useState<FnbIngredientRecord[]>(() =>
+    loadFromStorage('app_fnb_ingredients', INITIAL_FNB_INGREDIENTS)
+  );
   const [matrixVersion, setMatrixVersion] = useState(0);
 
   useEffect(() => {
@@ -306,13 +378,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (isPublicMenuOpen) {
+      applyPageSeo({
+        title: 'Menu Chọn Món Tại Bàn | Lá & Cà Phê · Bistro, Tea & Cafe',
+        description:
+          'Thực đơn đặt món điện tử Lá & Cà Phê: cà phê đặc sản, trà trái cây, trà sữa, món Âu Bistro và bánh ngọt nướng mỗi ngày.',
+        keywords:
+          'menu chọn món, đặt món nhà hàng, menu cafe trà sữa, quán cafe trà bánh, Lá & Cà Phê',
+        canonicalSearch: '?menu=1',
+      });
+      return;
+    }
+
     if (isPublicCatalogOpen) {
       applyPageSeo({
-        title: 'Catalog Phần Mềm Quản Lý Nhân Sự HRM & Chấm Công | Newprotec Vina',
+        title: 'Catalog Hệ Thống Quản Lý Nhà Hàng, Tea, Cafe & HRM | Lá & Cà Phê',
         description:
-          'Khám phá hệ thống HR/HRM Newprotec Vina: chấm công QR Code, nhận diện khuôn mặt AI, quản lý hồ sơ nhân sự, hợp đồng, tăng ca, nghỉ phép và tính lương tự động.',
+          'Khám phá hệ thống quản lý nhà hàng, quán trà & cafe tích hợp Menu QR đặt món, quản lý bàn bếp POS/KDS, kho nguyên liệu và HC-NS chấm công tự động.',
         keywords:
-          'catalog phần mềm nhân sự, quản lý nhân sự, HRM, HR, chấm công QR code, chấm công khuôn mặt, tính lương, quản lý tăng ca, Newprotec Vina',
+          'quản lý nhà hàng, quản lý quán cafe, quản lý quán trà, menu chọn món QR, HRM, chấm công QR code, Lá & Cà Phê',
         canonicalSearch: '?catalog=1',
       });
       return;
@@ -320,8 +404,8 @@ export default function App() {
 
     if (isQrcodeGateOpen) {
       applyPageSeo({
-        title: 'Trạm Chấm Công QRCODE - Newprotec Vina HRM',
-        description: 'Cổng kết nối thiết bị chấm công QR Code và khuôn mặt tại xưởng Newprotec Vina.',
+        title: 'Trạm Chấm Công QRCODE - Lá & Cà Phê HRM',
+        description: 'Cổng kết nối thiết bị chấm công QR Code và khuôn mặt cho nhân viên nhà hàng, quầy bar và bếp.',
         noIndex: true,
       });
       return;
@@ -329,22 +413,22 @@ export default function App() {
 
     if (!currentUser) {
       applyPageSeo({
-        title: 'Newprotec Vina HRM – Quản Lý Nhân Sự & Chấm Công Thông Minh',
+        title: 'Lá & Cà Phê – Quản Lý Nhà Hàng, Tea, Cafe & Hệ Thống HC-NS',
         description:
-          'Giải pháp phần mềm HR/HRM Newprotec Vina: quản lý nhân sự, chấm công QR Code và nhận diện khuôn mặt AI, tính công tăng ca, nghỉ phép, bảng lương và vận hành nhà máy.',
+          'Giải pháp quản lý toàn diện nhà hàng, quán trà và cafe: Menu khách chọn món QR, sơ đồ bàn & bếp POS/KDS, kho nguyên liệu và hệ thống HC-NS chấm công tính lương.',
         keywords:
-          'quản lý nhân sự, phần mềm quản lý nhân sự, chấm công, phần mềm chấm công, chấm công QR code, chấm công khuôn mặt, HR, HRM, hệ thống HRM, nhân sự tiền lương, quản lý tăng ca, xin nghỉ phép, Newprotec Vina',
+          'quản lý nhà hàng, quản lý quán cafe, quản lý trà sữa, menu chọn món, đặt món tại bàn, HRM, chấm công QR code, tính lương, Lá & Cà Phê',
       });
       return;
     }
 
     applyPageSeo({
-      title: 'Newprotec Vina HRM – Hệ Thống Quản Lý Nhân Sự & Vận Hành',
+      title: 'Lá & Cà Phê V2.1 – Quản Lý Nhà Hàng, Tea, Cafe & HC-NS',
       description:
-        'Nền tảng quản trị nhân sự HRM, chấm công thông minh QR & Khuôn mặt, bảng lương và điều hành sản xuất MES Newprotec Vina.',
+        'Nền tảng quản trị nhà hàng, trà, cafe, menu chọn món khách hàng, bàn bếp POS và hành chính nhân sự thông minh.',
       noIndex: true,
     });
-  }, [currentUser, isPublicCatalogOpen, isQrcodeGateOpen]);
+  }, [currentUser, isPublicCatalogOpen, isPublicMenuOpen, isQrcodeGateOpen]);
 
   // --- AUTOMATIC PERSISTENCE INTO LOCALSTORAGE ---
   useEffect(() => {
@@ -370,6 +454,10 @@ export default function App() {
     localStorage.setItem(LEAVE_REGISTRATIONS_STORAGE_KEY, JSON.stringify(leaveRecords));
     localStorage.setItem('app_security_logs', JSON.stringify(securityLogs));
     localStorage.setItem(INSTALLER_LINKS_STORAGE_KEY, JSON.stringify(installerLinks));
+    localStorage.setItem('app_fnb_menu_items', JSON.stringify(menuItems));
+    localStorage.setItem('app_fnb_tables', JSON.stringify(fnbTables));
+    localStorage.setItem('app_fnb_orders', JSON.stringify(fnbOrders));
+    localStorage.setItem('app_fnb_ingredients', JSON.stringify(fnbIngredients));
   }, [
     userAccounts,
     language,
@@ -393,6 +481,10 @@ export default function App() {
     leaveRecords,
     securityLogs,
     installerLinks,
+    menuItems,
+    fnbTables,
+    fnbOrders,
+    fnbIngredients,
   ]);
 
   const allStaff = useMemo(() => [...staffRecords, ...hrStaff], [staffRecords, hrStaff]);
@@ -423,29 +515,36 @@ export default function App() {
         if (currentUser?.role === 'staff' && tab.id === 'home') {
           return {
             ...tab,
-            groups: tab.groups.map((grp) => ({
-              ...grp,
-              items: grp.items.filter((item) => item.id === 'personal_profile' || item.id === 'home_announcements'),
-            })),
+            groups: tab.groups
+              .map((grp) => ({
+                ...grp,
+                items: grp.items.filter((item) => item.id === 'personal_profile' || item.id === 'home_announcements'),
+              }))
+              .filter((grp) => grp.items.length > 0),
           };
         }
         if (currentUser?.role === 'qrcode' && tab.id === 'home') {
           return {
             ...tab,
-            groups: tab.groups.map((grp) => ({
-              ...grp,
-              items: grp.items.filter((item) => item.id === 'qr_attendance_kiosk'),
-            })),
+            groups: tab.groups
+              .map((grp) => ({
+                ...grp,
+                items: grp.items.filter((item) => item.id === 'qr_attendance_kiosk'),
+              }))
+              .filter((grp) => grp.items.length > 0),
           };
         }
         return {
           ...tab,
-          groups: tab.groups.map((grp) => ({
-            ...grp,
-            items: grp.items.filter(
-              (item) => !item.allowedRoles || (currentUser && item.allowedRoles.includes(currentUser.role))
-            ),
-          })),
+          groups: tab.groups
+            .filter((grp) => !grp.allowedRoles || (currentUser && grp.allowedRoles.includes(currentUser.role)))
+            .map((grp) => ({
+              ...grp,
+              items: grp.items.filter(
+                (item) => !item.allowedRoles || (currentUser && item.allowedRoles.includes(currentUser.role))
+              ),
+            }))
+            .filter((grp) => grp.items.length > 0),
         };
       });
   }, [currentUser]);
@@ -504,6 +603,10 @@ export default function App() {
       leaveRecords,
       securityLogs,
       installerLinks,
+      menuItems,
+      fnbTables,
+      fnbOrders,
+      fnbIngredients,
       matrixSnapshots: getAllStoredMatrixSnapshots(),
       language,
     }),
@@ -529,6 +632,10 @@ export default function App() {
       leaveRecords,
       securityLogs,
       installerLinks,
+      menuItems,
+      fnbTables,
+      fnbOrders,
+      fnbIngredients,
       matrixVersion,
       language,
     ]
@@ -564,6 +671,10 @@ export default function App() {
     if (Array.isArray(s.productionPlans)) setProductionPlans(s.productionPlans);
     if (Array.isArray(s.leaveRecords)) setLeaveRecords(s.leaveRecords);
     if (Array.isArray(s.securityLogs)) setSecurityLogs(s.securityLogs);
+    if (Array.isArray(s.menuItems)) setMenuItems(s.menuItems);
+    if (Array.isArray(s.fnbTables)) setFnbTables(s.fnbTables);
+    if (Array.isArray(s.fnbOrders)) setFnbOrders(s.fnbOrders);
+    if (Array.isArray(s.fnbIngredients)) setFnbIngredients(s.fnbIngredients);
     if (s.salarySecurity && typeof s.salarySecurity === 'object') {
       setSalarySecurity(normalizeSalarySecurityConfig(s.salarySecurity));
     }
@@ -1067,12 +1178,103 @@ export default function App() {
     []
   );
 
+  const handleSubmitFnbOrder = useCallback(
+    (payload: {
+      tableId: string;
+      customerName?: string;
+      customerPhone?: string;
+      note?: string;
+      items: FnbOrderItem[];
+    }): FnbOrderRecord => {
+      const targetTable = fnbTables.find((t) => t.id === payload.tableId);
+      const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+      const nextNum = 101 + fnbOrders.length;
+      const newOrder: FnbOrderRecord = {
+        id: `ord-${Date.now()}`,
+        orderNumber: `ORD-${nextNum}`,
+        tableId: payload.tableId,
+        tableName: targetTable?.name || (payload.tableId === 'TAKEAWAY' ? 'Mang Về' : payload.tableId),
+        customerName: payload.customerName,
+        customerPhone: payload.customerPhone,
+        orderType: payload.tableId === 'TAKEAWAY' ? 'TAKEAWAY' : 'DINE_IN',
+        items: payload.items,
+        subtotal,
+        discount: 0,
+        total: subtotal,
+        status: 'PENDING',
+        createdAt: new Date().toLocaleString('vi-VN'),
+        note: payload.note,
+      };
+      setFnbOrders((prev) => [newOrder, ...prev]);
+      if (payload.tableId !== 'TAKEAWAY') {
+        setFnbTables((prev) =>
+          prev.map((t) => (t.id === payload.tableId ? { ...t, status: 'OCCUPIED' } : t))
+        );
+      }
+      return newOrder;
+    },
+    [fnbTables, fnbOrders.length]
+  );
+
+  const handleUpdateTableStatus = useCallback(
+    (tableId: string, status: FnbTableStatus, guestCount?: number) => {
+      setFnbTables((prev) =>
+        prev.map((t) =>
+          t.id === tableId ? { ...t, status, guestCount: guestCount ?? t.guestCount } : t
+        )
+      );
+    },
+    []
+  );
+
+  const handleUpdateOrderStatus = useCallback((orderId: string, status: FnbOrderStatus) => {
+    setFnbOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+  }, []);
+
+  const handleSettleFnbOrder = useCallback(
+    (orderId: string, paymentMethod: 'CASH' | 'VIETQR' | 'CARD', discount = 0) => {
+      let settledTableId = '';
+      let updatedList: FnbOrderRecord[] = [];
+      setFnbOrders((prev) => {
+        updatedList = prev.map((o) => {
+          if (o.id !== orderId) return o;
+          settledTableId = o.tableId;
+          return {
+            ...o,
+            discount,
+            total: Math.max(0, o.subtotal - discount),
+            status: 'PAID',
+            paymentMethod,
+            paidAt: new Date().toLocaleString('vi-VN'),
+          };
+        });
+        if (settledTableId && settledTableId !== 'TAKEAWAY') {
+          const stillActive = updatedList.some(
+            (o) => o.tableId === settledTableId && o.status !== 'PAID' && o.status !== 'CANCELLED'
+          );
+          if (!stillActive) {
+            setFnbTables((tblPrev) =>
+              tblPrev.map((t) =>
+                t.id === settledTableId ? { ...t, status: 'AVAILABLE', guestCount: undefined } : t
+              )
+            );
+          }
+        }
+        return updatedList;
+      });
+    },
+    []
+  );
+
   const handleLogin = useCallback((user: UserAccount) => {
     setViewingProfileStaff(null);
     setCurrentUser(user);
     if (user.role === 'staff') {
       setActiveTab('home');
       setActiveItem('personal_profile');
+    } else if (user.role === 'guest') {
+      setActiveTab('Multi');
+      setActiveItem('customer_menu');
     } else if (user.role === 'qrcode') {
       setActiveTab('home');
       setActiveItem('qr_attendance_kiosk');
@@ -1248,6 +1450,34 @@ export default function App() {
       );
     }
 
+    if (isPublicMenuOpen) {
+      return (
+        <div className="min-h-dvh bg-[#020810] text-slate-100 flex flex-col safe-area-inset-shell relative overflow-hidden">
+          <GlassyWaveBackdrop variant="balanced" />
+          <main className="relative z-10 flex-1 overflow-y-auto custom-scrollbar">
+            <CustomerMenuTab
+              menuItems={menuItems}
+              tables={fnbTables}
+              orders={fnbOrders}
+              selectedTableId={selectedMenuTableId}
+              onSelectTableId={(tableId) => {
+                setSelectedMenuTableId(tableId);
+                updatePublicMenuUrl(true, tableId);
+              }}
+              onSubmitOrder={handleSubmitFnbOrder}
+              isGuestMode={true}
+              onBackToLogin={() => {
+                updatePublicMenuUrl(false);
+                setIsPublicMenuOpen(false);
+              }}
+            />
+          </main>
+          <AdminContactFooter variant="bar" className="relative z-10" />
+          <PWAPrompt installerLinks={installerLinks} />
+        </div>
+      );
+    }
+
     if (isPublicCatalogOpen) {
       return (
         <div className="min-h-dvh bg-[#020810] text-slate-100 flex flex-col safe-area-inset-shell relative overflow-hidden">
@@ -1293,30 +1523,46 @@ export default function App() {
           allStaff={allStaff}
           onLogin={(user) => {
             updatePublicCatalogUrl(false);
+            updatePublicMenuUrl(false);
             updateQrcodeGateUrl(false);
             setIsPublicCatalogOpen(false);
+            setIsPublicMenuOpen(false);
             setIsQrcodeGateOpen(false);
             handleLogin(user);
           }}
           onQrQuickAccess={({ employeeId, token }) => {
             updatePublicCatalogUrl(false);
+            updatePublicMenuUrl(false);
             updateQrcodeGateUrl(false);
             setIsPublicCatalogOpen(false);
+            setIsPublicMenuOpen(false);
             setIsQrcodeGateOpen(false);
             setStaffQrParamsInUrl(employeeId, token);
             setQrRouteParams({ employeeId, token });
           }}
           language={language}
           onLanguageChange={setLanguage}
-          onOpenCatalog={() => {
+          onOpenCustomerMenu={() => {
+            updatePublicCatalogUrl(false);
             updateQrcodeGateUrl(false);
+            setIsPublicCatalogOpen(false);
+            setIsQrcodeGateOpen(false);
+            updatePublicMenuUrl(true, selectedMenuTableId);
+            setIsPublicMenuOpen(true);
+          }}
+          onOpenCatalog={() => {
+            updatePublicMenuUrl(false);
+            updateQrcodeGateUrl(false);
+            setIsPublicMenuOpen(false);
             setIsQrcodeGateOpen(false);
             updatePublicCatalogUrl(true);
             setIsPublicCatalogOpen(true);
           }}
           onOpenQrcodeGate={() => {
             updatePublicCatalogUrl(false);
+            updatePublicMenuUrl(false);
             setIsPublicCatalogOpen(false);
+            setIsPublicMenuOpen(false);
             updateQrcodeGateUrl(true);
             setIsQrcodeGateOpen(true);
           }}
@@ -1352,7 +1598,7 @@ export default function App() {
       );
     }
 
-    if (currentUser.role === 'staff' && id !== 'home_announcements') {
+    if (currentUser.role === 'staff' && id !== 'home_announcements' && id !== 'customer_menu' && id !== 'catalog_brochure') {
       return (
         <EmployeeProfile
           currentUser={currentUser}
@@ -1394,6 +1640,10 @@ export default function App() {
             leaveRecords={leaveRecords}
             attendanceRequests={attendanceRequests}
             announcements={announcements}
+            menuItems={menuItems}
+            fnbTables={fnbTables}
+            fnbOrders={fnbOrders}
+            fnbIngredients={fnbIngredients}
             onNavigate={handleNavigate}
             onAddPlan={(p) => setProductionPlans([p, ...productionPlans])}
             onViewProfile={setViewingProfileStaff}
@@ -1470,7 +1720,43 @@ export default function App() {
       case 'production_plans':
         return <ProductionPlanTab plans={productionPlans} departmentId="ALL" />;
 
-      // --- TAB MULTI AUTO (NHÂN VIÊN & BẢNG CHẤM CÔNG) ---
+      // --- TAB MENU CHỌN MÓN (NHÀ HÀNG, TRÀ & CAFE) ---
+      case 'customer_menu':
+        return (
+          <CustomerMenuTab
+            menuItems={menuItems}
+            tables={fnbTables}
+            orders={fnbOrders}
+            selectedTableId={selectedMenuTableId}
+            onSelectTableId={setSelectedMenuTableId}
+            onSubmitOrder={handleSubmitFnbOrder}
+          />
+        );
+      case 'fnb_tables_orders':
+        return (
+          <RestaurantPosKitchenTab
+            tables={fnbTables}
+            orders={fnbOrders}
+            onUpdateTableStatus={handleUpdateTableStatus}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onSettleOrder={handleSettleFnbOrder}
+            onOpenMenuForTable={(tableId) => {
+              setSelectedMenuTableId(tableId);
+              handleNavigate('customer_menu');
+            }}
+          />
+        );
+      case 'fnb_menu_inventory':
+        return (
+          <MenuInventoryManagerTab
+            menuItems={menuItems}
+            onUpdateMenuItems={setMenuItems}
+            ingredients={fnbIngredients}
+            onUpdateIngredients={setFnbIngredients}
+          />
+        );
+
+      // --- LEGACY MULTI AUTO ROUTES (COMPATIBILITY) ---
       case 'multi_staff':
         return (
           <MultiAutoStaff
@@ -1487,7 +1773,7 @@ export default function App() {
         return (
           <DepartmentTimekeepingMatrix
             department="MULTI"
-            departmentTitle="Multi Auto"
+            departmentTitle="Bếp, Quầy Bar & Phục Vụ"
             staffList={staffRecords}
             allStaff={allStaff}
             attendanceHistory={attendanceHistory}
@@ -1559,7 +1845,7 @@ export default function App() {
         return (
           <DepartmentTimekeepingMatrix
             department="ALL"
-            departmentTitle="Toàn Nhà Máy (HC & NS)"
+            departmentTitle="Toàn Nhà Hàng - Cafe (HC & NS)"
             staffList={allStaff}
             allStaff={allStaff}
             attendanceHistory={attendanceHistory}
@@ -1893,7 +2179,7 @@ export default function App() {
 
             <div className="space-y-2 border-t border-slate-800 pt-3">
               <label className="block text-xs font-semibold text-slate-300">
-                Địa chỉ Web Vercel của nhà máy (tùy chọn — dùng khi mở qua app cài đặt hoặc link xem trước tĩnh)
+                Địa chỉ Web Vercel của nhà hàng - cafe (tùy chọn — dùng khi mở qua app cài đặt hoặc link xem trước tĩnh)
               </label>
               <input
                 type="url"

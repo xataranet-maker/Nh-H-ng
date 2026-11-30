@@ -3,12 +3,10 @@ import {
   Package,
   Users,
   Timer,
-  History,
   FileText,
   CalendarDays,
   LayoutDashboard,
   Megaphone,
-  CalendarRange,
   Clock,
   ScrollText,
   Plane,
@@ -26,6 +24,9 @@ import {
   QrCode,
   ScanLine,
   Download,
+  Coffee,
+  UtensilsCrossed,
+  ChefHat,
 } from 'lucide-react';
 
 export const ribbonData: RibbonTab[] = [
@@ -38,7 +39,7 @@ export const ribbonData: RibbonTab[] = [
         id: 'home_overview',
         label: 'TỔNG QUAN',
         items: [
-          { id: 'dashboard_home', label: 'BÁO CÁO TỔNG HỢP', icon: LayoutDashboard, isLarge: true, color: 'text-blue-500' },
+          { id: 'dashboard_home', label: 'BÁO CÁO TỔNG HỢP', icon: LayoutDashboard, isLarge: true, color: 'text-amber-400' },
           { id: 'personal_profile', label: 'HỒ SƠ CÁ NHÂN', icon: UserCheck, isLarge: true, color: 'text-cyan-500' },
           { id: 'qr_attendance_kiosk', label: 'MÃ QR CHẤM CÔNG', icon: QrCode, isLarge: true, color: 'text-emerald-400' },
           { id: 'admin_qr_login_scanner', label: 'QUÉT ĐĂNG NHẬP', icon: ScanLine, isLarge: true, color: 'text-cyan-400', allowedRoles: ['admin'] },
@@ -50,15 +51,23 @@ export const ribbonData: RibbonTab[] = [
   },
   {
     id: 'Multi',
-    label: 'MULTI AUTO',
-    allowedRoles: ['admin', 'multiauto', 'report_viewer', 'view_all'],
+    label: 'MENU CHỌN MÓN',
+    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all', 'user', 'staff', 'guest'],
     groups: [
       {
-        id: 'Multi_menu',
-        label: 'NHÂN SỰ & CHẤM CÔNG',
+        id: 'menu_customer_group',
+        label: 'KHÁCH HÀNG ĐẶT MÓN',
         items: [
-          { id: 'multi_staff', label: 'NHÂN VIÊN', icon: Users, isLarge: true, color: 'text-blue-400' },
-          { id: 'multi_matrix_timekeeping', label: 'BẢNG CHẤM CÔNG', icon: CalendarDays, isLarge: true, color: 'text-amber-400' },
+          { id: 'customer_menu', label: 'THỰC ĐƠN CHỌN MÓN', icon: Coffee, isLarge: true, color: 'text-amber-400' },
+        ],
+      },
+      {
+        id: 'menu_ops_group',
+        label: 'VẬN HÀNH NHÀ HÀNG & QUẦY BAR',
+        allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'],
+        items: [
+          { id: 'fnb_tables_orders', label: 'QUẢN LÝ BÀN & BẾP', icon: ChefHat, isLarge: true, color: 'text-emerald-400', allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'] },
+          { id: 'fnb_menu_inventory', label: 'THỰC ĐƠN & KHO', icon: UtensilsCrossed, isLarge: true, color: 'text-cyan-400', allowedRoles: ['admin', 'multiauto', 'hr', 'view_all'] },
         ],
       },
     ],

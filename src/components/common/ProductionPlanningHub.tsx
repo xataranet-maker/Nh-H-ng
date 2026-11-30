@@ -11,7 +11,7 @@ export const ProductionPlanningHub: React.FC<ProductionPlanningHubProps> = ({
   onAddPlan,
   currentUser,
 }) => {
-  const [selectedDept, setSelectedDept] = useState('Multi Auto');
+  const [selectedDept, setSelectedDept] = useState('Bếp & Quầy Bar');
   const [planTitle, setPlanTitle] = useState('');
   const [targetCount, setTargetCount] = useState<number>(10);
   const [targetDate, setTargetDate] = useState(new Date().toISOString().split('T')[0]);
@@ -47,7 +47,7 @@ export const ProductionPlanningHub: React.FC<ProductionPlanningHubProps> = ({
           <span>Trung Tâm Điều Phối Kế Hoạch</span>
         </h2>
         <p className="text-xs text-slate-400 mt-1">
-          Ban hành kế hoạch và chỉ thị công việc cho bộ phận Multi Auto và HC &amp; NS.
+          Ban hành kế hoạch, thực đơn theo ngày và chỉ thị công việc cho bộ phận Bếp &amp; Quầy Bar và HC &amp; NS.
         </p>
       </div>
 
@@ -62,7 +62,7 @@ export const ProductionPlanningHub: React.FC<ProductionPlanningHubProps> = ({
         <div>
           <label className="block text-slate-300 font-semibold mb-1">1. Bộ phận tiếp nhận</label>
           <div className="grid grid-cols-2 gap-2">
-            {['Multi Auto', 'HC & NS'].map((dept) => (
+            {['Bếp & Quầy Bar', 'HC & NS'].map((dept) => (
               <button
                 type="button"
                 key={dept}

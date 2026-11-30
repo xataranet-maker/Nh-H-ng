@@ -45,7 +45,7 @@ interface AdminUserManagementProps {
 const ROLE_OPTIONS: { role: UserRole; label: string; desc: string }[] = [
   { role: 'admin', label: 'Quản Trị Viên (Admin)', desc: 'Toàn quyền quản trị hệ thống' },
   { role: 'hr', label: 'HC & Nhân Sự (HR)', desc: 'Bộ phận nhân sự & tiền lương' },
-  { role: 'multiauto', label: 'Trưởng ca / Multi Auto', desc: 'Quản lý sản xuất & chấm công' },
+  { role: 'multiauto', label: 'Quản Lý Bar & Bếp / Phục Vụ', desc: 'Quản lý order bàn, pha chế, bếp & chấm công' },
   { role: 'report_viewer', label: 'Xem Báo Cáo (Report Viewer)', desc: 'Chỉ xem báo cáo tổng hợp' },
   { role: 'view_all', label: 'Xem Toàn Bộ (View All)', desc: 'Quyền xem đa phân hệ' },
   { role: 'qrcode', label: 'Trạm QR Chấm Công (QRCODE)', desc: 'Hiển thị mã QR chấm công tại trang chủ' },
@@ -930,7 +930,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   }}
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
                 >
-                  <option value="multiauto">Multi Auto</option>
+                  <option value="multiauto">Quản Lý Bar &amp; Bếp / Phục Vụ</option>
                   <option value="hr">HC &amp; NS</option>
                   <option value="admin">Quản Trị Viên (Admin)</option>
                   <option value="staff">Công Nhân / Nhân Viên</option>

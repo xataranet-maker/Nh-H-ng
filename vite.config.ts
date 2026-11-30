@@ -55,9 +55,9 @@ export default defineConfig(() => {
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg', 'app-logo.png'],
         manifest: {
           id: '/',
-          name: 'Newprotec Vina V2.0 - Quản Lý Sản Xuất',
-          short_name: 'Newprotec V2',
-          description: 'Hệ thống quản lý sản xuất MES/ERP Newprotec Vina V2.0 với đầy đủ các phân hệ Multi Auto, Stiff, Dập Tự Động, Khuôn & Jig, Thiết Bị, Hành Chính Nhân Sự.',
+          name: 'Lá & Cà Phê V2.1 - Quản Lý Nhà Hàng, Tea & Cafe',
+          short_name: 'Lá & Cà Phê',
+          description: 'Hệ thống quản lý nhà hàng, quán trà, cafe với Menu chọn món cho khách hàng, quản lý bàn & bếp POS/KDS, kho nguyên liệu và Hành Chính Nhân Sự (HC-NS).',
           theme_color: '#020617',
           background_color: '#020617',
           display: 'standalone',

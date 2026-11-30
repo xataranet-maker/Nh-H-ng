@@ -45,9 +45,9 @@ export const HRAnnouncements: React.FC<HRAnnouncementsProps> = ({
         <div className="w-full sm:w-auto px-7 sm:px-0 text-center sm:text-left">
           <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <Megaphone className="w-5 h-5 text-red-400 shrink-0" />
-            <span>Bảng Thông Báo Nội Bộ Nhà Máy (Announcements)</span>
+            <span>Bảng Thông Báo Nội Bộ Nhà Hàng &amp; Cafe</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1 text-center sm:text-left">Các thông báo chỉ đạo, kế hoạch ca, an toàn lao động và 5S.</p>
+          <p className="text-xs text-slate-400 mt-1 text-center sm:text-left">Các thông báo chỉ đạo, lịch ca, thực đơn mới, vệ sinh ATTP và quy chuẩn phục vụ.</p>
         </div>
 
         <div className="flex justify-center sm:justify-end shrink-0">
@@ -80,7 +80,7 @@ export const HRAnnouncements: React.FC<HRAnnouncementsProps> = ({
 
             <div className="pt-2 border-t border-slate-800/60 text-[11px] text-slate-500 flex justify-between">
               <span>Người phát hành: {ann.sender || 'Ban Quản Lý'}</span>
-              <span>Đối tượng: Toàn nhà máy</span>
+              <span>Đối tượng: Toàn nhà hàng - cafe</span>
             </div>
           </div>
         ))}

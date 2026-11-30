@@ -83,7 +83,7 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
   };
 
   const allStaff = [
-    ...multiStaff.map(s => ({ ...s, dept: 'Multi Auto', deptKey: 'MULTI' })),
+    ...multiStaff.map(s => ({ ...s, dept: 'Bếp, Bar & Phục Vụ', deptKey: 'MULTI' })),
     ...hrStaff.map(s => ({ ...s, dept: 'HC & NS', deptKey: 'HR' })),
   ];
 
@@ -300,10 +300,10 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
         <div className="w-full lg:w-auto px-7 sm:px-4 lg:px-0 text-center sm:text-left">
           <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
             <Users className="w-5 h-5 text-cyan-400 shrink-0" />
-            <span>Quản Lý Nhân Viên &amp; Điểm Danh Toàn Nhà Máy ({allStaff.length} Nhân Viên)</span>
+            <span>Quản Lý Nhân Viên &amp; Điểm Danh Toàn Hệ Thống ({allStaff.length} Nhân Viên)</span>
           </h2>
           <p className="text-xs text-slate-400 mt-1 text-center lg:text-left">
-            Tổng hợp hồ sơ nhân sự và theo dõi điểm danh, thời gian đi muộn / về sớm tại các phân xưởng.
+            Tổng hợp hồ sơ nhân sự và theo dõi điểm danh, thời gian đi muộn / về sớm tại Bếp, Quầy Bar, Phục Vụ &amp; HC&amp;NS.
           </p>
         </div>
 
@@ -346,7 +346,7 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
               className="w-full sm:w-auto bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300"
             >
               <option value="ALL">Tất cả phòng ban</option>
-              <option value="Multi Auto">Multi Auto</option>
+              <option value="Bếp, Bar & Phục Vụ">Bếp, Bar &amp; Phục Vụ</option>
               <option value="HC & NS">HC &amp; NS</option>
             </select>
 
@@ -410,7 +410,7 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
         <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
           <div className="text-[10px] text-slate-400 uppercase font-semibold">Tổng Quân Số</div>
           <div className="text-xl font-bold font-mono text-white mt-1">{allStaff.length}</div>
-          <div className="text-[10px] text-slate-400 mt-0.5">Toàn nhà máy</div>
+          <div className="text-[10px] text-slate-400 mt-0.5">Toàn nhà hàng - cafe</div>
         </div>
 
         <div className="bg-emerald-950/30 border border-emerald-800/40 p-3 rounded-xl">
@@ -1212,7 +1212,7 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
             selectedMonth={month}
             selectedYear={year}
             daysInMonth={daysInCurrentMonth}
-            departmentTitle={lockModalStaff?.dept || 'Toàn nhà máy'}
+            departmentTitle={lockModalStaff?.dept || 'Toàn nhà hàng - cafe'}
             onClose={() => setLockModalStaff(null)}
             onConfirm={(shouldLock, chosenType, chosenDay) => {
               if (lockModalStaff) {

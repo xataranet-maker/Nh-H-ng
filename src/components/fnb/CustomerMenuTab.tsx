@@ -1,0 +1,1030 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Coffee,
+  CupSoda,
+  UtensilsCrossed,
+  Croissant,
+  Search,
+  ShoppingBag,
+  Plus,
+  Minus,
+  Trash2,
+  X,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+  LogIn,
+  ChevronRight,
+  Receipt,
+  MapPin,
+} from 'lucide-react';
+import {
+  FnbOrderItem,
+  FnbOrderRecord,
+  FnbOrderStatus,
+  FnbTableRecord,
+  MenuCategory,
+  MenuItemRecord,
+} from '../../types';
+import { FNB_HERO_IMAGE, TOPPING_OPTIONS } from '../../data/fnbData';
+
+interface CustomerMenuTabProps {
+  menuItems: MenuItemRecord[];
+  tables: FnbTableRecord[];
+  orders: FnbOrderRecord[];
+  selectedTableId: string;
+  onSelectTableId: (tableId: string) => void;
+  onSubmitOrder: (payload: {
+    tableId: string;
+    customerName?: string;
+    customerPhone?: string;
+    note?: string;
+    items: FnbOrderItem[];
+  }) => FnbOrderRecord;
+  isGuestMode?: boolean;
+  onBackToLogin?: () => void;
+}
+
+const CATEGORY_META: Array<{
+  id: 'ALL' | MenuCategory;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'ALL', label: 'Tất Cả', icon: Sparkles },
+  { id: 'COFFEE', label: 'Cà Phê', icon: Coffee },
+  { id: 'TEA', label: 'Trà & Trà Sữa', icon: CupSoda },
+  { id: 'FOOD', label: 'Món Chính', icon: UtensilsCrossed },
+  { id: 'PASTRY', label: 'Bánh Ngọt', icon: Croissant },
+];
+
+const ORDER_STATUS_LABEL: Record<FnbOrderStatus, { text: string; className: string }> = {
+  PENDING: {
+    text: 'Chờ bếp/bar nhận',
+    className: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  },
+  PREPARING: {
+    text: 'Đang pha chế / nấu',
+    className: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+  },
+  READY: {
+    text: 'Sẵn sàng phục vụ',
+    className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  },
+  SERVED: {
+    text: 'Đã lên món',
+    className: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+  },
+  PAID: {
+    text: 'Đã thanh toán',
+    className: 'bg-slate-700/60 text-slate-300 border-slate-600/40',
+  },
+  CANCELLED: {
+    text: 'Đã hủy',
+    className: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  },
+};
+
+const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
+
+export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
+  menuItems,
+  tables,
+  orders,
+  selectedTableId,
+  onSelectTableId,
+  onSubmitOrder,
+  isGuestMode = false,
+  onBackToLogin,
+}) => {
+  const [activeCategory, setActiveCategory] = useState<'ALL' | MenuCategory>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [onlySignature, setOnlySignature] = useState(false);
+
+  // Cart state
+  const [cart, setCart] = useState<FnbOrderItem[]>([]);
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [orderNote, setOrderNote] = useState('');
+  const [showMobileCart, setShowMobileCart] = useState(false);
+  const [lastSubmittedOrder, setLastSubmittedOrder] = useState<FnbOrderRecord | null>(null);
+  const [showOrderTracker, setShowOrderTracker] = useState(false);
+
+  // Item customization modal state
+  const [customizingItem, setCustomizingItem] = useState<MenuItemRecord | null>(null);
+  const [customSize, setCustomSize] = useState<'S' | 'M' | 'L'>('M');
+  const [customSugar, setCustomSugar] = useState('70%');
+  const [customIce, setCustomIce] = useState('Đá vừa');
+  const [customToppings, setCustomToppings] = useState<Array<{ name: string; price: number }>>([]);
+  const [customNote, setCustomNote] = useState('');
+  const [customQty, setCustomQty] = useState(1);
+
+  const selectedTable = useMemo(
+    () => tables.find((t) => t.id === selectedTableId) || tables[0],
+    [tables, selectedTableId]
+  );
+
+  const filteredMenu = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return menuItems.filter((item) => {
+      if (activeCategory !== 'ALL' && item.category !== activeCategory) return false;
+      if (onlySignature && !item.isSignature) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        (item.nameEn || '').toLowerCase().includes(q) ||
+        item.code.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q)
+      );
+    });
+  }, [menuItems, activeCategory, onlySignature, searchQuery]);
+
+  const activeTableOrders = useMemo(
+    () =>
+      orders.filter(
+        (o) =>
+          o.tableId === (selectedTable?.id || selectedTableId) &&
+          o.status !== 'PAID' &&
+          o.status !== 'CANCELLED'
+      ),
+    [orders, selectedTable, selectedTableId]
+  );
+
+  const cartCount = useMemo(() => cart.reduce((sum, i) => sum + i.quantity, 0), [cart]);
+  const cartSubtotal = useMemo(
+    () => cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0),
+    [cart]
+  );
+
+  const openCustomizeModal = (item: MenuItemRecord) => {
+    if (!item.isAvailable) return;
+    setCustomizingItem(item);
+    setCustomSize('M');
+    setCustomSugar('70%');
+    setCustomIce('Đá vừa');
+    setCustomToppings([]);
+    setCustomNote('');
+    setCustomQty(1);
+  };
+
+  const quickAddItem = (item: MenuItemRecord) => {
+    if (!item.isAvailable) return;
+    if (item.supportsDrinkOptions) {
+      openCustomizeModal(item);
+      return;
+    }
+    const newEntry: FnbOrderItem = {
+      id: `cart-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      menuItemId: item.id,
+      name: item.name,
+      category: item.category,
+      unitPrice: item.price,
+      quantity: 1,
+    };
+    setCart((prev) => {
+      const existingIdx = prev.findIndex(
+        (c) => c.menuItemId === item.id && !c.note && !c.size && (!c.toppings || c.toppings.length === 0)
+      );
+      if (existingIdx >= 0) {
+        return prev.map((c, idx) =>
+          idx === existingIdx ? { ...c, quantity: c.quantity + 1 } : c
+        );
+      }
+      return [...prev, newEntry];
+    });
+  };
+
+  const toggleTopping = (topping: { name: string; price: number }) => {
+    setCustomToppings((prev) =>
+      prev.some((t) => t.name === topping.name)
+        ? prev.filter((t) => t.name !== topping.name)
+        : [...prev, topping]
+    );
+  };
+
+  const getCustomUnitPrice = (): number => {
+    if (!customizingItem) return 0;
+    const base =
+      customizingItem.sizePrices?.[customSize] ?? customizingItem.price;
+    const toppingTotal = customToppings.reduce((s, t) => s + t.price, 0);
+    return base + toppingTotal;
+  };
+
+  const handleConfirmCustomize = () => {
+    if (!customizingItem) return;
+    const unitPrice = getCustomUnitPrice();
+    const itemToAdd: FnbOrderItem = {
+      id: `cart-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      menuItemId: customizingItem.id,
+      name: customizingItem.name,
+      category: customizingItem.category,
+      unitPrice,
+      quantity: customQty,
+      size: customizingItem.supportsDrinkOptions ? customSize : undefined,
+      sugar: customizingItem.supportsDrinkOptions ? customSugar : undefined,
+      ice: customizingItem.supportsDrinkOptions ? customIce : undefined,
+      toppings: customToppings.length > 0 ? customToppings : undefined,
+      note: customNote.trim() || undefined,
+    };
+    setCart((prev) => [...prev, itemToAdd]);
+    setCustomizingItem(null);
+  };
+
+  const updateCartItemQty = (id: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.id === id ? { ...item, quantity: item.quantity + delta } : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const removeCartItem = (id: string) => {
+    setCart((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleCheckoutSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (cart.length === 0) return;
+    const created = onSubmitOrder({
+      tableId: selectedTable?.id || selectedTableId || 'TAKEAWAY',
+      customerName: customerName.trim() || undefined,
+      customerPhone: customerPhone.trim() || undefined,
+      note: orderNote.trim() || undefined,
+      items: cart,
+    });
+    setLastSubmittedOrder(created);
+    setCart([]);
+    setOrderNote('');
+    setShowMobileCart(false);
+    setShowOrderTracker(true);
+  };
+
+  const renderFallbackArtwork = (category: MenuCategory) => {
+    const Icon =
+      category === 'COFFEE'
+        ? Coffee
+        : category === 'TEA'
+        ? CupSoda
+        : category === 'FOOD'
+        ? UtensilsCrossed
+        : Croissant;
+    const gradient =
+      category === 'COFFEE'
+        ? 'from-amber-950/90 via-stone-900 to-slate-950 text-amber-300'
+        : category === 'TEA'
+        ? 'from-emerald-950/90 via-teal-950 to-slate-950 text-emerald-300'
+        : category === 'FOOD'
+        ? 'from-orange-950/90 via-rose-950/70 to-slate-950 text-orange-300'
+        : 'from-yellow-950/80 via-amber-950/70 to-slate-950 text-amber-200';
+    return (
+      <div
+        className={`w-full h-full bg-gradient-to-br ${gradient} flex flex-col items-center justify-center gap-2`}
+      >
+        <Icon className="w-10 h-10 opacity-85" />
+        <span className="text-[10px] font-semibold tracking-wider uppercase opacity-70">
+          Lá &amp; Cà Phê Kitchen
+        </span>
+      </div>
+    );
+  };
+
+  const renderCartContent = () => (
+    <form onSubmit={handleCheckoutSubmit} className="flex flex-col h-full">
+      <div className="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
+            <ShoppingBag className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-white truncate">Đơn Chọn Món</h3>
+            <p className="text-[11px] text-slate-400 truncate">
+              {selectedTable?.name || 'Mang Về'} · {cartCount} món
+            </p>
+          </div>
+        </div>
+        {cart.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setCart([])}
+            className="text-[11px] text-rose-400 hover:text-rose-300 font-medium cursor-pointer whitespace-nowrap shrink-0"
+          >
+            Xóa hết
+          </button>
+        )}
+      </div>
+
+      {/* Table Selector & Customer Info */}
+      <div className="px-4 py-3 border-b border-slate-800/80 space-y-2.5 shrink-0 bg-slate-950/40">
+        <div>
+          <label className="block text-[11px] font-medium text-slate-400 mb-1">
+            Chọn bàn / Hình thức phục vụ
+          </label>
+          <select
+            value={selectedTable?.id || selectedTableId}
+            onChange={(e) => onSelectTableId(e.target.value)}
+            className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer"
+          >
+            {tables.map((t) => (
+              <option key={t.id} value={t.id} className="bg-slate-900 text-white">
+                {t.name} ({t.zone}){t.status === 'OCCUPIED' ? ' · Đang có khách' : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            type="text"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            placeholder="Tên khách (tuỳ chọn)"
+            className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+          />
+          <input
+            type="tel"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+            placeholder="SĐT (nếu mang về)"
+            className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+          />
+        </div>
+      </div>
+
+      {/* Cart Items */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar px-4 py-3 space-y-2.5">
+        {cart.length === 0 ? (
+          <div className="py-10 text-center space-y-2">
+            <Coffee className="w-9 h-9 text-slate-600 mx-auto" />
+            <p className="text-xs font-medium text-slate-400">
+              Chưa có món nào trong đơn của bạn.
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Chọn đồ uống hoặc món ăn bên cạnh để gửi trực tiếp tới Quầy Bar &amp; Bếp.
+            </p>
+          </div>
+        ) : (
+          cart.map((item) => (
+            <div
+              key={item.id}
+              className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white leading-snug">
+                    {item.name}
+                  </div>
+                  {(item.size || item.sugar || item.ice) && (
+                    <div className="text-[11px] text-slate-400 mt-0.5">
+                      {[
+                        item.size ? `Size ${item.size}` : null,
+                        item.sugar ? `Đường ${item.sugar}` : null,
+                        item.ice,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
+                  )}
+                  {item.toppings && item.toppings.length > 0 && (
+                    <div className="text-[11px] text-amber-300/90 mt-0.5">
+                      + {item.toppings.map((t) => t.name).join(', ')}
+                    </div>
+                  )}
+                  {item.note && (
+                    <div className="text-[11px] text-cyan-300/90 italic mt-0.5">
+                      Ghi chú: {item.note}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => removeCartItem(item.id)}
+                  className="p-1 rounded text-slate-500 hover:text-rose-400 cursor-pointer shrink-0"
+                  title="Xóa món"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <div className="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => updateCartItemQty(item.id, -1)}
+                    className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                  >
+                    <Minus className="w-3 h-3" />
+                  </button>
+                  <span className="w-6 text-center text-xs font-bold text-white tabular-nums">
+                    {item.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateCartItemQty(item.id, 1)}
+                    className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                  </button>
+                </div>
+
+                <div className="text-xs font-bold text-amber-300 tabular-nums">
+                  {formatVnd(item.unitPrice * item.quantity)}
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Footer Checkout */}
+      <div className="p-4 border-t border-slate-800 space-y-3 shrink-0 bg-slate-950/70">
+        <input
+          type="text"
+          value={orderNote}
+          onChange={(e) => setOrderNote(e.target.value)}
+          placeholder="Ghi chú chung cho bếp / bar (ít ngọt, ra món cùng lúc...)"
+          className="w-full rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+        />
+
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-slate-400">Tổng tạm tính ({cartCount} món)</span>
+          <span className="text-base font-extrabold text-amber-300 tabular-nums">
+            {formatVnd(cartSubtotal)}
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          disabled={cart.length === 0}
+          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-950/40 transition-all cursor-pointer whitespace-nowrap"
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>Gửi Đơn Đặt Món</span>
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="min-h-full text-slate-100 pb-24 xl:pb-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-6">
+        {/* Guest Top Bar if opened directly from Login / ?menu=1 */}
+        {isGuestMode && onBackToLogin && (
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/app-logo.png"
+                alt="Lá & Cà Phê"
+                referrerPolicy="no-referrer"
+                className="w-8 h-8 object-contain"
+              />
+              <div>
+                <div className="text-sm font-bold text-white tracking-tight">
+                  LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE
+                </div>
+                <div className="text-[11px] text-amber-300">
+                  Menu Chọn Món Điện Tử Tại Bàn &amp; Mang Về
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onBackToLogin}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <LogIn className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Đăng Nhập Nhân Viên / Quản Lý</span>
+            </button>
+          </div>
+        )}
+
+        {/* Hero Banner */}
+        <section className="relative rounded-2xl overflow-hidden border border-amber-500/20 bg-slate-900/80 shadow-2xl">
+          <div className="relative h-48 sm:h-60 w-full">
+            <img
+              src={FNB_HERO_IMAGE}
+              alt="Không gian Bistro, Tea & Cafe Lá & Cà Phê"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#020810]/95 via-[#020810]/75 to-[#020810]/30" />
+            <div className="absolute inset-0 p-5 sm:p-8 flex flex-col justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[11px] font-semibold text-amber-300 tracking-wider uppercase">
+                  Lá &amp; Cà Phê · Bistro, Tea &amp; Cafe · 07:00 – 23:00
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowOrderTracker((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-amber-400/35 text-amber-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Receipt className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Đơn bàn hiện tại ({activeTableOrders.length})</span>
+                </button>
+              </div>
+
+              <div className="max-w-xl space-y-1.5">
+                <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  Thực Đơn Chọn Món Tại Bàn &amp; Quầy Bar
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Cà phê đặc sản Cầu Đất, trà trái cây ủ lạnh, món Âu Bistro và bánh nướng thủ công. Chọn món trực tiếp để gửi ngay đến Bếp &amp; Barista.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Active Order Banner / Live Tracker */}
+        {(lastSubmittedOrder || (showOrderTracker && activeTableOrders.length > 0)) && (
+          <section className="rounded-2xl bg-slate-900/85 border border-emerald-500/35 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="text-xs font-bold text-white">
+                  {lastSubmittedOrder
+                    ? `Đã gửi đơn ${lastSubmittedOrder.orderNumber} tới Quầy Bar & Bếp (${lastSubmittedOrder.tableName})`
+                    : `Đơn đang phục vụ tại ${selectedTable?.name}`}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLastSubmittedOrder(null);
+                  setShowOrderTracker(false);
+                }}
+                className="text-xs text-slate-400 hover:text-white cursor-pointer"
+              >
+                Ẩn thông báo
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {activeTableOrders.map((ord) => {
+                const st = ORDER_STATUS_LABEL[ord.status];
+                return (
+                  <div
+                    key={ord.id}
+                    className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-mono font-bold text-white">
+                        {ord.orderNumber} · {ord.tableName}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold ${st.className}`}>
+                        {st.text}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-300 truncate">
+                      {ord.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/80">
+                      <span className="text-slate-500">{ord.createdAt}</span>
+                      <span className="font-bold text-amber-300 tabular-nums">
+                        {formatVnd(ord.total)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Main 2-column Workspace: Menu Grid + Persistent Cart */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* Left: Filter Bar & Menu Cards */}
+          <div className="xl:col-span-8 space-y-5">
+            {/* Search & Table Quick Pill */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/75 border border-slate-800 rounded-2xl p-3">
+              <div className="relative flex-1 flex items-center bg-slate-950 border border-slate-800 focus-within:border-amber-400/70 rounded-xl px-3 py-2">
+                <Search className="w-4 h-4 text-slate-500 mr-2 shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm cà phê, trà đào, steak, mì ý, bánh..."
+                  className="w-full bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="text-slate-500 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                  <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <select
+                    value={selectedTable?.id || selectedTableId}
+                    onChange={(e) => onSelectTableId(e.target.value)}
+                    className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
+                  >
+                    {tables.map((t) => (
+                      <option key={t.id} value={t.id} className="bg-slate-900 text-white">
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setOnlySignature((prev) => !prev)}
+                  className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                    onlySignature
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Món Đặc Sắc
+                </button>
+              </div>
+            </div>
+
+            {/* Category Tabs */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+              {CATEGORY_META.map((cat) => {
+                const Icon = cat.icon;
+                const active = activeCategory === cat.id;
+                const count =
+                  cat.id === 'ALL'
+                    ? menuItems.length
+                    : menuItems.filter((m) => m.category === cat.id).length;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-950/40'
+                        : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{cat.label}</span>
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                        active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-950 text-slate-400'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Menu Grid */}
+            {filteredMenu.length === 0 ? (
+              <div className="p-12 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-2">
+                <Coffee className="w-8 h-8 text-slate-600 mx-auto" />
+                <p className="text-sm font-semibold text-slate-300">
+                  Không tìm thấy món phù hợp với từ khóa "{searchQuery}".
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredMenu.map((item) => (
+                  <article
+                    key={item.id}
+                    className={`group rounded-2xl bg-slate-900/80 border overflow-hidden flex flex-col transition-all ${
+                      item.isAvailable
+                        ? 'border-slate-800 hover:border-amber-500/45 hover:-translate-y-0.5'
+                        : 'border-slate-800/60 opacity-65'
+                    }`}
+                  >
+                    {/* Visual Image / Artwork */}
+                    <div
+                      onClick={() => item.isAvailable && openCustomizeModal(item)}
+                      className="relative aspect-[4/3] w-full overflow-hidden bg-slate-950 cursor-pointer"
+                    >
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        renderFallbackArtwork(item.category)
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+
+                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-700 text-[10px] font-mono text-slate-200">
+                          {item.code}
+                        </span>
+                        {item.isSignature && (
+                          <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">
+                            Signature
+                          </span>
+                        )}
+                      </div>
+
+                      {!item.isAvailable && (
+                        <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center">
+                          <span className="px-3 py-1 rounded-lg bg-rose-950 border border-rose-500/50 text-rose-200 text-xs font-bold uppercase tracking-wider">
+                            Tạm hết món
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 text-[10px] text-slate-300 flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-amber-400" />
+                        <span>{item.prepMinutes} phút</span>
+                      </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                      <div className="space-y-1.5">
+                        <h3
+                          onClick={() => item.isAvailable && openCustomizeModal(item)}
+                          className="text-sm font-bold text-white leading-snug group-hover:text-amber-300 transition-colors cursor-pointer"
+                        >
+                          {item.name}
+                        </h3>
+                        <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="text-sm font-extrabold text-amber-300 tabular-nums">
+                            {formatVnd(item.price)}
+                          </div>
+                          {item.supportsDrinkOptions && (
+                            <div className="text-[10px] text-slate-500">
+                              Tuỳ chọn Size · Đường · Đá
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            disabled={!item.isAvailable}
+                            onClick={() => quickAddItem(item)}
+                            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>{item.supportsDrinkOptions ? 'Chọn món' : 'Thêm'}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right: Desktop Docked Order Cart */}
+          <aside className="hidden xl:flex xl:col-span-4 sticky top-4 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden max-h-[calc(100vh-7rem)] flex flex-col">
+            {renderCartContent()}
+          </aside>
+        </div>
+      </div>
+
+      {/* Mobile / Tablet Floating Cart Bar */}
+      <div className="xl:hidden fixed bottom-4 inset-x-4 z-40">
+        <button
+          type="button"
+          onClick={() => setShowMobileCart(true)}
+          className="w-full max-w-lg mx-auto flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-2xl shadow-amber-950/60 cursor-pointer"
+        >
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-slate-950/15 flex items-center justify-center font-extrabold text-xs tabular-nums">
+              {cartCount}
+            </div>
+            <div className="text-left">
+              <div className="text-xs font-extrabold uppercase tracking-wide">
+                Xem Đơn · {selectedTable?.name || 'Mang Về'}
+              </div>
+              <div className="text-[11px] font-semibold opacity-80">
+                {cartCount > 0 ? 'Nhấn để xác nhận gửi bếp/bar' : 'Chưa có món nào'}
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 text-sm font-extrabold tabular-nums">
+            <span>{formatVnd(cartSubtotal)}</span>
+            <ChevronRight className="w-4 h-4" />
+          </div>
+        </button>
+      </div>
+
+      {/* Mobile / Tablet Slide-Over Cart Drawer */}
+      {showMobileCart && (
+        <div
+          className="xl:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex justify-end"
+          onClick={() => setShowMobileCart(false)}
+        >
+          <div
+            className="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full flex flex-col relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowMobileCart(false)}
+              className="absolute top-3 right-3 z-10 p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            {renderCartContent()}
+          </div>
+        </div>
+      )}
+
+      {/* Item Customization Modal */}
+      {customizingItem && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setCustomizingItem(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[10px] font-mono text-amber-300 uppercase">
+                  {customizingItem.code} · {customizingItem.prepMinutes} phút chuẩn bị
+                </div>
+                <h3 className="text-base font-bold text-white">{customizingItem.name}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCustomizingItem(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {customizingItem.description}
+              </p>
+
+              {/* Size Selector */}
+              {customizingItem.supportsDrinkOptions && (
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-white">Chọn Kích Cỡ (Size)</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['S', 'M', 'L'] as const).map((sz) => {
+                      const szPrice =
+                        customizingItem.sizePrices?.[sz] ?? customizingItem.price;
+                      const active = customSize === sz;
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => setCustomSize(sz)}
+                          className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
+                            active
+                              ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                          }`}
+                        >
+                          <div className="text-xs font-bold">Size {sz}</div>
+                          <div className="text-[11px] font-mono text-amber-300 tabular-nums mt-0.5">
+                            {formatVnd(szPrice)}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Sugar & Ice */}
+              {customizingItem.supportsDrinkOptions && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold text-white">Mức Đường</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {['0%', '30%', '50%', '70%', '100%'].map((level) => (
+                        <button
+                          key={level}
+                          type="button"
+                          onClick={() => setCustomSugar(level)}
+                          className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+                            customSugar === level
+                              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                              : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          {level}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold text-white">Mức Đá / Nhiệt Độ</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {['Nóng', 'Không đá', 'Ít đá', 'Đá vừa', 'Đá riêng'].map((iceOpt) => (
+                        <button
+                          key={iceOpt}
+                          type="button"
+                          onClick={() => setCustomIce(iceOpt)}
+                          className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+                            customIce === iceOpt
+                              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                              : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          {iceOpt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Toppings for drinks */}
+              {customizingItem.supportsDrinkOptions && (
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-white">Topping Thêm</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {TOPPING_OPTIONS.map((tp) => {
+                      const checked = customToppings.some((t) => t.name === tp.name);
+                      return (
+                        <button
+                          key={tp.name}
+                          type="button"
+                          onClick={() => toggleTopping(tp)}
+                          className={`p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors ${
+                            checked
+                              ? 'bg-amber-500/15 border-amber-400 text-amber-200'
+                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                          }`}
+                        >
+                          <span className="truncate font-medium">{tp.name}</span>
+                          <span className="font-mono text-amber-300 tabular-nums shrink-0">
+                            +{formatVnd(tp.price)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Note */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-white">Ghi chú món</label>
+                <input
+                  type="text"
+                  value={customNote}
+                  onChange={(e) => setCustomNote(e.target.value)}
+                  placeholder="Ví dụ: ít béo, bò chín vừa, không hành..."
+                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+
+            <div className="px-5 py-4 border-t border-slate-800 flex items-center justify-between gap-3 bg-slate-950/60">
+              <div className="inline-flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl p-1">
+                <button
+                  type="button"
+                  onClick={() => setCustomQty((q) => Math.max(1, q - 1))}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="w-7 text-center text-sm font-bold text-white tabular-nums">
+                  {customQty}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCustomQty((q) => q + 1)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleConfirmCustomize}
+                className="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-950/40 whitespace-nowrap"
+              >
+                <span>Thêm Vào Đơn · {formatVnd(getCustomUnitPrice() * customQty)}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

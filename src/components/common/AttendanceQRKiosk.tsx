@@ -724,7 +724,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                 {qrDataUrl ? (
                   <img
                     src={qrDataUrl}
-                    alt="Mã QR Chấm Công Newprotec"
+                    alt="Mã QR Chấm Công Lá & Cà Phê"
                     className="w-56 h-56 sm:w-72 sm:h-72 object-contain select-none"
                   />
                 ) : (

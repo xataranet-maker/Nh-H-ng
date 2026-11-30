@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'multiauto' | 'hr' | 'report_viewer' | 'user' | 'staff' | 'view_all' | 'qrcode' | 'security';
+export type UserRole = 'admin' | 'multiauto' | 'hr' | 'report_viewer' | 'user' | 'staff' | 'view_all' | 'qrcode' | 'security' | 'guest';
 
 export type Language = 'vi' | 'ko' | 'en';
 
@@ -777,5 +777,92 @@ export interface LeaveRegistrationRecord {
     createdAt: string;
     createdBy?: string;
 }
+
+// --- RESTAURANT, TEA & CAFE MANAGEMENT (F&B & CUSTOMER MENU) ---
+
+export type MenuCategory = 'COFFEE' | 'TEA' | 'FOOD' | 'PASTRY';
+
+export interface MenuItemRecord {
+    id: string;
+    code: string;
+    name: string;
+    nameEn?: string;
+    category: MenuCategory;
+    price: number;
+    sizePrices?: {
+        S?: number;
+        M?: number;
+        L?: number;
+    };
+    description: string;
+    imageUrl?: string;
+    isSignature?: boolean;
+    isAvailable: boolean;
+    prepMinutes: number;
+    supportsDrinkOptions?: boolean;
+    tags?: string[];
+}
+
+export type FnbTableStatus = 'AVAILABLE' | 'OCCUPIED' | 'RESERVED' | 'PAYING';
+export type FnbTableZone = 'SÂN VƯỜN' | 'MÁY LẠNH' | 'QUẦY BAR' | 'MANG VỀ';
+
+export interface FnbTableRecord {
+    id: string;
+    name: string;
+    zone: FnbTableZone;
+    seats: number;
+    status: FnbTableStatus;
+    guestCount?: number;
+}
+
+export interface FnbOrderItem {
+    id: string;
+    menuItemId: string;
+    name: string;
+    category: MenuCategory;
+    unitPrice: number;
+    quantity: number;
+    size?: 'S' | 'M' | 'L';
+    sugar?: string;
+    ice?: string;
+    toppings?: Array<{ name: string; price: number }>;
+    note?: string;
+}
+
+export type FnbOrderStatus = 'PENDING' | 'PREPARING' | 'READY' | 'SERVED' | 'PAID' | 'CANCELLED';
+
+export interface FnbOrderRecord {
+    id: string;
+    orderNumber: string;
+    tableId: string;
+    tableName: string;
+    customerName?: string;
+    customerPhone?: string;
+    orderType: 'DINE_IN' | 'TAKEAWAY';
+    items: FnbOrderItem[];
+    subtotal: number;
+    discount: number;
+    total: number;
+    status: FnbOrderStatus;
+    paymentMethod?: 'CASH' | 'VIETQR' | 'CARD';
+    createdAt: string;
+    paidAt?: string;
+    note?: string;
+}
+
+export type FnbIngredientCategory = 'COFFEE_TEA' | 'DAIRY' | 'KITCHEN' | 'PACKAGING' | 'OTHER';
+
+export interface FnbIngredientRecord {
+    id: string;
+    code: string;
+    name: string;
+    category: FnbIngredientCategory;
+    unit: string;
+    quantity: number;
+    minStock: number;
+    supplier?: string;
+    updatedAt: string;
+}
+
 
 

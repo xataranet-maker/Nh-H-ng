@@ -9,13 +9,13 @@ import {
   QrCode,
   ScanLine,
   FileText,
-  Users,
-  Clock,
   Calculator,
   Download,
   Eye,
   EyeOff,
   RotateCw,
+  Coffee,
+  ChefHat,
 } from 'lucide-react';
 import { AppQRModal } from './AppQRModal';
 import { AppDownloadModal } from './AppDownloadModal';
@@ -35,6 +35,7 @@ interface LoginProps {
   onQrQuickAccess?: (params: { employeeId: string; token: string }, staff: StaffRecord) => void;
   language: Language;
   onLanguageChange: (lang: Language) => void;
+  onOpenCustomerMenu?: () => void;
   onOpenCatalog?: () => void;
   onOpenQrcodeGate?: () => void;
   installerLinks?: InstallerDownloadLinks | null;
@@ -47,6 +48,7 @@ export const Login: React.FC<LoginProps> = ({
   onQrQuickAccess,
   language,
   onLanguageChange,
+  onOpenCustomerMenu,
   onOpenCatalog,
   onOpenQrcodeGate,
   installerLinks,
@@ -238,39 +240,61 @@ export const Login: React.FC<LoginProps> = ({
           <div className="flex items-center gap-2.5 shrink-0">
             <img
               src="/app-logo.png"
-              alt="Newprotec Smart MES V2.0"
+              alt="Lá & Cà Phê · Bistro, Tea & Cafe V2.1"
               referrerPolicy="no-referrer"
               className="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(34,211,238,0.45)] shrink-0"
             />
             <div className="whitespace-nowrap">
               <div className="font-bold text-sm tracking-tight text-white leading-tight">
-                NEWPROTEC VINA
+                LÁ &amp; CÀ PHÊ
               </div>
-              <div className="text-[10px] text-cyan-300 font-mono tracking-widest uppercase leading-tight">
-                SMART MES V2.0
+              <div className="text-[10px] text-amber-300 font-mono tracking-widest uppercase leading-tight">
+                BISTRO, TEA &amp; CAFE · V2.1
               </div>
             </div>
           </div>
 
-          <div className="flex md:hidden items-center gap-0.5 bg-[#081320]/80 backdrop-blur-md border border-cyan-300/20 rounded-lg p-1 text-[11px] shrink-0">
-            <Globe className="w-3 h-3 text-cyan-300/70 mx-1 shrink-0" />
-            {(['vi', 'ko', 'en'] as const).map((lang) => (
+          <div className="flex md:hidden items-center gap-1.5 shrink-0">
+            {onOpenCustomerMenu && (
               <button
-                key={lang}
                 type="button"
-                onClick={() => onLanguageChange(lang)}
-                className={`px-1.5 py-0.5 rounded font-medium transition-colors cursor-pointer ${
-                  language === lang ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
-                }`}
+                onClick={onOpenCustomerMenu}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold cursor-pointer whitespace-nowrap"
               >
-                {lang === 'vi' ? 'VI' : lang === 'ko' ? '한국어' : 'EN'}
+                <Coffee className="w-3 h-3" />
+                <span>Menu</span>
               </button>
-            ))}
+            )}
+            <div className="flex items-center gap-0.5 bg-[#081320]/80 backdrop-blur-md border border-cyan-300/20 rounded-lg p-1 text-[11px] shrink-0">
+              <Globe className="w-3 h-3 text-cyan-300/70 mx-1 shrink-0" />
+              {(['vi', 'ko', 'en'] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => onLanguageChange(lang)}
+                  className={`px-1.5 py-0.5 rounded font-medium transition-colors cursor-pointer ${
+                    language === lang ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {lang === 'vi' ? 'VI' : lang === 'ko' ? '한국어' : 'EN'}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Clean Single-Line Quick Actions + Desktop Language Switcher */}
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          {onOpenCustomerMenu && (
+            <button
+              type="button"
+              onClick={onOpenCustomerMenu}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-950/30 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Coffee className="w-3.5 h-3.5" />
+              <span>Menu Chọn Món</span>
+            </button>
+          )}
           {onOpenQrcodeGate && (
             <button
               type="button"
@@ -396,7 +420,7 @@ export const Login: React.FC<LoginProps> = ({
                           </span>
                         </h2>
                         <p className="text-xs text-slate-300/80">
-                          Đăng nhập bằng tài khoản hoặc mã nhân viên Newprotec Vina
+                          Đăng nhập nhân viên Bếp, Bar, Phục Vụ, HC-NS hoặc mở Menu Khách Chọn Món
                         </p>
                       </div>
 
@@ -485,27 +509,40 @@ export const Login: React.FC<LoginProps> = ({
                           <div className="flex-grow border-t border-cyan-200/15" />
                         </div>
 
-                        {/* Symmetrical 2-Button Glass Row */}
-                        <div className="grid grid-cols-2 gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setShowQRScanner(true)}
-                            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071525]/85 hover:bg-cyan-500/15 border border-cyan-300/25 hover:border-cyan-300/55 text-slate-100 text-xs font-semibold transition-all cursor-pointer"
-                          >
-                            <ScanLine className="w-4 h-4 text-cyan-300 shrink-0" />
-                            <span className="whitespace-nowrap">Quét Mã QR</span>
-                          </button>
+                        {/* Symmetrical 2-Button Glass Row + Customer Menu */}
+                        <div className="space-y-2.5">
+                          {onOpenCustomerMenu && (
+                            <button
+                              type="button"
+                              onClick={onOpenCustomerMenu}
+                              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-bold transition-all cursor-pointer"
+                            >
+                              <Coffee className="w-4 h-4 text-amber-300 shrink-0" />
+                              <span className="whitespace-nowrap">Khách Hàng: Mở Menu Chọn Món</span>
+                            </button>
+                          )}
 
-                          <button
-                            type="button"
-                            onClick={() => (onOpenQrcodeGate ? onOpenQrcodeGate() : setShowQRModal(true))}
-                            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071525]/85 hover:bg-emerald-500/15 border border-cyan-300/25 hover:border-emerald-400/55 text-slate-100 text-xs font-semibold transition-all cursor-pointer"
-                          >
-                            <QrCode className="w-4 h-4 text-emerald-300 shrink-0" />
-                            <span className="whitespace-nowrap">
-                              {onOpenQrcodeGate ? 'Trạm QRCODE' : 'Mã QR App'}
-                            </span>
-                          </button>
+                          <div className="grid grid-cols-2 gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setShowQRScanner(true)}
+                              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071525]/85 hover:bg-cyan-500/15 border border-cyan-300/25 hover:border-cyan-300/55 text-slate-100 text-xs font-semibold transition-all cursor-pointer"
+                            >
+                              <ScanLine className="w-4 h-4 text-cyan-300 shrink-0" />
+                              <span className="whitespace-nowrap">Quét Mã QR</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => (onOpenQrcodeGate ? onOpenQrcodeGate() : setShowQRModal(true))}
+                              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071525]/85 hover:bg-emerald-500/15 border border-cyan-300/25 hover:border-emerald-400/55 text-slate-100 text-xs font-semibold transition-all cursor-pointer"
+                            >
+                              <QrCode className="w-4 h-4 text-emerald-300 shrink-0" />
+                              <span className="whitespace-nowrap">
+                                {onOpenQrcodeGate ? 'Trạm QRCODE' : 'Mã QR App'}
+                              </span>
+                            </button>
+                          </div>
                         </div>
                       </form>
 
@@ -533,11 +570,23 @@ export const Login: React.FC<LoginProps> = ({
                           </span>
                         </h2>
                         <p className="text-xs text-slate-300/80">
-                          Truy cập nhanh Trạm QR, tải bộ cài đa nền tảng &amp; tài liệu HRM
+                          Truy cập Menu chọn món, Trạm QR, tải bộ cài đa nền tảng &amp; tài liệu HRM
                         </p>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
+                        {onOpenCustomerMenu && (
+                          <button
+                            type="button"
+                            onClick={onOpenCustomerMenu}
+                            className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-amber-400/35 hover:border-amber-400/70 text-left space-y-1.5 transition-all cursor-pointer"
+                          >
+                            <Coffee className="w-5 h-5 text-amber-300" />
+                            <div className="text-xs font-bold text-white">Menu Chọn Món</div>
+                            <div className="text-[11px] text-slate-400">Đặt đồ uống &amp; món ăn tại bàn</div>
+                          </button>
+                        )}
+
                         <button
                           type="button"
                           onClick={() => setShowQRScanner(true)}
@@ -580,7 +629,7 @@ export const Login: React.FC<LoginProps> = ({
                           >
                             <FileText className="w-5 h-5 text-amber-400" />
                             <div className="text-xs font-bold text-white">Catalog Ứng Dụng</div>
-                            <div className="text-[11px] text-slate-400">Giới thiệu tính năng MES/HRM</div>
+                            <div className="text-[11px] text-slate-400">Giới thiệu Nhà hàng, Cafe &amp; HRM</div>
                           </button>
                         ) : (
                           <button
@@ -623,18 +672,18 @@ export const Login: React.FC<LoginProps> = ({
         </motion.div>
       </main>
 
-      {/* Semantic Enterprise HR/HRM & Smart Attendance Overview (SEO & Public Info) */}
+      {/* Semantic Restaurant, Tea & Cafe + HR/HRM Overview */}
       <section
-        aria-label="Giải pháp Quản lý Nhân sự HRM và Chấm công thông minh"
+        aria-label="Hệ thống Quản lý Nhà hàng, Trà, Cafe và Nhân sự HC-NS"
         className="relative z-10 w-full max-w-5xl mx-auto mt-4 mb-2 pt-5 border-t border-cyan-200/10 space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h1 className="text-sm sm:text-base font-bold text-slate-100 tracking-tight">
-              Giải Pháp Quản Lý Nhân Sự (HRM) &amp; Chấm Công Thông Minh Newprotec Vina
+              Hệ Thống Quản Lý Nhà Hàng, Trà &amp; Cafe · Tích Hợp HC &amp; Nhân Sự (HRM)
             </h1>
             <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-              Nền tảng HR/HRM hợp nhất dành cho doanh nghiệp &amp; nhà máy: tự động hóa chấm công QR Code, nhận diện khuôn mặt 3D đa góc, quản lý hồ sơ nhân sự, tăng ca và tính lương chính xác.
+              Nền tảng hợp nhất cho quán Cafe, Trà &amp; Bistro: khách hàng tự chọn món tại bàn qua Menu điện tử, đồng bộ bếp/quầy bar POS/KDS và quản trị trọn vẹn nhân sự, chấm công QR, tính lương.
             </p>
           </div>
           {onOpenCatalog && (
@@ -644,39 +693,39 @@ export const Login: React.FC<LoginProps> = ({
               className="shrink-0 self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/80 hover:bg-cyan-500/15 border border-cyan-300/20 text-cyan-300 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Xem Tài Liệu HRM</span>
+              <span>Xem Tài Liệu Hệ Thống</span>
             </button>
           )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <article className="bg-[#081320]/70 backdrop-blur-md border border-cyan-200/12 rounded-xl p-3.5 space-y-1.5">
-            <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold">
-              <Clock className="w-4 h-4 shrink-0" />
-              <h2>Chấm Công QR &amp; Khuôn Mặt 3D</h2>
+            <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
+              <Coffee className="w-4 h-4 shrink-0" />
+              <h2>Menu Khách Chọn Món &amp; Quầy Bar</h2>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Quét mã QR động thời gian thực hoặc xác thực khuôn mặt 3D đa góc không tiếp xúc tại trạm Kiosk, đồng bộ trực tiếp lên bảng công.
+              Thực đơn trực quan cho Cà phê, Trà, Món Âu &amp; Bánh ngọt; tùy chỉnh Size, Đường, Đá, Topping và gửi đơn trực tiếp tới màn hình Bếp &amp; Barista.
             </p>
           </article>
 
           <article className="bg-[#081320]/70 backdrop-blur-md border border-cyan-200/12 rounded-xl p-3.5 space-y-1.5">
             <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold">
-              <Users className="w-4 h-4 shrink-0" />
-              <h2>Quản Lý Nhân Sự &amp; Hợp Đồng HR</h2>
+              <ChefHat className="w-4 h-4 shrink-0" />
+              <h2>Quản Lý Bàn, Bếp &amp; Kho Nguyên Liệu</h2>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Số hóa toàn bộ hồ sơ nhân viên, thẻ QR cá nhân, hợp đồng lao động, cơ cấu phòng ban, đăng ký nghỉ phép và phê duyệt đơn từ trực tuyến.
+              Theo dõi sơ đồ bàn Sân vườn, Máy lạnh, Quầy Bar, điều phối hàng đợi KDS, thanh toán POS và cảnh báo định mức nguyên liệu pha chế.
             </p>
           </article>
 
           <article className="bg-[#081320]/70 backdrop-blur-md border border-cyan-200/12 rounded-xl p-3.5 space-y-1.5">
-            <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
+            <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold">
               <Calculator className="w-4 h-4 shrink-0" />
-              <h2>Bảng Công Ma Trận &amp; Tính Lương</h2>
+              <h2>Hệ Thống HC &amp; NS · Chấm Công &amp; Lương</h2>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Tổng hợp công chuẩn, giờ tăng ca (OT), phụ cấp, xuất phiếu lương điện tử bảo mật và tích hợp điều hành sản xuất MES toàn diện.
+              Giữ nguyên đầy đủ phân hệ Nhân sự: hồ sơ, hợp đồng, chấm công QR &amp; khuôn mặt AI, bảng công ma trận, nghỉ phép, tăng ca và phiếu lương bảo mật.
             </p>
           </article>
         </div>
@@ -686,7 +735,7 @@ export const Login: React.FC<LoginProps> = ({
       <div className="relative z-10">
         <AdminContactFooter
           variant="centered"
-          systemLabel="NEWPROTEC VINA INDUSTRIAL SYSTEM · MES V2.0 PRODUCTION SYSTEM"
+          systemLabel="LÁ & CÀ PHÊ · BISTRO, TEA & CAFE V2.1 · F&B & HRM SYSTEM"
         />
       </div>
 

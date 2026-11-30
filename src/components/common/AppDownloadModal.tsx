@@ -103,13 +103,13 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="/app-logo.png"
-              alt="Newprotec Smart MES V2.0"
+              alt="Lá & Cà Phê V2.1"
               className="w-10 h-10 object-contain drop-shadow-md shrink-0"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-sm sm:text-base font-bold text-white truncate">
-                  Tải Ứng Dụng Newprotec Vina HRM
+                  Tải Ứng Dụng Lá &amp; Cà Phê · F&amp;B &amp; HRM
                 </h3>
                 {resolved.releaseVersion && (
                   <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px] font-mono font-semibold">

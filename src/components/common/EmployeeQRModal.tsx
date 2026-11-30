@@ -531,7 +531,7 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
                   : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              Newprotec
+              Lá &amp; Cà Phê
             </button>
             <button
               type="button"

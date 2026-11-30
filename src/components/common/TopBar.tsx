@@ -37,14 +37,14 @@ export const TopBar: React.FC<TopBarProps> = ({
   hideOnMobile = false,
 }) => {
   const [time, setTime] = useState<string>('');
-  const [currentShift, setCurrentShift] = useState<'Ca Ngày' | 'Ca Đêm'>('Ca Ngày');
+  const [currentShift, setCurrentShift] = useState<'Ca Sáng' | 'Ca Chiều-Tối'>('Ca Sáng');
 
   useEffect(() => {
     const update = () => {
       const now = new Date();
       setTime(now.toLocaleTimeString('vi-VN', { hour12: false }));
       const hour = now.getHours();
-      setCurrentShift(hour >= 8 && hour < 20 ? 'Ca Ngày' : 'Ca Đêm');
+      setCurrentShift(hour >= 7 && hour < 15 ? 'Ca Sáng' : 'Ca Chiều-Tối');
     };
     update();
     const interval = setInterval(update, 1000);
@@ -55,7 +55,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   const isFallback = syncStatus === 'local' || syncStatus === 'firestore';
   const defaultTitle =
     syncDetail ||
-    'Đồng bộ dữ liệu với Vercel Turso Database (database-newprotec)';
+    'Đồng bộ dữ liệu Nhà hàng - Trà - Cafe & HC-NS với Cloud Database';
 
   return (
     <header
@@ -80,8 +80,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
 
         <div className="flex items-center gap-2 overflow-hidden">
-          <span className="font-bold tracking-tight text-slate-100 text-sm hidden md:inline">
-            NEWPROTEC <span className="text-cyan-400">V2.0</span>
+          <span className="font-bold tracking-tight text-slate-100 text-sm hidden md:inline whitespace-nowrap">
+            LÁ &amp; CÀ PHÊ <span className="text-amber-400">V2.1</span>
           </span>
           <span className="text-slate-600 hidden md:inline">/</span>
           <button 
@@ -101,9 +101,11 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Zone 2: Shift, Clock, Sync status */}
       <div className="hidden lg:flex items-center gap-4 text-slate-300">
         <div className="flex items-center gap-1.5 bg-slate-950/60 px-2.5 py-1 rounded-md border border-slate-800">
-          <span className={`w-2 h-2 rounded-full ${currentShift === 'Ca Ngày' ? 'bg-amber-400' : 'bg-indigo-400'}`} />
+          <span className={`w-2 h-2 rounded-full ${currentShift === 'Ca Sáng' ? 'bg-amber-400' : 'bg-indigo-400'}`} />
           <span className="font-semibold text-slate-200">{currentShift}</span>
-          <span className="text-slate-500 text-[11px] font-mono">(08:00 - 20:00)</span>
+          <span className="text-slate-500 text-[11px] font-mono">
+            ({currentShift === 'Ca Sáng' ? '07:00 - 15:00' : '15:00 - 23:00'})
+          </span>
         </div>
 
         <div className="flex items-center gap-1.5 font-mono text-slate-300 tabular-nums bg-slate-950/60 px-2.5 py-1 rounded-md border border-slate-800">

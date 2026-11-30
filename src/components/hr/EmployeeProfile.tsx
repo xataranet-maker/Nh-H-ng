@@ -2443,7 +2443,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                       </div>
 
                       <p className="text-[10px] text-slate-400 leading-relaxed italic">
-                        * Khi lưu, hệ thống sẽ tự động cập nhật cả Bảng chấm công MultiAuto và Bảng chấm công Toàn nhà máy, tính lại tổng giờ và đồng bộ dữ liệu phiếu lương.
+                        * Khi lưu, hệ thống sẽ tự động cập nhật cả Bảng chấm công Bếp/Bar/Phục Vụ và Bảng chấm công Toàn hệ thống, tính lại tổng giờ và đồng bộ dữ liệu phiếu lương.
                       </p>
 
                       <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
@@ -2901,7 +2901,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
                 <h3 className="font-bold text-sm text-white flex items-center gap-2">
                   <Timer className="w-4 h-4 text-orange-400" />
-                  <span>Tổng Hợp Tăng Ca Tháng {selectedMonth}/{selectedYear} (Từ Chấm Công Multi Auto)</span>
+                  <span>Tổng Hợp Tăng Ca Tháng {selectedMonth}/{selectedYear} (Từ Chấm Công Bếp, Bar &amp; Phục Vụ)</span>
                 </h3>
                 <span className="font-mono font-bold text-cyan-400">
                   Tổng TC Tháng: {stats.sumOt}h ({myMatrixOvertimeDays.length} ngày)

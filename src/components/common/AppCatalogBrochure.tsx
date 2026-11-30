@@ -4,7 +4,6 @@ import {
   Printer,
   Download,
   CheckCircle2,
-  Factory,
   Clock,
   Wallet,
   Shield,
@@ -67,7 +66,7 @@ const CATALOG_GROUPS: CatalogGroupMeta[] = [
     code: 'PHẦN I',
     title: 'Hệ Thống Cốt Lõi, Báo Cáo Tổng Hợp & Quản Trị Bảo Mật',
     description:
-      'Cổng đăng nhập đa phương thức, bảng điều khiển phân tích nhân sự nhà máy và trung tâm phân quyền bảo mật lương.',
+      'Cổng đăng nhập đa phương thức, menu khách tự chọn món, quản lý bàn/bếp/bar, bảng điều khiển phân tích và trung tâm bảo mật lương.',
     accentHex: '#22d3ee',
   },
   {
@@ -122,8 +121,8 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
     order: '02',
     groupId: 'CORE',
     tabPath: 'TRANG CHỦ › BÁO CÁO TỔNG HỢP',
-    title: 'Dashboard HC & Nhân Sự Toàn Nhà Máy',
-    subtitle: 'Bức tranh nhân lực theo thời gian thực toàn nhà máy',
+    title: 'Dashboard Vận Hành Nhà Hàng, Tea & Cafe',
+    subtitle: 'Doanh thu F&B, trạng thái bàn/bếp và nhân lực toàn hệ thống theo thời gian thực',
     accentHex: '#38bdf8',
     imageSrc: '/assets/aistudio/Home_81a83f95.png',
     functions: [
@@ -182,7 +181,7 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
     groupId: 'HR',
     tabPath: 'HC & NS › THẺ NHÂN VIÊN',
     title: 'Thẻ Nhân Viên Điện Tử & In Thẻ Đeo Chuẩn CR80',
-    subtitle: 'Chuẩn hóa nhận diện nhân sự nhà máy kết hợp QR cá nhân hóa',
+    subtitle: 'Chuẩn hóa nhận diện nhân viên Bếp, Bar, Phục Vụ & HC&NS kết hợp QR cá nhân hóa',
     accentHex: '#22d3ee',
     imageSrc: '/assets/aistudio/Th__NV_ea743607.png',
     functions: [
@@ -433,7 +432,7 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
       'Thanh điều hướng cố định dưới đáy màn hình giúp chuyển 1 chạm giữa: Tổng quan, Xác nhận, ĐK Phép, Lương, Tăng ca, Hợp đồng.',
     ],
     utilities: [
-      'Thao tác thuận tiện bằng một tay ngay tại cổng nhà máy hoặc khu vực sản xuất.',
+      'Thao tác thuận tiện bằng một tay ngay tại quầy bar, bếp hoặc khu vực phục vụ.',
       'Hỗ trợ cài đặt dạng Web App PWA lên màn hình chính điện thoại.',
     ],
   },
@@ -445,7 +444,7 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
     groupId: 'KIOSK',
     tabPath: 'QRCODE › MÃ QR CHẤM CÔNG',
     title: 'Trạm Kiosk — Chế Độ Mã QR Chấm Công',
-    subtitle: 'Điểm quét QR chuyên dụng cố định đặt tại sảnh nhà máy',
+    subtitle: 'Điểm quét QR chuyên dụng cố định đặt tại sảnh nhà hàng & quầy thu ngân',
     accentHex: '#10b981',
     imageSrc: '/assets/aistudio/QR_Code_bef04dda.png',
     functions: [
@@ -480,7 +479,7 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
     order: '21',
     groupId: 'KIOSK',
     tabPath: 'AN NINH › KIỂM SOÁT RA / VÀO',
-    title: 'Phân Hệ An Ninh & Kiểm Soát Cổng Nhà Máy',
+    title: 'Phân Hệ An Ninh & Kiểm Soát Ra / Vào',
     subtitle: 'Quét QR thẻ nhân viên kiểm soát lượt ra vào bảo mật tuyệt đối',
     accentHex: '#06b6d4',
     imageSrc: '/assets/aistudio/An_Ninh_094a3b22.png',
@@ -570,12 +569,12 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
   });
 
   const promoUrl = useMemo(() => {
-    if (typeof window === 'undefined') return 'https://newprotec-vina.app/?catalog=1';
+    if (typeof window === 'undefined') return 'https://lacaphe-bistro.app/?catalog=1';
     return `${window.location.origin}${window.location.pathname}?catalog=1`;
   }, []);
 
   const shareText =
-    'Khám phá Catalog tính năng Newprotec Vina Smart MES V2.0 — Quản trị Sản xuất, HC&NS, Chấm công QR/Khuôn mặt, Bảng lương bảo mật & Cổng nhân viên Mobile.';
+    'Khám phá Catalog tính năng Lá & Cà Phê V2.1 — Quản lý Nhà hàng, Trà & Cafe, Menu Khách Chọn Món, HC&NS, Chấm công QR/Khuôn mặt & Bảng lương bảo mật.';
 
   const handleCopyPromoLink = async () => {
     try {
@@ -671,10 +670,10 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
   };
 
   const chapterFilenameMap: Record<'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK', string> = {
-    CORE: 'Catalog-Newprotec-Chuong-1-He-Thong-Cot-Loi.png',
-    HR: 'Catalog-Newprotec-Chuong-2-Hanh-Chinh-Nhan-Su.png',
-    EMPLOYEE: 'Catalog-Newprotec-Chuong-3-Cong-Nhan-Vien-Mobile.png',
-    KIOSK: 'Catalog-Newprotec-Chuong-4-Tram-Kiosk-An-Ninh.png',
+    CORE: 'Catalog-LaCaPhe-Chuong-1-He-Thong-Cot-Loi.png',
+    HR: 'Catalog-LaCaPhe-Chuong-2-Hanh-Chinh-Nhan-Su.png',
+    EMPLOYEE: 'Catalog-LaCaPhe-Chuong-3-Cong-Nhan-Vien-Mobile.png',
+    KIOSK: 'Catalog-LaCaPhe-Chuong-4-Tram-Kiosk-An-Ninh.png',
   };
 
   const handleExportChapter = async (groupId: 'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK') => {
@@ -1012,8 +1011,8 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               width: 'fit-content',
             }}
           >
-            <Factory style={{ width: '14px', height: '14px', color: '#22d3ee' }} />
-            <span>CATALOG TÍNH NĂNG TOÀN DIỆN THEO TỪNG TAB · NEWPROTEC VINA</span>
+            <Sparkles style={{ width: '14px', height: '14px', color: '#22d3ee' }} />
+            <span>CATALOG TÍNH NĂNG TOÀN DIỆN THEO TỪNG TAB · LÁ &amp; CÀ PHÊ</span>
           </div>
 
           <h1
@@ -1026,7 +1025,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               margin: 0,
             }}
           >
-            NEWPROTEC VINA <span style={{ color: '#22d3ee' }}>SMART MES V2.0</span>
+            LÁ &amp; CÀ PHÊ <span style={{ color: '#22d3ee' }}>BISTRO, TEA &amp; CAFE V2.1</span>
           </h1>
 
           <p
@@ -1038,9 +1037,9 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               margin: 0,
             }}
           >
-            Tài liệu giới thiệu chi tiết 21 phân hệ &amp; tab chức năng thực tế của hệ thống Quản trị Sản xuất, Nhân sự (HC&amp;NS),
-            Chấm công đa phương thức (Bảng công ma trận · Máy quẹt thẻ · QR Code · Khuôn mặt), Tiền lương bảo mật đa lớp,
-            Cổng nhân viên Mobile PWA và Kiểm soát An Ninh cổng nhà máy — kèm đầy đủ hình ảnh vận hành thực tế.
+            Tài liệu giới thiệu hệ thống Quản lý Nhà hàng, Trà &amp; Cafe (Menu Chọn Món QR tại bàn, Bếp/Bar KDS, Thanh toán POS &amp; Kho),
+            kết hợp đầy đủ phân hệ Nhân sự (HC&amp;NS), Chấm công đa phương thức (Bảng công ma trận · Máy quẹt thẻ · QR · Khuôn mặt),
+            Tiền lương bảo mật đa lớp và Cổng nhân viên Mobile PWA.
           </p>
         </div>
 
@@ -1217,7 +1216,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
                         color: '#64748b',
                       }}
                     >
-                      NEWPROTEC VINA SMART MES V2.0
+                      LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE V2.1
                     </span>
                   </div>
                   <h2
@@ -1268,7 +1267,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Lock style={{ width: '14px', height: '14px', color: '#34d399' }} />
           <span>
-            <strong style={{ color: '#ffffff' }}>NEWPROTEC VINA INDUSTRIAL SYSTEM V2.0</strong> · Dữ liệu đồng bộ Cloud thời gian thực · Không hiển thị thông tin mật khẩu trên tài liệu quảng bá.
+            <strong style={{ color: '#ffffff' }}>LÁ &amp; CÀ PHÊ · F&amp;B &amp; HRM SYSTEM V2.1</strong> · Dữ liệu đồng bộ Cloud thời gian thực · Không hiển thị thông tin mật khẩu trên tài liệu quảng bá.
           </span>
         </div>
         <div style={{ fontFamily: 'monospace', color: '#22d3ee', fontWeight: 700 }}>
@@ -1325,7 +1324,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
                   : groupRefs.current[activeGroupFilter] || fullCatalogRef.current,
                 'MAIN',
                 activeGroupFilter === 'ALL'
-                  ? 'Catalog-Newprotec-Vina-21-Tabs.png'
+                  ? 'Catalog-LaCaPhe-21-Tabs.png'
                   : chapterFilenameMap[activeGroupFilter]
               )
             }
@@ -1626,7 +1625,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
 
             <a
               href={previewItem.imageSrc}
-              download={`Newprotec-Tab-${previewItem.order}-${previewItem.id}.png`}
+              download={`LaCaPhe-Tab-${previewItem.order}-${previewItem.id}.png`}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold"
               title="Tải ảnh màn hình gốc"
             >
@@ -1792,7 +1791,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
             <span>Desktop &amp; Mobile App</span>
             <span className="text-slate-700">|</span>
             <Clock className="w-4 h-4 text-emerald-400" />
-            <span>Newprotec Vina V2.0</span>
+            <span>Lá &amp; Cà Phê V2.1</span>
           </div>
           {isPublicView && onBackToLogin && (
             <button

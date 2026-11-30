@@ -23,9 +23,9 @@ export const ProductionPlanTab: React.FC<ProductionPlanTabProps> = ({ plans, dep
         <div className="w-full md:w-auto px-7 sm:px-4 md:px-0 text-center md:text-left">
           <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center md:justify-start gap-2">
             <CalendarRange className="w-5 h-5 text-cyan-400 shrink-0" />
-            <span>Lịch Sử Kế Hoạch &amp; Chỉ Thị Sản Xuất</span>
+            <span>Lịch Sử Kế Hoạch &amp; Chỉ Thị Vận Hành</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1 text-center md:text-left">Danh sách các kế hoạch điều phối sản xuất từ ban điều hành</p>
+          <p className="text-xs text-slate-400 mt-1 text-center md:text-left">Danh sách kế hoạch điều phối bếp, quầy bar và nhân sự từ ban quản lý</p>
         </div>
 
         <div className="w-full max-w-md mx-auto md:max-w-none md:w-auto md:mx-0 grid grid-cols-[minmax(0,1fr)_auto] sm:flex items-center justify-center md:justify-end gap-2">
@@ -35,7 +35,7 @@ export const ProductionPlanTab: React.FC<ProductionPlanTabProps> = ({ plans, dep
               type="text" 
               value={searchTerm} 
               onChange={e => setSearchTerm(e.target.value)} 
-              placeholder="Tìm model, chỉ thị..." 
+              placeholder="Tìm kế hoạch, chỉ thị..." 
               className="w-full sm:w-44 bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200"
             />
           </div>
@@ -46,7 +46,7 @@ export const ProductionPlanTab: React.FC<ProductionPlanTabProps> = ({ plans, dep
             className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 shrink-0"
           >
             <option value="ALL">Tất cả bộ phận</option>
-            <option value="Multi Auto">Multi Auto</option>
+            <option value="Bếp & Quầy Bar">Bếp &amp; Quầy Bar</option>
             <option value="HC & NS">HC &amp; NS</option>
           </select>
         </div>

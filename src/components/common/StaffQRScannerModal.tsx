@@ -85,7 +85,7 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
           now - lastInvalidScanRef.current.ts > 2000
         ) {
           lastInvalidScanRef.current = { text: rawText, ts: now };
-          setScanError('Mã QR không hợp lệ hoặc không thuộc hệ thống Newprotec.');
+          setScanError('Mã QR không hợp lệ hoặc không thuộc hệ thống Lá & Cà Phê.');
         }
         return;
       }

@@ -409,12 +409,12 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
         <div className="flex items-center gap-2 min-w-0">
           <img
             src="/icon.svg"
-            alt="Logo Newprotec Vina"
+            alt="Logo Lá & Cà Phê"
             className="w-5 h-5 rounded object-contain shrink-0 bg-slate-900 border border-cyan-500/30"
           />
           <div className="min-w-0">
             <div className="text-[9px] font-extrabold tracking-wider text-white uppercase leading-tight truncate">
-              CÔNG TY TNHH NEWPROTEC VINA
+              LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE
             </div>
             <div className="text-[8px] font-mono font-semibold text-cyan-400 tracking-widest uppercase leading-tight">
               THẺ NHÂN VIÊN

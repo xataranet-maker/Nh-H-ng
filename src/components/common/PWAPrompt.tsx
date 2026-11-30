@@ -106,13 +106,13 @@ export const PWAPrompt: React.FC<PWAPromptProps> = ({ installerLinks }) => {
         <div className="fixed bottom-5 right-5 z-50 bg-slate-900/95 backdrop-blur-md border border-cyan-500/30 p-4 rounded-2xl shadow-2xl shadow-cyan-950/50 flex flex-col sm:flex-row items-start sm:items-center gap-4 text-xs max-w-md w-[calc(100vw-2.5rem)] text-slate-200 animate-in fade-in slide-in-from-bottom-5 duration-300">
           <img
             src="/app-logo.png"
-            alt="Newprotec Smart MES V2.0"
+            alt="Lá & Cà Phê V2.1"
             className="w-11 h-11 object-contain drop-shadow-md shrink-0"
           />
           
           <div className="flex-1 min-w-0">
             <div className="font-bold text-white text-sm flex items-center gap-1.5">
-              <span>Cài Đặt App Newprotec V2.0</span>
+              <span>Cài Đặt App Lá &amp; Cà Phê</span>
               <span className="px-1.5 py-0.5 rounded text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-medium">
                 PWA App
               </span>
@@ -164,7 +164,7 @@ export const PWAPrompt: React.FC<PWAPromptProps> = ({ installerLinks }) => {
             <div className="flex items-center gap-3 mb-4">
               <img
                 src="/app-logo.png"
-                alt="Newprotec Smart MES V2.0"
+                alt="Lá & Cà Phê V2.1"
                 className="w-11 h-11 object-contain drop-shadow-md shrink-0"
               />
               <div>
@@ -223,7 +223,7 @@ export const PWAPrompt: React.FC<PWAPromptProps> = ({ installerLinks }) => {
             <div className="flex items-center gap-3 mb-4">
               <img
                 src="/app-logo.png"
-                alt="Newprotec Smart MES V2.0"
+                alt="Lá & Cà Phê V2.1"
                 className="w-11 h-11 object-contain drop-shadow-md shrink-0"
               />
               <div>
@@ -241,7 +241,7 @@ export const PWAPrompt: React.FC<PWAPromptProps> = ({ installerLinks }) => {
                 </div>
                 <ul className="list-disc list-inside space-y-1 text-slate-300 pl-1">
                   <li>Nhấp vào biểu tượng <strong>Cài đặt ứng dụng</strong> (hình máy tính / mũi tên tải xuống) trên thanh địa chỉ của trình duyệt.</li>
-                  <li>Hoặc nhấp vào menu 3 chấm ở góc phải trên &gt; <strong>Cài đặt ứng dụng Newprotec V2.0</strong>.</li>
+                  <li>Hoặc nhấp vào menu 3 chấm ở góc phải trên &gt; <strong>Cài đặt ứng dụng Lá &amp; Cà Phê</strong>.</li>
                 </ul>
               </div>
 

@@ -606,7 +606,7 @@ export function buildComparisonRowForEmployeeDay(params: {
       discrepancyDetail = isSunday
         ? 'Nghỉ Chủ Nhật theo quy định.'
         : isHoliday
-        ? 'Nghỉ Lễ theo lịch nhà máy.'
+        ? 'Nghỉ Lễ theo lịch nhà hàng - cafe.'
         : isRegimeLeave
         ? 'Nhân viên đang nghỉ chế độ.'
         : isResigned
@@ -1924,7 +1924,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           isFace ? 'CHẤM CÔNG KHUÔN MẶT' : isQr ? 'CHẤM CÔNG QR' : 'MÁY QUẸT THẺ'
         }`,
       ],
-      [`Tháng ${selectedMonth}/${selectedYear} · Đơn vị: Newprotec Vina · Tỷ lệ khớp: ${summaryStats.matchRate}%`],
+      [`Tháng ${selectedMonth}/${selectedYear} · Đơn vị: Lá & Cà Phê · Tỷ lệ khớp: ${summaryStats.matchRate}%`],
       [],
       headers,
       ...data,

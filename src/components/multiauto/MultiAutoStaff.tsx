@@ -55,7 +55,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
   // Form State for Add Staff
   const [fullName, setFullName] = useState('');
   const [employeeId, setEmployeeId] = useState('');
-  const [position, setPosition] = useState('Vận hành máy Multi Auto');
+  const [position, setPosition] = useState('Barista / Phục vụ / Bếp');
   const [phone, setPhone] = useState('');
   const [shift, setShift] = useState<'DAY' | 'NIGHT'>('DAY');
   const [joinDateIso, setJoinDateIso] = useState<string>(getTodayIso);
@@ -265,10 +265,10 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
         <div className="w-full lg:w-auto px-7 sm:px-4 lg:px-0 text-center lg:text-left">
           <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
             <Users className="w-5 h-5 text-cyan-400 shrink-0" />
-            <span>Quản Lý Nhân Viên &amp; Điểm Danh (Multi Auto)</span>
+            <span>Quản Lý Nhân Viên &amp; Điểm Danh (Bếp, Bar &amp; Phục Vụ)</span>
           </h2>
           <p className="text-xs text-slate-400 mt-1 text-center lg:text-left">
-            Theo dõi trạng thái có mặt, ghi nhận thời gian đi muộn / về sớm và đăng ký tăng ca cho công nhân viên.
+            Theo dõi trạng thái có mặt, ghi nhận thời gian đi muộn / về sớm và đăng ký tăng ca cho nhân viên Bếp, Bar &amp; Phục Vụ.
           </p>
         </div>
 
@@ -966,7 +966,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Users className="w-4 h-4 text-cyan-400" />
-                <span>Thêm Nhân Viên Multi Auto Mới</span>
+                <span>Thêm Nhân Viên Bếp, Bar &amp; Phục Vụ Mới</span>
               </h3>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white">
                 <X className="w-4 h-4" />
@@ -1263,7 +1263,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
             selectedMonth={month}
             selectedYear={year}
             daysInMonth={daysInCurrentMonth}
-            departmentTitle="Multi Auto"
+            departmentTitle="Bếp, Bar & Phục Vụ"
             onClose={() => setLockModalStaff(null)}
             onConfirm={(shouldLock, chosenType, chosenDay) => {
               if (lockModalStaff) {

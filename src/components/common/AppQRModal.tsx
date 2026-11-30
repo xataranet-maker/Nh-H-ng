@@ -320,11 +320,11 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 46px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('NEWPROTEC VINA V2.0', canvas.width / 2, 118);
+        ctx.fillText('LÁ & CÀ PHÊ · BISTRO, TEA & CAFE', canvas.width / 2, 118);
 
         ctx.fillStyle = '#22d3ee';
         ctx.font = 'bold 24px monospace';
-        ctx.fillText('SMART MES & HR SYSTEM', canvas.width / 2, 162);
+        ctx.fillText('MENU QR & F&B HRM V2.1', canvas.width / 2, 162);
 
         // White QR container
         ctx.fillStyle = '#ffffff';
@@ -385,7 +385,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
                 <span>Mã QR Truy Cập Ứng Dụng</span>
               </h3>
               <p className="text-xs text-slate-400">
-                Thiết kế chấm tròn đặc trưng &amp; Logo Newprotec Vina ở tâm
+                Chia sẻ đường dẫn Menu Chọn Món tại bàn hoặc ứng dụng Quản lý Nhà hàng &amp; Cafe
               </p>
             </div>
           </div>
@@ -407,7 +407,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
             </div>
             <div className="mt-3 text-center">
               <div className="text-xs font-bold tracking-wider text-white uppercase">
-                NEWPROTEC VINA V2.0
+                LÁ &amp; CÀ PHÊ V2.1
               </div>
               <div className="text-[10px] text-cyan-400 font-mono mt-0.5 flex items-center justify-center gap-1">
                 <Smartphone className="w-3 h-3" />
@@ -433,7 +433,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
                   : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              <div>Newprotec</div>
+              <div>Lá &amp; Cà Phê</div>
               <div className="text-[10px] font-normal opacity-75">Navy &amp; Cyan</div>
             </button>
             <button
@@ -484,6 +484,17 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
               </button>
               <button
                 type="button"
+                onClick={() => setQrUrl(`${currentOrigin}?menu=1`)}
+                className={`px-2 py-0.5 rounded text-[10px] border cursor-pointer transition-colors ${
+                  qrUrl === `${currentOrigin}?menu=1`
+                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                }`}
+              >
+                Link Menu Chọn Món
+              </button>
+              <button
+                type="button"
                 onClick={() => setQrUrl(`${currentOrigin}?catalog=1`)}
                 className={`px-2 py-0.5 rounded text-[10px] border cursor-pointer transition-colors ${
                   qrUrl === `${currentOrigin}?catalog=1`
@@ -491,7 +502,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                 }`}
               >
-                Link Catalog Công Khai
+                Link Catalog
               </button>
               {currentOrigin !== SHARED_APP_URL && (
                 <button

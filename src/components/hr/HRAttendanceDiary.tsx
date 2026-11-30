@@ -117,7 +117,7 @@ export const HRAttendanceDiary: React.FC<{
             <span>Nhật Ký Điểm Danh &amp; Quân Số Hàng Ngày</span>
           </h2>
           <p className="text-xs text-slate-400 mt-1 text-center lg:text-left">
-            Ghi nhận điểm danh thực tế theo ca, nhập thời gian đi muộn / về sớm và lưu nhật ký điểm danh toàn nhà máy.
+            Ghi nhận điểm danh thực tế theo ca, nhập thời gian đi muộn / về sớm và lưu nhật ký điểm danh toàn nhà hàng - cafe.
           </p>
         </div>
 
@@ -151,7 +151,7 @@ export const HRAttendanceDiary: React.FC<{
               className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 shrink-0"
             >
               <option value="ALL">Tất cả bộ phận</option>
-              <option value="MULTI">Multi Auto</option>
+              <option value="MULTI">Bếp, Bar &amp; Phục Vụ</option>
               <option value="HR">HC &amp; NS</option>
             </select>
 
