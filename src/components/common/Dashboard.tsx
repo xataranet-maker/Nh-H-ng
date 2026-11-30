@@ -9,18 +9,20 @@ import {
   AttendanceCorrectionRequest,
   MachineSwipeRecord,
   MenuItemRecord,
+  MenuCategoryRecord,
   FnbTableRecord,
   FnbOrderRecord,
   FnbOrderItem,
   FnbIngredientRecord,
 } from '../../types';
-import { INITIAL_MENU_ITEMS, isMenuItemSoldOut } from '../../data/fnbData';
+import { DEFAULT_MENU_CATEGORIES, INITIAL_MENU_ITEMS, isMenuItemSoldOut } from '../../data/fnbData';
 import { FnbPaymentModal } from '../fnb/FnbPaymentModal';
 import {
   AdminAddItemToTableModal,
   AdminAddMenuItemModal,
   AdminAddTableModal,
   AdminBankSettingsModal,
+  AdminManageCategoriesModal,
 } from '../fnb/AdminFnbModals';
 import { FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
 import {
@@ -56,6 +58,7 @@ import {
   RefreshCw,
   Landmark,
   Trash2,
+  FolderPlus,
 } from 'lucide-react';
 
 interface DashboardProps {
@@ -68,6 +71,7 @@ interface DashboardProps {
   attendanceRequests?: AttendanceCorrectionRequest[];
   announcements: HRAnnouncement[];
   menuItems?: MenuItemRecord[];
+  menuCategories?: MenuCategoryRecord[];
   fnbTables?: FnbTableRecord[];
   fnbOrders?: FnbOrderRecord[];
   fnbIngredients?: FnbIngredientRecord[];
@@ -76,6 +80,8 @@ interface DashboardProps {
   onAddTable?: (table: FnbTableRecord) => void;
   onDeleteTable?: (tableId: string) => void;
   onAddMenuItem?: (item: MenuItemRecord) => void;
+  onAddMenuCategory?: (category: MenuCategoryRecord) => void;
+  onDeleteMenuCategory?: (categoryId: string) => void;
   onAddItemToTableOrder?: (payload: {
     tableId: string;
     tableName: string;
@@ -110,6 +116,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   attendanceRequests = [],
   announcements,
   menuItems = [],
+  menuCategories,
   fnbTables = [],
   fnbOrders = [],
   fnbIngredients = [],
@@ -118,6 +125,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onAddTable,
   onDeleteTable,
   onAddMenuItem,
+  onAddMenuCategory,
+  onDeleteMenuCategory,
   onAddItemToTableOrder,
   onNavigate,
   onAddPlan,
@@ -143,6 +152,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [tableSearch, setTableSearch] = useState('');
   const [showAddTableModal, setShowAddTableModal] = useState(false);
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
+  const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
   const [showBankSettingsModal, setShowBankSettingsModal] = useState(false);
   const [addingItemForTable, setAddingItemForTable] = useState<{
     tableId: string;
@@ -899,6 +909,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Thêm Bàn</span>
+                    </button>
+                  )}
+                  {onAddMenuCategory && (
+                    <button
+                      type="button"
+                      onClick={() => setShowManageCategoriesModal(true)}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer shadow whitespace-nowrap"
+                    >
+                      <FolderPlus className="w-3.5 h-3.5" />
+                      <span>Nhóm Món</span>
                     </button>
                   )}
                   {onAddMenuItem && (
@@ -1944,8 +1964,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <AdminAddMenuItemModal
           isOpen={showAddMenuModal}
           existingMenuCount={menuItems.length}
+          menuCategories={menuCategories}
+          onAddMenuCategory={onAddMenuCategory}
           onClose={() => setShowAddMenuModal(false)}
           onSave={onAddMenuItem}
+        />
+      )}
+
+      {isAdmin && onAddMenuCategory && (
+        <AdminManageCategoriesModal
+          isOpen={showManageCategoriesModal}
+          categories={
+            menuCategories && menuCategories.length > 0
+              ? menuCategories
+              : DEFAULT_MENU_CATEGORIES
+          }
+          onClose={() => setShowManageCategoriesModal(false)}
+          onAddCategory={onAddMenuCategory}
+          onDeleteCategory={onDeleteMenuCategory}
         />
       )}
 
@@ -1963,6 +1999,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           isOpen={Boolean(addingItemForTable)}
           tableName={addingItemForTable.tableName}
           menuItems={menuItems.length > 0 ? menuItems : INITIAL_MENU_ITEMS}
+          menuCategories={menuCategories}
           onClose={() => setAddingItemForTable(null)}
           onAddItem={(item) =>
             onAddItemToTableOrder({

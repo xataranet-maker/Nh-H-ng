@@ -22,6 +22,8 @@ import {
   UserPlus,
   UserCheck,
   LogOut,
+  FolderPlus,
+  Tag,
 } from 'lucide-react';
 import {
   FnbOrderItem,
@@ -29,15 +31,23 @@ import {
   FnbOrderStatus,
   FnbTableRecord,
   MenuCategory,
+  MenuCategoryRecord,
   MenuItemRecord,
   UserAccount,
 } from '../../types';
-import { FNB_HERO_IMAGE, TOPPING_OPTIONS, isMenuItemSoldOut } from '../../data/fnbData';
-import { AdminAddMenuItemModal } from './AdminFnbModals';
+import {
+  DEFAULT_MENU_CATEGORIES,
+  FNB_HERO_IMAGE,
+  TOPPING_OPTIONS,
+  isMenuItemSoldOut,
+  sanitizeMenuImageUrl,
+} from '../../data/fnbData';
+import { AdminAddMenuItemModal, AdminManageCategoriesModal } from './AdminFnbModals';
 import { CustomerAuthModal } from './CustomerAuthModal';
 
 interface CustomerMenuTabProps {
   menuItems: MenuItemRecord[];
+  menuCategories?: MenuCategoryRecord[];
   tables: FnbTableRecord[];
   orders: FnbOrderRecord[];
   selectedTableId: string;
@@ -69,20 +79,19 @@ interface CustomerMenuTabProps {
   ) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
   onCustomerLogout?: () => void;
   onAddMenuItem?: (item: MenuItemRecord) => void;
+  onAddMenuCategory?: (category: MenuCategoryRecord) => void;
+  onDeleteMenuCategory?: (categoryId: string) => void;
   onBackToLogin?: () => void;
 }
 
-const CATEGORY_META: Array<{
-  id: 'ALL' | MenuCategory;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { id: 'ALL', label: 'Tất Cả', icon: Sparkles },
-  { id: 'COFFEE', label: 'Cà Phê', icon: Coffee },
-  { id: 'TEA', label: 'Trà & Trà Sữa', icon: CupSoda },
-  { id: 'FOOD', label: 'Món Chính', icon: UtensilsCrossed },
-  { id: 'PASTRY', label: 'Bánh Ngọt', icon: Croissant },
-];
+const getCategoryIcon = (categoryId: string, supportsDrink?: boolean): React.ComponentType<{ className?: string }> => {
+  if (categoryId === 'ALL') return Sparkles;
+  if (categoryId === 'COFFEE') return Coffee;
+  if (categoryId === 'TEA') return CupSoda;
+  if (categoryId === 'FOOD') return UtensilsCrossed;
+  if (categoryId === 'PASTRY') return Croissant;
+  return supportsDrink ? CupSoda : Tag;
+};
 
 const ORDER_STATUS_LABEL: Record<FnbOrderStatus, { text: string; className: string }> = {
   PENDING: {
@@ -115,6 +124,7 @@ const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
 
 export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   menuItems,
+  menuCategories,
   tables,
   orders,
   selectedTableId,
@@ -127,13 +137,30 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   onCustomerLogin,
   onCustomerLogout,
   onAddMenuItem,
+  onAddMenuCategory,
+  onDeleteMenuCategory,
   onBackToLogin,
 }) => {
   const isCustomerAccount = currentUser?.role === 'customer';
+  const categories =
+    menuCategories && menuCategories.length > 0 ? menuCategories : DEFAULT_MENU_CATEGORIES;
+  const categoryTabs = useMemo(
+    () => [
+      { id: 'ALL' as const, label: 'Tất Cả', icon: Sparkles },
+      ...categories.map((cat) => ({
+        id: cat.id,
+        label: cat.name,
+        icon: getCategoryIcon(cat.id, cat.supportsDrinkOptions),
+      })),
+    ],
+    [categories]
+  );
+
   const [activeCategory, setActiveCategory] = useState<'ALL' | MenuCategory>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlySignature, setOnlySignature] = useState(false);
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
+  const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
   const [customerModalMode, setCustomerModalMode] = useState<'register' | 'login' | null>(null);
 
   const [serviceMode, setServiceMode] = useState<'DINE_IN' | 'TAKEAWAY' | 'DELIVERY'>(() => {
@@ -1045,6 +1072,17 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   Món Đặc Sắc
                 </button>
 
+                {isAdmin && onAddMenuCategory && (
+                  <button
+                    type="button"
+                    onClick={() => setShowManageCategoriesModal(true)}
+                    className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <FolderPlus className="w-3.5 h-3.5" />
+                    <span>Nhóm Món</span>
+                  </button>
+                )}
+
                 {isAdmin && onAddMenuItem && (
                   <button
                     type="button"
@@ -1060,7 +1098,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
             {/* Category Tabs */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-              {CATEGORY_META.map((cat) => {
+              {categoryTabs.map((cat) => {
                 const Icon = cat.icon;
                 const active = activeCategory === cat.id;
                 const count =
@@ -1122,9 +1160,9 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                         onClick={() => openCustomizeModal(item)}
                         className="relative aspect-[4/3] w-full overflow-hidden bg-slate-950 cursor-pointer"
                       >
-                        {item.imageUrl ? (
+                        {sanitizeMenuImageUrl(item.imageUrl) ? (
                           <img
-                            src={item.imageUrl}
+                            src={sanitizeMenuImageUrl(item.imageUrl)}
                             alt={item.name}
                             referrerPolicy="no-referrer"
                             className={`w-full h-full object-cover transition-transform duration-500 ${
@@ -1488,8 +1526,20 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         <AdminAddMenuItemModal
           isOpen={showAddMenuModal}
           existingMenuCount={menuItems.length}
+          menuCategories={categories}
+          onAddMenuCategory={onAddMenuCategory}
           onClose={() => setShowAddMenuModal(false)}
           onSave={onAddMenuItem}
+        />
+      )}
+
+      {isAdmin && onAddMenuCategory && (
+        <AdminManageCategoriesModal
+          isOpen={showManageCategoriesModal}
+          categories={categories}
+          onClose={() => setShowManageCategoriesModal(false)}
+          onAddCategory={onAddMenuCategory}
+          onDeleteCategory={onDeleteMenuCategory}
         />
       )}
 

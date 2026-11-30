@@ -119,6 +119,7 @@ import {
   AttendanceStatus,
   SecurityGateLogRecord,
   MenuItemRecord,
+  MenuCategoryRecord,
   FnbTableRecord,
   FnbOrderRecord,
   FnbIngredientRecord,
@@ -129,10 +130,12 @@ import {
   FnbStoreLocationConfig,
 } from './types';
 import {
+  DEFAULT_MENU_CATEGORIES,
   INITIAL_MENU_ITEMS,
   INITIAL_FNB_TABLES,
   INITIAL_FNB_ORDERS,
   INITIAL_FNB_INGREDIENTS,
+  normalizeMenuCategories,
 } from './data/fnbData';
 import {
   SALARY_SECURITY_STORAGE_KEY,
@@ -373,6 +376,9 @@ export default function App() {
   const [menuItems, setMenuItems] = useState<MenuItemRecord[]>(() =>
     loadFromStorage('app_fnb_menu_items', INITIAL_MENU_ITEMS)
   );
+  const [menuCategories, setMenuCategories] = useState<MenuCategoryRecord[]>(() =>
+    normalizeMenuCategories(loadFromStorage('app_fnb_menu_categories', DEFAULT_MENU_CATEGORIES))
+  );
   const [fnbTables, setFnbTables] = useState<FnbTableRecord[]>(() =>
     loadFromStorage('app_fnb_tables', INITIAL_FNB_TABLES)
   );
@@ -476,6 +482,7 @@ export default function App() {
     localStorage.setItem('app_security_logs', JSON.stringify(securityLogs));
     localStorage.setItem(INSTALLER_LINKS_STORAGE_KEY, JSON.stringify(installerLinks));
     localStorage.setItem('app_fnb_menu_items', JSON.stringify(menuItems));
+    localStorage.setItem('app_fnb_menu_categories', JSON.stringify(menuCategories));
     localStorage.setItem('app_fnb_tables', JSON.stringify(fnbTables));
     localStorage.setItem('app_fnb_orders', JSON.stringify(fnbOrders));
     localStorage.setItem('app_fnb_ingredients', JSON.stringify(fnbIngredients));
@@ -505,6 +512,7 @@ export default function App() {
     securityLogs,
     installerLinks,
     menuItems,
+    menuCategories,
     fnbTables,
     fnbOrders,
     fnbIngredients,
@@ -659,6 +667,7 @@ export default function App() {
       securityLogs,
       installerLinks,
       menuItems,
+      menuCategories,
       fnbTables,
       fnbOrders,
       fnbIngredients,
@@ -690,6 +699,7 @@ export default function App() {
       securityLogs,
       installerLinks,
       menuItems,
+      menuCategories,
       fnbTables,
       fnbOrders,
       fnbIngredients,
@@ -731,6 +741,9 @@ export default function App() {
     if (Array.isArray(s.leaveRecords)) setLeaveRecords(s.leaveRecords);
     if (Array.isArray(s.securityLogs)) setSecurityLogs(s.securityLogs);
     if (Array.isArray(s.menuItems)) setMenuItems(s.menuItems);
+    if (Array.isArray(s.menuCategories)) {
+      setMenuCategories(normalizeMenuCategories(s.menuCategories));
+    }
     if (Array.isArray(s.fnbTables)) setFnbTables(s.fnbTables);
     if (Array.isArray(s.fnbOrders)) setFnbOrders(s.fnbOrders);
     if (Array.isArray(s.fnbIngredients)) setFnbIngredients(s.fnbIngredients);
@@ -1498,6 +1511,26 @@ export default function App() {
     setMenuItems((prev) => [newItem, ...prev]);
   }, []);
 
+  const handleAddMenuCategory = useCallback((newCategory: MenuCategoryRecord) => {
+    setMenuCategories((prev) => {
+      const normalized = normalizeMenuCategories(prev);
+      const exists = normalized.some(
+        (c) =>
+          c.id.toLowerCase() === newCategory.id.toLowerCase() ||
+          c.name.trim().toLowerCase() === newCategory.name.trim().toLowerCase()
+      );
+      if (exists) return normalized;
+      return [...normalized, newCategory];
+    });
+  }, []);
+
+  const handleDeleteMenuCategory = useCallback((categoryId: string) => {
+    if (DEFAULT_MENU_CATEGORIES.some((d) => d.id === categoryId)) return;
+    setMenuCategories((prev) =>
+      normalizeMenuCategories(prev).filter((c) => c.id !== categoryId)
+    );
+  }, []);
+
   const handleAddItemToTableOrder = useCallback(
     (payload: {
       tableId: string;
@@ -1971,6 +2004,7 @@ export default function App() {
           <main className="relative z-10 flex-1 overflow-y-auto custom-scrollbar">
             <CustomerMenuTab
               menuItems={menuItems}
+              menuCategories={menuCategories}
               tables={combinedMenuTables}
               orders={fnbOrders}
               selectedTableId={selectedMenuTableId}
@@ -2159,6 +2193,7 @@ export default function App() {
             attendanceRequests={attendanceRequests}
             announcements={announcements}
             menuItems={menuItems}
+            menuCategories={menuCategories}
             fnbTables={fnbTables}
             fnbOrders={fnbOrders}
             fnbIngredients={fnbIngredients}
@@ -2167,6 +2202,8 @@ export default function App() {
             onAddTable={handleAddFnbTable}
             onDeleteTable={handleDeleteFnbTable}
             onAddMenuItem={handleAddMenuItem}
+            onAddMenuCategory={handleAddMenuCategory}
+            onDeleteMenuCategory={handleDeleteMenuCategory}
             onAddItemToTableOrder={handleAddItemToTableOrder}
             onNavigate={handleNavigate}
             onAddPlan={(p) => setProductionPlans([p, ...productionPlans])}
@@ -2255,6 +2292,7 @@ export default function App() {
         return (
           <CustomerMenuTab
             menuItems={menuItems}
+            menuCategories={menuCategories}
             tables={combinedMenuTables}
             orders={fnbOrders}
             selectedTableId={selectedMenuTableId}
@@ -2266,6 +2304,8 @@ export default function App() {
             onCustomerLogin={handleCustomerLogin}
             onCustomerLogout={() => window.location.reload()}
             onAddMenuItem={handleAddMenuItem}
+            onAddMenuCategory={handleAddMenuCategory}
+            onDeleteMenuCategory={handleDeleteMenuCategory}
           />
         );
       case 'fnb_tables_orders':
@@ -2293,6 +2333,10 @@ export default function App() {
           <MenuInventoryManagerTab
             menuItems={menuItems}
             onUpdateMenuItems={setMenuItems}
+            menuCategories={menuCategories}
+            onAddMenuCategory={handleAddMenuCategory}
+            onDeleteMenuCategory={handleDeleteMenuCategory}
+            isAdmin={currentUser.role === 'admin'}
             ingredients={fnbIngredients}
             onUpdateIngredients={setFnbIngredients}
           />

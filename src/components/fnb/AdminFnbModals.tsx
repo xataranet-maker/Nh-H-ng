@@ -9,12 +9,18 @@ import {
   CheckCircle2,
   Search,
   Minus,
+  Image as ImageIcon,
+  Upload,
+  FolderPlus,
+  Trash2,
+  Link2,
 } from 'lucide-react';
 import {
   FnbOrderItem,
   FnbTableRecord,
   FnbTableZone,
   MenuCategory,
+  MenuCategoryRecord,
   MenuItemRecord,
   StaffRecord,
 } from '../../types';
@@ -24,7 +30,14 @@ import {
   FnbBankConfig,
   normalizeFnbBankConfig,
 } from '../../lib/vietQr';
-import { isMenuItemSoldOut } from '../../data/fnbData';
+import {
+  compressMenuImageFile,
+  createMenuCategoryId,
+  DEFAULT_MENU_CATEGORIES,
+  FNB_PRESET_IMAGES,
+  isMenuItemSoldOut,
+  sanitizeMenuImageUrl,
+} from '../../data/fnbData';
 
 const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
 
@@ -186,9 +199,330 @@ export const AdminAddTableModal: React.FC<AdminAddTableModalProps> = ({
   );
 };
 
+interface MenuImagePickerProps {
+  value?: string;
+  onChange: (nextUrl?: string) => void;
+}
+
+export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChange }) => {
+  const [urlDraft, setUrlDraft] = useState(value || '');
+  const [uploading, setUploading] = useState(false);
+  const [imgError, setImgError] = useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setUrlDraft(value || '');
+    setImgError(null);
+  }, [value]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImgError(null);
+    setUploading(true);
+    try {
+      const compressed = await compressMenuImageFile(file);
+      onChange(compressed);
+    } catch (err) {
+      setImgError(err instanceof Error ? err.message : 'Không thể tải ảnh lên.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleApplyUrl = (nextRaw: string) => {
+    setUrlDraft(nextRaw);
+    setImgError(null);
+    const trimmed = nextRaw.trim();
+    if (!trimmed) {
+      onChange(undefined);
+      return;
+    }
+    const safe = sanitizeMenuImageUrl(trimmed);
+    if (safe) {
+      onChange(safe);
+    }
+  };
+
+  const safePreview = sanitizeMenuImageUrl(value);
+
+  return (
+    <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-3 space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+          <ImageIcon className="w-3.5 h-3.5 text-cyan-400" />
+          <span>Ảnh minh họa món ăn / đồ uống</span>
+        </span>
+        {safePreview && (
+          <button
+            type="button"
+            onClick={() => {
+              setUrlDraft('');
+              onChange(undefined);
+            }}
+            className="text-[11px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+          >
+            Xóa ảnh
+          </button>
+        )}
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-3 items-start">
+        <div className="w-full sm:w-28 h-24 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
+          {safePreview ? (
+            <img
+              src={safePreview}
+              alt="Ảnh minh họa món"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-1 text-slate-500 text-[10px]">
+              <ImageIcon className="w-5 h-5" />
+              <span>Chưa có ảnh</span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex-1 w-full space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => fileInputRef.current?.click()}
+              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>{uploading ? 'Đang xử lý ảnh...' : 'Tải ảnh từ máy'}</span>
+            </button>
+            <span className="text-[10px] text-slate-500">Hỗ trợ JPG, PNG, WebP (tự nén nhẹ)</span>
+          </div>
+
+          <div className="relative flex items-center bg-slate-900 border border-slate-800 focus-within:border-cyan-400 rounded-lg">
+            <Link2 className="w-3.5 h-3.5 text-slate-500 ml-2.5 shrink-0" />
+            <input
+              type="text"
+              value={urlDraft.startsWith('data:image/') ? '' : urlDraft}
+              onChange={(e) => handleApplyUrl(e.target.value)}
+              placeholder={
+                urlDraft.startsWith('data:image/')
+                  ? 'Đã chọn ảnh tải lên từ máy (hoặc dán link ảnh khác)'
+                  : 'Hoặc dán đường dẫn URL ảnh (https://...)'
+              }
+              className="w-full bg-transparent px-2.5 py-1.5 text-[11px] text-white placeholder:text-slate-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] text-slate-500 mr-0.5">Ảnh mẫu:</span>
+            {FNB_PRESET_IMAGES.map((preset) => {
+              const active = value === preset.url;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    setUrlDraft(preset.url);
+                    setImgError(null);
+                    onChange(preset.url);
+                  }}
+                  className={`inline-flex items-center gap-1 pr-2 pl-0.5 py-0.5 rounded-lg border text-[10px] font-semibold cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  <img
+                    src={preset.url}
+                    alt={preset.label}
+                    className="w-4 h-4 rounded object-cover"
+                  />
+                  <span>{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {imgError && (
+        <div className="text-[11px] text-rose-300 font-medium">{imgError}</div>
+      )}
+    </div>
+  );
+};
+
+interface AdminManageCategoriesModalProps {
+  isOpen: boolean;
+  categories: MenuCategoryRecord[];
+  onClose: () => void;
+  onAddCategory: (category: MenuCategoryRecord) => void;
+  onDeleteCategory?: (categoryId: string) => void;
+}
+
+export const AdminManageCategoriesModal: React.FC<AdminManageCategoriesModalProps> = ({
+  isOpen,
+  categories,
+  onClose,
+  onAddCategory,
+  onDeleteCategory,
+}) => {
+  const [name, setName] = useState('');
+  const [supportsDrinkOptions, setSupportsDrinkOptions] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setName('');
+      setSupportsDrinkOptions(true);
+      setError(null);
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const cleanName = name.trim();
+    if (cleanName.length < 2) {
+      setError('Vui lòng nhập tên nhóm món (tối thiểu 2 ký tự).');
+      return;
+    }
+    const exists = categories.some(
+      (c) => c.name.trim().toLowerCase() === cleanName.toLowerCase()
+    );
+    if (exists) {
+      setError('Nhóm món này đã tồn tại trong thực đơn.');
+      return;
+    }
+    onAddCategory({
+      id: createMenuCategoryId(cleanName),
+      name: cleanName,
+      supportsDrinkOptions,
+      createdByAdmin: true,
+    });
+    setName('');
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-2xl bg-[#0b1324] border border-amber-500/40 shadow-2xl overflow-hidden text-xs max-h-[90dvh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <FolderPlus className="w-4 h-4 text-amber-400" />
+            <span>Quản Lý Nhóm Món Thực Đơn (Admin)</span>
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar">
+          <form onSubmit={handleCreate} className="space-y-3 rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+            <div className="font-bold text-amber-300 text-[11px] uppercase tracking-wider">
+              Tạo nhóm món mới
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Tên nhóm món *
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="VD: Sinh Tố & Nước Ép, Đá Xay, Ăn Vặt..."
+                className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400"
+                required
+              />
+            </div>
+
+            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={supportsDrinkOptions}
+                onChange={(e) => setSupportsDrinkOptions(e.target.checked)}
+                className="accent-cyan-500"
+              />
+              <span>Mặc định bật chọn Size (S/M/L), % Đường &amp; Đá</span>
+            </label>
+
+            {error && <div className="text-[11px] text-rose-300 font-medium">{error}</div>}
+
+            <button
+              type="submit"
+              className="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Thêm Nhóm Món</span>
+            </button>
+          </form>
+
+          <div className="space-y-2">
+            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              Danh sách nhóm món hiện có ({categories.length})
+            </div>
+            <div className="space-y-1.5 max-h-60 overflow-y-auto custom-scrollbar pr-1">
+              {categories.map((cat) => {
+                const isCustom =
+                  cat.createdByAdmin ||
+                  !DEFAULT_MENU_CATEGORIES.some((d) => d.id === cat.id);
+                return (
+                  <div
+                    key={cat.id}
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-white truncate">{cat.name}</div>
+                      <div className="text-[10px] text-slate-400">
+                        {cat.supportsDrinkOptions ? 'Có Size/Đường/Đá' : 'Món ăn / Bánh'} ·{' '}
+                        {isCustom ? 'Admin tạo' : 'Mặc định'}
+                      </div>
+                    </div>
+                    {isCustom && onDeleteCategory && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteCategory(cat.id)}
+                        className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-950 text-slate-400 hover:text-rose-300 cursor-pointer shrink-0"
+                        title="Xóa nhóm món tùy chỉnh"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 interface AdminAddMenuItemModalProps {
   isOpen: boolean;
   existingMenuCount: number;
+  menuCategories?: MenuCategoryRecord[];
+  onAddMenuCategory?: (category: MenuCategoryRecord) => void;
   onClose: () => void;
   onSave: (item: MenuItemRecord) => void;
 }
@@ -196,37 +530,81 @@ interface AdminAddMenuItemModalProps {
 export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
   isOpen,
   existingMenuCount,
+  menuCategories,
+  onAddMenuCategory,
   onClose,
   onSave,
 }) => {
+  const categories =
+    menuCategories && menuCategories.length > 0 ? menuCategories : DEFAULT_MENU_CATEGORIES;
+
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<MenuCategory>('COFFEE');
+  const [category, setCategory] = useState<MenuCategory>(categories[0]?.id || 'COFFEE');
   const [price, setPrice] = useState<number>(45000);
   const [stockQuantity, setStockQuantity] = useState<number>(25);
   const [prepMinutes, setPrepMinutes] = useState<number>(5);
   const [description, setDescription] = useState('');
+  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [supportsDrinkOptions, setSupportsDrinkOptions] = useState<boolean>(true);
   const [isSignature, setIsSignature] = useState<boolean>(false);
+
+  // Inline create new category state
+  const [showNewCatForm, setShowNewCatForm] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatIsDrink, setNewCatIsDrink] = useState(true);
 
   useEffect(() => {
     if (!isOpen) return;
     setCode(`MON-${String(existingMenuCount + 1).padStart(3, '0')}`);
     setName('');
-    setCategory('COFFEE');
+    setCategory(categories[0]?.id || 'COFFEE');
     setPrice(45000);
     setStockQuantity(25);
     setPrepMinutes(5);
     setDescription('');
-    setSupportsDrinkOptions(true);
+    setImageUrl(undefined);
+    setSupportsDrinkOptions(Boolean(categories[0]?.supportsDrinkOptions ?? true));
     setIsSignature(false);
+    setShowNewCatForm(false);
+    setNewCatName('');
   }, [isOpen, existingMenuCount]);
 
   if (!isOpen) return null;
 
   const handleCategoryChange = (nextCategory: MenuCategory) => {
     setCategory(nextCategory);
-    setSupportsDrinkOptions(nextCategory === 'COFFEE' || nextCategory === 'TEA');
+    const matched = categories.find((c) => c.id === nextCategory);
+    if (matched && typeof matched.supportsDrinkOptions === 'boolean') {
+      setSupportsDrinkOptions(matched.supportsDrinkOptions);
+    } else {
+      setSupportsDrinkOptions(nextCategory === 'COFFEE' || nextCategory === 'TEA');
+    }
+  };
+
+  const handleCreateInlineCategory = () => {
+    const clean = newCatName.trim();
+    if (!clean || !onAddMenuCategory) return;
+    const existing = categories.find(
+      (c) => c.name.trim().toLowerCase() === clean.toLowerCase()
+    );
+    if (existing) {
+      handleCategoryChange(existing.id);
+      setShowNewCatForm(false);
+      setNewCatName('');
+      return;
+    }
+    const created: MenuCategoryRecord = {
+      id: createMenuCategoryId(clean),
+      name: clean,
+      supportsDrinkOptions: newCatIsDrink,
+      createdByAdmin: true,
+    };
+    onAddMenuCategory(created);
+    setCategory(created.id);
+    setSupportsDrinkOptions(newCatIsDrink);
+    setShowNewCatForm(false);
+    setNewCatName('');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -251,6 +629,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
         : undefined,
       prepMinutes: Math.max(1, Number(prepMinutes) || 5),
       description: description.trim() || 'Món mới được bổ sung vào thực đơn quán.',
+      imageUrl: sanitizeMenuImageUrl(imageUrl),
       supportsDrinkOptions,
       isSignature,
       stockQuantity: cleanStock,
@@ -312,19 +691,31 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Nhóm món
-              </label>
+            <div className="col-span-2 sm:col-span-1">
+              <div className="flex items-center justify-between gap-1 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-300">
+                  Nhóm món
+                </label>
+                {onAddMenuCategory && (
+                  <button
+                    type="button"
+                    onClick={() => setShowNewCatForm((v) => !v)}
+                    className="text-[10px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer"
+                  >
+                    + Nhóm mới
+                  </button>
+                )}
+              </div>
               <select
                 value={category}
                 onChange={(e) => handleCategoryChange(e.target.value as MenuCategory)}
                 className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
               >
-                <option value="COFFEE">Cà Phê</option>
-                <option value="TEA">Trà &amp; Trà Sữa</option>
-                <option value="FOOD">Món Chính</option>
-                <option value="PASTRY">Bánh Ngọt</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -371,6 +762,41 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
               />
             </div>
           </div>
+
+          {showNewCatForm && onAddMenuCategory && (
+            <div className="rounded-xl bg-amber-500/10 border border-amber-500/35 p-3 space-y-2">
+              <div className="text-[11px] font-bold text-amber-200">
+                Tạo nhanh nhóm món mới
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={newCatName}
+                  onChange={(e) => setNewCatName(e.target.value)}
+                  placeholder="Tên nhóm (VD: Sinh Tố, Đá Xay, Ăn Vặt...)"
+                  className="flex-1 min-w-[160px] rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                />
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={newCatIsDrink}
+                    onChange={(e) => setNewCatIsDrink(e.target.checked)}
+                    className="accent-cyan-500"
+                  />
+                  <span>Đồ uống</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={handleCreateInlineCategory}
+                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] cursor-pointer"
+                >
+                  Tạo nhóm
+                </button>
+              </div>
+            </div>
+          )}
+
+          <MenuImagePicker value={imageUrl} onChange={setImageUrl} />
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-300 mb-1">
@@ -671,6 +1097,7 @@ interface AdminAddItemToTableModalProps {
   isOpen: boolean;
   tableName: string;
   menuItems: MenuItemRecord[];
+  menuCategories?: MenuCategoryRecord[];
   onClose: () => void;
   onAddItem: (item: FnbOrderItem) => void;
 }
@@ -679,9 +1106,12 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
   isOpen,
   tableName,
   menuItems,
+  menuCategories,
   onClose,
   onAddItem,
 }) => {
+  const categories =
+    menuCategories && menuCategories.length > 0 ? menuCategories : DEFAULT_MENU_CATEGORIES;
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState<'ALL' | MenuCategory>('ALL');
   const [quantities, setQuantities] = useState<Record<string, number>>({});
@@ -773,15 +1203,10 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
             />
           </div>
           <div className="flex flex-wrap gap-1">
-            {(
-              [
-                { id: 'ALL', label: 'Tất cả' },
-                { id: 'COFFEE', label: 'Cà phê' },
-                { id: 'TEA', label: 'Trà' },
-                { id: 'FOOD', label: 'Món ăn' },
-                { id: 'PASTRY', label: 'Bánh' },
-              ] as const
-            ).map((cat) => (
+            {[
+              { id: 'ALL', label: 'Tất cả' },
+              ...categories.map((c) => ({ id: c.id, label: c.name })),
+            ].map((cat) => (
               <button
                 key={cat.id}
                 type="button"

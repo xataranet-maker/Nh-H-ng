@@ -10,28 +10,35 @@ import {
   CheckCircle2,
   X,
   Minus,
+  FolderPlus,
+  Image as ImageIcon,
 } from 'lucide-react';
 import {
   FnbIngredientCategory,
   FnbIngredientRecord,
   MenuCategory,
+  MenuCategoryRecord,
   MenuItemRecord,
 } from '../../types';
-import { isMenuItemSoldOut } from '../../data/fnbData';
+import {
+  createMenuCategoryId,
+  DEFAULT_MENU_CATEGORIES,
+  isMenuItemSoldOut,
+  resolveCategoryLabel,
+  sanitizeMenuImageUrl,
+} from '../../data/fnbData';
+import { AdminManageCategoriesModal, MenuImagePicker } from './AdminFnbModals';
 
 interface MenuInventoryManagerTabProps {
   menuItems: MenuItemRecord[];
   onUpdateMenuItems: (items: MenuItemRecord[]) => void;
+  menuCategories?: MenuCategoryRecord[];
+  onAddMenuCategory?: (category: MenuCategoryRecord) => void;
+  onDeleteMenuCategory?: (categoryId: string) => void;
+  isAdmin?: boolean;
   ingredients: FnbIngredientRecord[];
   onUpdateIngredients: (items: FnbIngredientRecord[]) => void;
 }
-
-const CATEGORY_LABELS: Record<MenuCategory, string> = {
-  COFFEE: 'Cà Phê',
-  TEA: 'Trà & Trà Sữa',
-  FOOD: 'Món Chính',
-  PASTRY: 'Bánh Ngọt',
-};
 
 const ING_CATEGORY_LABELS: Record<FnbIngredientCategory, string> = {
   COFFEE_TEA: 'Cà Phê & Trà',
@@ -46,9 +53,16 @@ const formatVnd = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
 export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = ({
   menuItems,
   onUpdateMenuItems,
+  menuCategories,
+  onAddMenuCategory,
+  onDeleteMenuCategory,
+  isAdmin = true,
   ingredients,
   onUpdateIngredients,
 }) => {
+  const categories =
+    menuCategories && menuCategories.length > 0 ? menuCategories : DEFAULT_MENU_CATEGORIES;
+
   const [subTab, setSubTab] = useState<'MENU' | 'INVENTORY'>('MENU');
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | MenuCategory>('ALL');
@@ -56,6 +70,10 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
   // Menu form modal
   const [editingMenu, setEditingMenu] = useState<MenuItemRecord | null>(null);
   const [isNewMenu, setIsNewMenu] = useState(false);
+  const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
+  const [showInlineCatForm, setShowInlineCatForm] = useState(false);
+  const [inlineCatName, setInlineCatName] = useState('');
+  const [inlineCatIsDrink, setInlineCatIsDrink] = useState(true);
 
   // Ingredient form modal
   const [editingIng, setEditingIng] = useState<FnbIngredientRecord | null>(null);
@@ -146,32 +164,79 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
   };
 
   const openAddMenu = () => {
+    const firstCat = categories[0];
     setIsNewMenu(true);
+    setShowInlineCatForm(false);
+    setInlineCatName('');
     setEditingMenu({
       id: `menu-${Date.now()}`,
       code: `MN${String(menuItems.length + 1).padStart(2, '0')}`,
       name: '',
-      category: 'COFFEE',
+      category: firstCat?.id || 'COFFEE',
       price: 49000,
       description: '',
+      imageUrl: undefined,
       isSignature: false,
       isAvailable: true,
       stockQuantity: 25,
       soldQuantity: 0,
       prepMinutes: 5,
-      supportsDrinkOptions: true,
+      supportsDrinkOptions: Boolean(firstCat?.supportsDrinkOptions ?? true),
     });
+  };
+
+  const handleCreateInlineCategory = () => {
+    const clean = inlineCatName.trim();
+    if (!clean || !onAddMenuCategory || !editingMenu) return;
+    const existing = categories.find(
+      (c) => c.name.trim().toLowerCase() === clean.toLowerCase()
+    );
+    if (existing) {
+      setEditingMenu({
+        ...editingMenu,
+        category: existing.id,
+        supportsDrinkOptions: Boolean(existing.supportsDrinkOptions),
+      });
+      setShowInlineCatForm(false);
+      setInlineCatName('');
+      return;
+    }
+    const created: MenuCategoryRecord = {
+      id: createMenuCategoryId(clean),
+      name: clean,
+      supportsDrinkOptions: inlineCatIsDrink,
+      createdByAdmin: true,
+    };
+    onAddMenuCategory(created);
+    setEditingMenu({
+      ...editingMenu,
+      category: created.id,
+      supportsDrinkOptions: inlineCatIsDrink,
+    });
+    setShowInlineCatForm(false);
+    setInlineCatName('');
   };
 
   const handleSaveMenu = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingMenu || !editingMenu.name.trim()) return;
+    const cleanPrice = Math.max(0, Math.round(editingMenu.price));
     const cleanStock =
       typeof editingMenu.stockQuantity === 'number'
         ? Math.max(0, Math.round(editingMenu.stockQuantity))
         : 0;
     const normalized: MenuItemRecord = {
       ...editingMenu,
+      price: cleanPrice,
+      imageUrl: sanitizeMenuImageUrl(editingMenu.imageUrl),
+      sizePrices:
+        editingMenu.supportsDrinkOptions
+          ? editingMenu.sizePrices || {
+              S: Math.max(10000, cleanPrice - 6000),
+              M: cleanPrice,
+              L: cleanPrice + 10000,
+            }
+          : undefined,
       stockQuantity: cleanStock,
       soldQuantity: Math.max(0, Math.round(editingMenu.soldQuantity ?? 0)),
       isAvailable: cleanStock > 0 ? editingMenu.isAvailable : false,
@@ -296,32 +361,44 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
 
           {subTab === 'MENU' && (
             <div className="flex flex-wrap gap-1.5">
-              {(['ALL', 'COFFEE', 'TEA', 'FOOD', 'PASTRY'] as const).map((c) => (
+              {[{ id: 'ALL', name: 'Tất cả' }, ...categories].map((c) => (
                 <button
-                  key={c}
+                  key={c.id}
                   type="button"
-                  onClick={() => setCategoryFilter(c)}
+                  onClick={() => setCategoryFilter(c.id)}
                   className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                    categoryFilter === c
+                    categoryFilter === c.id
                       ? 'bg-amber-500/20 border-amber-400 text-amber-200'
                       : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
-                  {c === 'ALL' ? 'Tất cả' : CATEGORY_LABELS[c]}
+                  {c.name}
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={subTab === 'MENU' ? openAddMenu : openAddIngredient}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{subTab === 'MENU' ? 'Thêm Món Mới' : 'Thêm Nguyên Liệu'}</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {subTab === 'MENU' && isAdmin && onAddMenuCategory && (
+            <button
+              type="button"
+              onClick={() => setShowManageCategoriesModal(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 font-bold cursor-pointer whitespace-nowrap"
+            >
+              <FolderPlus className="w-4 h-4" />
+              <span>Nhóm Món</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={subTab === 'MENU' ? openAddMenu : openAddIngredient}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{subTab === 'MENU' ? 'Thêm Món Mới' : 'Thêm Nguyên Liệu'}</span>
+          </button>
+        </div>
       </div>
 
       {/* MENU MANAGEMENT */}
@@ -382,20 +459,36 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
                       <tr key={item.id} className="hover:bg-slate-950/50">
                         <td className="py-3 px-4 font-mono font-bold text-cyan-300">{item.code}</td>
                         <td className="py-3 px-4 max-w-xs">
-                          <div className="font-bold text-white flex items-center gap-2">
-                            <span>{item.name}</span>
-                            {item.isSignature && (
-                              <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-semibold">
-                                Signature
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                            {item.description}
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-10 h-10 rounded-lg bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
+                              {sanitizeMenuImageUrl(item.imageUrl) ? (
+                                <img
+                                  src={sanitizeMenuImageUrl(item.imageUrl)}
+                                  alt={item.name}
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <ImageIcon className="w-4 h-4 text-slate-600" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-bold text-white flex items-center gap-2">
+                                <span className="truncate">{item.name}</span>
+                                {item.isSignature && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-semibold shrink-0">
+                                    Signature
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                                {item.description}
+                              </div>
+                            </div>
                           </div>
                         </td>
                         <td className="py-3 px-4 text-slate-300 whitespace-nowrap">
-                          {CATEGORY_LABELS[item.category]}
+                          {resolveCategoryLabel(categories, item.category)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono font-bold text-amber-300 tabular-nums whitespace-nowrap">
                           {formatVnd(item.price)}
@@ -468,6 +561,7 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
                               type="button"
                               onClick={() => {
                                 setIsNewMenu(false);
+                                setShowInlineCatForm(false);
                                 setEditingMenu(item);
                               }}
                               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
@@ -631,25 +725,74 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Nhóm thực đơn</label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-[11px] text-slate-400">Nhóm thực đơn</label>
+                  {isAdmin && onAddMenuCategory && (
+                    <button
+                      type="button"
+                      onClick={() => setShowInlineCatForm((v) => !v)}
+                      className="text-[10px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer"
+                    >
+                      + Tạo nhóm mới
+                    </button>
+                  )}
+                </div>
                 <select
                   value={editingMenu.category}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextCatId = e.target.value as MenuCategory;
+                    const found = categories.find((c) => c.id === nextCatId);
                     setEditingMenu({
                       ...editingMenu,
-                      category: e.target.value as MenuCategory,
-                    })
-                  }
+                      category: nextCatId,
+                      ...(found && typeof found.supportsDrinkOptions === 'boolean'
+                        ? { supportsDrinkOptions: found.supportsDrinkOptions }
+                        : {}),
+                    });
+                  }}
                   className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white"
                 >
-                  {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
+
+            {showInlineCatForm && isAdmin && onAddMenuCategory && (
+              <div className="rounded-xl bg-amber-500/10 border border-amber-500/35 p-3 space-y-2">
+                <div className="text-[11px] font-bold text-amber-200">
+                  Thêm nhóm món mới
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={inlineCatName}
+                    onChange={(e) => setInlineCatName(e.target.value)}
+                    placeholder="Tên nhóm (VD: Sinh Tố, Đá Xay, Ăn Vặt...)"
+                    className="flex-1 min-w-[160px] rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                  />
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={inlineCatIsDrink}
+                      onChange={(e) => setInlineCatIsDrink(e.target.checked)}
+                      className="accent-cyan-500"
+                    />
+                    <span>Đồ uống</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleCreateInlineCategory}
+                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] cursor-pointer"
+                  >
+                    Tạo nhóm
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="block text-[11px] text-slate-400 mb-1">Tên món</label>
@@ -728,6 +871,13 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
                 />
               </div>
             </div>
+
+            <MenuImagePicker
+              value={editingMenu.imageUrl}
+              onChange={(nextUrl) =>
+                setEditingMenu((prev) => (prev ? { ...prev, imageUrl: nextUrl } : prev))
+              }
+            />
 
             <div>
               <label className="block text-[11px] text-slate-400 mb-1">Mô tả chi tiết</label>
@@ -917,6 +1067,15 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
             </div>
           </form>
         </div>
+      )}
+      {isAdmin && onAddMenuCategory && (
+        <AdminManageCategoriesModal
+          isOpen={showManageCategoriesModal}
+          categories={categories}
+          onClose={() => setShowManageCategoriesModal(false)}
+          onAddCategory={onAddMenuCategory}
+          onDeleteCategory={onDeleteMenuCategory}
+        />
       )}
     </div>
   );

@@ -6,12 +6,144 @@ import trufflePastaImg from '../assets/images/food_truffle_pasta_1796024138508.j
 import pastryTiramisuImg from '../assets/images/pastry_croissant_tiramisu_1796024138532.jpg';
 import {
   MenuItemRecord,
+  MenuCategoryRecord,
   FnbTableRecord,
   FnbOrderRecord,
   FnbIngredientRecord,
 } from '../types';
 
 export const FNB_HERO_IMAGE = heroCafeBanner;
+
+export const DEFAULT_MENU_CATEGORIES: MenuCategoryRecord[] = [
+  { id: 'COFFEE', name: 'Cà Phê', supportsDrinkOptions: true },
+  { id: 'TEA', name: 'Trà & Trà Sữa', supportsDrinkOptions: true },
+  { id: 'FOOD', name: 'Món Chính', supportsDrinkOptions: false },
+  { id: 'PASTRY', name: 'Bánh Ngọt', supportsDrinkOptions: false },
+];
+
+export const FNB_PRESET_IMAGES: Array<{ id: string; label: string; url: string }> = [
+  { id: 'coffee', label: 'Cà Phê', url: signatureCoffeeImg },
+  { id: 'tea', label: 'Trà & Trà Sữa', url: artisanalTeaImg },
+  { id: 'steak', label: 'Món Âu / Bò', url: bistroSteakImg },
+  { id: 'pasta', label: 'Mì Ý / Món Nóng', url: trufflePastaImg },
+  { id: 'pastry', label: 'Bánh Ngọt', url: pastryTiramisuImg },
+];
+
+export function normalizeMenuCategories(raw?: unknown): MenuCategoryRecord[] {
+  const map = new Map<string, MenuCategoryRecord>();
+  for (const def of DEFAULT_MENU_CATEGORIES) {
+    map.set(def.id, def);
+  }
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (!item || typeof item !== 'object') continue;
+      const obj = item as Partial<MenuCategoryRecord>;
+      const id = String(obj.id || '').trim();
+      const name = String(obj.name || '').trim();
+      if (!id || !name) continue;
+      map.set(id, {
+        id,
+        name,
+        supportsDrinkOptions: Boolean(obj.supportsDrinkOptions),
+        createdByAdmin: !DEFAULT_MENU_CATEGORIES.some((d) => d.id === id),
+      });
+    }
+  }
+  return Array.from(map.values());
+}
+
+export function resolveCategoryLabel(
+  categories: MenuCategoryRecord[],
+  categoryId: string
+): string {
+  const found = categories.find((c) => c.id === categoryId);
+  if (found) return found.name;
+  const fallback = DEFAULT_MENU_CATEGORIES.find((c) => c.id === categoryId);
+  return fallback ? fallback.name : categoryId;
+}
+
+export function createMenuCategoryId(name: string): string {
+  const ascii = String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 18);
+  return `CAT_${ascii || 'CUSTOM'}_${Date.now().toString(36).slice(-4).toUpperCase()}`;
+}
+
+export function sanitizeMenuImageUrl(rawUrl?: string): string | undefined {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith('data:image/')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {
+    // invalid URL
+  }
+  return undefined;
+}
+
+export async function compressMenuImageFile(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP...).');
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    throw new Error('Ảnh quá lớn (tối đa 8MB). Vui lòng chọn ảnh nhẹ hơn.');
+  }
+
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Không đọc được dữ liệu ảnh.'));
+    };
+    reader.onerror = () => reject(new Error('Lỗi đọc tệp ảnh.'));
+    reader.readAsDataURL(file);
+  });
+
+  return new Promise<string>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 560;
+      let width = img.naturalWidth || maxDim;
+      let height = img.naturalHeight || maxDim;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, width);
+      canvas.height = Math.max(1, height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(dataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL('image/jpeg', 0.8);
+      resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
 
 export const isMenuItemSoldOut = (item: Pick<MenuItemRecord, 'isAvailable' | 'stockQuantity'>): boolean =>
   !item.isAvailable || (typeof item.stockQuantity === 'number' && item.stockQuantity <= 0);

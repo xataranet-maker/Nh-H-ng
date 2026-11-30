@@ -786,7 +786,14 @@ export interface LeaveRegistrationRecord {
 
 // --- RESTAURANT, TEA & CAFE MANAGEMENT (F&B & CUSTOMER MENU) ---
 
-export type MenuCategory = 'COFFEE' | 'TEA' | 'FOOD' | 'PASTRY';
+export type MenuCategory = string;
+
+export interface MenuCategoryRecord {
+    id: string;
+    name: string;
+    supportsDrinkOptions?: boolean;
+    createdByAdmin?: boolean;
+}
 
 export interface MenuItemRecord {
     id: string;
