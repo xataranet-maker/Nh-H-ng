@@ -11,8 +11,18 @@ import {
   MenuItemRecord,
   FnbTableRecord,
   FnbOrderRecord,
+  FnbOrderItem,
   FnbIngredientRecord,
 } from '../../types';
+import { INITIAL_MENU_ITEMS } from '../../data/fnbData';
+import { FnbPaymentModal } from '../fnb/FnbPaymentModal';
+import {
+  AdminAddItemToTableModal,
+  AdminAddMenuItemModal,
+  AdminAddTableModal,
+  AdminBankSettingsModal,
+} from '../fnb/AdminFnbModals';
+import { FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
 import {
   getEmployeeProfileMatrixData,
   MATRIX_UPDATED_EVENT,
@@ -40,6 +50,12 @@ import {
   TrendingDown,
   Clock,
   Receipt,
+  Banknote,
+  QrCode,
+  Search,
+  RefreshCw,
+  Landmark,
+  Trash2,
 } from 'lucide-react';
 
 interface DashboardProps {
@@ -55,9 +71,36 @@ interface DashboardProps {
   fnbTables?: FnbTableRecord[];
   fnbOrders?: FnbOrderRecord[];
   fnbIngredients?: FnbIngredientRecord[];
+  bankConfig?: FnbBankConfig;
+  onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
+  onAddTable?: (table: FnbTableRecord) => void;
+  onDeleteTable?: (tableId: string) => void;
+  onAddMenuItem?: (item: MenuItemRecord) => void;
+  onAddItemToTableOrder?: (payload: {
+    tableId: string;
+    tableName: string;
+    staff?: StaffRecord;
+    item: FnbOrderItem;
+    seedItems?: FnbOrderItem[];
+  }) => void;
   onNavigate: (id: string) => void;
   onAddPlan: (p: any) => void;
   onViewProfile?: (staff: StaffRecord) => void;
+  onPayEmployeeTable?: (payload: {
+    tableId: string;
+    tableName: string;
+    staff?: StaffRecord;
+    items: FnbOrderItem[];
+    paymentMethod: 'CASH' | 'VIETQR';
+    discount: number;
+  }) => void;
+  onReopenEmployeeTable?: (payload: {
+    tableId: string;
+    tableName: string;
+    staff?: StaffRecord;
+    items: FnbOrderItem[];
+  }) => void;
+  onOpenMenuForTable?: (tableId: string) => void;
   currentUser: UserAccount;
 }
 
@@ -70,11 +113,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
   fnbTables = [],
   fnbOrders = [],
   fnbIngredients = [],
+  bankConfig,
+  onUpdateBankConfig,
+  onAddTable,
+  onDeleteTable,
+  onAddMenuItem,
+  onAddItemToTableOrder,
   onNavigate,
   onAddPlan,
   onViewProfile,
+  onPayEmployeeTable,
+  onReopenEmployeeTable,
+  onOpenMenuForTable,
   currentUser,
 }) => {
+  const isAdmin = currentUser.role === 'admin';
+  const activeBankConfig = bankConfig || loadFnbBankConfig();
   const now = new Date();
   const [selectedYear, setSelectedYear] = useState<number>(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth() + 1);
@@ -85,27 +139,238 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [refreshTick, setRefreshTick] = useState(0);
   const [highOtMode, setHighOtMode] = useState<'ABOVE_AVG' | 'ALL_POSITIVE'>('ALL_POSITIVE');
   const [lowOtOnlyWorked, setLowOtOnlyWorked] = useState<boolean>(true);
+  const [tableStatusFilter, setTableStatusFilter] = useState<'ALL' | 'UNPAID' | 'PAID'>('ALL');
+  const [tableSearch, setTableSearch] = useState('');
+  const [showAddTableModal, setShowAddTableModal] = useState(false);
+  const [showAddMenuModal, setShowAddMenuModal] = useState(false);
+  const [showBankSettingsModal, setShowBankSettingsModal] = useState(false);
+  const [addingItemForTable, setAddingItemForTable] = useState<{
+    tableId: string;
+    tableName: string;
+    staff?: StaffRecord;
+    seedItems?: FnbOrderItem[];
+  } | null>(null);
+  const [payingTableRow, setPayingTableRow] = useState<{
+    tableId: string;
+    tableName: string;
+    staff?: StaffRecord;
+    items: FnbOrderItem[];
+    subtotal: number;
+    initialMethod: 'CASH' | 'VIETQR';
+  } | null>(null);
+
+  const employeeTableRows = useMemo(() => {
+    const catalog = menuItems.length > 0 ? menuItems : INITIAL_MENU_ITEMS;
+    const empRows = allStaffData.map((staff, idx) => {
+      const tableId = `EMP-${staff.employeeId}`;
+      const tableName = `Bàn ${String(idx + 1).padStart(2, '0')}`;
+      const activeOrders = fnbOrders.filter(
+        (o) => o.tableId === tableId && o.status !== 'PAID' && o.status !== 'CANCELLED'
+      );
+      const paidOrders = fnbOrders.filter(
+        (o) => o.tableId === tableId && o.status === 'PAID'
+      );
+
+      if (activeOrders.length > 0) {
+        const items = activeOrders.flatMap((o) => o.items);
+        const subtotal = activeOrders.reduce((s, o) => s + o.total, 0);
+        return {
+          tableId,
+          tableName,
+          zoneLabel: staff.workUnit || staff.position,
+          isCustomAdminTable: false,
+          staff: staff as StaffRecord | undefined,
+          items,
+          subtotal,
+          isPaid: false,
+          isSample: false,
+          paymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
+          paidAt: undefined as string | undefined,
+        };
+      }
+
+      if (paidOrders.length > 0) {
+        const latestPaid = paidOrders[0];
+        return {
+          tableId,
+          tableName,
+          zoneLabel: staff.workUnit || staff.position,
+          isCustomAdminTable: false,
+          staff: staff as StaffRecord | undefined,
+          items: latestPaid.items,
+          subtotal: latestPaid.total,
+          isPaid: true,
+          isSample: false,
+          paymentMethod: latestPaid.paymentMethod,
+          paidAt: latestPaid.paidAt,
+        };
+      }
+
+      // Deterministic sample items from menu catalog for this employee table
+      const picks: FnbOrderItem[] = [];
+      const firstMenu = catalog[(idx * 3) % catalog.length];
+      const secondMenu = catalog[(idx * 3 + 4) % catalog.length];
+      if (firstMenu) {
+        picks.push({
+          id: `sample-${staff.employeeId}-1`,
+          menuItemId: firstMenu.id,
+          name: firstMenu.name,
+          category: firstMenu.category,
+          unitPrice: firstMenu.price,
+          quantity: idx % 2 === 0 ? 1 : 2,
+          size: firstMenu.supportsDrinkOptions ? 'M' : undefined,
+        });
+      }
+      if (secondMenu && secondMenu.id !== firstMenu?.id) {
+        picks.push({
+          id: `sample-${staff.employeeId}-2`,
+          menuItemId: secondMenu.id,
+          name: secondMenu.name,
+          category: secondMenu.category,
+          unitPrice: secondMenu.price,
+          quantity: 1,
+          size: secondMenu.supportsDrinkOptions ? 'L' : undefined,
+        });
+      }
+      if (idx % 2 === 1 && catalog.length > 3) {
+        const thirdMenu = catalog[(idx * 3 + 7) % catalog.length];
+        if (thirdMenu && !picks.some((p) => p.menuItemId === thirdMenu.id)) {
+          picks.push({
+            id: `sample-${staff.employeeId}-3`,
+            menuItemId: thirdMenu.id,
+            name: thirdMenu.name,
+            category: thirdMenu.category,
+            unitPrice: thirdMenu.price,
+            quantity: 1,
+          });
+        }
+      }
+
+      const subtotal = picks.reduce((s, it) => s + it.unitPrice * it.quantity, 0);
+      return {
+        tableId,
+        tableName,
+        zoneLabel: staff.workUnit || staff.position,
+        isCustomAdminTable: false,
+        staff: staff as StaffRecord | undefined,
+        items: picks,
+        subtotal,
+        isPaid: false,
+        isSample: true,
+        paymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
+        paidAt: undefined as string | undefined,
+      };
+    });
+
+    const customRows = fnbTables
+      .filter((t) => t.createdByAdmin)
+      .map((table) => {
+        const assignedStaff = table.assignedStaffId
+          ? allStaffData.find((s) => s.employeeId === table.assignedStaffId)
+          : undefined;
+        const activeOrders = fnbOrders.filter(
+          (o) => o.tableId === table.id && o.status !== 'PAID' && o.status !== 'CANCELLED'
+        );
+        const paidOrders = fnbOrders.filter(
+          (o) => o.tableId === table.id && o.status === 'PAID'
+        );
+
+        if (activeOrders.length > 0) {
+          const items = activeOrders.flatMap((o) => o.items);
+          const subtotal = activeOrders.reduce((s, o) => s + o.total, 0);
+          return {
+            tableId: table.id,
+            tableName: table.name,
+            zoneLabel: `${table.zone}${table.seats > 0 ? ` · ${table.seats} chỗ` : ''}`,
+            isCustomAdminTable: true,
+            staff: assignedStaff,
+            items,
+            subtotal,
+            isPaid: false,
+            isSample: false,
+            paymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
+            paidAt: undefined as string | undefined,
+          };
+        }
+
+        if (paidOrders.length > 0) {
+          const latestPaid = paidOrders[0];
+          return {
+            tableId: table.id,
+            tableName: table.name,
+            zoneLabel: `${table.zone}${table.seats > 0 ? ` · ${table.seats} chỗ` : ''}`,
+            isCustomAdminTable: true,
+            staff: assignedStaff,
+            items: latestPaid.items,
+            subtotal: latestPaid.total,
+            isPaid: true,
+            isSample: false,
+            paymentMethod: latestPaid.paymentMethod,
+            paidAt: latestPaid.paidAt,
+          };
+        }
+
+        return {
+          tableId: table.id,
+          tableName: table.name,
+          zoneLabel: `${table.zone}${table.seats > 0 ? ` · ${table.seats} chỗ` : ''}`,
+          isCustomAdminTable: true,
+          staff: assignedStaff,
+          items: [] as FnbOrderItem[],
+          subtotal: 0,
+          isPaid: false,
+          isSample: false,
+          paymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
+          paidAt: undefined as string | undefined,
+        };
+      });
+
+    return [...customRows, ...empRows];
+  }, [allStaffData, fnbOrders, fnbTables, menuItems]);
+
+  const filteredEmployeeTables = useMemo(() => {
+    const q = tableSearch.trim().toLowerCase();
+    return employeeTableRows.filter((row) => {
+      if (tableStatusFilter === 'UNPAID' && row.isPaid) return false;
+      if (tableStatusFilter === 'PAID' && !row.isPaid) return false;
+      if (!q) return true;
+      return (
+        row.tableName.toLowerCase().includes(q) ||
+        (row.staff?.fullName || '').toLowerCase().includes(q) ||
+        (row.staff?.employeeId || '').toLowerCase().includes(q) ||
+        row.zoneLabel.toLowerCase().includes(q) ||
+        row.items.some((i) => i.name.toLowerCase().includes(q))
+      );
+    });
+  }, [employeeTableRows, tableStatusFilter, tableSearch]);
 
   const fnbMetrics = useMemo(() => {
     const paidOrders = fnbOrders.filter((o) => o.status === 'PAID');
-    const activeOrders = fnbOrders.filter((o) => o.status !== 'PAID' && o.status !== 'CANCELLED');
+    const customTableIds = new Set(fnbTables.filter((t) => t.createdByAdmin).map((t) => t.id));
+    const activeOtherOrders = fnbOrders.filter(
+      (o) =>
+        !o.tableId.startsWith('EMP-') &&
+        !customTableIds.has(o.tableId) &&
+        o.status !== 'PAID' &&
+        o.status !== 'CANCELLED'
+    );
     const paidRevenue = paidOrders.reduce((s, o) => s + o.total, 0);
-    const pendingRevenue = activeOrders.reduce((s, o) => s + o.total, 0);
-    const occupiedTables = fnbTables.filter((t) => t.status === 'OCCUPIED' || t.status === 'PAYING').length;
-    const totalSeatingTables = Math.max(1, fnbTables.filter((t) => t.id !== 'TAKEAWAY').length);
+    const unpaidDashboardTables = employeeTableRows.filter((r) => !r.isPaid && r.items.length > 0);
+    const pendingEmpRevenue = unpaidDashboardTables.reduce((s, r) => s + r.subtotal, 0);
+    const pendingOtherRevenue = activeOtherOrders.reduce((s, o) => s + o.total, 0);
     const availableMenuCount = menuItems.filter((m) => m.isAvailable).length;
     const lowStockCount = fnbIngredients.filter((i) => i.quantity <= i.minStock).length;
     return {
       paidRevenue,
-      pendingRevenue,
-      activeOrderCount: activeOrders.length,
-      occupiedTables,
-      totalSeatingTables,
+      pendingRevenue: pendingEmpRevenue + pendingOtherRevenue,
+      activeOrderCount: unpaidDashboardTables.length + activeOtherOrders.length,
+      occupiedTables: unpaidDashboardTables.length,
+      totalSeatingTables: Math.max(1, employeeTableRows.length || fnbTables.length),
       availableMenuCount,
       totalMenuCount: menuItems.length,
       lowStockCount,
     };
-  }, [fnbOrders, fnbTables, menuItems, fnbIngredients]);
+  }, [fnbOrders, employeeTableRows, fnbTables, menuItems, fnbIngredients]);
 
   useEffect(() => {
     const onUpdate = () => setRefreshTick((t) => t + 1);
@@ -597,6 +862,341 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 0B. SƠ ĐỒ BÀN PHỤC VỤ & THANH TOÁN (MỖI BÀN TƯƠNG ỨNG 1 NHÂN VIÊN + BÀN ADMIN THÊM) */}
+      <section className="rounded-2xl bg-[#0a1222]/85 backdrop-blur-md border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col gap-3 pb-3 border-b border-slate-800">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-white uppercase tracking-wider flex flex-wrap items-center gap-2">
+                <UtensilsCrossed className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>Danh Sách Bàn Khách Đặt Món (Theo Nhân Viên)</span>
+                <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-mono">
+                  {employeeTableRows.length} Bàn · {allStaffData.length} Nhân Viên
+                </span>
+              </h2>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Hiển thị chi tiết từng bàn, các món khách đặt kèm đơn giá, tổng số tiền cần thanh toán và thanh toán Tiền mặt / Chuyển khoản QR Ngân hàng.
+              </p>
+            </div>
+
+            {/* Admin Actions + Current Bank Pill */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] flex items-center gap-1.5">
+                <Landmark className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="text-slate-400">TK nhận:</span>
+                <span className="font-bold text-white">{activeBankConfig.bankShortName}</span>
+                <span className="font-mono text-cyan-300">{activeBankConfig.accountNumber}</span>
+              </div>
+
+              {isAdmin && (
+                <>
+                  {onAddTable && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddTableModal(true)}
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] inline-flex items-center gap-1 cursor-pointer shadow whitespace-nowrap"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Thêm Bàn</span>
+                    </button>
+                  )}
+                  {onAddMenuItem && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddMenuModal(true)}
+                      className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[11px] inline-flex items-center gap-1 cursor-pointer shadow whitespace-nowrap"
+                    >
+                      <Coffee className="w-3.5 h-3.5" />
+                      <span>Thêm Món</span>
+                    </button>
+                  )}
+                  {onUpdateBankConfig && (
+                    <button
+                      type="button"
+                      onClick={() => setShowBankSettingsModal(true)}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-500/45 text-emerald-300 font-bold text-[11px] inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                    >
+                      <Landmark className="w-3.5 h-3.5" />
+                      <span>Ngân Hàng &amp; STK</span>
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" />
+              <input
+                type="text"
+                value={tableSearch}
+                onChange={(e) => setTableSearch(e.target.value)}
+                placeholder="Tìm bàn, tên NV, món..."
+                className="w-52 sm:w-64 bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+
+            <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[11px]">
+              {(
+                [
+                  { id: 'ALL', label: `Tất cả (${employeeTableRows.length})` },
+                  {
+                    id: 'UNPAID',
+                    label: `Chưa thanh toán (${employeeTableRows.filter((r) => !r.isPaid).length})`,
+                  },
+                  {
+                    id: 'PAID',
+                    label: `Đã thanh toán (${employeeTableRows.filter((r) => r.isPaid).length})`,
+                  },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setTableStatusFilter(tab.id)}
+                  className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+                    tableStatusFilter === tab.id
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {filteredEmployeeTables.length === 0 ? (
+          <div className="py-10 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+            Không tìm thấy bàn nào phù hợp với bộ lọc hiện tại.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredEmployeeTables.map((row) => (
+              <article
+                key={row.tableId}
+                className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-all ${
+                  row.isPaid
+                    ? 'bg-emerald-950/15 border-emerald-500/35'
+                    : 'bg-slate-950/85 border-amber-500/35 hover:border-amber-400/70'
+                }`}
+              >
+                <div className="space-y-3">
+                  {/* Table Header + Assigned Staff */}
+                  <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono font-extrabold text-xs">
+                          {row.tableName}
+                        </span>
+                        <span className="font-bold text-white text-sm truncate">
+                          {row.staff ? row.staff.fullName : 'Khách Tại Bàn'}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-400 mt-1 truncate font-mono">
+                        {row.staff
+                          ? `${row.staff.employeeId} · ${row.zoneLabel}`
+                          : row.zoneLabel}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {row.isPaid ? (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">
+                          {row.paymentMethod === 'CASH'
+                            ? 'Đã thu · Tiền mặt'
+                            : 'Đã thu · QR Bank'}
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold">
+                          {row.items.length > 0 ? 'Đang phục vụ' : 'Bàn trống'}
+                        </span>
+                      )}
+
+                      {isAdmin && row.isCustomAdminTable && onDeleteTable && (row.isPaid || row.items.length === 0) && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteTable(row.tableId)}
+                          className="p-1 rounded-md bg-slate-900 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 cursor-pointer"
+                          title="Xóa bàn này"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Ordered Items with Explicit Unit Price */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
+                      <span>Món khách đặt &amp; Đơn giá</span>
+                      <span>Thành tiền</span>
+                    </div>
+                    {row.items.length === 0 ? (
+                      <div className="py-5 px-3 rounded-lg border border-dashed border-slate-800 text-center text-[11px] text-slate-500">
+                        Bàn chưa có món. Nhấn &ldquo;+ Thêm món&rdquo; hoặc &ldquo;Gọi thêm món&rdquo; để chọn món.
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-0.5">
+                        {row.items.map((item) => (
+                          <div
+                            key={item.id}
+                            className="p-2 rounded-lg bg-slate-900/75 border border-slate-800/80 flex items-start justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-100 leading-snug">
+                                <span className="font-mono font-bold text-cyan-300 mr-1.5">
+                                  {item.quantity}x
+                                </span>
+                                <span>{item.name}</span>
+                              </div>
+                              <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                Đơn giá: {item.unitPrice.toLocaleString('vi-VN')}đ
+                                {item.size ? ` · Size ${item.size}` : ''}
+                              </div>
+                            </div>
+                            <span className="font-mono font-bold text-slate-200 tabular-nums shrink-0">
+                              {(item.unitPrice * item.quantity).toLocaleString('vi-VN')}đ
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Total Due + Cash / Bank QR Payment Actions */}
+                <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 font-semibold">
+                      {row.isPaid ? 'Tổng đã thanh toán' : 'Tổng tiền cần thanh toán'}
+                    </span>
+                    <span
+                      className={`text-base font-extrabold font-mono tabular-nums ${
+                        row.isPaid ? 'text-emerald-400' : 'text-amber-300'
+                      }`}
+                    >
+                      {row.subtotal.toLocaleString('vi-VN')}đ
+                    </span>
+                  </div>
+
+                  {!row.isPaid ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={row.subtotal <= 0}
+                        onClick={() =>
+                          setPayingTableRow({
+                            tableId: row.tableId,
+                            tableName: row.tableName,
+                            staff: row.staff,
+                            items: row.items,
+                            subtotal: row.subtotal,
+                            initialMethod: 'CASH',
+                          })
+                        }
+                        className="py-2 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-500/40 text-emerald-200 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Banknote className="w-3.5 h-3.5 shrink-0" />
+                        <span>Tiền Mặt</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={row.subtotal <= 0}
+                        onClick={() =>
+                          setPayingTableRow({
+                            tableId: row.tableId,
+                            tableName: row.tableName,
+                            staff: row.staff,
+                            items: row.items,
+                            subtotal: row.subtotal,
+                            initialMethod: 'VIETQR',
+                          })
+                        }
+                        className="py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shadow"
+                      >
+                        <QrCode className="w-3.5 h-3.5 shrink-0" />
+                        <span>Chuyển Khoản QR</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] text-emerald-300/90 font-mono truncate">
+                        {row.paidAt ? `Lúc ${row.paidAt}` : 'Hoàn tất giao dịch'}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {onReopenEmployeeTable && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onReopenEmployeeTable({
+                                tableId: row.tableId,
+                                tableName: row.tableName,
+                                staff: row.staff,
+                                items: row.items,
+                              })
+                            }
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <RefreshCw className="w-3 h-3 text-cyan-400" />
+                            <span>Đơn mới</span>
+                          </button>
+                        )}
+                        {onOpenMenuForTable && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenMenuForTable(row.tableId)}
+                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500 hover:text-slate-950 border border-amber-500/40 text-amber-300 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Gọi món</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {!row.isPaid && (
+                    <div className="flex items-center gap-1.5">
+                      {isAdmin && onAddItemToTableOrder && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAddingItemForTable({
+                              tableId: row.tableId,
+                              tableName: row.tableName,
+                              staff: row.staff,
+                              seedItems: row.isSample ? row.items : undefined,
+                            })
+                          }
+                          className="flex-1 py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-cyan-200 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Thêm món</span>
+                        </button>
+                      )}
+                      {onOpenMenuForTable && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenMenuForTable(row.tableId)}
+                          className="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        >
+                          <Coffee className="w-3.5 h-3.5 text-amber-400" />
+                          <span>Mở Menu đặt</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* 1. MANPOWER OVERVIEW STATS (NHÂN LỰC, ĐI LÀM, NGHỈ, CA SÁNG, CA CHIỀU-TỐI) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -1291,6 +1891,89 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </form>
           </div>
         </div>
+      )}
+      {/* Payment Modal (Cash & Bank VietQR) */}
+      {payingTableRow && (
+        <FnbPaymentModal
+          isOpen={Boolean(payingTableRow)}
+          title={`Thanh Toán · ${payingTableRow.tableName}${
+            payingTableRow.staff ? ` (${payingTableRow.staff.fullName})` : ''
+          }`}
+          subtitle={
+            payingTableRow.staff
+              ? `Nhân viên phụ trách: ${payingTableRow.staff.employeeId} · ${
+                  payingTableRow.staff.workUnit || payingTableRow.staff.position
+                }`
+              : 'Khách tại bàn · Hóa đơn thanh toán trực tiếp'
+          }
+          items={payingTableRow.items}
+          subtotal={payingTableRow.subtotal}
+          transferMemo={`TT ${payingTableRow.tableName} ${
+            payingTableRow.staff?.employeeId || payingTableRow.tableId
+          }`}
+          initialMethod={payingTableRow.initialMethod}
+          bankConfig={activeBankConfig}
+          onUpdateBankConfig={onUpdateBankConfig}
+          canEditBank={isAdmin}
+          onClose={() => setPayingTableRow(null)}
+          onConfirmPayment={(method, discount) => {
+            onPayEmployeeTable?.({
+              tableId: payingTableRow.tableId,
+              tableName: payingTableRow.tableName,
+              staff: payingTableRow.staff,
+              items: payingTableRow.items,
+              paymentMethod: method,
+              discount,
+            });
+          }}
+        />
+      )}
+
+      {/* Admin Modals: Thêm Bàn, Thêm Món, Cấu Hình Ngân Hàng & STK, Thêm Món Vào Bàn */}
+      {isAdmin && onAddTable && (
+        <AdminAddTableModal
+          isOpen={showAddTableModal}
+          existingCount={employeeTableRows.length}
+          staffList={allStaffData}
+          onClose={() => setShowAddTableModal(false)}
+          onSave={onAddTable}
+        />
+      )}
+
+      {isAdmin && onAddMenuItem && (
+        <AdminAddMenuItemModal
+          isOpen={showAddMenuModal}
+          existingMenuCount={menuItems.length}
+          onClose={() => setShowAddMenuModal(false)}
+          onSave={onAddMenuItem}
+        />
+      )}
+
+      {isAdmin && onUpdateBankConfig && (
+        <AdminBankSettingsModal
+          isOpen={showBankSettingsModal}
+          bankConfig={activeBankConfig}
+          onClose={() => setShowBankSettingsModal(false)}
+          onSave={onUpdateBankConfig}
+        />
+      )}
+
+      {isAdmin && onAddItemToTableOrder && addingItemForTable && (
+        <AdminAddItemToTableModal
+          isOpen={Boolean(addingItemForTable)}
+          tableName={addingItemForTable.tableName}
+          menuItems={menuItems.length > 0 ? menuItems : INITIAL_MENU_ITEMS}
+          onClose={() => setAddingItemForTable(null)}
+          onAddItem={(item) =>
+            onAddItemToTableOrder({
+              tableId: addingItemForTable.tableId,
+              tableName: addingItemForTable.tableName,
+              staff: addingItemForTable.staff,
+              item,
+              seedItems: addingItemForTable.seedItems,
+            })
+          }
+        />
       )}
     </div>
   );

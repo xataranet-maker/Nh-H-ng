@@ -2,15 +2,13 @@ import React, { useMemo, useState } from 'react';
 import {
   ChefHat,
   Coffee,
-  CreditCard,
-  QrCode,
-  Banknote,
   CheckCircle2,
   Clock,
   Users,
   Plus,
   XCircle,
   Utensils,
+  Trash2,
 } from 'lucide-react';
 import {
   FnbOrderRecord,
@@ -18,11 +16,21 @@ import {
   FnbTableRecord,
   FnbTableStatus,
   FnbTableZone,
+  StaffRecord,
 } from '../../types';
+import { FnbBankConfig } from '../../lib/vietQr';
+import { FnbPaymentModal } from './FnbPaymentModal';
+import { AdminAddTableModal } from './AdminFnbModals';
 
 interface RestaurantPosKitchenTabProps {
   tables: FnbTableRecord[];
   orders: FnbOrderRecord[];
+  staffList?: StaffRecord[];
+  isAdmin?: boolean;
+  bankConfig?: FnbBankConfig;
+  onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
+  onAddTable?: (table: FnbTableRecord) => void;
+  onDeleteTable?: (tableId: string) => void;
   onUpdateTableStatus: (tableId: string, status: FnbTableStatus, guestCount?: number) => void;
   onUpdateOrderStatus: (orderId: string, status: FnbOrderStatus) => void;
   onSettleOrder: (
@@ -91,6 +99,12 @@ const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
 export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = ({
   tables,
   orders,
+  staffList = [],
+  isAdmin = false,
+  bankConfig,
+  onUpdateBankConfig,
+  onAddTable,
+  onDeleteTable,
   onUpdateTableStatus,
   onUpdateOrderStatus,
   onSettleOrder,
@@ -100,8 +114,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   const [selectedTableId, setSelectedTableId] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ACTIVE' | FnbOrderStatus | 'ALL'>('ACTIVE');
   const [checkoutOrder, setCheckoutOrder] = useState<FnbOrderRecord | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'VIETQR' | 'CARD'>('VIETQR');
-  const [discountAmount, setDiscountAmount] = useState<number>(0);
+  const [showAddTableModal, setShowAddTableModal] = useState(false);
 
   const filteredTables = useMemo(() => {
     if (zoneFilter === 'ALL') return tables;
@@ -142,11 +155,9 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
     return { occupied, activeCount, paidRevenue, pendingRevenue };
   }, [tables, orders]);
 
-  const handleConfirmPayment = () => {
+  const handleConfirmPayment = (method: 'CASH' | 'VIETQR', discount: number) => {
     if (!checkoutOrder) return;
-    onSettleOrder(checkoutOrder.id, paymentMethod, Math.max(0, discountAmount));
-    setCheckoutOrder(null);
-    setDiscountAmount(0);
+    onSettleOrder(checkoutOrder.id, method, Math.max(0, discount));
   };
 
   return (
@@ -200,17 +211,29 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
               <Utensils className="w-4 h-4 text-amber-400" />
               <span>Sơ Đồ Bàn &amp; Khu Vực</span>
             </h2>
-            <button
-              type="button"
-              onClick={() => setSelectedTableId('ALL')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
-                selectedTableId === 'ALL'
-                  ? 'bg-cyan-600 text-white'
-                  : 'bg-slate-950 border border-slate-800 text-slate-300 hover:text-white'
-              }`}
-            >
-              Xem tất cả đơn
-            </button>
+            <div className="flex items-center gap-1.5">
+              {isAdmin && onAddTable && (
+                <button
+                  type="button"
+                  onClick={() => setShowAddTableModal(true)}
+                  className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Thêm Bàn</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedTableId('ALL')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                  selectedTableId === 'ALL'
+                    ? 'bg-cyan-600 text-white'
+                    : 'bg-slate-950 border border-slate-800 text-slate-300 hover:text-white'
+                }`}
+              >
+                Xem tất cả đơn
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
@@ -296,6 +319,20 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                         title={table.status === 'RESERVED' ? 'Hủy đặt trước' : 'Đánh dấu đặt trước'}
                       >
                         {table.status === 'RESERVED' ? 'Mở bàn' : 'Đặt'}
+                      </button>
+                    )}
+
+                    {isAdmin && onDeleteTable && table.createdByAdmin && tableOrders.length === 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteTable(table.id);
+                        }}
+                        className="p-1.5 rounded-lg bg-slate-950 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 cursor-pointer"
+                        title="Xóa bàn do Admin tạo"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
@@ -468,7 +505,6 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                             type="button"
                             onClick={() => {
                               setCheckoutOrder(ord);
-                              setDiscountAmount(0);
                             }}
                             className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold flex items-center gap-1 cursor-pointer whitespace-nowrap"
                           >
@@ -494,119 +530,32 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
         </section>
       </div>
 
-      {/* POS Checkout Modal */}
+      {/* POS Checkout Modal with Cash & Bank Transfer VietQR */}
       {checkoutOrder && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setCheckoutOrder(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-500/40 p-5 space-y-4 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <div>
-                <h3 className="text-base font-bold text-white">
-                  Thanh Toán · {checkoutOrder.orderNumber}
-                </h3>
-                <p className="text-xs text-slate-400">
-                  {checkoutOrder.tableName} · {checkoutOrder.items.length} dòng món
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCheckoutOrder(null)}
-                className="text-slate-400 hover:text-white cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
+        <FnbPaymentModal
+          isOpen={Boolean(checkoutOrder)}
+          title={`Thanh Toán · ${checkoutOrder.orderNumber}`}
+          subtitle={`${checkoutOrder.tableName}${checkoutOrder.customerName ? ` · ${checkoutOrder.customerName}` : ''}`}
+          items={checkoutOrder.items}
+          subtotal={checkoutOrder.subtotal}
+          transferMemo={`TT ${checkoutOrder.orderNumber} ${checkoutOrder.tableName}`}
+          initialMethod="VIETQR"
+          bankConfig={bankConfig}
+          onUpdateBankConfig={onUpdateBankConfig}
+          canEditBank={isAdmin}
+          onClose={() => setCheckoutOrder(null)}
+          onConfirmPayment={(method, discount) => handleConfirmPayment(method, discount)}
+        />
+      )}
 
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Hình thức thanh toán
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(
-                    [
-                      { id: 'VIETQR', label: 'Chuyển khoản QR', icon: QrCode },
-                      { id: 'CASH', label: 'Tiền mặt', icon: Banknote },
-                      { id: 'CARD', label: 'Thẻ POS', icon: CreditCard },
-                    ] as const
-                  ).map((m) => {
-                    const Icon = m.icon;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setPaymentMethod(m.id)}
-                        className={`p-2.5 rounded-xl border text-center space-y-1 cursor-pointer ${
-                          paymentMethod === m.id
-                            ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4 mx-auto" />
-                        <div className="text-[11px] font-bold">{m.label}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Giảm giá / Voucher (VNĐ)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={1000}
-                  value={discountAmount}
-                  onChange={(e) => setDiscountAmount(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400"
-                />
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                <div className="flex justify-between text-xs text-slate-400">
-                  <span>Tạm tính</span>
-                  <span className="font-mono tabular-nums">{formatVnd(checkoutOrder.subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-xs text-slate-400">
-                  <span>Giảm giá</span>
-                  <span className="font-mono tabular-nums text-rose-300">
-                    -{formatVnd(discountAmount)}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm font-extrabold text-amber-300 pt-1.5 border-t border-slate-800">
-                  <span>Khách cần thanh toán</span>
-                  <span className="font-mono tabular-nums">
-                    {formatVnd(Math.max(0, checkoutOrder.subtotal - discountAmount))}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setCheckoutOrder(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-semibold cursor-pointer"
-              >
-                Đóng
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmPayment}
-                className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold cursor-pointer"
-              >
-                Xác Nhận Thu Tiền
-              </button>
-            </div>
-          </div>
-        </div>
+      {isAdmin && onAddTable && (
+        <AdminAddTableModal
+          isOpen={showAddTableModal}
+          existingCount={tables.length}
+          staffList={staffList}
+          onClose={() => setShowAddTableModal(false)}
+          onSave={onAddTable}
+        />
       )}
     </div>
   );

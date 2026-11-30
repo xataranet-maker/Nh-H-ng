@@ -1,0 +1,649 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
+import {
+  Banknote,
+  QrCode,
+  CheckCircle2,
+  X,
+  Settings2,
+  ScanLine,
+  ShieldCheck,
+  Receipt,
+  Sparkles,
+  Copy,
+  Check,
+} from 'lucide-react';
+import { FnbOrderItem } from '../../types';
+import {
+  BANK_DIRECTORY,
+  buildVietQrPayload,
+  FnbBankConfig,
+  loadFnbBankConfig,
+  saveFnbBankConfig,
+} from '../../lib/vietQr';
+
+interface FnbPaymentModalProps {
+  isOpen: boolean;
+  title: string;
+  subtitle?: string;
+  items: FnbOrderItem[];
+  subtotal: number;
+  transferMemo: string;
+  initialMethod?: 'CASH' | 'VIETQR';
+  bankConfig?: FnbBankConfig;
+  onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
+  canEditBank?: boolean;
+  onClose: () => void;
+  onConfirmPayment: (
+    paymentMethod: 'CASH' | 'VIETQR',
+    discount: number,
+    meta?: { bankShortName?: string; accountNumber?: string; transferRef?: string }
+  ) => void;
+}
+
+const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
+
+export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
+  isOpen,
+  title,
+  subtitle,
+  items,
+  subtotal,
+  transferMemo,
+  initialMethod = 'VIETQR',
+  bankConfig: externalBankConfig,
+  onUpdateBankConfig,
+  canEditBank = false,
+  onClose,
+  onConfirmPayment,
+}) => {
+  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'VIETQR'>(initialMethod);
+  const [discountAmount, setDiscountAmount] = useState<number>(0);
+  const [cashTendered, setCashTendered] = useState<number>(0);
+
+  const [localBankConfig, setLocalBankConfig] = useState<FnbBankConfig>(
+    () => externalBankConfig || loadFnbBankConfig()
+  );
+  const bankConfig = externalBankConfig || localBankConfig;
+  const [showBankEditor, setShowBankEditor] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [copiedAccount, setCopiedAccount] = useState(false);
+
+  useEffect(() => {
+    if (externalBankConfig) {
+      setLocalBankConfig(externalBankConfig);
+    }
+  }, [externalBankConfig]);
+
+  // VietQR Scan Success State
+  const [qrScanSuccess, setQrScanSuccess] = useState<{
+    transferRef: string;
+    paidAt: string;
+    amount: number;
+  } | null>(null);
+
+  const netTotal = Math.max(0, subtotal - Math.max(0, discountAmount));
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setPaymentMethod(initialMethod);
+    setDiscountAmount(0);
+    setCashTendered(subtotal);
+    setQrScanSuccess(null);
+    setShowBankEditor(false);
+  }, [isOpen, initialMethod, subtotal]);
+
+  useEffect(() => {
+    setCashTendered((prev) => (prev === subtotal ? netTotal : prev));
+  }, [netTotal, subtotal]);
+
+  const vietQrPayload = useMemo(
+    () =>
+      buildVietQrPayload({
+        bankBin: bankConfig.bankBin,
+        accountNumber: bankConfig.accountNumber,
+        amount: netTotal,
+        memo: transferMemo,
+      }),
+    [bankConfig.bankBin, bankConfig.accountNumber, netTotal, transferMemo]
+  );
+
+  useEffect(() => {
+    if (!isOpen || paymentMethod !== 'VIETQR') return;
+    let active = true;
+    QRCode.toDataURL(vietQrPayload, {
+      width: 280,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: {
+        dark: '#0f172a',
+        light: '#ffffff',
+      },
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, paymentMethod, vietQrPayload]);
+
+  if (!isOpen) return null;
+
+  const cashChange = Math.max(0, cashTendered - netTotal);
+  const cashShort = Math.max(0, netTotal - cashTendered);
+
+  const handleCopyAccount = async () => {
+    try {
+      await navigator.clipboard.writeText(bankConfig.accountNumber);
+      setCopiedAccount(true);
+      window.setTimeout(() => setCopiedAccount(false), 1800);
+    } catch {
+      // ignore clipboard restrictions
+    }
+  };
+
+  const commitBankUpdate = (updated: FnbBankConfig) => {
+    setLocalBankConfig(updated);
+    saveFnbBankConfig(updated);
+    onUpdateBankConfig?.(updated);
+  };
+
+  const handleBankChange = (bin: string) => {
+    if (bin === 'CUSTOM') {
+      commitBankUpdate({
+        ...bankConfig,
+        bankBin: bankConfig.bankBin || '970422',
+      });
+      return;
+    }
+    const found = BANK_DIRECTORY.find((b) => b.bin === bin);
+    commitBankUpdate({
+      ...bankConfig,
+      bankBin: bin,
+      bankShortName: found?.shortName || bankConfig.bankShortName,
+    });
+  };
+
+  const handleConfirmCash = () => {
+    onConfirmPayment('CASH', Math.max(0, discountAmount));
+    onClose();
+  };
+
+  const handleSimulateOrConfirmQrSuccess = () => {
+    const ref = `FT${Date.now().toString().slice(-8)}`;
+    const nowStr = new Date().toLocaleTimeString('vi-VN');
+    setQrScanSuccess({
+      transferRef: ref,
+      paidAt: nowStr,
+      amount: netTotal,
+    });
+    onConfirmPayment('VIETQR', Math.max(0, discountAmount), {
+      bankShortName: bankConfig.bankShortName,
+      accountNumber: bankConfig.accountNumber,
+      transferRef: ref,
+    });
+  };
+
+  const quickCashOptions = Array.from(
+    new Set([
+      netTotal,
+      Math.ceil(netTotal / 50000) * 50000,
+      Math.ceil(netTotal / 100000) * 100000,
+      500000,
+    ])
+  )
+    .filter((v) => v >= netTotal && v > 0)
+    .sort((a, b) => a - b)
+    .slice(0, 4);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl rounded-2xl bg-[#0b1324] border border-amber-500/40 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col text-xs"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="px-5 py-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <Receipt className="w-4 h-4 text-amber-400 shrink-0" />
+              <h3 className="text-sm sm:text-base font-bold text-white truncate">{title}</h3>
+            </div>
+            {subtitle && (
+              <p className="text-[11px] text-slate-400 truncate mt-0.5">{subtitle}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
+          {/* If VietQR payment succeeded, show verified receipt state */}
+          {qrScanSuccess ? (
+            <div className="rounded-2xl bg-emerald-950/35 border border-emerald-500/45 p-6 text-center space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
+                <CheckCircle2 className="w-9 h-9" />
+              </div>
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-bold">
+                  QUÉT QR CHUYỂN KHOẢN THÀNH CÔNG
+                </div>
+                <h4 className="text-lg font-extrabold text-white">
+                  Đã Nhận {formatVnd(qrScanSuccess.amount)}
+                </h4>
+                <p className="text-xs text-slate-300">
+                  Khách hàng đã quét mã QR {bankConfig.bankShortName} và hoàn tất thanh toán.
+                </p>
+              </div>
+
+              <div className="max-w-sm mx-auto rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2 text-left text-[11px]">
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Mã giao dịch</span>
+                  <span className="font-mono font-bold text-emerald-300">
+                    {qrScanSuccess.transferRef}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Ngân hàng nhận</span>
+                  <span className="font-semibold text-white">
+                    {bankConfig.bankShortName} · {bankConfig.accountNumber}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Nội dung</span>
+                  <span className="font-mono text-cyan-300">{transferMemo}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Thời gian</span>
+                  <span className="font-mono text-slate-200">{qrScanSuccess.paidAt}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer shadow-lg"
+              >
+                Hoàn Tất &amp; Đóng
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Itemized Bill Summary */}
+              <div className="rounded-xl bg-slate-950/85 border border-slate-800 overflow-hidden">
+                <div className="px-3.5 py-2 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                  <span>Chi Tiết Món Đã Đặt ({items.length})</span>
+                  <span>Thành Tiền</span>
+                </div>
+                <div className="max-h-40 overflow-y-auto custom-scrollbar divide-y divide-slate-800/70">
+                  {items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="px-3.5 py-2 flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-slate-100">
+                          <span className="font-mono text-amber-300 mr-1.5">
+                            {item.quantity}x
+                          </span>
+                          {item.name}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          Đơn giá: {formatVnd(item.unitPrice)}
+                          {item.size ? ` · Size ${item.size}` : ''}
+                          {item.toppings && item.toppings.length > 0
+                            ? ` · +${item.toppings.map((t) => t.name).join(', ')}`
+                            : ''}
+                        </div>
+                      </div>
+                      <span className="font-mono font-bold text-slate-200 tabular-nums shrink-0">
+                        {formatVnd(item.unitPrice * item.quantity)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="px-3.5 py-2.5 bg-slate-900/70 border-t border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-slate-400">
+                    <span>Tạm tính</span>
+                    <span className="font-mono tabular-nums">{formatVnd(subtotal)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-slate-400">Giảm giá / Voucher (VNĐ)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={subtotal}
+                      step={1000}
+                      value={discountAmount}
+                      onChange={(e) =>
+                        setDiscountAmount(
+                          Math.min(subtotal, Math.max(0, Number(e.target.value) || 0))
+                        )
+                      }
+                      className="w-28 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 font-mono text-white focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between pt-1.5 border-t border-slate-800 text-sm font-extrabold text-amber-300">
+                    <span>Tổng Số Tiền Cần Thanh Toán</span>
+                    <span className="font-mono text-base tabular-nums">{formatVnd(netTotal)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Payment Method Selector */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('CASH')}
+                  className={`p-3 rounded-xl border flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${
+                    paymentMethod === 'CASH'
+                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-lg shadow-emerald-950/40'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Banknote className="w-4 h-4" />
+                  <span>Trả Tiền Mặt</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('VIETQR')}
+                  className={`p-3 rounded-xl border flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${
+                    paymentMethod === 'VIETQR'
+                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-lg shadow-cyan-950/40'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>Chuyển Khoản QR Ngân Hàng</span>
+                </button>
+              </div>
+
+              {/* Method 1: Cash */}
+              {paymentMethod === 'CASH' ? (
+                <div className="rounded-xl bg-slate-950/85 border border-emerald-500/30 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-emerald-300">
+                      Thanh Toán Bằng Tiền Mặt
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      Cần thu:{' '}
+                      <strong className="text-amber-300 font-mono">{formatVnd(netTotal)}</strong>
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] text-slate-400">
+                      Tiền khách đưa (VNĐ)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1000}
+                      value={cashTendered}
+                      onChange={(e) => setCashTendered(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-mono font-bold text-white focus:outline-none focus:border-emerald-400"
+                    />
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {quickCashOptions.map((amt) => (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => setCashTendered(amt)}
+                          className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
+                            cashTendered === amt
+                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                              : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                          }`}
+                        >
+                          {amt === netTotal ? `Đủ (${formatVnd(amt)})` : formatVnd(amt)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                    <span className="text-slate-300 font-semibold">
+                      {cashShort > 0 ? 'Còn thiếu' : 'Tiền thừa trả khách'}
+                    </span>
+                    <span
+                      className={`text-sm font-mono font-extrabold tabular-nums ${
+                        cashShort > 0 ? 'text-rose-400' : 'text-emerald-400'
+                      }`}
+                    >
+                      {cashShort > 0 ? formatVnd(cashShort) : formatVnd(cashChange)}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={cashShort > 0}
+                    onClick={handleConfirmCash}
+                    className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Xác Nhận Đã Thu Tiền Mặt ({formatVnd(netTotal)})</span>
+                  </button>
+                </div>
+              ) : (
+                /* Method 2: Bank Transfer VietQR */
+                <div className="rounded-xl bg-slate-950/90 border border-cyan-500/35 p-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-cyan-300 font-bold">
+                      <ScanLine className="w-4 h-4" />
+                      <span>Mã QR Chuyển Khoản Ngân Hàng (VietQR)</span>
+                    </div>
+                    {canEditBank ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowBankEditor((prev) => !prev)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold cursor-pointer"
+                      >
+                        <Settings2 className="w-3 h-3 text-emerald-400" />
+                        <span>{showBankEditor ? 'Ẩn cấu hình TK' : 'Sửa Ngân hàng & STK'}</span>
+                      </button>
+                    ) : (
+                      <span className="text-[10px] text-slate-400 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
+                        TK do Admin cấu hình
+                      </span>
+                    )}
+                  </div>
+
+                  {canEditBank && showBankEditor && (
+                    <div className="p-3 rounded-xl bg-slate-900 border border-emerald-500/30 space-y-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] text-slate-400 mb-1">Ngân hàng</label>
+                          <select
+                            value={
+                              BANK_DIRECTORY.some((b) => b.bin === bankConfig.bankBin)
+                                ? bankConfig.bankBin
+                                : 'CUSTOM'
+                            }
+                            onChange={(e) => handleBankChange(e.target.value)}
+                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs text-white"
+                          >
+                            {BANK_DIRECTORY.map((bank) => (
+                              <option key={bank.bin} value={bank.bin}>
+                                {bank.shortName}
+                              </option>
+                            ))}
+                            <option value="CUSTOM">Ngân hàng khác...</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-400 mb-1">
+                            Số tài khoản
+                          </label>
+                          <input
+                            type="text"
+                            value={bankConfig.accountNumber}
+                            onChange={(e) =>
+                              commitBankUpdate({
+                                ...bankConfig,
+                                accountNumber: e.target.value.replace(/\s+/g, ''),
+                              })
+                            }
+                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-400 mb-1">
+                            Chủ tài khoản
+                          </label>
+                          <input
+                            type="text"
+                            value={bankConfig.accountName}
+                            onChange={(e) =>
+                              commitBankUpdate({
+                                ...bankConfig,
+                                accountName: e.target.value.toUpperCase(),
+                              })
+                            }
+                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] text-slate-400 mb-1">
+                            Tên ngân hàng hiển thị
+                          </label>
+                          <input
+                            type="text"
+                            value={bankConfig.bankShortName}
+                            onChange={(e) =>
+                              commitBankUpdate({
+                                ...bankConfig,
+                                bankShortName: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-400 mb-1">
+                            Mã BIN NAPAS (6 số)
+                          </label>
+                          <input
+                            type="text"
+                            value={bankConfig.bankBin}
+                            onChange={(e) =>
+                              commitBankUpdate({
+                                ...bankConfig,
+                                bankBin: e.target.value.replace(/\D/g, '').slice(0, 8),
+                              })
+                            }
+                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-white"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                    {/* QR Image Card */}
+                    <div className="sm:col-span-5 flex flex-col items-center">
+                      <div className="p-3 rounded-2xl bg-white border-4 border-cyan-400/50 shadow-[0_0_30px_rgba(34,211,238,0.18)]">
+                        {qrDataUrl ? (
+                          <img
+                            src={qrDataUrl}
+                            alt={`Mã QR chuyển khoản ${formatVnd(netTotal)}`}
+                            className="w-44 h-44 object-contain select-none"
+                          />
+                        ) : (
+                          <div className="w-44 h-44 flex items-center justify-center text-slate-500 text-xs">
+                            Đang tạo mã QR...
+                          </div>
+                        )}
+                      </div>
+                      <div className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-cyan-300">
+                        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                        <span>Đang chờ khách quét QR ngân hàng...</span>
+                      </div>
+                    </div>
+
+                    {/* Bank Details & Amount */}
+                    <div className="sm:col-span-7 space-y-2.5">
+                      <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-950/50 to-slate-900 border border-cyan-500/35">
+                        <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                          Số tiền cần thanh toán
+                        </div>
+                        <div className="text-2xl font-extrabold font-mono text-amber-300 tabular-nums mt-0.5">
+                          {formatVnd(netTotal)}
+                        </div>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5 text-[11px]">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-slate-400">Ngân hàng:</span>
+                          <span className="font-bold text-white">{bankConfig.bankShortName}</span>
+                        </div>
+                        <div className="flex justify-between items-center gap-2">
+                          <span className="text-slate-400">Số tài khoản:</span>
+                          <button
+                            type="button"
+                            onClick={handleCopyAccount}
+                            className="inline-flex items-center gap-1 font-mono font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                            title="Sao chép số tài khoản"
+                          >
+                            <span>{bankConfig.accountNumber}</span>
+                            {copiedAccount ? (
+                              <Check className="w-3 h-3 text-emerald-400" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                          </button>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-slate-400">Chủ tài khoản:</span>
+                          <span className="font-bold text-slate-100">
+                            {bankConfig.accountName}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2 pt-1 border-t border-slate-800">
+                          <span className="text-slate-400">Nội dung CK:</span>
+                          <span className="font-mono font-semibold text-amber-200">
+                            {transferMemo}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleSimulateOrConfirmQrSuccess}
+                        className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>Khách Quét QR Thành Công · Xác Nhận Thanh Toán</span>
+                      </button>
+
+                      <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                        <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
+                        <span>
+                          Mã QR chuẩn VietQR tự động điền sẵn số tiền {formatVnd(netTotal)} và nội dung chuyển khoản.
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

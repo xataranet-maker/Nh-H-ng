@@ -27,6 +27,7 @@ import {
   MenuItemRecord,
 } from '../../types';
 import { FNB_HERO_IMAGE, TOPPING_OPTIONS } from '../../data/fnbData';
+import { AdminAddMenuItemModal } from './AdminFnbModals';
 
 interface CustomerMenuTabProps {
   menuItems: MenuItemRecord[];
@@ -42,6 +43,8 @@ interface CustomerMenuTabProps {
     items: FnbOrderItem[];
   }) => FnbOrderRecord;
   isGuestMode?: boolean;
+  isAdmin?: boolean;
+  onAddMenuItem?: (item: MenuItemRecord) => void;
   onBackToLogin?: () => void;
 }
 
@@ -94,11 +97,14 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   onSelectTableId,
   onSubmitOrder,
   isGuestMode = false,
+  isAdmin = false,
+  onAddMenuItem,
   onBackToLogin,
 }) => {
   const [activeCategory, setActiveCategory] = useState<'ALL' | MenuCategory>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlySignature, setOnlySignature] = useState(false);
+  const [showAddMenuModal, setShowAddMenuModal] = useState(false);
 
   // Cart state
   const [cart, setCart] = useState<FnbOrderItem[]>([]);
@@ -645,6 +651,17 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 >
                   Món Đặc Sắc
                 </button>
+
+                {isAdmin && onAddMenuItem && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddMenuModal(true)}
+                    className="px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 shadow"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Thêm Món</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1024,6 +1041,15 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {isAdmin && onAddMenuItem && (
+        <AdminAddMenuItemModal
+          isOpen={showAddMenuModal}
+          existingMenuCount={menuItems.length}
+          onClose={() => setShowAddMenuModal(false)}
+          onSave={onAddMenuItem}
+        />
       )}
     </div>
   );

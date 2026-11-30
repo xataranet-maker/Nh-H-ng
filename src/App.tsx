@@ -50,6 +50,12 @@ import {
 import { CustomerMenuTab } from './components/fnb/CustomerMenuTab';
 import { RestaurantPosKitchenTab } from './components/fnb/RestaurantPosKitchenTab';
 import { MenuInventoryManagerTab } from './components/fnb/MenuInventoryManagerTab';
+import {
+  FnbBankConfig,
+  loadFnbBankConfig,
+  normalizeFnbBankConfig,
+  saveFnbBankConfig,
+} from './lib/vietQr';
 
 // --- MULTI AUTO (NHÂN VIÊN & BẢNG CHẤM CÔNG - LEGACY ROUTE COMPATIBILITY) ---
 import { MultiAutoStaff } from './components/multiauto/MultiAutoStaff';
@@ -365,6 +371,7 @@ export default function App() {
   const [fnbIngredients, setFnbIngredients] = useState<FnbIngredientRecord[]>(() =>
     loadFromStorage('app_fnb_ingredients', INITIAL_FNB_INGREDIENTS)
   );
+  const [fnbBankConfig, setFnbBankConfig] = useState<FnbBankConfig>(() => loadFnbBankConfig());
   const [matrixVersion, setMatrixVersion] = useState(0);
 
   useEffect(() => {
@@ -458,6 +465,7 @@ export default function App() {
     localStorage.setItem('app_fnb_tables', JSON.stringify(fnbTables));
     localStorage.setItem('app_fnb_orders', JSON.stringify(fnbOrders));
     localStorage.setItem('app_fnb_ingredients', JSON.stringify(fnbIngredients));
+    saveFnbBankConfig(fnbBankConfig);
   }, [
     userAccounts,
     language,
@@ -485,9 +493,28 @@ export default function App() {
     fnbTables,
     fnbOrders,
     fnbIngredients,
+    fnbBankConfig,
   ]);
 
   const allStaff = useMemo(() => [...staffRecords, ...hrStaff], [staffRecords, hrStaff]);
+
+  const combinedMenuTables = useMemo<FnbTableRecord[]>(() => {
+    const empTables: FnbTableRecord[] = allStaff.map((staff, idx) => ({
+      id: `EMP-${staff.employeeId}`,
+      name: `Bàn ${String(idx + 1).padStart(2, '0')} · ${staff.fullName}`,
+      zone: staff.department === 'HR' ? 'MÁY LẠNH' : 'SÂN VƯỜN',
+      seats: 4,
+      status: fnbOrders.some(
+        (o) =>
+          o.tableId === `EMP-${staff.employeeId}` &&
+          o.status !== 'PAID' &&
+          o.status !== 'CANCELLED'
+      )
+        ? 'OCCUPIED'
+        : 'AVAILABLE',
+    }));
+    return [...fnbTables, ...empTables];
+  }, [allStaff, fnbOrders, fnbTables]);
 
   const matchedQrStaff = useMemo(() => {
     if (!qrRouteParams) return null;
@@ -607,6 +634,7 @@ export default function App() {
       fnbTables,
       fnbOrders,
       fnbIngredients,
+      fnbBankConfig,
       matrixSnapshots: getAllStoredMatrixSnapshots(),
       language,
     }),
@@ -636,6 +664,7 @@ export default function App() {
       fnbTables,
       fnbOrders,
       fnbIngredients,
+      fnbBankConfig,
       matrixVersion,
       language,
     ]
@@ -675,6 +704,9 @@ export default function App() {
     if (Array.isArray(s.fnbTables)) setFnbTables(s.fnbTables);
     if (Array.isArray(s.fnbOrders)) setFnbOrders(s.fnbOrders);
     if (Array.isArray(s.fnbIngredients)) setFnbIngredients(s.fnbIngredients);
+    if (s.fnbBankConfig && typeof s.fnbBankConfig === 'object') {
+      setFnbBankConfig(normalizeFnbBankConfig(s.fnbBankConfig));
+    }
     if (s.salarySecurity && typeof s.salarySecurity === 'object') {
       setSalarySecurity(normalizeSalarySecurityConfig(s.salarySecurity));
     }
@@ -1186,7 +1218,7 @@ export default function App() {
       note?: string;
       items: FnbOrderItem[];
     }): FnbOrderRecord => {
-      const targetTable = fnbTables.find((t) => t.id === payload.tableId);
+      const targetTable = combinedMenuTables.find((t) => t.id === payload.tableId);
       const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
       const nextNum = 101 + fnbOrders.length;
       const newOrder: FnbOrderRecord = {
@@ -1213,7 +1245,7 @@ export default function App() {
       }
       return newOrder;
     },
-    [fnbTables, fnbOrders.length]
+    [combinedMenuTables, fnbOrders.length]
   );
 
   const handleUpdateTableStatus = useCallback(
@@ -1262,6 +1294,184 @@ export default function App() {
         }
         return updatedList;
       });
+    },
+    []
+  );
+
+  const handleAddFnbTable = useCallback((newTable: FnbTableRecord) => {
+    setFnbTables((prev) => [...prev, newTable]);
+  }, []);
+
+  const handleDeleteFnbTable = useCallback((tableId: string) => {
+    setFnbTables((prev) => prev.filter((t) => t.id !== tableId));
+  }, []);
+
+  const handleAddMenuItem = useCallback((newItem: MenuItemRecord) => {
+    setMenuItems((prev) => [newItem, ...prev]);
+  }, []);
+
+  const handleAddItemToTableOrder = useCallback(
+    (payload: {
+      tableId: string;
+      tableName: string;
+      staff?: StaffRecord;
+      item: FnbOrderItem;
+      seedItems?: FnbOrderItem[];
+    }) => {
+      const nowStr = new Date().toLocaleString('vi-VN');
+      setFnbOrders((prev) => {
+        const activeIdx = prev.findIndex(
+          (o) => o.tableId === payload.tableId && o.status !== 'PAID' && o.status !== 'CANCELLED'
+        );
+        if (activeIdx >= 0) {
+          return prev.map((o, idx) => {
+            if (idx !== activeIdx) return o;
+            const nextItems = [...o.items, payload.item];
+            const subtotal = nextItems.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0);
+            return {
+              ...o,
+              items: nextItems,
+              subtotal,
+              total: Math.max(0, subtotal - (o.discount || 0)),
+            };
+          });
+        }
+
+        const baseItems = payload.seedItems ? [...payload.seedItems] : [];
+        const nextItems = [...baseItems, payload.item];
+        const subtotal = nextItems.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0);
+        const nextNum = 101 + prev.length;
+        const freshOrder: FnbOrderRecord = {
+          id: `ord-adm-${Date.now()}`,
+          orderNumber: `ORD-${nextNum}`,
+          tableId: payload.tableId,
+          tableName: payload.staff
+            ? `${payload.tableName} · ${payload.staff.fullName}`
+            : payload.tableName,
+          customerName: payload.staff?.fullName,
+          orderType: 'DINE_IN',
+          items: nextItems,
+          subtotal,
+          discount: 0,
+          total: subtotal,
+          status: 'PENDING',
+          createdAt: nowStr,
+        };
+        return [freshOrder, ...prev];
+      });
+      if (payload.tableId !== 'TAKEAWAY' && !payload.tableId.startsWith('EMP-')) {
+        setFnbTables((prev) =>
+          prev.map((t) => (t.id === payload.tableId ? { ...t, status: 'OCCUPIED' } : t))
+        );
+      }
+    },
+    []
+  );
+
+  const handlePayEmployeeTable = useCallback(
+    (payload: {
+      tableId: string;
+      tableName: string;
+      staff?: StaffRecord;
+      items: FnbOrderItem[];
+      paymentMethod: 'CASH' | 'VIETQR';
+      discount: number;
+    }) => {
+      const paidAt = new Date().toLocaleString('vi-VN');
+      setFnbOrders((prev) => {
+        const hasActive = prev.some(
+          (o) => o.tableId === payload.tableId && o.status !== 'PAID' && o.status !== 'CANCELLED'
+        );
+        if (hasActive) {
+          let discountApplied = false;
+          return prev.map((o) => {
+            if (o.tableId !== payload.tableId || o.status === 'PAID' || o.status === 'CANCELLED') {
+              return o;
+            }
+            const appliedDiscount = !discountApplied ? Math.max(0, payload.discount) : 0;
+            discountApplied = true;
+            return {
+              ...o,
+              discount: appliedDiscount,
+              total: Math.max(0, o.subtotal - appliedDiscount),
+              status: 'PAID',
+              paymentMethod: payload.paymentMethod,
+              paidAt,
+            };
+          });
+        }
+
+        const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+        const appliedDiscount = Math.max(0, payload.discount);
+        const nextNum = 101 + prev.length;
+        const settledOrder: FnbOrderRecord = {
+          id: `ord-emp-${Date.now()}`,
+          orderNumber: `ORD-${nextNum}`,
+          tableId: payload.tableId,
+          tableName: payload.staff
+            ? `${payload.tableName} · ${payload.staff.fullName}`
+            : payload.tableName,
+          customerName: payload.staff?.fullName || 'Khách Tại Bàn',
+          orderType: 'DINE_IN',
+          items: payload.items,
+          subtotal,
+          discount: appliedDiscount,
+          total: Math.max(0, subtotal - appliedDiscount),
+          status: 'PAID',
+          paymentMethod: payload.paymentMethod,
+          createdAt: paidAt,
+          paidAt,
+        };
+        return [settledOrder, ...prev];
+      });
+      if (!payload.tableId.startsWith('EMP-')) {
+        setFnbTables((prev) =>
+          prev.map((t) =>
+            t.id === payload.tableId ? { ...t, status: 'AVAILABLE', guestCount: undefined } : t
+          )
+        );
+      }
+    },
+    []
+  );
+
+  const handleReopenEmployeeTable = useCallback(
+    (payload: {
+      tableId: string;
+      tableName: string;
+      staff?: StaffRecord;
+      items: FnbOrderItem[];
+    }) => {
+      const createdAt = new Date().toLocaleString('vi-VN');
+      const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+      setFnbOrders((prev) => {
+        const nextNum = 101 + prev.length;
+        const freshOrder: FnbOrderRecord = {
+          id: `ord-emp-${Date.now()}`,
+          orderNumber: `ORD-${nextNum}`,
+          tableId: payload.tableId,
+          tableName: payload.staff
+            ? `${payload.tableName} · ${payload.staff.fullName}`
+            : payload.tableName,
+          customerName: payload.staff?.fullName || 'Khách Tại Bàn',
+          orderType: 'DINE_IN',
+          items: payload.items.map((item, idx) => ({
+            ...item,
+            id: `reopen-${Date.now()}-${idx}`,
+          })),
+          subtotal,
+          discount: 0,
+          total: subtotal,
+          status: 'PENDING',
+          createdAt,
+        };
+        return [freshOrder, ...prev];
+      });
+      if (!payload.tableId.startsWith('EMP-')) {
+        setFnbTables((prev) =>
+          prev.map((t) => (t.id === payload.tableId ? { ...t, status: 'OCCUPIED' } : t))
+        );
+      }
     },
     []
   );
@@ -1457,7 +1667,7 @@ export default function App() {
           <main className="relative z-10 flex-1 overflow-y-auto custom-scrollbar">
             <CustomerMenuTab
               menuItems={menuItems}
-              tables={fnbTables}
+              tables={combinedMenuTables}
               orders={fnbOrders}
               selectedTableId={selectedMenuTableId}
               onSelectTableId={(tableId) => {
@@ -1644,9 +1854,21 @@ export default function App() {
             fnbTables={fnbTables}
             fnbOrders={fnbOrders}
             fnbIngredients={fnbIngredients}
+            bankConfig={fnbBankConfig}
+            onUpdateBankConfig={setFnbBankConfig}
+            onAddTable={handleAddFnbTable}
+            onDeleteTable={handleDeleteFnbTable}
+            onAddMenuItem={handleAddMenuItem}
+            onAddItemToTableOrder={handleAddItemToTableOrder}
             onNavigate={handleNavigate}
             onAddPlan={(p) => setProductionPlans([p, ...productionPlans])}
             onViewProfile={setViewingProfileStaff}
+            onPayEmployeeTable={handlePayEmployeeTable}
+            onReopenEmployeeTable={handleReopenEmployeeTable}
+            onOpenMenuForTable={(tableId) => {
+              setSelectedMenuTableId(tableId);
+              handleNavigate('customer_menu');
+            }}
             currentUser={currentUser}
           />
         );
@@ -1725,11 +1947,13 @@ export default function App() {
         return (
           <CustomerMenuTab
             menuItems={menuItems}
-            tables={fnbTables}
+            tables={combinedMenuTables}
             orders={fnbOrders}
             selectedTableId={selectedMenuTableId}
             onSelectTableId={setSelectedMenuTableId}
             onSubmitOrder={handleSubmitFnbOrder}
+            isAdmin={currentUser.role === 'admin'}
+            onAddMenuItem={handleAddMenuItem}
           />
         );
       case 'fnb_tables_orders':
@@ -1737,6 +1961,12 @@ export default function App() {
           <RestaurantPosKitchenTab
             tables={fnbTables}
             orders={fnbOrders}
+            staffList={allStaff}
+            isAdmin={currentUser.role === 'admin'}
+            bankConfig={fnbBankConfig}
+            onUpdateBankConfig={setFnbBankConfig}
+            onAddTable={handleAddFnbTable}
+            onDeleteTable={handleDeleteFnbTable}
             onUpdateTableStatus={handleUpdateTableStatus}
             onUpdateOrderStatus={handleUpdateOrderStatus}
             onSettleOrder={handleSettleFnbOrder}

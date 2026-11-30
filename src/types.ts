@@ -813,6 +813,9 @@ export interface FnbTableRecord {
     seats: number;
     status: FnbTableStatus;
     guestCount?: number;
+    createdByAdmin?: boolean;
+    assignedStaffId?: string;
+    assignedStaffName?: string;
 }
 
 export interface FnbOrderItem {
