@@ -1,0 +1,316 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-times: 'Times New Roman', 'Tinos', Times, serif;
+}
+
+input[type="date"],
+input[type="time"],
+input[type="month"] {
+  color-scheme: dark;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.85) rgba(15, 23, 42, 0.6);
+  -webkit-overflow-scrolling: touch;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.65);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.85);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 1);
+}
+
+/* Hide scrollbar for tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* NPT-FM-007 Leave Form Print Isolation */
+#npt-fm007-print-root {
+  display: none;
+}
+
+@media print {
+  body.printing-npt-fm007 {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body.printing-npt-fm007 #root {
+    display: none !important;
+  }
+  body.printing-npt-fm007 #npt-fm007-print-root {
+    display: block !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+}
+
+/* NPT-FM-008 Abnormal Attendance Confirmation Print Isolation */
+#npt-fm008-print-root {
+  display: none;
+}
+
+@media print {
+  body.printing-npt-fm008 {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body.printing-npt-fm008 #root {
+    display: none !important;
+  }
+  body.printing-npt-fm008 #npt-fm008-print-root {
+    display: block !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* Employee ID Card Print Isolation */
+#employee-id-card-print-root {
+  display: none;
+}
+
+@media print {
+  body.printing-employee-id-card {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body.printing-employee-id-card #root {
+    display: none !important;
+  }
+  body.printing-employee-id-card #employee-id-card-print-root {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 12mm 0 !important;
+  }
+}
+
+/* Kiosk Electronic Circuit Board Screensaver Animations */
+@keyframes pcbTraceFlow {
+  0% {
+    stroke-dashoffset: 1200;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pcbTraceFlowReverse {
+  0% {
+    stroke-dashoffset: -1200;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pcbNodePulse {
+  0%, 100% {
+    opacity: 0.48;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes pcbCoreGlow {
+  0%, 100% {
+    box-shadow: 0 0 36px rgba(34, 211, 238, 0.35), 0 0 80px rgba(16, 185, 129, 0.22), inset 0 0 24px rgba(34, 211, 238, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 60px rgba(34, 211, 238, 0.6), 0 0 120px rgba(16, 185, 129, 0.38), inset 0 0 38px rgba(56, 189, 248, 0.35);
+  }
+}
+
+@keyframes pcbSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-pcb-flow {
+  stroke-dasharray: 110 290;
+  animation: pcbTraceFlow 14s linear infinite;
+}
+
+.animate-pcb-flow-fast {
+  stroke-dasharray: 90 210;
+  animation: pcbTraceFlow 10.5s linear infinite;
+}
+
+.animate-pcb-flow-reverse {
+  stroke-dasharray: 100 300;
+  animation: pcbTraceFlowReverse 12.5s linear infinite;
+}
+
+.animate-pcb-core-glow {
+  animation: pcbCoreGlow 5s ease-in-out infinite;
+}
+
+.animate-pcb-spin-slow {
+  animation: pcbSpinSlow 36s linear infinite;
+}
+
+.animate-pcb-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pcbNodePulse 4s ease-in-out infinite;
+}
+
+/* Glassy Login V3 Liquid Metal Waves & Chamfered Glass Card */
+@keyframes glassyWaveDriftA {
+  0%, 100% {
+    transform: translate3d(-3%, -2%, 0) scale(1.03) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(3.5%, 2.5%, 0) scale(1.08) rotate(1.8deg);
+  }
+}
+
+@keyframes glassyWaveDriftB {
+  0%, 100% {
+    transform: translate3d(3%, 2%, 0) scale(1.06) rotate(1.2deg);
+  }
+  50% {
+    transform: translate3d(-4%, -2.5%, 0) scale(1.02) rotate(-1.6deg);
+  }
+}
+
+@keyframes glassyOrbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.12);
+    opacity: 0.82;
+  }
+}
+
+@keyframes glassySheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  38%, 100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.animate-glassy-wave-a {
+  animation: glassyWaveDriftA 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-glassy-wave-b {
+  animation: glassyWaveDriftB 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-glassy-orb {
+  animation: glassyOrbFloat 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-glassy-sheen {
+  animation: glassySheenSweep 5.5s ease-in-out infinite;
+}
+
+.glassy-chamfer-clip {
+  clip-path: polygon(
+    36px 0,
+    calc(100% - 18px) 0,
+    calc(100% - 7px) 4px,
+    calc(100% - 2px) 10px,
+    100% 18px,
+    100% calc(100% - 36px),
+    calc(100% - 36px) 100%,
+    18px 100%,
+    7px calc(100% - 4px),
+    2px calc(100% - 10px),
+    0 calc(100% - 18px),
+    0 36px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-glassy-wave-a,
+  .animate-glassy-wave-b,
+  .animate-glassy-orb,
+  .animate-glassy-sheen {
+    animation: none !important;
+  }
+}
+
+/* Mobile Status Bar & Notch Safe Area Utilities */
+.safe-area-inset-shell {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-page {
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 640px) {
+  .safe-area-page {
+    padding-top: max(2rem, env(safe-area-inset-top, 0px));
+    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+

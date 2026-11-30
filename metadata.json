@@ -1,0 +1,8 @@
+{
+  "name": " V2.1 - Hệ Thống Quản Lý Nhà Hàng-Cafe",
+  "description": "Hệ Thống Quản Lý Nhà Hàng-Quán Ăn-Cafe",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
