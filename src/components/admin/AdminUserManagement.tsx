@@ -50,6 +50,7 @@ const ROLE_OPTIONS: { role: UserRole; label: string; desc: string }[] = [
   { role: 'view_all', label: 'Xem Toàn Bộ (View All)', desc: 'Quyền xem đa phân hệ' },
   { role: 'qrcode', label: 'Trạm QR Chấm Công (QRCODE)', desc: 'Hiển thị mã QR chấm công tại trang chủ' },
   { role: 'security', label: 'An Ninh / Bảo Vệ Cổng (AN NINH)', desc: 'Quét QR kiểm soát nhân viên ra / vào' },
+  { role: 'delivery', label: 'Nhân Viên Giao Đơn (GIAO ĐƠN)', desc: 'Vào thẳng Quản lý giao đơn, thu QR & xác nhận giao hàng' },
   { role: 'customer', label: 'Khách Hàng Đặt Món (Customer)', desc: 'Tài khoản khách hàng đặt đồ uống & giao tận nơi' },
 ];
 
@@ -936,6 +937,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         ? 'ADMIN'
                         : nextRole === 'security'
                         ? 'SECURITY'
+                        : nextRole === 'delivery'
+                        ? 'DELIVERY'
                         : 'MULTI'
                     );
                   }}
@@ -947,6 +950,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   <option value="staff">Công Nhân / Nhân Viên</option>
                   <option value="qrcode">Trạm QR Chấm Công (QRCODE)</option>
                   <option value="security">An Ninh / Bảo Vệ (AN NINH)</option>
+                  <option value="delivery">Nhân Viên Giao Đơn (GIAO ĐƠN)</option>
                 </select>
               </div>
 

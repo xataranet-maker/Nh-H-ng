@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'multiauto' | 'hr' | 'report_viewer' | 'user' | 'staff' | 'view_all' | 'qrcode' | 'security' | 'guest' | 'customer';
+export type UserRole = 'admin' | 'multiauto' | 'hr' | 'report_viewer' | 'user' | 'staff' | 'view_all' | 'qrcode' | 'security' | 'delivery' | 'guest' | 'customer';
 
 export type Language = 'vi' | 'ko' | 'en';
 

@@ -241,6 +241,21 @@ export const Login: React.FC<LoginProps> = ({
       });
       return;
     }
+    if (
+      (trimmedUser.toLowerCase() === 'giao đơn' ||
+        trimmedUser.toLowerCase() === 'giao don' ||
+        trimmedUser.toLowerCase() === 'giaodon') &&
+      trimmedPass === '123'
+    ) {
+      onLogin({
+        username: 'GIAO ĐƠN',
+        fullName: 'Nhân Viên Giao Đơn',
+        role: 'delivery',
+        employeeId: 'GIAODON',
+        department: 'DELIVERY',
+      });
+      return;
+    }
 
     setError('Tài khoản hoặc mật khẩu không chính xác.');
   };

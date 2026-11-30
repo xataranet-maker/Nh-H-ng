@@ -171,7 +171,7 @@ const loadFromStorage = (key: string, defaultValue: any) => {
 
 const ensureSeededSystemUsers = (list: UserAccount[]): UserAccount[] => {
   let result = [...list];
-  const systemUsernames = ['qrcode', 'an ninh'];
+  const systemUsernames = ['qrcode', 'an ninh', 'giao đơn'];
   systemUsernames.forEach((sysName) => {
     const exists = result.some((u) => u.username.trim().toLowerCase() === sysName);
     if (!exists) {
@@ -570,6 +570,7 @@ export default function App() {
     return ribbonData
       .filter((tab) => {
         if (currentUser?.role === 'security') return tab.id === 'security';
+        if (currentUser?.role === 'delivery') return tab.id === 'delivery';
         const roleAllowed = !tab.allowedRoles || (currentUser && tab.allowedRoles.includes(currentUser.role));
         if (tab.id === 'admin' && currentUser?.username.toLowerCase() === 'admin') return false;
         return roleAllowed;
@@ -1377,7 +1378,7 @@ export default function App() {
           const nextStatus: FnbOrderStatus =
             deliveryStatus === 'CANCELLED'
               ? 'CANCELLED'
-              : deliveryStatus === 'DELIVERED'
+              : deliveryStatus === 'DELIVERED' || o.status === 'PAID'
               ? 'PAID'
               : deliveryStatus === 'DELIVERING'
               ? 'READY'
@@ -1479,6 +1480,9 @@ export default function App() {
             status: 'PAID',
             paymentMethod,
             paidAt: new Date().toLocaleString('vi-VN'),
+            ...(o.orderType === 'DELIVERY' || o.customerAddress
+              ? { deliveryStatus: o.deliveryStatus || 'DELIVERING' }
+              : {}),
           };
         });
         if (settledTableId && settledTableId !== 'TAKEAWAY' && settledTableId !== 'DELIVERY') {
@@ -1716,6 +1720,9 @@ export default function App() {
     } else if (user.role === 'security') {
       setActiveTab('security');
       setActiveItem('security_gate_log');
+    } else if (user.role === 'delivery') {
+      setActiveTab('delivery');
+      setActiveItem('fnb_delivery_orders');
     } else {
       setActiveTab('home');
       setActiveItem('dashboard_home');
@@ -2150,6 +2157,25 @@ export default function App() {
       );
     }
 
+    if (currentUser.role === 'delivery') {
+      return (
+        <DeliveryManagementTab
+          orders={fnbOrders}
+          storeLocation={fnbStoreLocation}
+          isAdmin={false}
+          canManageDelivery={true}
+          onUpdateStoreLocation={setFnbStoreLocation}
+          onUpdateOrderDeliveryStatus={handleUpdateOrderDeliveryStatus}
+          onUpdateOrderRouteCache={handleUpdateOrderRouteCache}
+          onUpdateOrderStatus={handleUpdateOrderStatus}
+          bankConfig={fnbBankConfig}
+          onUpdateBankConfig={setFnbBankConfig}
+          onSettleOrder={handleSettleFnbOrder}
+          defaultDriverName={currentUser.fullName || currentUser.username}
+        />
+      );
+    }
+
     if (currentUser.role === 'staff' && id !== 'home_announcements' && id !== 'customer_menu' && id !== 'catalog_brochure') {
       return (
         <EmployeeProfile
@@ -2356,6 +2382,10 @@ export default function App() {
             onUpdateOrderDeliveryStatus={handleUpdateOrderDeliveryStatus}
             onUpdateOrderRouteCache={handleUpdateOrderRouteCache}
             onUpdateOrderStatus={handleUpdateOrderStatus}
+            bankConfig={fnbBankConfig}
+            onUpdateBankConfig={setFnbBankConfig}
+            onSettleOrder={handleSettleFnbOrder}
+            defaultDriverName={currentUser.fullName || currentUser.username}
           />
         );
 

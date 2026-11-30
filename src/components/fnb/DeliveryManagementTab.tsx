@@ -24,6 +24,8 @@ import {
   Flag,
   Loader2,
   PackageCheck,
+  Receipt,
+  QrCode,
 } from 'lucide-react';
 import {
   DeliveryRouteResult,
@@ -33,6 +35,8 @@ import {
   FnbStoreLocationConfig,
 } from '../../types';
 import { resolveApiUrl } from '../../lib/apiBase';
+import { FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
+import { FnbPaymentModal } from './FnbPaymentModal';
 
 interface DeliveryManagementTabProps {
   orders: FnbOrderRecord[];
@@ -56,6 +60,14 @@ interface DeliveryManagementTabProps {
     }
   ) => void;
   onUpdateOrderStatus?: (orderId: string, status: FnbOrderStatus) => void;
+  bankConfig?: FnbBankConfig;
+  onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
+  onSettleOrder?: (
+    orderId: string,
+    paymentMethod: 'CASH' | 'VIETQR' | 'CARD',
+    discount?: number
+  ) => void;
+  defaultDriverName?: string;
 }
 
 const DELIVERY_STATUS_META: Record<
@@ -89,7 +101,7 @@ const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
 function resolveEffectiveDeliveryStatus(order: FnbOrderRecord): FnbDeliveryStatus {
   if (order.deliveryStatus) return order.deliveryStatus;
   if (order.status === 'CANCELLED') return 'CANCELLED';
-  if (order.status === 'PAID' || order.status === 'SERVED') return 'DELIVERED';
+  if (order.status === 'SERVED') return 'DELIVERED';
   if (order.status === 'READY') return 'DELIVERING';
   if (order.status === 'PREPARING') return 'PREPARING';
   return 'WAIT_CONFIRM';
@@ -238,16 +250,23 @@ const DeliveryRouteMap: React.FC<DeliveryRouteMapProps> = ({
 export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
   orders,
   storeLocation,
+  isAdmin = false,
   canManageDelivery = true,
   onUpdateStoreLocation,
   onUpdateOrderDeliveryStatus,
   onUpdateOrderRouteCache,
   onUpdateOrderStatus,
+  bankConfig,
+  onUpdateBankConfig,
+  onSettleOrder,
+  defaultDriverName = '',
 }) => {
+  const activeBankConfig = bankConfig || loadFnbBankConfig();
   const [statusFilter, setStatusFilter] = useState<'ALL' | FnbDeliveryStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState<string>('');
-  const [driverInput, setDriverInput] = useState('');
+  const [invoiceModalOrderId, setInvoiceModalOrderId] = useState<string | null>(null);
+  const [driverInput, setDriverInput] = useState(defaultDriverName);
 
   // Store address editor
   const [editingStore, setEditingStore] = useState(false);
@@ -298,9 +317,14 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
 
   useEffect(() => {
     if (selectedOrder) {
-      setDriverInput(selectedOrder.deliveryDriverName || '');
+      setDriverInput(selectedOrder.deliveryDriverName || defaultDriverName || '');
     }
-  }, [selectedOrder?.id]);
+  }, [selectedOrder?.id, defaultDriverName]);
+
+  const invoiceOrder = useMemo(
+    () => (invoiceModalOrderId ? deliveryOrders.find((o) => o.id === invoiceModalOrderId) || null : null),
+    [invoiceModalOrderId, deliveryOrders]
+  );
 
   const routeKey = selectedOrder
     ? `${storeLocation.address}|${storeLocation.lat},${storeLocation.lng}|${selectedOrder.customerAddress || ''}`
@@ -624,7 +648,10 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                   <button
                     key={ord.id}
                     type="button"
-                    onClick={() => setSelectedOrderId(ord.id)}
+                    onClick={() => {
+                      setSelectedOrderId(ord.id);
+                      setInvoiceModalOrderId(ord.id);
+                    }}
                     className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-2 ${
                       isSelected
                         ? 'bg-cyan-950/35 border-cyan-400/75 shadow-lg shadow-cyan-950/30'
@@ -632,9 +659,20 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-extrabold text-white">
-                        {ord.orderNumber}
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-mono font-extrabold text-white">
+                          {ord.orderNumber}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${
+                            ord.status === 'PAID'
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                              : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                          }`}
+                        >
+                          {ord.status === 'PAID' ? 'Đã thanh toán' : 'Chưa thu tiền'}
+                        </span>
+                      </div>
                       <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${badge.badgeClass}`}>
                         {badge.label}
                       </span>
@@ -669,11 +707,12 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                             {kmValue} km{minValue ? ` · ~${minValue}p` : ''}
                           </span>
                         ) : (
-                          <span className="text-slate-500">Nhấn để xem bản đồ</span>
+                          <span className="text-slate-500">Nhấn xem hóa đơn &amp; QR</span>
                         )}
                       </div>
-                      <span className="font-extrabold text-amber-300 tabular-nums">
-                        {formatVnd(ord.total)}
+                      <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-300 tabular-nums">
+                        <QrCode className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>{formatVnd(ord.total)}</span>
                       </span>
                     </div>
                   </button>
@@ -714,7 +753,15 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setInvoiceModalOrderId(selectedOrder.id)}
+                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow"
+                  >
+                    <Receipt className="w-3.5 h-3.5" />
+                    <span>Hóa Đơn &amp; QR Thanh Toán</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => void fetchRouteForOrder(selectedOrder, true)}
@@ -847,9 +894,28 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
               {/* Order Items + Dispatch Actions */}
               <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-white">
-                    Chi tiết đơn ({selectedOrder.items.reduce((s, i) => s + i.quantity, 0)} món)
-                  </span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-white">
+                      Chi tiết đơn ({selectedOrder.items.reduce((s, i) => s + i.quantity, 0)} món)
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded border text-[10px] font-bold ${
+                        selectedOrder.status === 'PAID'
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                          : 'bg-amber-500/15 text-amber-300 border-amber-400/40'
+                      }`}
+                    >
+                      {selectedOrder.status === 'PAID'
+                        ? `Đã thanh toán (${
+                            selectedOrder.paymentMethod === 'VIETQR'
+                              ? 'VietQR'
+                              : selectedOrder.paymentMethod === 'CASH'
+                              ? 'Tiền mặt'
+                              : 'Đã thu'
+                          })`
+                        : 'Chờ khách thanh toán'}
+                    </span>
+                  </div>
                   <span className="font-extrabold text-amber-300 text-sm tabular-nums">
                     Tổng thu: {formatVnd(selectedOrder.total)}
                   </span>
@@ -889,6 +955,18 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       />
                       <button
                         type="button"
+                        onClick={() => setInvoiceModalOrderId(selectedOrder.id)}
+                        className="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <QrCode className="w-3.5 h-3.5" />
+                        <span>
+                          {selectedOrder.status === 'PAID'
+                            ? 'Xem Hóa Đơn'
+                            : 'Hóa Đơn & QR Thanh Toán'}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() =>
                           onUpdateOrderDeliveryStatus(
                             selectedOrder.id,
@@ -918,14 +996,14 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                         type="button"
                         onClick={() => {
                           onUpdateOrderDeliveryStatus(selectedOrder.id, 'DELIVERED', {
-                            deliveryDriverName: driverInput.trim() || undefined,
+                            deliveryDriverName: driverInput.trim() || defaultDriverName || undefined,
                           });
                           onUpdateOrderStatus?.(selectedOrder.id, 'PAID');
                         }}
                         className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <PackageCheck className="w-3.5 h-3.5" />
-                        <span>Đã giao xong</span>
+                        <span>Xác Nhận Giao Thành Công</span>
                       </button>
                       <button
                         type="button"
@@ -946,6 +1024,42 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
           )}
         </div>
       </div>
+
+      {/* Delivery Order Invoice + VietQR Payment + Confirm Delivery Modal */}
+      {invoiceOrder && (
+        <FnbPaymentModal
+          isOpen={Boolean(invoiceOrder)}
+          title={`Hóa Đơn Giao Đơn · ${invoiceOrder.orderNumber}`}
+          subtitle={`${invoiceOrder.customerName || 'Khách hàng'} · ${
+            invoiceOrder.customerPhone || ''
+          } · ${invoiceOrder.customerAddress || ''}`}
+          items={invoiceOrder.items}
+          subtotal={invoiceOrder.subtotal}
+          transferMemo={`GD ${invoiceOrder.orderNumber} ${invoiceOrder.customerName || ''}`}
+          initialMethod="VIETQR"
+          bankConfig={activeBankConfig}
+          onUpdateBankConfig={onUpdateBankConfig}
+          canEditBank={isAdmin}
+          deliveryMode={true}
+          alreadyPaid={invoiceOrder.status === 'PAID'}
+          paidMethod={invoiceOrder.paymentMethod}
+          paidAt={invoiceOrder.paidAt}
+          isDelivered={resolveEffectiveDeliveryStatus(invoiceOrder) === 'DELIVERED'}
+          onConfirmDeliverySuccess={() => {
+            onUpdateOrderDeliveryStatus(invoiceOrder.id, 'DELIVERED', {
+              deliveryDriverName: driverInput.trim() || defaultDriverName || undefined,
+            });
+          }}
+          onClose={() => setInvoiceModalOrderId(null)}
+          onConfirmPayment={(method, discount) => {
+            if (onSettleOrder) {
+              onSettleOrder(invoiceOrder.id, method, discount);
+            } else {
+              onUpdateOrderStatus?.(invoiceOrder.id, 'PAID');
+            }
+          }}
+        />
+      )}
     </div>
   );
 };

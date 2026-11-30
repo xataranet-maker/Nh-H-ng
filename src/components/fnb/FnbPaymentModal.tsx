@@ -12,6 +12,7 @@ import {
   Sparkles,
   Copy,
   Check,
+  PackageCheck,
 } from 'lucide-react';
 import { FnbOrderItem } from '../../types';
 import {
@@ -33,6 +34,12 @@ interface FnbPaymentModalProps {
   bankConfig?: FnbBankConfig;
   onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
   canEditBank?: boolean;
+  deliveryMode?: boolean;
+  alreadyPaid?: boolean;
+  paidMethod?: 'CASH' | 'VIETQR' | 'CARD';
+  paidAt?: string;
+  isDelivered?: boolean;
+  onConfirmDeliverySuccess?: () => void;
   onClose: () => void;
   onConfirmPayment: (
     paymentMethod: 'CASH' | 'VIETQR',
@@ -54,6 +61,12 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   bankConfig: externalBankConfig,
   onUpdateBankConfig,
   canEditBank = false,
+  deliveryMode = false,
+  alreadyPaid = false,
+  paidMethod,
+  paidAt,
+  isDelivered = false,
+  onConfirmDeliverySuccess,
   onClose,
   onConfirmPayment,
 }) => {
@@ -75,9 +88,13 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
     }
   }, [externalBankConfig]);
 
-  // VietQR Scan Success State
+  // VietQR / Cash Scan Success State
   const [qrScanSuccess, setQrScanSuccess] = useState<{
     transferRef: string;
+    paidAt: string;
+    amount: number;
+  } | null>(null);
+  const [cashPaidSuccess, setCashPaidSuccess] = useState<{
     paidAt: string;
     amount: number;
   } | null>(null);
@@ -90,6 +107,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
     setDiscountAmount(0);
     setCashTendered(subtotal);
     setQrScanSuccess(null);
+    setCashPaidSuccess(null);
     setShowBankEditor(false);
   }, [isOpen, initialMethod, subtotal]);
 
@@ -170,7 +188,14 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
 
   const handleConfirmCash = () => {
     onConfirmPayment('CASH', Math.max(0, discountAmount));
-    onClose();
+    if (deliveryMode) {
+      setCashPaidSuccess({
+        paidAt: new Date().toLocaleTimeString('vi-VN'),
+        amount: netTotal,
+      });
+    } else {
+      onClose();
+    }
   };
 
   const handleSimulateOrConfirmQrSuccess = () => {
@@ -231,54 +256,99 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
 
         {/* Body */}
         <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
-          {/* If VietQR payment succeeded, show verified receipt state */}
-          {qrScanSuccess ? (
+          {/* If VietQR or Cash payment succeeded inside modal, show verified receipt state */}
+          {qrScanSuccess || cashPaidSuccess ? (
             <div className="rounded-2xl bg-emerald-950/35 border border-emerald-500/45 p-6 text-center space-y-4">
               <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <div className="space-y-1">
                 <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-bold">
-                  QUÉT QR CHUYỂN KHOẢN THÀNH CÔNG
+                  {qrScanSuccess
+                    ? 'QUÉT QR CHUYỂN KHOẢN THÀNH CÔNG'
+                    : 'THANH TOÁN TIỀN MẶT THÀNH CÔNG'}
                 </div>
                 <h4 className="text-lg font-extrabold text-white">
-                  Đã Nhận {formatVnd(qrScanSuccess.amount)}
+                  Đã Nhận {formatVnd((qrScanSuccess || cashPaidSuccess)!.amount)}
                 </h4>
                 <p className="text-xs text-slate-300">
-                  Khách hàng đã quét mã QR {bankConfig.bankShortName} và hoàn tất thanh toán.
+                  {qrScanSuccess
+                    ? `Khách hàng đã quét mã QR ${bankConfig.bankShortName} và hoàn tất thanh toán.`
+                    : 'Người giao hàng đã xác nhận thu đủ tiền mặt từ khách hàng.'}
                 </p>
               </div>
 
               <div className="max-w-sm mx-auto rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2 text-left text-[11px]">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Mã giao dịch</span>
-                  <span className="font-mono font-bold text-emerald-300">
-                    {qrScanSuccess.transferRef}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Ngân hàng nhận</span>
-                  <span className="font-semibold text-white">
-                    {bankConfig.bankShortName} · {bankConfig.accountNumber}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Nội dung</span>
-                  <span className="font-mono text-cyan-300">{transferMemo}</span>
-                </div>
+                {qrScanSuccess ? (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Mã giao dịch</span>
+                      <span className="font-mono font-bold text-emerald-300">
+                        {qrScanSuccess.transferRef}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Ngân hàng nhận</span>
+                      <span className="font-semibold text-white">
+                        {bankConfig.bankShortName} · {bankConfig.accountNumber}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Nội dung</span>
+                      <span className="font-mono text-cyan-300">{transferMemo}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Hình thức</span>
+                    <span className="font-semibold text-emerald-300">Tiền mặt (COD)</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-slate-400">Thời gian</span>
-                  <span className="font-mono text-slate-200">{qrScanSuccess.paidAt}</span>
+                  <span className="font-mono text-slate-200">
+                    {(qrScanSuccess || cashPaidSuccess)!.paidAt}
+                  </span>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer shadow-lg"
-              >
-                Hoàn Tất &amp; Đóng
-              </button>
+              {deliveryMode && onConfirmDeliverySuccess ? (
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  {!isDelivered ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onConfirmDeliverySuccess();
+                        onClose();
+                      }}
+                      className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-2 cursor-pointer shadow-lg"
+                    >
+                      <PackageCheck className="w-4 h-4" />
+                      <span>Xác Nhận Giao Thành Công</span>
+                    </button>
+                  ) : (
+                    <span className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5">
+                      <PackageCheck className="w-4 h-4" />
+                      <span>Đơn đã xác nhận giao thành công</span>
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                  >
+                    Đóng
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer shadow-lg"
+                >
+                  Hoàn Tất &amp; Đóng
+                </button>
+              )}
             </div>
           ) : (
             <>
@@ -342,6 +412,62 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   </div>
                 </div>
               </div>
+
+              {alreadyPaid ? (
+                <div className="rounded-2xl bg-emerald-950/35 border border-emerald-500/45 p-5 text-center space-y-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>
+                      Hóa đơn đã thanh toán (
+                      {paidMethod === 'VIETQR'
+                        ? 'Chuyển khoản QR'
+                        : paidMethod === 'CASH'
+                        ? 'Tiền mặt'
+                        : 'Đã thu'}
+                      ){paidAt ? ` · ${paidAt}` : ''}
+                    </span>
+                  </div>
+
+                  {deliveryMode && onConfirmDeliverySuccess ? (
+                    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                      {!isDelivered ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onConfirmDeliverySuccess();
+                            onClose();
+                          }}
+                          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-2 cursor-pointer shadow-lg"
+                        >
+                          <PackageCheck className="w-4 h-4" />
+                          <span>Xác Nhận Giao Thành Công</span>
+                        </button>
+                      ) : (
+                        <span className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5">
+                          <PackageCheck className="w-4 h-4" />
+                          <span>Đơn hàng đã giao thành công</span>
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                      >
+                        Đóng
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="px-6 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+                    >
+                      Đóng
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
 
               {/* Payment Method Selector */}
               <div className="grid grid-cols-2 gap-2.5">
@@ -639,6 +765,8 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                     </div>
                   </div>
                 </div>
+              )}
+                </>
               )}
             </>
           )}

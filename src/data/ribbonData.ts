@@ -76,7 +76,7 @@ export const ribbonData: RibbonTab[] = [
   {
     id: 'delivery',
     label: 'QUẢN LÝ GIAO ĐƠN',
-    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'],
+    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all', 'delivery'],
     groups: [
       {
         id: 'delivery_ops_group',
