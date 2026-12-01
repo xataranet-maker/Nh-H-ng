@@ -256,7 +256,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
             ))}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3 gap-2.5">
             {filteredTables.map((table) => {
               const tableOrders = activeOrdersByTable.get(table.id) || [];
               const tableTotal = tableOrders.reduce((s, o) => s + o.total, 0);
@@ -269,42 +269,44 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                   onClick={() =>
                     setSelectedTableId((prev) => (prev === table.id ? 'ALL' : table.id))
                   }
-                  className={`p-3 rounded-xl border transition-all cursor-pointer space-y-2 ${
+                  className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2 overflow-hidden min-w-0 ${
                     style.cardClass
                   } ${isSelected ? 'ring-2 ring-cyan-400' : ''}`}
                 >
-                  <div className="flex items-start justify-between gap-1">
-                    <div>
-                      <div className="text-xs font-bold text-white">{table.name}</div>
-                      <div className="text-[10px] text-slate-400">{table.zone}</div>
-                    </div>
-                    <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${style.badgeClass}`}>
-                      {style.label}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-slate-300">
-                    <span className="inline-flex items-center gap-1 text-slate-400">
-                      <Users className="w-3 h-3" />
-                      {table.seats > 0 ? `${table.seats} chỗ` : 'Takeaway'}
-                    </span>
-                    {tableTotal > 0 && (
-                      <span className="font-mono font-bold text-amber-300 tabular-nums">
-                        {formatVnd(tableTotal)}
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-1.5 min-w-0">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">{table.name}</div>
+                        <div className="text-[10px] text-slate-400 truncate">{table.zone}</div>
+                      </div>
+                      <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold shrink-0 whitespace-nowrap ${style.badgeClass}`}>
+                        {style.label}
                       </span>
-                    )}
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-slate-300 gap-1">
+                      <span className="inline-flex items-center gap-1 text-slate-400 shrink-0">
+                        <Users className="w-3 h-3" />
+                        {table.seats > 0 ? `${table.seats} chỗ` : 'Takeaway'}
+                      </span>
+                      {tableTotal > 0 && (
+                        <span className="font-mono font-bold text-amber-300 tabular-nums truncate">
+                          {formatVnd(tableTotal)}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-1 pt-1 border-t border-slate-800/70">
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-800/70">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onOpenMenuForTable(table.id);
                       }}
-                      className="flex-1 py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 border border-slate-700 text-slate-200 text-[10px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                      className="flex-1 min-w-[66px] py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 border border-slate-700 text-slate-200 text-[10px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3 h-3 shrink-0" />
                       <span>Gọi món</span>
                     </button>
                     <button
@@ -325,10 +327,10 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                         };
                         setReceiptOrder(latestOrd);
                       }}
-                      className="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-cyan-600 hover:text-white border border-slate-700 text-cyan-300 text-[10px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                      className="flex-1 min-w-[66px] py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-cyan-600 hover:text-white border border-slate-700 text-cyan-300 text-[10px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                       title="Xem Hóa Đơn Bàn"
                     >
-                      <Receipt className="w-3 h-3" />
+                      <Receipt className="w-3 h-3 shrink-0" />
                       <span>Hóa đơn</span>
                     </button>
 
@@ -342,7 +344,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                             table.status === 'RESERVED' ? 'AVAILABLE' : 'RESERVED'
                           );
                         }}
-                        className="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[10px] font-semibold cursor-pointer whitespace-nowrap"
+                        className="py-1.5 px-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[10px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
                         title={table.status === 'RESERVED' ? 'Hủy đặt trước' : 'Đánh dấu đặt trước'}
                       >
                         {table.status === 'RESERVED' ? 'Mở bàn' : 'Đặt'}
@@ -356,7 +358,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                           e.stopPropagation();
                           onDeleteTable(table.id);
                         }}
-                        className="p-1.5 rounded-lg bg-slate-950 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-slate-950 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 cursor-pointer shrink-0"
                         title="Xóa bàn do Admin tạo"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

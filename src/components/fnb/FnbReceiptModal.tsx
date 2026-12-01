@@ -55,7 +55,8 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareSuccess, setShareSuccess] = useState<string | null>(null);
 
-  const netTotal = Math.max(0, subtotal - Math.max(0, discount));
+  const calculatedSubtotal = subtotal > 0 ? subtotal : items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const netTotal = Math.max(0, calculatedSubtotal - Math.max(0, discount));
   const amountInWords = numberToVietnameseWords(netTotal);
   const nowStr = paidAt || new Date().toLocaleString('vi-VN');
 
@@ -245,14 +246,18 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
 
             {/* Totals */}
             <div className="pt-3 border-t border-dashed border-slate-400 space-y-1.5 font-sans">
+              <div className="flex justify-between text-xs text-slate-700">
+                <span>Tổng tiền hàng:</span>
+                <span className="font-mono font-bold">{formatVnd(calculatedSubtotal)}</span>
+              </div>
               {discount > 0 && (
                 <div className="flex justify-between text-xs text-slate-600">
                   <span>Giảm giá / Voucher:</span>
-                  <span className="font-mono">-{discount.toLocaleString('vi-VN')}đ</span>
+                  <span className="font-mono">-{formatVnd(discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between items-baseline pt-1">
-                <span className="text-sm font-black uppercase text-slate-950">PHẢI THANH TOÁN</span>
+              <div className="flex justify-between items-baseline pt-2 border-t border-slate-300">
+                <span className="text-sm font-black uppercase tracking-wider text-slate-950">PHẢI THANH TOÁN</span>
                 <span className="text-base font-black font-mono text-slate-950 tabular-nums">
                   {formatVnd(netTotal)}
                 </span>
