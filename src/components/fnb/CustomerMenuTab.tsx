@@ -876,7 +876,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         </div>
       )}
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-6 pb-32 sm:pb-16">
         {/* Guest Top Bar if opened directly from Login / ?menu=1 */}
         {isGuestMode && onBackToLogin && (
           <div className="hidden sm:flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
@@ -1332,32 +1332,34 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         </div>
       </div>
 
-      {/* Mobile / Tablet Floating Cart Bar */}
-      <div className="xl:hidden fixed bottom-4 inset-x-4 z-40">
-        <button
-          type="button"
-          onClick={() => setShowMobileCart(true)}
-          className="w-full max-w-lg mx-auto flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-2xl shadow-amber-950/60 cursor-pointer"
-        >
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-slate-950/15 flex items-center justify-center font-extrabold text-xs tabular-nums">
-              {cartCount}
-            </div>
-            <div className="text-left">
-              <div className="text-xs font-extrabold uppercase tracking-wide">
-                Xem Đơn · {selectedTable?.name || 'Mang Về'}
+      {/* Mobile / Tablet Floating Cart Bar (floats cleanly above bottom nav bar when cart has items) */}
+      {cartCount > 0 && (
+        <div className="xl:hidden fixed bottom-[64px] sm:bottom-4 inset-x-3 sm:inset-x-4 z-30 transition-all duration-300">
+          <button
+            type="button"
+            onClick={() => setShowMobileCart(true)}
+            className="w-full max-w-lg mx-auto flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-2xl shadow-amber-950/70 border border-amber-300/40 cursor-pointer active:scale-[0.99] transition-transform"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-slate-950/20 flex items-center justify-center font-extrabold text-xs tabular-nums text-slate-950 border border-slate-950/15">
+                {cartCount}
               </div>
-              <div className="text-[11px] font-semibold opacity-80">
-                {cartCount > 0 ? 'Nhấn để xác nhận gửi bếp/bar' : 'Chưa có món nào'}
+              <div className="text-left">
+                <div className="text-xs font-extrabold uppercase tracking-wide">
+                  Xem Đơn · {selectedTable?.name || 'Mang Về'}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-900/90">
+                  Nhấn để kiểm tra &amp; gửi bếp/bar
+                </div>
               </div>
             </div>
-          </div>
-          <div className="flex items-center gap-1 text-sm font-extrabold tabular-nums">
-            <span>{formatVnd(cartSubtotal)}</span>
-            <ChevronRight className="w-4 h-4" />
-          </div>
-        </button>
-      </div>
+            <div className="flex items-center gap-1 text-sm font-extrabold tabular-nums">
+              <span>{formatVnd(cartSubtotal)}</span>
+              <ChevronRight className="w-4 h-4" />
+            </div>
+          </button>
+        </div>
+      )}
 
       {/* Mobile / Tablet Slide-Over Cart Drawer */}
       {showMobileCart && (

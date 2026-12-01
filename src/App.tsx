@@ -2042,7 +2042,7 @@ export default function App() {
               }}
             />
           </main>
-          <AdminContactFooter variant="bar" className="relative z-10" />
+          <AdminContactFooter variant="bar" className="hidden sm:block relative z-10" />
           <PWAPrompt installerLinks={installerLinks} />
         </div>
       );
