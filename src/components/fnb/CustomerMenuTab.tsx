@@ -881,7 +881,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   .filter((t) => t.id !== 'TAKEAWAY' && t.id !== 'DELIVERY')
                   .map((t) => (
                     <option key={t.id} value={t.id} className="bg-slate-900 text-white">
-                      {t.name} ({t.zone}){t.status === 'OCCUPIED' ? ' · Đang có khách' : ''}
+                      {t.name} ({t.zone})
+                      {t.status === 'OCCUPIED'
+                        ? ' · Đang có khách'
+                        : t.status === 'RESERVED'
+                        ? ' · Đã đặt trước'
+                        : ' · Trống chờ khách'}
                     </option>
                   ))}
               </select>

@@ -53,7 +53,7 @@ const TABLE_STATUS_STYLE: Record<
   { label: string; cardClass: string; badgeClass: string }
 > = {
   AVAILABLE: {
-    label: 'Trống',
+    label: 'Trống · Chờ khách',
     cardClass: 'border-slate-800 bg-slate-950/70 hover:border-emerald-500/40',
     badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
   },

@@ -53,7 +53,6 @@ import {
   Banknote,
   QrCode,
   Search,
-  RefreshCw,
   Landmark,
   Trash2,
   FolderPlus,
@@ -132,7 +131,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onNavigate,
   onAddPlan,
   onPayEmployeeTable,
-  onReopenEmployeeTable,
   onOpenMenuForTable,
   currentUser,
 }) => {
@@ -156,7 +154,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [model, setModel] = useState('');
   const [content, setContent] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
-  const [tableStatusFilter, setTableStatusFilter] = useState<'ALL' | 'UNPAID' | 'PAID'>('ALL');
+  const [tableStatusFilter, setTableStatusFilter] = useState<'ALL' | 'OCCUPIED' | 'AVAILABLE'>('ALL');
   const [tableSearch, setTableSearch] = useState('');
   const [showAddTableModal, setShowAddTableModal] = useState(false);
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
@@ -202,8 +200,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
           subtotal,
           isPaid: false,
           isSample: false,
-          paymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
-          paidAt: undefined as string | undefined,
+          lastPaymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
+          lastPaidAt: undefined as string | undefined,
+          lastPaidAmount: 0,
         };
       }
 
@@ -215,12 +214,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
           zoneLabel: staff.workUnit || staff.position,
           isCustomAdminTable: false,
           staff: staff as StaffRecord | undefined,
-          items: latestPaid.items,
-          subtotal: latestPaid.total,
-          isPaid: true,
+          items: [] as FnbOrderItem[],
+          subtotal: 0,
+          isPaid: false,
           isSample: false,
-          paymentMethod: latestPaid.paymentMethod,
-          paidAt: latestPaid.paidAt,
+          lastPaymentMethod: latestPaid.paymentMethod,
+          lastPaidAt: latestPaid.paidAt,
+          lastPaidAmount: latestPaid.total,
         };
       }
 
@@ -275,8 +275,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
         subtotal,
         isPaid: false,
         isSample: true,
-        paymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
-        paidAt: undefined as string | undefined,
+        lastPaymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
+        lastPaidAt: undefined as string | undefined,
+        lastPaidAmount: 0,
       };
     });
 
@@ -306,28 +307,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
             subtotal,
             isPaid: false,
             isSample: false,
-            paymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
-            paidAt: undefined as string | undefined,
+            lastPaymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
+            lastPaidAt: undefined as string | undefined,
+            lastPaidAmount: 0,
           };
         }
 
-        if (paidOrders.length > 0) {
-          const latestPaid = paidOrders[0];
-          return {
-            tableId: table.id,
-            tableName: table.name,
-            zoneLabel: `${table.zone}${table.seats > 0 ? ` · ${table.seats} chỗ` : ''}`,
-            isCustomAdminTable: true,
-            staff: assignedStaff,
-            items: latestPaid.items,
-            subtotal: latestPaid.total,
-            isPaid: true,
-            isSample: false,
-            paymentMethod: latestPaid.paymentMethod,
-            paidAt: latestPaid.paidAt,
-          };
-        }
-
+        const latestPaid = paidOrders[0];
         return {
           tableId: table.id,
           tableName: table.name,
@@ -338,8 +324,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
           subtotal: 0,
           isPaid: false,
           isSample: false,
-          paymentMethod: undefined as 'CASH' | 'VIETQR' | 'CARD' | undefined,
-          paidAt: undefined as string | undefined,
+          lastPaymentMethod: latestPaid?.paymentMethod,
+          lastPaidAt: latestPaid?.paidAt,
+          lastPaidAmount: latestPaid?.total || 0,
         };
       });
 
@@ -349,8 +336,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const filteredEmployeeTables = useMemo(() => {
     const q = tableSearch.trim().toLowerCase();
     return employeeTableRows.filter((row) => {
-      if (tableStatusFilter === 'UNPAID' && row.isPaid) return false;
-      if (tableStatusFilter === 'PAID' && !row.isPaid) return false;
+      if (tableStatusFilter === 'OCCUPIED' && row.items.length === 0) return false;
+      if (tableStatusFilter === 'AVAILABLE' && row.items.length > 0) return false;
       if (!q) return true;
       return (
         row.tableName.toLowerCase().includes(q) ||
@@ -373,7 +360,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         o.status !== 'CANCELLED'
     );
     const paidRevenue = paidOrders.reduce((s, o) => s + o.total, 0);
-    const unpaidDashboardTables = employeeTableRows.filter((r) => !r.isPaid && r.items.length > 0);
+    const unpaidDashboardTables = employeeTableRows.filter((r) => r.items.length > 0);
     const pendingEmpRevenue = unpaidDashboardTables.reduce((s, r) => s + r.subtotal, 0);
     const pendingOtherRevenue = activeOtherOrders.reduce((s, o) => s + o.total, 0);
     const availableMenuCount = menuItems.filter((m) => !isMenuItemSoldOut(m)).length;
@@ -1047,12 +1034,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 [
                   { id: 'ALL', label: `Tất cả (${employeeTableRows.length})` },
                   {
-                    id: 'UNPAID',
-                    label: `Chưa thanh toán (${employeeTableRows.filter((r) => !r.isPaid).length})`,
+                    id: 'OCCUPIED',
+                    label: `Đang phục vụ (${employeeTableRows.filter((r) => r.items.length > 0).length})`,
                   },
                   {
-                    id: 'PAID',
-                    label: `Đã thanh toán (${employeeTableRows.filter((r) => r.isPaid).length})`,
+                    id: 'AVAILABLE',
+                    label: `Bàn trống chờ khách (${employeeTableRows.filter((r) => r.items.length === 0).length})`,
                   },
                 ] as const
               ).map((tab) => (
@@ -1083,9 +1070,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <article
                 key={row.tableId}
                 className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-all ${
-                  row.isPaid
-                    ? 'bg-emerald-950/15 border-emerald-500/35'
-                    : 'bg-slate-950/85 border-amber-500/35 hover:border-amber-400/70'
+                  row.items.length > 0
+                    ? 'bg-slate-950/85 border-amber-500/35 hover:border-amber-400/70'
+                    : 'bg-slate-950/75 border-emerald-500/30 hover:border-emerald-400/70'
                 }`}
               >
                 <div className="space-y-3">
@@ -1108,19 +1095,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {row.isPaid ? (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">
-                          {row.paymentMethod === 'CASH'
-                            ? 'Đã thu · Tiền mặt'
-                            : 'Đã thu · QR Bank'}
+                      {row.items.length > 0 ? (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold">
+                          Đang phục vụ
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold">
-                          {row.items.length > 0 ? 'Đang phục vụ' : 'Bàn trống'}
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
+                          Bàn trống · Chờ khách
                         </span>
                       )}
 
-                      {isAdmin && row.isCustomAdminTable && onDeleteTable && (row.isPaid || row.items.length === 0) && (
+                      {isAdmin && row.isCustomAdminTable && onDeleteTable && row.items.length === 0 && (
                         <button
                           type="button"
                           onClick={() => onDeleteTable(row.tableId)}
@@ -1140,8 +1125,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <span>Thành tiền</span>
                     </div>
                     {row.items.length === 0 ? (
-                      <div className="py-5 px-3 rounded-lg border border-dashed border-slate-800 text-center text-[11px] text-slate-500">
-                        Bàn chưa có món. Nhấn &ldquo;+ Thêm món&rdquo; hoặc &ldquo;Gọi thêm món&rdquo; để chọn món.
+                      <div className="py-5 px-3 rounded-lg border border-dashed border-emerald-500/30 bg-emerald-950/10 text-center text-[11px] text-slate-400 space-y-1">
+                        {row.lastPaidAt ? (
+                          <>
+                            <div className="text-emerald-300 font-semibold">
+                              Đã hoàn tất thanh toán ({row.lastPaidAmount.toLocaleString('vi-VN')}đ
+                              {row.lastPaymentMethod
+                                ? ` · ${row.lastPaymentMethod === 'CASH' ? 'Tiền mặt' : 'QR Bank'}`
+                                : ''}
+                              )
+                            </div>
+                            <div className="text-[10px] text-slate-400">
+                              Bàn đã tự động trở về trạng thái trống chờ khách mới.
+                            </div>
+                          </>
+                        ) : (
+                          <span>
+                            Bàn trống đang chờ khách. Nhấn &ldquo;+ Thêm món&rdquo; hoặc &ldquo;Mở Menu đặt&rdquo; khi có khách mới.
+                          </span>
+                        )}
                       </div>
                     ) : (
                       <div className="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-0.5">
@@ -1176,18 +1178,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400 font-semibold">
-                      {row.isPaid ? 'Tổng đã thanh toán' : 'Tổng tiền cần thanh toán'}
+                      {row.items.length > 0 ? 'Tổng tiền cần thanh toán' : 'Trạng thái bàn'}
                     </span>
                     <span
                       className={`text-base font-extrabold font-mono tabular-nums ${
-                        row.isPaid ? 'text-emerald-400' : 'text-amber-300'
+                        row.items.length > 0 ? 'text-amber-300' : 'text-emerald-400 text-xs'
                       }`}
                     >
-                      {row.subtotal.toLocaleString('vi-VN')}đ
+                      {row.items.length > 0
+                        ? `${row.subtotal.toLocaleString('vi-VN')}đ`
+                        : 'Sẵn sàng đón khách'}
                     </span>
                   </div>
 
-                  {!row.isPaid ? (
+                  {row.items.length > 0 && (
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
@@ -1227,74 +1231,37 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <span>Chuyển Khoản QR</span>
                       </button>
                     </div>
-                  ) : (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] text-emerald-300/90 font-mono truncate">
-                        {row.paidAt ? `Lúc ${row.paidAt}` : 'Hoàn tất giao dịch'}
-                      </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {onReopenEmployeeTable && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onReopenEmployeeTable({
-                                tableId: row.tableId,
-                                tableName: row.tableName,
-                                staff: row.staff,
-                                items: row.items,
-                              })
-                            }
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <RefreshCw className="w-3 h-3 text-cyan-400" />
-                            <span>Đơn mới</span>
-                          </button>
-                        )}
-                        {onOpenMenuForTable && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenMenuForTable(row.tableId)}
-                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500 hover:text-slate-950 border border-amber-500/40 text-amber-300 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <Plus className="w-3 h-3" />
-                            <span>Gọi món</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
                   )}
 
-                  {!row.isPaid && (
-                    <div className="flex items-center gap-1.5">
-                      {isAdmin && onAddItemToTableOrder && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAddingItemForTable({
-                              tableId: row.tableId,
-                              tableName: row.tableName,
-                              staff: row.staff,
-                              seedItems: row.isSample ? row.items : undefined,
-                            })
-                          }
-                          className="flex-1 py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-cyan-200 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Thêm món</span>
-                        </button>
-                      )}
-                      {onOpenMenuForTable && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenMenuForTable(row.tableId)}
-                          className="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                        >
-                          <Coffee className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Mở Menu đặt</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {isAdmin && onAddItemToTableOrder && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAddingItemForTable({
+                            tableId: row.tableId,
+                            tableName: row.tableName,
+                            staff: row.staff,
+                            seedItems: row.isSample ? row.items : undefined,
+                          })
+                        }
+                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-cyan-200 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Thêm món</span>
+                      </button>
+                    )}
+                    {onOpenMenuForTable && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenMenuForTable(row.tableId)}
+                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      >
+                        <Coffee className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Mở Menu đặt</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             ))}

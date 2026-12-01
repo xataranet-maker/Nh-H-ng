@@ -409,6 +409,26 @@ export default function App() {
   const [matrixVersion, setMatrixVersion] = useState(0);
 
   useEffect(() => {
+    setFnbTables((prev) => {
+      const activeTableIds = new Set(
+        fnbOrders
+          .filter((o) => o.status !== 'PAID' && o.status !== 'CANCELLED')
+          .map((o) => o.tableId)
+      );
+      let changed = false;
+      const next = prev.map((t) => {
+        if (t.id === 'TAKEAWAY' || t.id === 'DELIVERY') return t;
+        if (!activeTableIds.has(t.id) && (t.status === 'OCCUPIED' || t.status === 'PAYING')) {
+          changed = true;
+          return { ...t, status: 'AVAILABLE' as const, guestCount: undefined };
+        }
+        return t;
+      });
+      return changed ? next : prev;
+    });
+  }, [fnbOrders]);
+
+  useEffect(() => {
     const migrated = migrateLegacyQrPunchesFromMatrices(true);
     if (migrated) {
       setMatrixVersion((v) => v + 1);
@@ -1474,47 +1494,96 @@ export default function App() {
           adjustMenuStockForOrderItems(targetOrder.items, 'DEDUCT');
         }
       }
-      setFnbOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+      const paidAtStr = status === 'PAID' ? new Date().toLocaleString('vi-VN') : undefined;
+      setFnbOrders((prev) =>
+        prev.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                status,
+                ...(status === 'PAID' ? { paidAt: o.paidAt || paidAtStr } : {}),
+              }
+            : o
+        )
+      );
+      if (
+        targetOrder &&
+        targetOrder.tableId &&
+        targetOrder.tableId !== 'TAKEAWAY' &&
+        targetOrder.tableId !== 'DELIVERY'
+      ) {
+        if (status === 'PAID' || status === 'CANCELLED') {
+          const stillActive = fnbOrders.some(
+            (o) =>
+              o.id !== orderId &&
+              o.tableId === targetOrder.tableId &&
+              o.status !== 'PAID' &&
+              o.status !== 'CANCELLED'
+          );
+          if (!stillActive) {
+            setFnbTables((tblPrev) =>
+              tblPrev.map((t) =>
+                t.id === targetOrder.tableId
+                  ? { ...t, status: 'AVAILABLE', guestCount: undefined }
+                  : t
+              )
+            );
+          }
+        } else {
+          setFnbTables((tblPrev) =>
+            tblPrev.map((t) =>
+              t.id === targetOrder.tableId && t.status === 'AVAILABLE'
+                ? { ...t, status: 'OCCUPIED' }
+                : t
+            )
+          );
+        }
+      }
     },
     [fnbOrders, adjustMenuStockForOrderItems]
   );
 
   const handleSettleFnbOrder = useCallback(
     (orderId: string, paymentMethod: 'CASH' | 'VIETQR' | 'CARD', discount = 0) => {
-      let settledTableId = '';
-      let updatedList: FnbOrderRecord[] = [];
-      setFnbOrders((prev) => {
-        updatedList = prev.map((o) => {
+      const targetOrder = fnbOrders.find((o) => o.id === orderId);
+      const settledTableId = targetOrder?.tableId || '';
+      const paidAt = new Date().toLocaleString('vi-VN');
+
+      setFnbOrders((prev) =>
+        prev.map((o) => {
           if (o.id !== orderId) return o;
-          settledTableId = o.tableId;
           return {
             ...o,
             discount,
             total: Math.max(0, o.subtotal - discount),
             status: 'PAID',
             paymentMethod,
-            paidAt: new Date().toLocaleString('vi-VN'),
+            paidAt,
             ...(o.orderType === 'DELIVERY' || o.customerAddress
               ? { deliveryStatus: o.deliveryStatus || 'DELIVERING' }
               : {}),
           };
-        });
-        if (settledTableId && settledTableId !== 'TAKEAWAY' && settledTableId !== 'DELIVERY') {
-          const stillActive = updatedList.some(
-            (o) => o.tableId === settledTableId && o.status !== 'PAID' && o.status !== 'CANCELLED'
+        })
+      );
+
+      if (settledTableId && settledTableId !== 'TAKEAWAY' && settledTableId !== 'DELIVERY') {
+        const stillActive = fnbOrders.some(
+          (o) =>
+            o.id !== orderId &&
+            o.tableId === settledTableId &&
+            o.status !== 'PAID' &&
+            o.status !== 'CANCELLED'
+        );
+        if (!stillActive) {
+          setFnbTables((tblPrev) =>
+            tblPrev.map((t) =>
+              t.id === settledTableId ? { ...t, status: 'AVAILABLE', guestCount: undefined } : t
+            )
           );
-          if (!stillActive) {
-            setFnbTables((tblPrev) =>
-              tblPrev.map((t) =>
-                t.id === settledTableId ? { ...t, status: 'AVAILABLE', guestCount: undefined } : t
-              )
-            );
-          }
         }
-        return updatedList;
-      });
+      }
     },
-    []
+    [fnbOrders]
   );
 
   const handleAddFnbTable = useCallback((newTable: FnbTableRecord) => {
