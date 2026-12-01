@@ -208,6 +208,88 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
         </div>
       </div>
 
+      {/* Prominent Real-time New Pending Orders Alert Banner */}
+      {orders.filter((o) => o.status === 'PENDING').length > 0 && (
+        <div className="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 p-1 shadow-2xl animate-pulse">
+          <div className="bg-slate-950 rounded-[15px] p-4 text-slate-100 space-y-3">
+            <div className="flex items-center justify-between gap-3 flex-wrap border-b border-amber-500/30 pb-2">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-rose-500 animate-ping" />
+                <h3 className="text-sm font-extrabold text-amber-300 uppercase tracking-wider flex items-center gap-2">
+                  <ChefHat className="w-4 h-4 text-amber-400" />
+                  <span>CÓ {orders.filter((o) => o.status === 'PENDING').length} ĐƠN HÀNG MỚI CHỜ XỬ LÝ (BẾP &amp; QUẢN LÝ)</span>
+                </h3>
+              </div>
+              <span className="text-xs font-mono text-amber-200 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/40">
+                Cần phản hồi ngay
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {orders
+                .filter((o) => o.status === 'PENDING')
+                .map((ord) => (
+                  <div
+                    key={ord.id}
+                    className="p-3 rounded-xl bg-slate-900 border-2 border-amber-500/60 shadow-lg space-y-2 text-xs flex flex-col justify-between"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-xs">
+                          {ord.tableName}
+                        </span>
+                        <div className="text-[11px] font-mono text-slate-300 mt-1">
+                          {ord.orderNumber} · {ord.createdAt}
+                        </div>
+                      </div>
+                      <span className="font-mono font-bold text-amber-300 text-sm">
+                        {formatVnd(ord.total)}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1 py-1 border-t border-slate-800">
+                      {ord.items.map((item) => (
+                        <div key={item.id} className="flex justify-between gap-2 text-slate-200">
+                          <span className="font-bold text-cyan-300">
+                            {item.quantity}x {item.name} {item.size ? `(${item.size})` : ''}
+                          </span>
+                          <span className="font-mono text-slate-400">
+                            {formatVnd(item.unitPrice * item.quantity)}
+                          </span>
+                        </div>
+                      ))}
+                      {ord.note && (
+                        <div className="text-[11px] text-amber-300 italic">
+                          Ghi chú: {ord.note}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 pt-2 border-t border-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => onUpdateOrderStatus(ord.id, 'PREPARING')}
+                        className="flex-1 py-1.5 px-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap shadow"
+                      >
+                        <ChefHat className="w-3.5 h-3.5" />
+                        <span>Nhận &amp; Pha/Nấu</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReceiptOrder(ord)}
+                        className="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] flex items-center gap-1 cursor-pointer whitespace-nowrap border border-slate-700"
+                      >
+                        <Receipt className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>Hóa đơn</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Layout: Left Table Map (5 cols) | Right KDS & POS Orders (7 cols) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Floor Map */}
