@@ -10,11 +10,12 @@ import {
   Minus,
   Trash2,
   X,
+  Check,
   CheckCircle2,
   Clock,
   Sparkles,
   LogIn,
-  ChevronRight,
+  ChevronUp,
   Receipt,
   MapPin,
   AlertTriangle,
@@ -48,6 +49,7 @@ import { AdminAddMenuItemModal, AdminManageCategoriesModal } from './AdminFnbMod
 import { CustomerAuthModal } from './CustomerAuthModal';
 import { CustomerTableQrScannerModal } from './CustomerTableQrScannerModal';
 import { CustomerMobileBottomNav, CustomerMobileNavTab } from './CustomerMobileBottomNav';
+import { FlyingCartItemData, FlyingCartItemOverlay } from './FlyingCartItemOverlay';
 
 interface CustomerMenuTabProps {
   menuItems: MenuItemRecord[];
@@ -247,6 +249,16 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   );
   const soldOutTimerRef = React.useRef<number | null>(null);
 
+  // Add-to-cart flying animation & card confirmation feedback state
+  const [flyingItems, setFlyingItems] = useState<FlyingCartItemData[]>([]);
+  const [justAddedMap, setJustAddedMap] = useState<Record<string, boolean>>({});
+  const [cartBumping, setCartBumping] = useState(false);
+  const cardImageRefs = React.useRef<Map<string, HTMLDivElement>>(new Map());
+  const mobileCartTargetRef = React.useRef<HTMLButtonElement | null>(null);
+  const desktopCartTargetRef = React.useRef<HTMLDivElement | null>(null);
+  const justAddedTimersRef = React.useRef<Record<string, number>>({});
+  const cartBumpTimerRef = React.useRef<number | null>(null);
+
   // Item customization modal state
   const [customizingItem, setCustomizingItem] = useState<MenuItemRecord | null>(null);
   const [customSize, setCustomSize] = useState<'S' | 'M' | 'L'>('M');
@@ -275,7 +287,92 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       if (soldOutTimerRef.current) {
         window.clearTimeout(soldOutTimerRef.current);
       }
+      Object.values(justAddedTimersRef.current).forEach((t) => window.clearTimeout(t));
+      if (cartBumpTimerRef.current) {
+        window.clearTimeout(cartBumpTimerRef.current);
+      }
     };
+  }, []);
+
+  const triggerAddToCartMotion = React.useCallback((item: MenuItemRecord) => {
+    // 1. Flash card & morph button to ✓ Đã thêm
+    setJustAddedMap((prev) => ({ ...prev, [item.id]: true }));
+    if (justAddedTimersRef.current[item.id]) {
+      window.clearTimeout(justAddedTimersRef.current[item.id]);
+    }
+    justAddedTimersRef.current[item.id] = window.setTimeout(() => {
+      setJustAddedMap((prev) => {
+        const next = { ...prev };
+        delete next[item.id];
+        return next;
+      });
+      delete justAddedTimersRef.current[item.id];
+    }, 1500);
+
+    // 2. Measure start card image rect & target visible cart badge center
+    const sourceEl = cardImageRefs.current.get(item.id);
+    if (!sourceEl || typeof window === 'undefined') return;
+    const sRect = sourceEl.getBoundingClientRect();
+    if (sRect.width <= 0 || sRect.height <= 0) return;
+
+    let targetPoint = {
+      x: window.innerWidth - 76,
+      y: window.innerHeight - 122,
+    };
+
+    const desktopTarget = desktopCartTargetRef.current;
+    const mobileTarget = mobileCartTargetRef.current;
+    if (desktopTarget) {
+      const dRect = desktopTarget.getBoundingClientRect();
+      if (dRect.width > 0 && dRect.height > 0) {
+        targetPoint = {
+          x: dRect.left + dRect.width / 2,
+          y: dRect.top + dRect.height / 2,
+        };
+      }
+    }
+    if (
+      mobileTarget &&
+      (!desktopTarget || desktopTarget.getBoundingClientRect().width === 0)
+    ) {
+      const mRect = mobileTarget.getBoundingClientRect();
+      if (mRect.width > 0 && mRect.height > 0) {
+        targetPoint = {
+          x: mRect.left + 32,
+          y: mRect.top + mRect.height / 2,
+        };
+      }
+    }
+
+    const flyId = `fly-${item.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setFlyingItems((prev) => [
+      ...prev,
+      {
+        id: flyId,
+        imageUrl: item.imageUrl,
+        name: item.name,
+        category: item.category,
+        startRect: {
+          left: sRect.left,
+          top: sRect.top,
+          width: sRect.width,
+          height: sRect.height,
+        },
+        targetPoint,
+      },
+    ]);
+  }, []);
+
+  const handleFlyingItemComplete = React.useCallback((flyId: string) => {
+    setFlyingItems((prev) => prev.filter((f) => f.id !== flyId));
+    setCartBumping(true);
+    if (cartBumpTimerRef.current) {
+      window.clearTimeout(cartBumpTimerRef.current);
+    }
+    cartBumpTimerRef.current = window.setTimeout(() => {
+      setCartBumping(false);
+      cartBumpTimerRef.current = null;
+    }, 360);
   }, []);
 
   React.useEffect(() => {
@@ -424,6 +521,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       }
       return [...prev, newEntry];
     });
+    triggerAddToCartMotion(item);
   };
 
   const toggleTopping = (topping: { name: string; price: number }) => {
@@ -469,8 +567,10 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       toppings: customToppings.length > 0 ? customToppings : undefined,
       note: customNote.trim() || undefined,
     };
+    const addedSourceItem = customizingItem;
     setCart((prev) => [...prev, itemToAdd]);
     setCustomizingItem(null);
+    triggerAddToCartMotion(addedSourceItem);
   };
 
   const updateCartItemQty = (id: string, delta: number) => {
@@ -609,14 +709,19 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
   const renderCartContent = () => (
     <form onSubmit={handleCheckoutSubmit} className="flex flex-col h-full">
-      <div className="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
+      <div className="px-4 py-3.5 border-b border-emerald-500/20 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            ref={desktopCartTargetRef}
+            className={`w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center text-emerald-300 shrink-0 transition-transform duration-300 ${
+              cartBumping ? 'scale-125 bg-emerald-400 text-slate-950 shadow-[0_0_16px_rgba(16,185,129,0.6)]' : 'scale-100'
+            }`}
+          >
             <ShoppingBag className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-white truncate">Đơn Chọn Món</h3>
-            <p className="text-[11px] text-slate-400 truncate">
+            <p className="text-[11px] text-emerald-200/80 truncate">
               {selectedTable?.name || 'Mang Về'} · {cartCount} món
             </p>
           </div>
@@ -750,16 +855,27 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             </p>
           </div>
         ) : (
-          cart.map((item) => (
-            <div
-              key={item.id}
-              className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white leading-snug">
-                    {item.name}
-                  </div>
+          cart.map((item) => {
+            const matchedMenu = menuItems.find((m) => m.id === item.menuItemId);
+            const thumbUrl = matchedMenu ? sanitizeMenuImageUrl(matchedMenu.imageUrl) : undefined;
+            return (
+              <div
+                key={item.id}
+                className="p-3 rounded-xl bg-slate-950/75 border border-emerald-500/20 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  {thumbUrl && (
+                    <img
+                      src={thumbUrl}
+                      alt={item.name}
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-10 rounded-lg object-cover border border-slate-700/80 shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-bold text-white leading-snug">
+                      {item.name}
+                    </div>
                   {(item.size || item.sugar || item.ice) && (
                     <div className="text-[11px] text-slate-400 mt-0.5">
                       {[
@@ -819,7 +935,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 </div>
               </div>
             </div>
-          ))
+            );
+          })
         )}
       </div>
 
@@ -1300,17 +1417,26 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   const remainingStock = hasStockLimit ? Math.max(0, item.stockQuantity!) : undefined;
                   const lowStock = !soldOut && remainingStock !== undefined && remainingStock <= 5;
 
+                  const isJustAdded = Boolean(justAddedMap[item.id]);
+                  const qtyInCart = getCartQtyForMenu(item.id);
+
                   return (
                     <article
                       key={item.id}
-                      className={`group rounded-2xl bg-slate-900/80 border overflow-hidden flex flex-col transition-all ${
-                        !soldOut
+                      className={`group rounded-2xl bg-slate-900/80 border overflow-hidden flex flex-col transition-all duration-300 ${
+                        isJustAdded
+                          ? 'border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.28)] -translate-y-0.5'
+                          : !soldOut
                           ? 'border-slate-800 hover:border-amber-500/45 hover:-translate-y-0.5'
                           : 'border-rose-500/30 opacity-80'
                       }`}
                     >
                       {/* Visual Image / Artwork */}
                       <div
+                        ref={(el) => {
+                          if (el) cardImageRefs.current.set(item.id, el);
+                          else cardImageRefs.current.delete(item.id);
+                        }}
                         onClick={() => openCustomizeModal(item)}
                         className="relative aspect-[4/3] w-full overflow-hidden bg-slate-950 cursor-pointer"
                       >
@@ -1320,11 +1446,14 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                             alt={item.name}
                             referrerPolicy="no-referrer"
                             className={`w-full h-full object-cover transition-transform duration-500 ${
-                              soldOut ? 'grayscale-[55%]' : 'group-hover:scale-105'
+                              soldOut ? 'grayscale-[55%]' : isJustAdded ? 'scale-105' : 'group-hover:scale-105'
                             }`}
                           />
                         ) : (
                           renderFallbackArtwork(item.category)
+                        )}
+                        {isJustAdded && (
+                          <div className="absolute inset-0 bg-emerald-400/20 ring-2 ring-inset ring-emerald-400/80 pointer-events-none animate-pulse z-10" />
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
 
@@ -1400,10 +1529,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                               type="button"
                               aria-disabled={soldOut}
                               onClick={() => quickAddItem(item)}
-                              className={`inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                              className={`inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all duration-300 cursor-pointer whitespace-nowrap ${
                                 soldOut
                                   ? 'bg-rose-950/80 hover:bg-rose-900/80 border border-rose-500/45 text-rose-200'
-                                  : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                                  : isJustAdded
+                                  ? 'bg-emerald-500 text-slate-950 shadow-[0_0_18px_rgba(16,185,129,0.55)] scale-105'
+                                  : 'bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95'
                               }`}
                             >
                               {soldOut ? (
@@ -1411,10 +1542,18 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                                   <AlertTriangle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                   <span>Hết</span>
                                 </>
+                              ) : isJustAdded ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 stroke-[2.6]" />
+                                  <span>Đã thêm</span>
+                                </>
                               ) : (
                                 <>
                                   <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                  <span>{item.supportsDrinkOptions ? 'Chọn' : 'Thêm'}</span>
+                                  <span>
+                                    {item.supportsDrinkOptions ? 'Chọn' : 'Thêm'}
+                                    {qtyInCart > 0 ? ` (${qtyInCart})` : ''}
+                                  </span>
                                 </>
                               )}
                             </button>
@@ -1435,56 +1574,88 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         </div>
       </div>
 
-      {/* Mobile / Tablet Floating Cart Bar (floats cleanly above bottom nav bar when cart has items) */}
-      {cartCount > 0 && (
-        <div className="xl:hidden fixed bottom-[86px] sm:bottom-4 inset-x-3 sm:inset-x-4 z-30 transition-all duration-300">
-          <button
-            type="button"
-            onClick={() => setShowMobileCart(true)}
-            className="w-full max-w-lg mx-auto flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-2xl shadow-amber-950/70 border border-amber-300/40 cursor-pointer active:scale-[0.99] transition-transform"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-slate-950/20 flex items-center justify-center font-extrabold text-xs tabular-nums text-slate-950 border border-slate-950/15">
-                {cartCount}
-              </div>
-              <div className="text-left">
-                <div className="text-xs font-extrabold uppercase tracking-wide">
-                  Xem Đơn · {selectedTable?.name || 'Mang Về'}
-                </div>
-                <div className="text-[11px] font-semibold text-slate-900/90">
-                  Nhấn để kiểm tra &amp; gửi bếp/bar
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-1 text-sm font-extrabold tabular-nums">
-              <span>{formatVnd(cartSubtotal)}</span>
-              <ChevronRight className="w-4 h-4" />
-            </div>
-          </button>
-        </div>
-      )}
-
-      {/* Mobile / Tablet Slide-Over Cart Drawer */}
+      {/* Backdrop when floating cart card is expanded on mobile/tablet */}
       {showMobileCart && (
         <div
-          className="xl:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex justify-end"
+          className="xl:hidden fixed inset-0 z-30 bg-black/55 backdrop-blur-[2px] animate-in fade-in duration-200"
           onClick={() => setShowMobileCart(false)}
-        >
-          <div
-            className="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full flex flex-col relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setShowMobileCart(false)}
-              className="absolute top-3 right-3 z-10 p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            {renderCartContent()}
-          </div>
-        </div>
+        />
       )}
+
+      {/* Mobile / Tablet Floating Emerald Cart Pill + Spring Expandable Cart Card */}
+      <div className="xl:hidden fixed bottom-[106px] sm:bottom-5 right-3 sm:right-5 z-40 flex flex-col items-end pointer-events-none">
+        {/* Expandable Spring Floating Cart Card (Your Cart) */}
+        <div
+          className={`mb-2.5 w-[min(calc(100vw-1.5rem),380px)] max-h-[66vh] rounded-2xl bg-gradient-to-br from-[#062925] via-[#061922] to-[#040f18] border border-emerald-400/50 shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col origin-bottom-right transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+            showMobileCart
+              ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+              : 'opacity-0 scale-90 translate-y-4 pointer-events-none h-0 mb-0 border-0'
+          }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {showMobileCart && (
+            <div className="relative flex flex-col max-h-[66vh] h-full">
+              <button
+                type="button"
+                onClick={() => setShowMobileCart(false)}
+                className="absolute top-3 right-3 z-10 p-1.5 rounded-lg bg-slate-900/90 text-slate-300 hover:text-white cursor-pointer"
+                title="Thu gọn đơn"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              {renderCartContent()}
+            </div>
+          )}
+        </div>
+
+        {/* Always-present Emerald Floating Cart Pill (Flight destination + Toggle) */}
+        <button
+          ref={mobileCartTargetRef}
+          type="button"
+          onClick={() => setShowMobileCart((prev) => !prev)}
+          className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 border border-emerald-200/70 shadow-[0_12px_30px_rgba(16,185,129,0.48)] cursor-pointer active:scale-95 transition-all duration-300 ${
+            cartBumping ? 'scale-110 ring-4 ring-emerald-300/65' : 'scale-100'
+          }`}
+        >
+          <div className="relative flex items-center justify-center w-7 h-7 rounded-full bg-slate-950/15 border border-slate-950/15">
+            <ShoppingBag className="w-4 h-4" />
+            {cartCount > 0 && (
+              <span
+                className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-950 text-emerald-300 text-[10px] font-black flex items-center justify-center tabular-nums shadow transition-transform duration-300 ${
+                  cartBumping ? 'scale-125' : 'scale-100'
+                }`}
+              >
+                {cartCount}
+              </span>
+            )}
+          </div>
+
+          <div className="text-left leading-tight">
+            <div className="text-xs font-extrabold tracking-tight flex items-center gap-1.5">
+              <span>{showMobileCart ? 'Thu gọn đơn' : 'Xem Đơn'}</span>
+              {cartCount > 0 && (
+                <span className="font-mono font-black tabular-nums">
+                  · {formatVnd(cartSubtotal)}
+                </span>
+              )}
+            </div>
+            {cartCount > 0 && (
+              <div className="text-[10px] font-bold text-slate-900/85">
+                {selectedTable?.name || 'Mang Về'} · {cartCount} món
+              </div>
+            )}
+          </div>
+
+          <ChevronUp
+            className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
+              showMobileCart ? 'rotate-180' : 'rotate-0'
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* Parabolic Flying Item Overlay */}
+      <FlyingCartItemOverlay items={flyingItems} onComplete={handleFlyingItemComplete} />
 
       {/* Item Customization Modal */}
       {customizingItem && (
