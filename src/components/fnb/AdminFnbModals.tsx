@@ -343,6 +343,7 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
                   <img
                     src={preset.url}
                     alt={preset.label}
+                    referrerPolicy="no-referrer"
                     className="w-4 h-4 rounded object-cover"
                   />
                   <span>{preset.label}</span>

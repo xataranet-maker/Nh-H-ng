@@ -136,6 +136,7 @@ import {
   INITIAL_FNB_ORDERS,
   INITIAL_FNB_INGREDIENTS,
   normalizeMenuCategories,
+  mergeTrendingMenuItems,
 } from './data/fnbData';
 import {
   SALARY_SECURITY_STORAGE_KEY,
@@ -387,7 +388,7 @@ export default function App() {
     normalizeInstallerLinks(loadFromStorage(INSTALLER_LINKS_STORAGE_KEY, null))
   );
   const [menuItems, setMenuItems] = useState<MenuItemRecord[]>(() =>
-    loadFromStorage('app_fnb_menu_items', INITIAL_MENU_ITEMS)
+    mergeTrendingMenuItems(loadFromStorage('app_fnb_menu_items', INITIAL_MENU_ITEMS))
   );
   const [menuCategories, setMenuCategories] = useState<MenuCategoryRecord[]>(() =>
     normalizeMenuCategories(loadFromStorage('app_fnb_menu_categories', DEFAULT_MENU_CATEGORIES))
@@ -754,7 +755,7 @@ export default function App() {
     if (Array.isArray(s.productionPlans)) setProductionPlans(s.productionPlans);
     if (Array.isArray(s.leaveRecords)) setLeaveRecords(s.leaveRecords);
     if (Array.isArray(s.securityLogs)) setSecurityLogs(s.securityLogs);
-    if (Array.isArray(s.menuItems)) setMenuItems(s.menuItems);
+    if (Array.isArray(s.menuItems)) setMenuItems(mergeTrendingMenuItems(s.menuItems));
     if (Array.isArray(s.menuCategories)) {
       setMenuCategories(normalizeMenuCategories(s.menuCategories));
     }
