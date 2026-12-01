@@ -2019,9 +2019,9 @@ export default function App() {
 
     if (isPublicMenuOpen) {
       return (
-        <div className="min-h-dvh bg-[#020810] text-slate-100 flex flex-col safe-area-inset-shell relative overflow-hidden">
+        <div className="h-dvh bg-[#020810] text-slate-100 flex flex-col safe-area-inset-shell relative overflow-hidden">
           <GlassyWaveBackdrop variant="balanced" />
-          <main className="relative z-10 flex-1 overflow-y-auto custom-scrollbar">
+          <main className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar">
             <CustomerMenuTab
               menuItems={menuItems}
               menuCategories={menuCategories}
@@ -2042,7 +2042,7 @@ export default function App() {
               }}
             />
           </main>
-          <AdminContactFooter variant="bar" className="hidden sm:block relative z-10" />
+          <AdminContactFooter variant="bar" className="hidden sm:block relative z-10 shrink-0" />
           <PWAPrompt installerLinks={installerLinks} />
         </div>
       );
@@ -2050,9 +2050,9 @@ export default function App() {
 
     if (isPublicCatalogOpen) {
       return (
-        <div className="min-h-dvh bg-[#020810] text-slate-100 flex flex-col safe-area-inset-shell relative overflow-hidden">
+        <div className="h-dvh bg-[#020810] text-slate-100 flex flex-col safe-area-inset-shell relative overflow-hidden">
           <GlassyWaveBackdrop variant="balanced" />
-          <main className="relative z-10 flex-1 overflow-y-auto custom-scrollbar">
+          <main className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar">
             <AppCatalogBrochure
               isPublicView={true}
               onBackToLogin={() => {
@@ -2061,7 +2061,7 @@ export default function App() {
               }}
             />
           </main>
-          <AdminContactFooter variant="bar" className="relative z-10" />
+          <AdminContactFooter variant="bar" className="relative z-10 shrink-0" />
           <PWAPrompt installerLinks={installerLinks} />
         </div>
       );

@@ -111,7 +111,8 @@ service cloud.firestore {
 
     // Connection Test Document
     match /test/connection {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if false;
     }
 
     // Factory State Synchronization Document

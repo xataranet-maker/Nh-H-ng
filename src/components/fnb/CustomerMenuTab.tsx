@@ -708,8 +708,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   };
 
   const renderCartContent = () => (
-    <form onSubmit={handleCheckoutSubmit} className="flex flex-col h-full">
-      <div className="px-4 py-3.5 border-b border-emerald-500/20 flex items-center justify-between gap-2 shrink-0">
+    <form onSubmit={handleCheckoutSubmit} className="flex flex-col flex-1 min-h-0 h-full overflow-hidden">
+      <div className="px-4 py-3 border-b border-emerald-500/20 flex items-center justify-between gap-2 shrink-0 pr-12 xl:pr-4">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             ref={desktopCartTargetRef}
@@ -737,116 +737,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         )}
       </div>
 
-      {/* Table Selector & Customer Info */}
-      <div className="px-4 py-3 border-b border-slate-800/80 space-y-2.5 shrink-0 bg-slate-950/40">
-        <div>
-          <label className="block text-[11px] font-medium text-slate-400 mb-1.5">
-            Hình thức phục vụ
-          </label>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 text-[11px]">
-            {(
-              [
-                { id: 'DINE_IN', label: 'Tại Bàn' },
-                { id: 'TAKEAWAY', label: 'Mang Về' },
-                { id: 'DELIVERY', label: 'Giao Tận Nơi' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => handleServiceModeChange(opt.id)}
-                className={`py-1.5 px-2 rounded-lg font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                  serviceMode === opt.id
-                    ? 'bg-amber-500 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {serviceMode === 'DINE_IN' && (
-          <div>
-            <select
-              value={selectedTable?.id || selectedTableId}
-              onChange={(e) => onSelectTableId(e.target.value)}
-              className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer"
-            >
-              {tables
-                .filter((t) => t.id !== 'TAKEAWAY' && t.id !== 'DELIVERY')
-                .map((t) => (
-                  <option key={t.id} value={t.id} className="bg-slate-900 text-white">
-                    {t.name} ({t.zone}){t.status === 'OCCUPIED' ? ' · Đang có khách' : ''}
-                  </option>
-                ))}
-            </select>
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-2">
-          <input
-            type="text"
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder={serviceMode === 'DELIVERY' ? 'Họ tên người nhận *' : 'Tên khách (tuỳ chọn)'}
-            className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
-          />
-          <input
-            type="tel"
-            value={customerPhone}
-            onChange={(e) => setCustomerPhone(e.target.value)}
-            placeholder={serviceMode === 'DELIVERY' ? 'SĐT nhận hàng *' : 'SĐT (nếu mang về)'}
-            className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
-          />
-        </div>
-
-        {serviceMode === 'DELIVERY' && (
-          <div className="space-y-2">
-            <textarea
-              rows={2}
-              value={customerAddress}
-              onChange={(e) => setCustomerAddress(e.target.value)}
-              placeholder="Địa chỉ giao hàng chi tiết (số nhà, tên đường, quận/huyện...) *"
-              className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"
-            />
-            {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
-              <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px]">
-                <span className="text-amber-200 truncate">Đăng ký tài khoản để lưu địa chỉ:</span>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setCustomerModalMode('register')}
-                    className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold cursor-pointer"
-                  >
-                    Đăng ký
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCustomerModalMode('login')}
-                    className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold cursor-pointer"
-                  >
-                    Đăng nhập
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {cartError && (
-          <div className="p-2 rounded-lg bg-rose-950/75 border border-rose-500/50 text-rose-200 text-[11px] font-medium">
-            {cartError}
-          </div>
-        )}
-      </div>
-
-      {/* Cart Items */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar px-4 py-3 space-y-2.5">
+      {/* Scrollable Middle Area: Cart Items + Service Mode & Customer Info */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y custom-scrollbar px-4 py-3 space-y-3">
+        {/* Cart Items */}
         {cart.length === 0 ? (
-          <div className="py-10 text-center space-y-2">
-            <Coffee className="w-9 h-9 text-slate-600 mx-auto" />
+          <div className="py-6 text-center space-y-2">
+            <Coffee className="w-8 h-8 text-slate-600 mx-auto" />
             <p className="text-xs font-medium text-slate-400">
               Chưa có món nào trong đơn của bạn.
             </p>
@@ -855,93 +751,203 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             </p>
           </div>
         ) : (
-          cart.map((item) => {
-            const matchedMenu = menuItems.find((m) => m.id === item.menuItemId);
-            const thumbUrl = matchedMenu ? sanitizeMenuImageUrl(matchedMenu.imageUrl) : undefined;
-            return (
-              <div
-                key={item.id}
-                className="p-3 rounded-xl bg-slate-950/75 border border-emerald-500/20 space-y-2"
-              >
-                <div className="flex items-start justify-between gap-2.5">
-                  {thumbUrl && (
-                    <img
-                      src={thumbUrl}
-                      alt={item.name}
-                      referrerPolicy="no-referrer"
-                      className="w-10 h-10 rounded-lg object-cover border border-slate-700/80 shrink-0"
-                    />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-white leading-snug">
-                      {item.name}
-                    </div>
-                  {(item.size || item.sugar || item.ice) && (
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      {[
-                        item.size ? `Size ${item.size}` : null,
-                        item.sugar ? `Đường ${item.sugar}` : null,
-                        item.ice,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </div>
-                  )}
-                  {item.toppings && item.toppings.length > 0 && (
-                    <div className="text-[11px] text-amber-300/90 mt-0.5">
-                      + {item.toppings.map((t) => t.name).join(', ')}
-                    </div>
-                  )}
-                  {item.note && (
-                    <div className="text-[11px] text-cyan-300/90 italic mt-0.5">
-                      Ghi chú: {item.note}
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => removeCartItem(item.id)}
-                  className="p-1 rounded text-slate-500 hover:text-rose-400 cursor-pointer shrink-0"
-                  title="Xóa món"
+          <div className="space-y-2">
+            {cart.map((item) => {
+              const matchedMenu = menuItems.find((m) => m.id === item.menuItemId);
+              const thumbUrl = matchedMenu ? sanitizeMenuImageUrl(matchedMenu.imageUrl) : undefined;
+              return (
+                <div
+                  key={item.id}
+                  className="p-2.5 rounded-xl bg-slate-950/75 border border-emerald-500/20 space-y-2"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
+                  <div className="flex items-start justify-between gap-2.5">
+                    {thumbUrl && (
+                      <img
+                        src={thumbUrl}
+                        alt={item.name}
+                        referrerPolicy="no-referrer"
+                        className="w-10 h-10 rounded-lg object-cover border border-slate-700/80 shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-bold text-white leading-snug">
+                        {item.name}
+                      </div>
+                      {(item.size || item.sugar || item.ice) && (
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          {[
+                            item.size ? `Size ${item.size}` : null,
+                            item.sugar ? `Đường ${item.sugar}` : null,
+                            item.ice,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </div>
+                      )}
+                      {item.toppings && item.toppings.length > 0 && (
+                        <div className="text-[11px] text-amber-300/90 mt-0.5">
+                          + {item.toppings.map((t) => t.name).join(', ')}
+                        </div>
+                      )}
+                      {item.note && (
+                        <div className="text-[11px] text-cyan-300/90 italic mt-0.5">
+                          Ghi chú: {item.note}
+                        </div>
+                      )}
+                    </div>
 
-              <div className="flex items-center justify-between pt-1">
-                <div className="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => updateCartItemQty(item.id, -1)}
-                    className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
-                  >
-                    <Minus className="w-3 h-3" />
-                  </button>
-                  <span className="w-6 text-center text-xs font-bold text-white tabular-nums">
-                    {item.quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => updateCartItemQty(item.id, 1)}
-                    className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
-                  >
-                    <Plus className="w-3 h-3" />
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => removeCartItem(item.id)}
+                      className="p-1 rounded text-slate-500 hover:text-rose-400 cursor-pointer shrink-0"
+                      title="Xóa món"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-                <div className="text-xs font-bold text-amber-300 tabular-nums">
-                  {formatVnd(item.unitPrice * item.quantity)}
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => updateCartItemQty(item.id, -1)}
+                        className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="w-6 text-center text-xs font-bold text-white tabular-nums">
+                        {item.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => updateCartItemQty(item.id, 1)}
+                        className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+
+                    <div className="text-xs font-bold text-amber-300 tabular-nums">
+                      {formatVnd(item.unitPrice * item.quantity)}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            );
-          })
+              );
+            })}
+          </div>
         )}
+
+        {/* Table Selector & Customer Info */}
+        <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+          <div>
+            <label className="block text-[11px] font-medium text-slate-400 mb-1.5">
+              Hình thức phục vụ
+            </label>
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 text-[11px]">
+              {(
+                [
+                  { id: 'DINE_IN', label: 'Tại Bàn' },
+                  { id: 'TAKEAWAY', label: 'Mang Về' },
+                  { id: 'DELIVERY', label: 'Giao Tận Nơi' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleServiceModeChange(opt.id)}
+                  className={`py-1.5 px-2 rounded-lg font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    serviceMode === opt.id
+                      ? 'bg-amber-500 text-slate-950 shadow'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {serviceMode === 'DINE_IN' && (
+            <div>
+              <select
+                value={selectedTable?.id || selectedTableId}
+                onChange={(e) => {
+                  onSelectTableId(e.target.value);
+                  setHasScannedTable(true);
+                }}
+                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer"
+              >
+                {tables
+                  .filter((t) => t.id !== 'TAKEAWAY' && t.id !== 'DELIVERY')
+                  .map((t) => (
+                    <option key={t.id} value={t.id} className="bg-slate-900 text-white">
+                      {t.name} ({t.zone}){t.status === 'OCCUPIED' ? ' · Đang có khách' : ''}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder={serviceMode === 'DELIVERY' ? 'Họ tên người nhận *' : 'Tên khách (tuỳ chọn)'}
+              className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
+            <input
+              type="tel"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              placeholder={serviceMode === 'DELIVERY' ? 'SĐT nhận hàng *' : 'SĐT (nếu mang về)'}
+              className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+
+          {serviceMode === 'DELIVERY' && (
+            <div className="space-y-2">
+              <textarea
+                rows={2}
+                value={customerAddress}
+                onChange={(e) => setCustomerAddress(e.target.value)}
+                placeholder="Địa chỉ giao hàng chi tiết (số nhà, tên đường, quận/huyện...) *"
+                className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"
+              />
+              {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px]">
+                  <span className="text-amber-200 truncate">Đăng ký tài khoản để lưu địa chỉ:</span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setCustomerModalMode('register')}
+                      className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold cursor-pointer"
+                    >
+                      Đăng ký
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCustomerModalMode('login')}
+                      className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold cursor-pointer"
+                    >
+                      Đăng nhập
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Footer Checkout */}
-      <div className="p-4 border-t border-slate-800 space-y-3 shrink-0 bg-slate-950/70">
+      <div className="p-3.5 border-t border-slate-800 space-y-2.5 shrink-0 bg-slate-950/85">
+        {cartError && (
+          <div className="p-2 rounded-lg bg-rose-950/75 border border-rose-500/50 text-rose-200 text-[11px] font-medium">
+            {cartError}
+          </div>
+        )}
+
         <input
           type="text"
           value={orderNote}
@@ -960,7 +966,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         <button
           type="submit"
           disabled={cart.length === 0}
-          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-950/40 transition-all cursor-pointer whitespace-nowrap"
+          className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-950/40 transition-all cursor-pointer whitespace-nowrap"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>Gửi Đơn Đặt Món</span>
@@ -1568,7 +1574,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           </div>
 
           {/* Right: Desktop Docked Order Cart */}
-          <aside className="hidden xl:flex xl:col-span-4 sticky top-4 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden max-h-[calc(100vh-7rem)] flex flex-col">
+          <aside className="hidden xl:flex xl:col-span-4 sticky top-4 self-start rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden max-h-[calc(100vh-7rem)] min-h-0 flex-col">
             {renderCartContent()}
           </aside>
         </div>
@@ -1586,15 +1592,19 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       <div className="xl:hidden fixed bottom-[106px] sm:bottom-5 right-3 sm:right-5 z-40 flex flex-col items-end pointer-events-none">
         {/* Expandable Spring Floating Cart Card (Your Cart) */}
         <div
-          className={`mb-2.5 w-[min(calc(100vw-1.5rem),380px)] max-h-[66vh] rounded-2xl bg-gradient-to-br from-[#062925] via-[#061922] to-[#040f18] border border-emerald-400/50 shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col origin-bottom-right transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`mb-2.5 w-[min(calc(100vw-1.5rem),390px)] rounded-2xl bg-gradient-to-br from-[#062925] via-[#061922] to-[#040f18] border border-emerald-400/50 shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col min-h-0 origin-bottom-right transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
             showMobileCart
-              ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
-              : 'opacity-0 scale-90 translate-y-4 pointer-events-none h-0 mb-0 border-0'
+              ? `${
+                  cart.length > 0
+                    ? 'h-[min(68dvh,calc(100dvh-12.5rem),540px)]'
+                    : 'max-h-[min(68dvh,calc(100dvh-12.5rem))]'
+                } opacity-100 scale-100 translate-y-0 pointer-events-auto`
+              : 'h-0 mb-0 border-0 opacity-0 scale-90 translate-y-4 pointer-events-none'
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           {showMobileCart && (
-            <div className="relative flex flex-col max-h-[66vh] h-full">
+            <div className="relative flex flex-col flex-1 min-h-0 h-full overflow-hidden">
               <button
                 type="button"
                 onClick={() => setShowMobileCart(false)}
