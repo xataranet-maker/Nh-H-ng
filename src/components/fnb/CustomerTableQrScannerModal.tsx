@@ -343,7 +343,7 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
             </div>
             <div>
               <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                <span>Quét Mã QR Bàn</span>
+                <span>Quét QR Chọn Bàn</span>
                 <span className="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">
                   Tự động lưu
                 </span>

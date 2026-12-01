@@ -2117,7 +2117,7 @@ export default function App() {
             updateQrcodeGateUrl(false);
             setIsPublicCatalogOpen(false);
             setIsQrcodeGateOpen(false);
-            updatePublicMenuUrl(true, selectedMenuTableId);
+            updatePublicMenuUrl(true);
             setIsPublicMenuOpen(true);
           }}
           onOpenCatalog={() => {
@@ -2742,12 +2742,26 @@ export default function App() {
             syncStatus={syncStatus}
             syncDetail={syncDetail}
             onOpenQR={() => setShowAppQR(true)}
-            hideOnMobile={currentUser.role === 'staff' && activeItem.toLowerCase() !== 'home_announcements'}
+            hideOnMobile={
+              (currentUser.role === 'staff' && activeItem.toLowerCase() !== 'home_announcements') ||
+              currentUser.role === 'customer' ||
+              currentUser.role === 'guest' ||
+              activeItem === 'customer_menu'
+            }
           />
         )}
 
         <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden relative bg-transparent custom-scrollbar">{renderContent()}</main>
-        <AdminContactFooter variant="bar" />
+        <AdminContactFooter
+          variant="bar"
+          className={
+            currentUser.role === 'customer' ||
+            currentUser.role === 'guest' ||
+            activeItem === 'customer_menu'
+              ? 'hidden sm:block'
+              : ''
+          }
+        />
       </div>
 
       {/* Modal Hồ Sơ Nhân Viên khi nhấn vào nhân viên bất kỳ */}
