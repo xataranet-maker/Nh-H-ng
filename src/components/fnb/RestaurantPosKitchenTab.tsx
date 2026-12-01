@@ -10,6 +10,7 @@ import {
   Utensils,
   Trash2,
   Receipt,
+  QrCode,
 } from 'lucide-react';
 import {
   FnbOrderRecord,
@@ -22,6 +23,7 @@ import {
 import { FnbBankConfig } from '../../lib/vietQr';
 import { FnbPaymentModal } from './FnbPaymentModal';
 import { FnbReceiptModal } from './FnbReceiptModal';
+import { TableQrModal } from './TableQrModal';
 import { AdminAddTableModal } from './AdminFnbModals';
 
 interface RestaurantPosKitchenTabProps {
@@ -117,6 +119,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   const [statusFilter, setStatusFilter] = useState<'ACTIVE' | FnbOrderStatus | 'ALL'>('ACTIVE');
   const [checkoutOrder, setCheckoutOrder] = useState<FnbOrderRecord | null>(null);
   const [receiptOrder, setReceiptOrder] = useState<FnbOrderRecord | null>(null);
+  const [qrModalTable, setQrModalTable] = useState<FnbTableRecord | null>(null);
   const [showAddTableModal, setShowAddTableModal] = useState(false);
 
   const filteredTables = useMemo(() => {
@@ -332,6 +335,18 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                     >
                       <Receipt className="w-3 h-3 shrink-0" />
                       <span>Hóa đơn</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setQrModalTable(table);
+                      }}
+                      className="flex-1 min-w-[66px] py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-cyan-500 hover:text-slate-950 border border-slate-700 text-cyan-200 text-[10px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                      title="In Mã QR Bàn (Vui lòng quét mã để chọn món)"
+                    >
+                      <QrCode className="w-3 h-3 shrink-0" />
+                      <span>In QR</span>
                     </button>
 
                     {table.id !== 'TAKEAWAY' && tableOrders.length === 0 && (
@@ -602,6 +617,14 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           paidMethod={receiptOrder.paymentMethod}
           bankConfig={bankConfig}
           onClose={() => setReceiptOrder(null)}
+        />
+      )}
+
+      {qrModalTable && (
+        <TableQrModal
+          isOpen={Boolean(qrModalTable)}
+          table={qrModalTable}
+          onClose={() => setQrModalTable(null)}
         />
       )}
 
