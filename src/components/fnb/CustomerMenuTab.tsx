@@ -24,6 +24,7 @@ import {
   LogOut,
   FolderPlus,
   Tag,
+  QrCode,
 } from 'lucide-react';
 import {
   FnbOrderItem,
@@ -162,6 +163,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
   const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
   const [customerModalMode, setCustomerModalMode] = useState<'register' | 'login' | null>(null);
+  const [showMobileTableQrScanner, setShowMobileTableQrScanner] = useState(false);
 
   const [serviceMode, setServiceMode] = useState<'DINE_IN' | 'TAKEAWAY' | 'DELIVERY'>(() => {
     if (isCustomerAccount || selectedTableId === 'DELIVERY') return 'DELIVERY';
@@ -828,7 +830,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-6">
         {/* Guest Top Bar if opened directly from Login / ?menu=1 */}
         {isGuestMode && onBackToLogin && (
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+          <div className="hidden sm:flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
             <div className="flex items-center gap-2.5">
               <img
                 src="/app-logo.png"
@@ -1551,6 +1553,110 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           onRegisterCustomer={onRegisterCustomer}
           onCustomerLogin={onCustomerLogin}
         />
+      )}
+
+      {/* Mobile Staff-Style Ribbon Bar with Center "Quét QR Bàn" for Guest / Customer */}
+      {isGuestMode && (
+        <nav aria-label="Menu di động" className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 p-2 sm:hidden flex items-center justify-around gap-1 overflow-x-auto custom-scrollbar shadow-2xl">
+          {categoryTabs.map((cat, idx) => {
+            const Icon = cat.icon;
+            const active = activeCategory === cat.id;
+            const middleIndex = Math.floor(categoryTabs.length / 2);
+
+            const centerQrButton = idx === middleIndex ? (
+              <button
+                key="mobile-qr-scan-btn"
+                type="button"
+                onClick={() => setShowMobileTableQrScanner(true)}
+                className="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 text-slate-950 text-[10px] font-black shrink-0 shadow-md cursor-pointer whitespace-nowrap"
+              >
+                <QrCode className="w-4 h-4 mb-0.5" />
+                <span>Quét QR Bàn</span>
+              </button>
+            ) : null;
+
+            return (
+              <React.Fragment key={cat.id}>
+                {centerQrButton}
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-xl text-[10px] font-bold shrink-0 transition-all cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 mb-0.5" />
+                  <span className="truncate max-w-[64px]">{cat.label}</span>
+                </button>
+              </React.Fragment>
+            );
+          })}
+        </nav>
+      )}
+
+      {/* Mobile Table QR Scanner / Selector Modal */}
+      {showMobileTableQrScanner && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowMobileTableQrScanner(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-[#0b1324] border border-cyan-500/40 shadow-2xl overflow-hidden p-5 text-slate-100 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-cyan-400" />
+                <span>Quét Mã QR Hoặc Chọn Bàn</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowMobileTableQrScanner(false)}
+                className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-xs text-slate-300">
+                Vui lòng chọn bàn của bạn để hệ thống tự động gán vào đơn hàng:
+              </p>
+              <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto custom-scrollbar pr-1">
+                {tables.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectTableId(t.id);
+                      setShowMobileTableQrScanner(false);
+                    }}
+                    className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer ${
+                      selectedTableId === t.id
+                        ? 'bg-cyan-600 border-cyan-400 text-white shadow'
+                        : 'bg-slate-900 border-slate-800 text-slate-200 hover:border-slate-700'
+                    }`}
+                  >
+                    <div>{t.name}</div>
+                    <div className="text-[10px] text-slate-400 font-normal">{t.zone}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-800 text-center">
+              <button
+                type="button"
+                onClick={() => setShowMobileTableQrScanner(false)}
+                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
