@@ -1139,7 +1139,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
                 {filteredMenu.map((item) => {
                   const soldOut = isMenuItemSoldOut(item);
                   const hasStockLimit = typeof item.stockQuantity === 'number';
@@ -1212,41 +1212,41 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                       </div>
 
                       {/* Content */}
-                      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5">
+                      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
+                        <div className="space-y-1">
                           <h3
                             onClick={() => openCustomizeModal(item)}
-                            className="text-sm font-bold text-white leading-snug group-hover:text-amber-300 transition-colors cursor-pointer"
+                            className="text-xs sm:text-sm font-bold text-white leading-snug group-hover:text-amber-300 transition-colors cursor-pointer line-clamp-2"
                           >
                             {item.name}
                           </h3>
-                          <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                          <p className="text-[10px] sm:text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
                             {item.description}
                           </p>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1.5">
                           <div>
-                            <div className="text-sm font-extrabold text-amber-300 tabular-nums">
+                            <div className="text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums">
                               {formatVnd(item.price)}
                             </div>
                             {soldOut ? (
-                              <div className="text-[10px] font-semibold text-rose-400">
-                                Hết hàng · Chọn món khác
+                              <div className="text-[9px] sm:text-[10px] font-semibold text-rose-400">
+                                Hết hàng
                               </div>
                             ) : item.supportsDrinkOptions ? (
-                              <div className="text-[10px] text-slate-500">
+                              <div className="text-[9px] sm:text-[10px] text-slate-500 hidden sm:block">
                                 Tuỳ chọn Size · Đường · Đá
                               </div>
                             ) : null}
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
                               aria-disabled={soldOut}
                               onClick={() => quickAddItem(item)}
-                              className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                              className={`inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
                                 soldOut
                                   ? 'bg-rose-950/80 hover:bg-rose-900/80 border border-rose-500/45 text-rose-200'
                                   : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
@@ -1254,13 +1254,13 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                             >
                               {soldOut ? (
                                 <>
-                                  <AlertTriangle className="w-3.5 h-3.5" />
-                                  <span>Đã hết</span>
+                                  <AlertTriangle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                  <span>Hết</span>
                                 </>
                               ) : (
                                 <>
-                                  <Plus className="w-3.5 h-3.5" />
-                                  <span>{item.supportsDrinkOptions ? 'Chọn món' : 'Thêm'}</span>
+                                  <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                  <span>{item.supportsDrinkOptions ? 'Chọn' : 'Thêm'}</span>
                                 </>
                               )}
                             </button>
