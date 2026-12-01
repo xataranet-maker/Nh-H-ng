@@ -9,6 +9,7 @@ import {
   XCircle,
   Utensils,
   Trash2,
+  Receipt,
 } from 'lucide-react';
 import {
   FnbOrderRecord,
@@ -20,6 +21,7 @@ import {
 } from '../../types';
 import { FnbBankConfig } from '../../lib/vietQr';
 import { FnbPaymentModal } from './FnbPaymentModal';
+import { FnbReceiptModal } from './FnbReceiptModal';
 import { AdminAddTableModal } from './AdminFnbModals';
 
 interface RestaurantPosKitchenTabProps {
@@ -114,6 +116,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   const [selectedTableId, setSelectedTableId] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ACTIVE' | FnbOrderStatus | 'ALL'>('ACTIVE');
   const [checkoutOrder, setCheckoutOrder] = useState<FnbOrderRecord | null>(null);
+  const [receiptOrder, setReceiptOrder] = useState<FnbOrderRecord | null>(null);
   const [showAddTableModal, setShowAddTableModal] = useState(false);
 
   const filteredTables = useMemo(() => {
@@ -304,6 +307,30 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                       <Plus className="w-3 h-3" />
                       <span>Gọi món</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const latestOrd = tableOrders[0] || {
+                          id: `ord-mock-${table.id}`,
+                          orderNumber: 'HD-00',
+                          tableId: table.id,
+                          tableName: table.name,
+                          items: [],
+                          subtotal: 0,
+                          discount: 0,
+                          total: 0,
+                          status: 'PENDING',
+                          createdAt: new Date().toLocaleString('vi-VN'),
+                        };
+                        setReceiptOrder(latestOrd);
+                      }}
+                      className="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-cyan-600 hover:text-white border border-slate-700 text-cyan-300 text-[10px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                      title="Xem Hóa Đơn Bàn"
+                    >
+                      <Receipt className="w-3 h-3" />
+                      <span>Hóa đơn</span>
+                    </button>
 
                     {table.id !== 'TAKEAWAY' && tableOrders.length === 0 && (
                       <button
@@ -460,16 +487,26 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
 
                     {/* Action Bar */}
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                      <div className="text-xs">
-                        <span className="text-slate-400 mr-2">Tổng cộng:</span>
-                        <span className="text-sm font-extrabold text-amber-300 tabular-nums">
-                          {formatVnd(ord.total)}
-                        </span>
-                        {ord.paymentMethod && ord.status === 'PAID' && (
-                          <span className="ml-2 text-[11px] text-emerald-400 font-semibold">
-                            ({ord.paymentMethod})
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <div className="text-xs">
+                          <span className="text-slate-400 mr-2">Tổng cộng:</span>
+                          <span className="text-sm font-extrabold text-amber-300 tabular-nums">
+                            {formatVnd(ord.total)}
                           </span>
-                        )}
+                          {ord.paymentMethod && ord.status === 'PAID' && (
+                            <span className="ml-2 text-[11px] text-emerald-400 font-semibold">
+                              ({ord.paymentMethod})
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setReceiptOrder(ord)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-600 hover:text-white border border-slate-700 text-cyan-300 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        >
+                          <Receipt className="w-3.5 h-3.5" />
+                          <span>Hóa Đơn</span>
+                        </button>
                       </div>
 
                       {ord.status !== 'PAID' && ord.status !== 'CANCELLED' && (
@@ -545,6 +582,24 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           canEditBank={isAdmin}
           onClose={() => setCheckoutOrder(null)}
           onConfirmPayment={(method, discount) => handleConfirmPayment(method, discount)}
+        />
+      )}
+
+      {receiptOrder && (
+        <FnbReceiptModal
+          isOpen={Boolean(receiptOrder)}
+          invoiceNumber={receiptOrder.orderNumber}
+          tableName={receiptOrder.tableName}
+          customerName={receiptOrder.customerName}
+          customerPhone={receiptOrder.customerPhone}
+          items={receiptOrder.items}
+          subtotal={receiptOrder.subtotal}
+          discount={receiptOrder.discount}
+          isPaid={receiptOrder.status === 'PAID'}
+          paidAt={receiptOrder.createdAt}
+          paidMethod={receiptOrder.paymentMethod}
+          bankConfig={bankConfig}
+          onClose={() => setReceiptOrder(null)}
         />
       )}
 
