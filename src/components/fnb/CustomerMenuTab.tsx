@@ -45,6 +45,7 @@ import {
 } from '../../data/fnbData';
 import { AdminAddMenuItemModal, AdminManageCategoriesModal } from './AdminFnbModals';
 import { CustomerAuthModal } from './CustomerAuthModal';
+import { CustomerTableQrScannerModal } from './CustomerTableQrScannerModal';
 
 interface CustomerMenuTabProps {
   menuItems: MenuItemRecord[];
@@ -164,6 +165,23 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
   const [customerModalMode, setCustomerModalMode] = useState<'register' | 'login' | null>(null);
   const [showMobileTableQrScanner, setShowMobileTableQrScanner] = useState(false);
+  const [scannedTableToast, setScannedTableToast] = useState<{ name: string; zone: string } | null>(null);
+
+  const handleTableScannedSuccess = (table: FnbTableRecord) => {
+    onSelectTableId(table.id);
+    setServiceMode('DINE_IN');
+    try {
+      localStorage.setItem('customer_saved_table_id', table.id);
+      const url = new URL(window.location.href);
+      url.searchParams.set('menu', '1');
+      url.searchParams.set('table', table.id);
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore
+    }
+    setScannedTableToast({ name: table.name, zone: table.zone });
+    window.setTimeout(() => setScannedTableToast(null), 5000);
+  };
 
   const [serviceMode, setServiceMode] = useState<'DINE_IN' | 'TAKEAWAY' | 'DELIVERY'>(() => {
     if (isCustomerAccount || selectedTableId === 'DELIVERY') return 'DELIVERY';
@@ -824,6 +842,37 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+      )}
+
+      {/* Toast Notification when table is scanned & saved */}
+      {scannedTableToast && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md bg-gradient-to-r from-emerald-600 to-cyan-600 p-0.5 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-top-4 duration-300">
+          <div className="bg-slate-950 rounded-[14px] px-4 py-3 flex items-center justify-between gap-3 text-slate-100">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-white flex items-center gap-1.5">
+                  <span>Đã lưu {scannedTableToast.name}</span>
+                  <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono">
+                    {scannedTableToast.zone}
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-300 truncate">
+                  Đã tự động gán bàn. Mời quý khách thoải mái chọn món!
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setScannedTableToast(null)}
+              className="p-1 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -1556,7 +1605,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       )}
 
       {/* Mobile Staff-Style Ribbon Bar with Center "Quét QR Bàn" for Guest / Customer */}
-      {isGuestMode && (
+      {(isGuestMode || isCustomerAccount) && (
         <nav aria-label="Menu di động" className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 p-2 sm:hidden flex items-center justify-around gap-1 overflow-x-auto custom-scrollbar shadow-2xl">
           {categoryTabs.map((cat, idx) => {
             const Icon = cat.icon;
@@ -1568,7 +1617,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 key="mobile-qr-scan-btn"
                 type="button"
                 onClick={() => setShowMobileTableQrScanner(true)}
-                className="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 text-slate-950 text-[10px] font-black shrink-0 shadow-md cursor-pointer whitespace-nowrap"
+                className="flex flex-col items-center justify-center px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 text-slate-950 text-[10px] font-black shrink-0 shadow-lg cursor-pointer whitespace-nowrap active:scale-95 transition-transform"
+                title="Quét mã QR bàn bằng camera"
               >
                 <QrCode className="w-4 h-4 mb-0.5" />
                 <span>Quét QR Bàn</span>
@@ -1581,14 +1631,14 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-xl text-[10px] font-bold shrink-0 transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl text-[10px] font-bold shrink-0 transition-all cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50'
+                      ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50 shadow'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   <Icon className="w-4 h-4 mb-0.5" />
-                  <span className="truncate max-w-[64px]">{cat.label}</span>
+                  <span className="truncate max-w-[62px]">{cat.label}</span>
                 </button>
               </React.Fragment>
             );
@@ -1596,68 +1646,14 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         </nav>
       )}
 
-      {/* Mobile Table QR Scanner / Selector Modal */}
-      {showMobileTableQrScanner && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setShowMobileTableQrScanner(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-2xl bg-[#0b1324] border border-cyan-500/40 shadow-2xl overflow-hidden p-5 text-slate-100 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <QrCode className="w-4 h-4 text-cyan-400" />
-                <span>Quét Mã QR Hoặc Chọn Bàn</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowMobileTableQrScanner(false)}
-                className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              <p className="text-xs text-slate-300">
-                Vui lòng chọn bàn của bạn để hệ thống tự động gán vào đơn hàng:
-              </p>
-              <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto custom-scrollbar pr-1">
-                {tables.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectTableId(t.id);
-                      setShowMobileTableQrScanner(false);
-                    }}
-                    className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer ${
-                      selectedTableId === t.id
-                        ? 'bg-cyan-600 border-cyan-400 text-white shadow'
-                        : 'bg-slate-900 border-slate-800 text-slate-200 hover:border-slate-700'
-                    }`}
-                  >
-                    <div>{t.name}</div>
-                    <div className="text-[10px] text-slate-400 font-normal">{t.zone}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-slate-800 text-center">
-              <button
-                type="button"
-                onClick={() => setShowMobileTableQrScanner(false)}
-                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs"
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Live Camera QR Scanner Modal with Table Recognition & Auto-Save */}
+      <CustomerTableQrScannerModal
+        isOpen={showMobileTableQrScanner}
+        tables={tables.filter((t) => t.id !== 'DELIVERY' && t.id !== 'TAKEAWAY')}
+        currentTableId={selectedTableId}
+        onClose={() => setShowMobileTableQrScanner(false)}
+        onTableSelected={handleTableScannedSuccess}
+      />
     </div>
   );
 };

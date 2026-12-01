@@ -207,12 +207,18 @@ const checkIsPublicMenuUrl = (): { open: boolean; tableId: string } => {
     const menuParam = (params.get('menu') || '').toLowerCase();
     const tableParam = (params.get('table') || '').trim().toUpperCase();
     const hash = (window.location.hash || '').toLowerCase();
+    let savedTable: string | null = null;
+    try {
+      savedTable = localStorage.getItem('customer_saved_table_id');
+    } catch {
+      // ignore
+    }
     const open =
       menuParam === '1' ||
       menuParam === 'true' ||
       Boolean(tableParam) ||
       hash === '#menu';
-    return { open, tableId: tableParam || 'B01' };
+    return { open, tableId: tableParam || savedTable || 'B01' };
   } catch {
     return { open: false, tableId: 'B01' };
   }
@@ -224,7 +230,14 @@ const updatePublicMenuUrl = (open: boolean, tableId?: string) => {
     const url = new URL(window.location.href);
     if (open) {
       url.searchParams.set('menu', '1');
-      if (tableId) url.searchParams.set('table', tableId);
+      if (tableId) {
+        url.searchParams.set('table', tableId);
+        try {
+          localStorage.setItem('customer_saved_table_id', tableId);
+        } catch {
+          // ignore
+        }
+      }
       window.history.replaceState({}, '', url.toString());
     } else {
       url.searchParams.delete('menu');
@@ -2322,7 +2335,14 @@ export default function App() {
             tables={combinedMenuTables}
             orders={fnbOrders}
             selectedTableId={selectedMenuTableId}
-            onSelectTableId={setSelectedMenuTableId}
+            onSelectTableId={(tableId) => {
+              setSelectedMenuTableId(tableId);
+              try {
+                localStorage.setItem('customer_saved_table_id', tableId);
+              } catch {
+                // ignore
+              }
+            }}
             onSubmitOrder={handleSubmitFnbOrder}
             isAdmin={currentUser.role === 'admin'}
             currentUser={currentUser}
