@@ -57,7 +57,10 @@ import {
   Landmark,
   Trash2,
   FolderPlus,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
+import { useNewOrderAudioAlert } from '../../lib/newOrderAudioAlert';
 
 interface DashboardProps {
   multiStaff: StaffRecord[];
@@ -135,6 +138,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
 }) => {
   const isAdmin = currentUser.role === 'admin';
   const activeBankConfig = bankConfig || loadFnbBankConfig();
+  const {
+    pendingOrders: pendingNewOrders,
+    unacknowledgedCount,
+    isSpeaking,
+    audioNeedsInteraction,
+    isOrderAcknowledged,
+    confirmAndMuteAll,
+    confirmAndMuteOrder,
+    replayAnnouncement,
+  } = useNewOrderAudioAlert(fnbOrders, true);
   const now = new Date();
   const [selectedYear, setSelectedYear] = useState<number>(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth() + 1);
@@ -650,29 +663,76 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto text-xs">
       {/* Prominent Real-time New Pending Orders Alert Banner on Dashboard Home */}
-      {fnbOrders.filter((o) => o.status === 'PENDING').length > 0 && (
-        <div className="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 p-1 shadow-2xl animate-pulse mb-6">
+      {pendingNewOrders.length > 0 && (
+        <div
+          className={`rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 p-1 shadow-2xl mb-6 ${
+            unacknowledgedCount > 0 ? 'animate-pulse' : ''
+          }`}
+        >
           <div className="bg-slate-950 rounded-[15px] p-4 text-slate-100 space-y-3">
             <div className="flex items-center justify-between gap-3 flex-wrap border-b border-amber-500/30 pb-2">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-rose-500 animate-ping" />
+                <div
+                  className={`w-3 h-3 rounded-full ${
+                    unacknowledgedCount > 0 ? 'bg-rose-500 animate-ping' : 'bg-emerald-400'
+                  }`}
+                />
                 <h3 className="text-sm font-extrabold text-amber-300 uppercase tracking-wider flex items-center gap-2">
                   <ChefHat className="w-4 h-4 text-amber-400" />
-                  <span>CÓ {fnbOrders.filter((o) => o.status === 'PENDING').length} ĐƠN HÀNG MỚI CHỜ XỬ LÝ (TỔNG QUAN QUẢN LÝ)</span>
+                  <span>
+                    CÓ {pendingNewOrders.length} ĐƠN HÀNG MỚI CHỜ XỬ LÝ (TỔNG QUAN QUẢN LÝ)
+                  </span>
                 </h3>
               </div>
-              <span className="text-xs font-mono text-amber-200 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/40">
-                Bàn &amp; Khách đang chờ
-              </span>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                {unacknowledgedCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={confirmAndMuteAll}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-950/50 cursor-pointer whitespace-nowrap active:scale-95 transition-all"
+                  >
+                    <VolumeX className="w-4 h-4 shrink-0" />
+                    <span>Xác nhận &amp; Tắt âm thanh</span>
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full border border-emerald-500/35">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Đã xác nhận tắt âm thanh</span>
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={replayAnnouncement}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                    isSpeaking
+                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                      : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-amber-200'
+                  }`}
+                  title="Phát lại giọng đọc nội dung đơn mới"
+                >
+                  <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'animate-bounce text-cyan-300' : ''}`} />
+                  <span>
+                    {audioNeedsInteraction
+                      ? 'Nhấn để bật loa đọc đơn'
+                      : isSpeaking
+                      ? 'Đang đọc đơn...'
+                      : 'Đọc lại đơn'}
+                  </span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {fnbOrders
-                .filter((o) => o.status === 'PENDING')
-                .map((ord) => (
+              {pendingNewOrders.map((ord) => {
+                const isAck = isOrderAcknowledged(ord.id);
+                return (
                   <div
                     key={ord.id}
-                    className="p-3 rounded-xl bg-slate-900 border-2 border-amber-500/60 shadow-lg space-y-2 text-xs flex flex-col justify-between"
+                    className={`p-3 rounded-xl bg-slate-900 border-2 shadow-lg space-y-2 text-xs flex flex-col justify-between ${
+                      isAck ? 'border-slate-700' : 'border-amber-500/60'
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -709,15 +769,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <div className="flex items-center gap-1.5 pt-2 border-t border-slate-800">
                       <button
                         type="button"
-                        onClick={() => onNavigate('fnb_tables_orders')}
+                        onClick={() => {
+                          confirmAndMuteOrder(ord.id);
+                          onNavigate('fnb_tables_orders');
+                        }}
                         className="flex-1 py-1.5 px-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap shadow"
                       >
                         <ChefHat className="w-3.5 h-3.5" />
                         <span>Xử lý tại Bếp / POS</span>
                       </button>
+                      {!isAck && (
+                        <button
+                          type="button"
+                          onClick={() => confirmAndMuteOrder(ord.id)}
+                          className="py-1.5 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold text-[11px] flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                          title="Xác nhận đã nghe đơn này và tắt chuông"
+                        >
+                          <VolumeX className="w-3.5 h-3.5" />
+                          <span>Tắt âm</span>
+                        </button>
+                      )}
                     </div>
                   </div>
-                ))}
+                );
+              })}
             </div>
           </div>
         </div>
