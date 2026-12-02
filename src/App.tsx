@@ -53,8 +53,10 @@ import { MenuInventoryManagerTab } from './components/fnb/MenuInventoryManagerTa
 import { DeliveryManagementTab } from './components/fnb/DeliveryManagementTab';
 import { FnbReceiptModal } from './components/fnb/FnbReceiptModal';
 import { PaymentStationTab } from './components/fnb/PaymentStationTab';
+import { PaymentStationLoginGate } from './components/common/PaymentStationLoginGate';
 import {
   checkIsPaymentStationUrl,
+  PAYMENT_STATION_ACCOUNT,
   PaymentStationCheckoutDoc,
   subscribePaymentStationCheckout,
   updatePaymentStationUrl,
@@ -2371,6 +2373,26 @@ export default function App() {
     }
 
     if (isPaymentStationOpen) {
+      const user = currentUser as UserAccount | null;
+      if (!user || user.role !== 'payment_kiosk') {
+        return (
+          <>
+            <PaymentStationLoginGate
+              onApprovedPaymentLogin={() => {
+                updatePaymentStationUrl(false);
+                setIsPaymentStationOpen(false);
+                handleLogin(PAYMENT_STATION_ACCOUNT);
+              }}
+              onBackToLogin={() => {
+                updatePaymentStationUrl(false);
+                setIsPaymentStationOpen(false);
+              }}
+            />
+            <PWAPrompt installerLinks={installerLinks} />
+          </>
+        );
+      }
+
       return (
         <>
           <PaymentStationTab
@@ -2383,6 +2405,7 @@ export default function App() {
             onExitToLogin={() => {
               updatePaymentStationUrl(false);
               setIsPaymentStationOpen(false);
+              setCurrentUser(null);
             }}
           />
           <PWAPrompt installerLinks={installerLinks} />

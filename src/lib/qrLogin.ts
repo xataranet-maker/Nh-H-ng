@@ -7,13 +7,21 @@ export const ADMIN_QR_LOGIN_TYPE = 'NP_ADMIN_QR_LOGIN';
 export const QR_LOGIN_COLLECTION = 'qr_login_sessions';
 export const QR_LOGIN_TTL_MS = 180_000; // 3 phút
 
-export type QrLoginTargetAction = 'LOGIN_QRCODE' | 'LOGOUT_TO_LOGIN';
+export type QrLoginTargetAction = 'LOGIN_QRCODE' | 'LOGOUT_TO_LOGIN' | 'LOGIN_PAYMENT_KIOSK';
 
 export const QRCODE_STATION_ACCOUNT: UserAccount = {
   username: 'QRCODE',
   fullName: 'Trạm QR Chấm Công',
   role: 'qrcode',
   employeeId: 'QRCODE',
+  department: 'ALL',
+};
+
+export const PAYMENT_STATION_ACCOUNT: UserAccount = {
+  username: 'THANHTOAN',
+  fullName: 'Trạm Thanh Toán & Hóa Đơn QR',
+  role: 'payment_kiosk',
+  employeeId: 'THANHTOAN',
   department: 'ALL',
 };
 
@@ -131,7 +139,11 @@ export function parseAdminQrLoginPayload(rawText: string): ParsedAdminQrLoginPay
         if (/^[a-zA-Z0-9_-]{8,128}$/.test(sid)) {
           const rawIntent = obj.intent;
           const intent: QrLoginTargetAction =
-            rawIntent === 'LOGOUT_TO_LOGIN' ? 'LOGOUT_TO_LOGIN' : 'LOGIN_QRCODE';
+            rawIntent === 'LOGOUT_TO_LOGIN'
+              ? 'LOGOUT_TO_LOGIN'
+              : rawIntent === 'LOGIN_PAYMENT_KIOSK'
+              ? 'LOGIN_PAYMENT_KIOSK'
+              : 'LOGIN_QRCODE';
           return {
             valid: true,
             sessionId: sid,
