@@ -28,6 +28,7 @@ import {
   UtensilsCrossed,
   ChefHat,
   Truck,
+  CreditCard,
 } from 'lucide-react';
 
 export const ribbonData: RibbonTab[] = [
@@ -43,6 +44,7 @@ export const ribbonData: RibbonTab[] = [
           { id: 'dashboard_home', label: 'BÁO CÁO TỔNG HỢP', icon: LayoutDashboard, isLarge: true, color: 'text-amber-400' },
           { id: 'personal_profile', label: 'HỒ SƠ CÁ NHÂN', icon: UserCheck, isLarge: true, color: 'text-cyan-500' },
           { id: 'qr_attendance_kiosk', label: 'MÃ QR CHẤM CÔNG', icon: QrCode, isLarge: true, color: 'text-emerald-400' },
+          { id: 'payment_kiosk', label: 'TRẠM THANH TOÁN', icon: CreditCard, isLarge: true, color: 'text-amber-300', allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'] },
           { id: 'admin_qr_login_scanner', label: 'QUÉT ĐĂNG NHẬP', icon: ScanLine, isLarge: true, color: 'text-cyan-400', allowedRoles: ['admin'] },
           { id: 'catalog_brochure', label: 'CATALOG ỨNG DỤNG', icon: FileText, isLarge: true, color: 'text-amber-400' },
           { id: 'home_announcements', label: 'THÔNG BÁO', icon: Megaphone, isLarge: true, color: 'text-red-500' },
@@ -69,6 +71,20 @@ export const ribbonData: RibbonTab[] = [
         items: [
           { id: 'fnb_tables_orders', label: 'QUẢN LÝ BÀN & BẾP', icon: ChefHat, isLarge: true, color: 'text-emerald-400', allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'] },
           { id: 'fnb_menu_inventory', label: 'THỰC ĐƠN & KHO', icon: UtensilsCrossed, isLarge: true, color: 'text-cyan-400', allowedRoles: ['admin', 'multiauto', 'hr', 'view_all'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'payment_station',
+    label: 'THANH TOÁN',
+    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all', 'payment_kiosk'],
+    groups: [
+      {
+        id: 'payment_station_group',
+        label: 'TRẠM THANH TOÁN & HÓA ĐƠN QR',
+        items: [
+          { id: 'payment_kiosk', label: 'TRẠM THANH TOÁN', icon: CreditCard, isLarge: true, color: 'text-amber-400' },
         ],
       },
     ],

@@ -40,6 +40,9 @@ export const translations: Record<Language, Record<string, string>> = {
     'KIỂM SOÁT RA / VÀO': 'KIỂM SOÁT RA / VÀO',
     'CATALOG ỨNG DỤNG': 'CATALOG ỨNG DỤNG',
     'QUÉT ĐĂNG NHẬP': 'QUÉT ĐĂNG NHẬP',
+    'THANH TOÁN': 'THANH TOÁN',
+    'TRẠM THANH TOÁN': 'TRẠM THANH TOÁN',
+    'TRẠM THANH TOÁN & HÓA ĐƠN QR': 'TRẠM THANH TOÁN & HÓA ĐƠN QR',
   },
   ko: {
     'HOME': '홈',
@@ -80,6 +83,9 @@ export const translations: Record<Language, Record<string, string>> = {
     'KIỂM SOÁT RA / VÀO': '출입 기록 현황',
     'CATALOG ỨNG DỤNG': '시스템 카탈로그',
     'QUÉT ĐĂNG NHẬP': 'QR 로그인 스캔',
+    'THANH TOÁN': '결제 스테이션',
+    'TRẠM THANH TOÁN': '결제 및 QR 영수증',
+    'TRẠM THANH TOÁN & HÓA ĐƠN QR': '결제 · VietQR 영수증 스테이션',
   },
   en: {
     'HOME': 'HOME',
@@ -120,5 +126,8 @@ export const translations: Record<Language, Record<string, string>> = {
     'KIỂM SOÁT RA / VÀO': 'IN / OUT LOG',
     'CATALOG ỨNG DỤNG': 'SYSTEM CATALOG',
     'QUÉT ĐĂNG NHẬP': 'SCAN QR LOGIN',
+    'THANH TOÁN': 'PAYMENT',
+    'TRẠM THANH TOÁN': 'PAYMENT STATION',
+    'TRẠM THANH TOÁN & HÓA ĐƠN QR': 'PAYMENT & QR RECEIPT STATION',
   },
 };

@@ -52,6 +52,13 @@ import { RestaurantPosKitchenTab } from './components/fnb/RestaurantPosKitchenTa
 import { MenuInventoryManagerTab } from './components/fnb/MenuInventoryManagerTab';
 import { DeliveryManagementTab } from './components/fnb/DeliveryManagementTab';
 import { FnbReceiptModal } from './components/fnb/FnbReceiptModal';
+import { PaymentStationTab } from './components/fnb/PaymentStationTab';
+import {
+  checkIsPaymentStationUrl,
+  PaymentStationCheckoutDoc,
+  subscribePaymentStationCheckout,
+  updatePaymentStationUrl,
+} from './lib/paymentStation';
 import {
   FnbBankConfig,
   loadFnbBankConfig,
@@ -338,6 +345,9 @@ export default function App() {
   const [isQrcodeGateOpen, setIsQrcodeGateOpen] = useState<boolean>(() =>
     checkIsQrcodeGateUrl()
   );
+  const [isPaymentStationOpen, setIsPaymentStationOpen] = useState<boolean>(() =>
+    checkIsPaymentStationUrl()
+  );
   const [initialSyncDone, setInitialSyncDone] = useState(false);
   const [viewingProfileStaff, setViewingProfileStaff] = useState<StaffRecord | null>(null);
   const [activeTab, setActiveTab] = useState<string>('home');
@@ -506,6 +516,15 @@ export default function App() {
       return;
     }
 
+    if (isPaymentStationOpen) {
+      applyPageSeo({
+        title: 'Trạm Thanh Toán & Hóa Đơn QR - Lá & Cà Phê',
+        description: 'Màn hình hiển thị hóa đơn, chi tiết món khách đặt, mã VietQR thanh toán và in hóa đơn đóng dấu.',
+        noIndex: true,
+      });
+      return;
+    }
+
     if (isQrcodeGateOpen) {
       applyPageSeo({
         title: 'Trạm Chấm Công QRCODE - Lá & Cà Phê HRM',
@@ -532,7 +551,7 @@ export default function App() {
         'Nền tảng quản trị nhà hàng, trà, cafe, menu chọn món khách hàng, bàn bếp POS và hành chính nhân sự thông minh.',
       noIndex: true,
     });
-  }, [currentUser, isPublicCatalogOpen, isPublicMenuOpen, isQrcodeGateOpen]);
+  }, [currentUser, isPublicCatalogOpen, isPublicMenuOpen, isQrcodeGateOpen, isPaymentStationOpen]);
 
   // --- AUTOMATIC PERSISTENCE INTO LOCALSTORAGE ---
   useEffect(() => {
@@ -648,6 +667,7 @@ export default function App() {
       .filter((tab) => {
         if (currentUser?.role === 'security') return tab.id === 'security';
         if (currentUser?.role === 'delivery') return tab.id === 'delivery';
+        if (currentUser?.role === 'payment_kiosk') return tab.id === 'payment_station';
         const roleAllowed = !tab.allowedRoles || (currentUser && tab.allowedRoles.includes(currentUser.role));
         if (tab.id === 'admin' && currentUser?.username.toLowerCase() === 'admin') return false;
         return roleAllowed;
@@ -1783,9 +1803,57 @@ export default function App() {
           )
         );
       }
+      lastPaidTableTimestampRef.current.set(payload.tableId, Date.now());
     },
     []
   );
+
+  const lastPaidTableTimestampRef = useRef<Map<string, number>>(new Map());
+  const settledStationCheckoutIdsRef = useRef<Set<string>>(new Set());
+
+  const handleConfirmStationCheckout = useCallback(
+    (checkout: PaymentStationCheckoutDoc) => {
+      if (!checkout?.checkoutId) return;
+      if (settledStationCheckoutIdsRef.current.has(checkout.checkoutId)) return;
+      settledStationCheckoutIdsRef.current.add(checkout.checkoutId);
+
+      // Avoid double-settling if Dashboard FnbPaymentModal already settled this table moments ago
+      const lastTablePaidTs = lastPaidTableTimestampRef.current.get(checkout.tableId) || 0;
+      if (Date.now() - lastTablePaidTs < 8000) return;
+
+      const matchedStaff = checkout.staffId
+        ? allStaff.find((s) => s.employeeId === checkout.staffId)
+        : undefined;
+      handlePayEmployeeTable({
+        tableId: checkout.tableId,
+        tableName: checkout.tableName,
+        staff: matchedStaff,
+        items: checkout.items.map((it) => ({
+          id: it.id,
+          menuItemId: it.id,
+          name: it.name,
+          category: 'Món đặt',
+          unitPrice: it.unitPrice,
+          quantity: it.quantity,
+          size: it.size as 'M' | 'L' | undefined,
+        })),
+        paymentMethod: checkout.paymentMethod,
+        discount: checkout.discount,
+      });
+    },
+    [allStaff, handlePayEmployeeTable]
+  );
+
+  // Listen for confirmations coming from a standalone/remote Payment Station (?payment=1)
+  useEffect(() => {
+    if (!currentUser || isPaymentStationOpen) return;
+    const unsubscribe = subscribePaymentStationCheckout((checkout) => {
+      if (checkout && checkout.status === 'PAID') {
+        handleConfirmStationCheckout(checkout);
+      }
+    });
+    return unsubscribe;
+  }, [currentUser, isPaymentStationOpen, handleConfirmStationCheckout]);
 
   const handleReopenEmployeeTable = useCallback(
     (payload: {
@@ -1843,6 +1911,9 @@ export default function App() {
     } else if (user.role === 'qrcode') {
       setActiveTab('home');
       setActiveItem('qr_attendance_kiosk');
+    } else if (user.role === 'payment_kiosk') {
+      setActiveTab('payment_station');
+      setActiveItem('payment_kiosk');
     } else if (user.role === 'security') {
       setActiveTab('security');
       setActiveItem('security_gate_log');
@@ -2299,6 +2370,26 @@ export default function App() {
       );
     }
 
+    if (isPaymentStationOpen) {
+      return (
+        <>
+          <PaymentStationTab
+            isStandaloneStation={true}
+            bankConfig={fnbBankConfig}
+            fnbOrders={fnbOrders}
+            fnbTables={fnbTables}
+            allStaff={allStaff}
+            onConfirmStationPayment={handleConfirmStationCheckout}
+            onExitToLogin={() => {
+              updatePaymentStationUrl(false);
+              setIsPaymentStationOpen(false);
+            }}
+          />
+          <PWAPrompt installerLinks={installerLinks} />
+        </>
+      );
+    }
+
     if (isQrcodeGateOpen) {
       return (
         <>
@@ -2327,18 +2418,22 @@ export default function App() {
             updatePublicCatalogUrl(false);
             updatePublicMenuUrl(false);
             updateQrcodeGateUrl(false);
+            updatePaymentStationUrl(false);
             setIsPublicCatalogOpen(false);
             setIsPublicMenuOpen(false);
             setIsQrcodeGateOpen(false);
+            setIsPaymentStationOpen(false);
             handleLogin(user);
           }}
           onQrQuickAccess={({ employeeId, token }) => {
             updatePublicCatalogUrl(false);
             updatePublicMenuUrl(false);
             updateQrcodeGateUrl(false);
+            updatePaymentStationUrl(false);
             setIsPublicCatalogOpen(false);
             setIsPublicMenuOpen(false);
             setIsQrcodeGateOpen(false);
+            setIsPaymentStationOpen(false);
             setStaffQrParamsInUrl(employeeId, token);
             setQrRouteParams({ employeeId, token });
           }}
@@ -2347,26 +2442,42 @@ export default function App() {
           onOpenCustomerMenu={() => {
             updatePublicCatalogUrl(false);
             updateQrcodeGateUrl(false);
+            updatePaymentStationUrl(false);
             setIsPublicCatalogOpen(false);
             setIsQrcodeGateOpen(false);
+            setIsPaymentStationOpen(false);
             updatePublicMenuUrl(true);
             setIsPublicMenuOpen(true);
           }}
           onOpenCatalog={() => {
             updatePublicMenuUrl(false);
             updateQrcodeGateUrl(false);
+            updatePaymentStationUrl(false);
             setIsPublicMenuOpen(false);
             setIsQrcodeGateOpen(false);
+            setIsPaymentStationOpen(false);
             updatePublicCatalogUrl(true);
             setIsPublicCatalogOpen(true);
           }}
           onOpenQrcodeGate={() => {
             updatePublicCatalogUrl(false);
             updatePublicMenuUrl(false);
+            updatePaymentStationUrl(false);
             setIsPublicCatalogOpen(false);
             setIsPublicMenuOpen(false);
+            setIsPaymentStationOpen(false);
             updateQrcodeGateUrl(true);
             setIsQrcodeGateOpen(true);
+          }}
+          onOpenPaymentStation={() => {
+            updatePublicCatalogUrl(false);
+            updatePublicMenuUrl(false);
+            updateQrcodeGateUrl(false);
+            setIsPublicCatalogOpen(false);
+            setIsPublicMenuOpen(false);
+            setIsQrcodeGateOpen(false);
+            updatePaymentStationUrl(true);
+            setIsPaymentStationOpen(true);
           }}
           onRegisterCustomer={handleRegisterCustomer}
           onCustomerLogin={handleCustomerLogin}
@@ -2386,6 +2497,20 @@ export default function App() {
           isStandaloneAccount={true}
           onLogout={() => setCurrentUser(null)}
           allStaff={allStaff}
+        />
+      );
+    }
+
+    if (currentUser.role === 'payment_kiosk') {
+      return (
+        <PaymentStationTab
+          isStandaloneStation={true}
+          onExitToLogin={() => setCurrentUser(null)}
+          bankConfig={fnbBankConfig}
+          fnbOrders={fnbOrders}
+          fnbTables={fnbTables}
+          allStaff={allStaff}
+          onConfirmStationPayment={handleConfirmStationCheckout}
         />
       );
     }
@@ -2534,6 +2659,18 @@ export default function App() {
             onLogout={() => setCurrentUser(null)}
             allStaff={allStaff}
             onUpdateStaff={handleUpdateStaffInfo}
+          />
+        );
+      case 'payment_kiosk':
+        return (
+          <PaymentStationTab
+            isStandaloneStation={false}
+            onBackToDashboard={() => handleNavigate('dashboard_home')}
+            bankConfig={fnbBankConfig}
+            fnbOrders={fnbOrders}
+            fnbTables={fnbTables}
+            allStaff={allStaff}
+            onConfirmStationPayment={handleConfirmStationCheckout}
           />
         );
       case 'admin_qr_login_scanner':
@@ -2924,7 +3061,8 @@ export default function App() {
     }
   }
 
-  const isQrcodeKioskAccount = currentUser.role === 'qrcode';
+  const isQrcodeKioskAccount =
+    currentUser.role === 'qrcode' || currentUser.role === 'payment_kiosk';
 
   return (
     <div className="flex h-dvh bg-[#020810] overflow-hidden text-slate-100 relative safe-area-inset-shell">

@@ -58,8 +58,14 @@ import {
   FolderPlus,
   Volume2,
   VolumeX,
+  CreditCard,
 } from 'lucide-react';
 import { useNewOrderAudioAlert } from '../../lib/newOrderAudioAlert';
+import {
+  markPaymentStationPaid,
+  PaymentStationCheckoutDoc,
+  publishPaymentStationCheckout,
+} from '../../lib/paymentStation';
 
 interface DashboardProps {
   multiStaff: StaffRecord[];
@@ -174,6 +180,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
     subtotal: number;
     initialMethod: 'CASH' | 'VIETQR';
   } | null>(null);
+  const [activeStationCheckout, setActiveStationCheckout] =
+    useState<PaymentStationCheckoutDoc | null>(null);
+  const [stationSyncBanner, setStationSyncBanner] = useState<string | null>(null);
 
   const employeeTableRows = useMemo(() => {
     const catalog = menuItems.length > 0 ? menuItems : INITIAL_MENU_ITEMS;
@@ -1014,8 +1023,34 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   )}
                 </>
               )}
+
+              <button
+                type="button"
+                onClick={() => onNavigate('payment_kiosk')}
+                className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 border border-amber-400/50 text-amber-200 font-bold text-[11px] inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                title="Mở màn hình Tab Thanh Toán & Hiển thị mã QR cho khách"
+              >
+                <CreditCard className="w-3.5 h-3.5" />
+                <span>Tab Thanh Toán</span>
+              </button>
             </div>
           </div>
+
+          {stationSyncBanner && (
+            <div className="px-3 py-2 rounded-xl bg-cyan-950/60 border border-cyan-500/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-cyan-200">
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <CreditCard className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                <span>{stationSyncBanner}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('payment_kiosk')}
+                className="px-2.5 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold cursor-pointer"
+              >
+                Mở Tab Thanh Toán Ngay
+              </button>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="relative">
@@ -1196,7 +1231,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <button
                         type="button"
                         disabled={row.subtotal <= 0}
-                        onClick={() =>
+                        onClick={() => {
                           setPayingTableRow({
                             tableId: row.tableId,
                             tableName: row.tableName,
@@ -1204,8 +1239,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             items: row.items,
                             subtotal: row.subtotal,
                             initialMethod: 'CASH',
-                          })
-                        }
+                          });
+                          setStationSyncBanner(
+                            `Đã gửi hóa đơn ${row.tableName} (${row.subtotal.toLocaleString('vi-VN')}đ) sang Tab Thanh Toán`
+                          );
+                          void publishPaymentStationCheckout({
+                            tableId: row.tableId,
+                            tableName: row.tableName,
+                            zoneLabel: row.zoneLabel,
+                            staffName: row.staff?.fullName,
+                            staffId: row.staff?.employeeId,
+                            customerName: row.staff
+                              ? `Khách · ${row.staff.fullName}`
+                              : 'Khách Tại Bàn',
+                            items: row.items,
+                            subtotal: row.subtotal,
+                            paymentMethod: 'CASH',
+                            bankConfig: activeBankConfig,
+                            initiatedBy: currentUser.fullName || currentUser.username,
+                          }).then((doc) => setActiveStationCheckout(doc));
+                        }}
                         className="py-2 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-500/40 text-emerald-200 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <Banknote className="w-3.5 h-3.5 shrink-0" />
@@ -1215,7 +1268,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <button
                         type="button"
                         disabled={row.subtotal <= 0}
-                        onClick={() =>
+                        onClick={() => {
                           setPayingTableRow({
                             tableId: row.tableId,
                             tableName: row.tableName,
@@ -1223,8 +1276,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             items: row.items,
                             subtotal: row.subtotal,
                             initialMethod: 'VIETQR',
-                          })
-                        }
+                          });
+                          setStationSyncBanner(
+                            `Đã gửi hóa đơn & QR ${row.tableName} (${row.subtotal.toLocaleString('vi-VN')}đ) sang Tab Thanh Toán`
+                          );
+                          void publishPaymentStationCheckout({
+                            tableId: row.tableId,
+                            tableName: row.tableName,
+                            zoneLabel: row.zoneLabel,
+                            staffName: row.staff?.fullName,
+                            staffId: row.staff?.employeeId,
+                            customerName: row.staff
+                              ? `Khách · ${row.staff.fullName}`
+                              : 'Khách Tại Bàn',
+                            items: row.items,
+                            subtotal: row.subtotal,
+                            paymentMethod: 'VIETQR',
+                            bankConfig: activeBankConfig,
+                            initiatedBy: currentUser.fullName || currentUser.username,
+                          }).then((doc) => setActiveStationCheckout(doc));
+                        }}
                         className="py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shadow"
                       >
                         <QrCode className="w-3.5 h-3.5 shrink-0" />
@@ -1598,7 +1669,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           onUpdateBankConfig={onUpdateBankConfig}
           canEditBank={isAdmin}
           onClose={() => setPayingTableRow(null)}
-          onConfirmPayment={(method, discount) => {
+          onConfirmPayment={(method, discount, meta) => {
             onPayEmployeeTable?.({
               tableId: payingTableRow.tableId,
               tableName: payingTableRow.tableName,
@@ -1607,6 +1678,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
               paymentMethod: method,
               discount,
             });
+            if (activeStationCheckout && activeStationCheckout.tableId === payingTableRow.tableId) {
+              void markPaymentStationPaid(activeStationCheckout, {
+                paymentMethod: method,
+                discount,
+                transferRef: meta?.transferRef,
+              });
+            }
           }}
         />
       )}

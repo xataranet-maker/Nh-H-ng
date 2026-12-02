@@ -119,6 +119,51 @@
         "approvedAt": { "type": "string", "maxLength": 64 }
       },
       "required": ["sessionId", "status", "createdAt", "expiresAt"]
+    },
+    "PaymentSession": {
+      "title": "PaymentSession",
+      "description": "Real-time checkout invoice, ordered items, and VietQR payload synced between Admin Dashboard and Payment Station",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "checkoutId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "tableId": { "type": "string", "maxLength": 64 },
+        "tableName": { "type": "string", "maxLength": 128 },
+        "zoneLabel": { "type": "string", "maxLength": 64 },
+        "staffName": { "type": "string", "maxLength": 128 },
+        "staffId": { "type": "string", "maxLength": 64 },
+        "customerName": { "type": "string", "maxLength": 128 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "VIETQR"] },
+        "transferMemo": { "type": "string", "maxLength": 128 },
+        "bankConfig": { "type": "object" },
+        "status": { "type": "string", "enum": ["PENDING_PAYMENT", "PAID", "CANCELLED"] },
+        "initiatedBy": { "type": "string", "maxLength": 128 },
+        "transferRef": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "paidAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "number" }
+      },
+      "required": [
+        "sessionId",
+        "checkoutId",
+        "invoiceNumber",
+        "tableId",
+        "tableName",
+        "items",
+        "subtotal",
+        "discount",
+        "total",
+        "paymentMethod",
+        "bankConfig",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -149,6 +194,10 @@
     "/qr_login_sessions/{sessionId}": {
       "schema": "QrLoginSession",
       "description": "Short-lived remote QR login approval sessions"
+    },
+    "/payment_sessions/{sessionId}": {
+      "schema": "PaymentSession",
+      "description": "Active table checkout state synced between Admin Dashboard and Payment Station"
     }
   }
 }

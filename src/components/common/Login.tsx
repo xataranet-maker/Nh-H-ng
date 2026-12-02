@@ -16,6 +16,7 @@ import {
   Coffee,
   ChefHat,
   UserPlus,
+  CreditCard,
 } from 'lucide-react';
 import { AppQRModal } from './AppQRModal';
 import { AppDownloadModal } from './AppDownloadModal';
@@ -40,6 +41,7 @@ interface LoginProps {
   onOpenCustomerMenu?: () => void;
   onOpenCatalog?: () => void;
   onOpenQrcodeGate?: () => void;
+  onOpenPaymentStation?: () => void;
   onRegisterCustomer?: (payload: {
     fullName: string;
     phone: string;
@@ -63,6 +65,7 @@ export const Login: React.FC<LoginProps> = ({
   onOpenCustomerMenu,
   onOpenCatalog,
   onOpenQrcodeGate,
+  onOpenPaymentStation,
   onRegisterCustomer,
   onCustomerLogin,
   installerLinks,
@@ -663,6 +666,18 @@ export const Login: React.FC<LoginProps> = ({
                             <QrCode className="w-5 h-5 text-emerald-400" />
                             <div className="text-xs font-bold text-white">Trạm QRCODE</div>
                             <div className="text-[11px] text-slate-400">Mở trạm điểm danh &amp; khuôn mặt</div>
+                          </button>
+                        )}
+
+                        {onOpenPaymentStation && (
+                          <button
+                            type="button"
+                            onClick={onOpenPaymentStation}
+                            className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-amber-400/25 hover:border-amber-400/70 text-left space-y-1.5 transition-all cursor-pointer"
+                          >
+                            <CreditCard className="w-5 h-5 text-amber-400" />
+                            <div className="text-xs font-bold text-white">Trạm Thanh Toán</div>
+                            <div className="text-[11px] text-slate-400">Hiển thị hóa đơn &amp; QR thu tiền</div>
                           </button>
                         )}
 

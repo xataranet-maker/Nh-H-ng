@@ -120,6 +120,34 @@ input[type="month"] {
   }
 }
 
+/* F&B Stamped Receipt Print Isolation */
+#fnb-receipt-print-root {
+  display: none;
+}
+
+@media print {
+  body.printing-fnb-receipt {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.printing-fnb-receipt #root {
+    display: none !important;
+  }
+  body.printing-fnb-receipt #fnb-receipt-print-root {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 6mm 0 !important;
+  }
+}
+
 /* Kiosk Electronic Circuit Board Screensaver Animations */
 @keyframes pcbTraceFlow {
   0% {

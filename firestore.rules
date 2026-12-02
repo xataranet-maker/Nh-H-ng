@@ -107,6 +107,99 @@ service cloud.firestore {
              );
     }
 
+    function isValidPaymentBankConfig(b) {
+      return b is map &&
+             b.keys().hasAll(['bankBin', 'bankShortName', 'accountNumber', 'accountName']) &&
+             b.keys().hasOnly(['bankBin', 'bankShortName', 'accountNumber', 'accountName']) &&
+             b.bankBin is string && b.bankBin.size() <= 16 &&
+             b.bankShortName is string && b.bankShortName.size() <= 64 &&
+             b.accountNumber is string && b.accountNumber.size() <= 64 &&
+             b.accountName is string && b.accountName.size() <= 128;
+    }
+
+    function isValidPaymentSession(data, sessionId) {
+      return data.keys().hasAll([
+               'sessionId', 'checkoutId', 'invoiceNumber', 'tableId', 'tableName',
+               'zoneLabel', 'staffName', 'staffId', 'customerName', 'items',
+               'subtotal', 'discount', 'total', 'paymentMethod', 'transferMemo',
+               'bankConfig', 'status', 'initiatedBy', 'transferRef', 'createdAt',
+               'paidAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'sessionId', 'checkoutId', 'invoiceNumber', 'tableId', 'tableName',
+               'zoneLabel', 'staffName', 'staffId', 'customerName', 'items',
+               'subtotal', 'discount', 'total', 'paymentMethod', 'transferMemo',
+               'bankConfig', 'status', 'initiatedBy', 'transferRef', 'createdAt',
+               'paidAt', 'updatedAt'
+             ]) &&
+             data.sessionId == sessionId &&
+             data.checkoutId is string && data.checkoutId.size() >= 1 && data.checkoutId.size() <= 128 &&
+             data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 64 &&
+             data.tableId is string && data.tableId.size() >= 1 && data.tableId.size() <= 64 &&
+             data.tableName is string && data.tableName.size() >= 1 && data.tableName.size() <= 128 &&
+             data.zoneLabel is string && data.zoneLabel.size() <= 64 &&
+             data.staffName is string && data.staffName.size() <= 128 &&
+             data.staffId is string && data.staffId.size() <= 64 &&
+             data.customerName is string && data.customerName.size() <= 128 &&
+             data.items is list && data.items.size() <= 100 &&
+             (data.items.size() == 0 || (
+               data.items[0] is map &&
+               data.items[0].name is string && data.items[0].name.size() <= 200 &&
+               data.items[0].quantity is number &&
+               data.items[0].unitPrice is number
+             )) &&
+             data.subtotal is number && data.subtotal >= 0 &&
+             data.discount is number && data.discount >= 0 &&
+             data.total is number && data.total >= 0 &&
+             data.paymentMethod in ['CASH', 'VIETQR'] &&
+             data.transferMemo is string && data.transferMemo.size() <= 128 &&
+             isValidPaymentBankConfig(data.bankConfig) &&
+             data.status in ['PENDING_PAYMENT', 'PAID', 'CANCELLED'] &&
+             data.initiatedBy is string && data.initiatedBy.size() <= 128 &&
+             data.transferRef is string && data.transferRef.size() <= 64 &&
+             data.createdAt is string && data.createdAt.size() <= 64 &&
+             data.paidAt is string && data.paidAt.size() <= 64 &&
+             data.updatedAt is number;
+    }
+
+    function isValidPaymentSessionUpdate(data, prev, sessionId) {
+      return isValidPaymentSession(data, sessionId) &&
+             (
+               // Action 1: Admin pushes a brand-new checkout to the Payment Station
+               (
+                 data.status == 'PENDING_PAYMENT' &&
+                 data.checkoutId != prev.checkoutId &&
+                 data.diff(prev).affectedKeys().hasOnly([
+                   'checkoutId', 'invoiceNumber', 'tableId', 'tableName', 'zoneLabel',
+                   'staffName', 'staffId', 'customerName', 'items', 'subtotal',
+                   'discount', 'total', 'paymentMethod', 'transferMemo', 'bankConfig',
+                   'status', 'initiatedBy', 'transferRef', 'createdAt', 'paidAt', 'updatedAt'
+                 ])
+               ) ||
+               // Action 2: Switch payment method or adjust discount while pending
+               (
+                 prev.status == 'PENDING_PAYMENT' &&
+                 data.status == 'PENDING_PAYMENT' &&
+                 data.checkoutId == prev.checkoutId &&
+                 data.diff(prev).affectedKeys().hasOnly(['paymentMethod', 'discount', 'total', 'updatedAt'])
+               ) ||
+               // Action 3: Confirm payment -> PAID
+               (
+                 prev.status == 'PENDING_PAYMENT' &&
+                 data.status == 'PAID' &&
+                 data.checkoutId == prev.checkoutId &&
+                 data.diff(prev).affectedKeys().hasOnly([
+                   'status', 'paymentMethod', 'discount', 'total', 'transferRef', 'paidAt', 'updatedAt'
+                 ])
+               ) ||
+               // Action 4: Cancel / reset station back to standby
+               (
+                 data.status == 'CANCELLED' &&
+                 data.diff(prev).affectedKeys().hasOnly(['status', 'updatedAt'])
+               )
+             );
+    }
+
     // 2. Collection Rules
 
     // Connection Test Document
@@ -156,6 +249,15 @@ service cloud.firestore {
       allow list: if false;
       allow create: if isValidId(sessionId) && isValidQrLoginSessionCreate(incoming(), sessionId);
       allow update: if isValidId(sessionId) && isValidQrLoginSessionUpdate(incoming(), existing());
+      allow delete: if false;
+    }
+
+    // Real-time Payment Station Checkout Sync
+    match /payment_sessions/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if false;
+      allow create: if isValidId(sessionId) && isValidPaymentSession(incoming(), sessionId);
+      allow update: if isValidId(sessionId) && isValidPaymentSessionUpdate(incoming(), existing(), sessionId);
       allow delete: if false;
     }
   }

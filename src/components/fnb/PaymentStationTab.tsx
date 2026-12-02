@@ -1,0 +1,987 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import QRCode from 'qrcode';
+import {
+  Banknote,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  CreditCard,
+  LayoutDashboard,
+  Link2,
+  LogOut,
+  Maximize2,
+  Minimize2,
+  Printer,
+  QrCode,
+  Receipt,
+  RefreshCw,
+  ScanLine,
+  ShieldCheck,
+  Sparkles,
+  Stamp,
+  UtensilsCrossed,
+} from 'lucide-react';
+import { FnbOrderItem, FnbOrderRecord, FnbTableRecord, StaffRecord } from '../../types';
+import { buildVietQrPayload, FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
+import { playSuccessChime } from '../../lib/attendanceQr';
+import {
+  clearPaymentStationCheckout,
+  getDedicatedPaymentStationUrl,
+  markPaymentStationPaid,
+  PaymentStationCheckoutDoc,
+  publishPaymentStationCheckout,
+  subscribePaymentStationCheckout,
+  updatePaymentStationCheckoutDraft,
+} from '../../lib/paymentStation';
+import { FnbReceiptPaper, triggerFnbReceiptPrint } from './FnbReceiptPaper';
+import { GlassyWaveBackdrop } from '../common/GlassyWaveBackdrop';
+
+export interface PaymentStationOccupiedTableOption {
+  tableId: string;
+  tableName: string;
+  zoneLabel?: string;
+  staffName?: string;
+  staffId?: string;
+  customerName?: string;
+  invoiceNumber?: string;
+  items: FnbOrderItem[];
+  subtotal: number;
+}
+
+interface PaymentStationTabProps {
+  isStandaloneStation?: boolean;
+  onExitToLogin?: () => void;
+  onBackToDashboard?: () => void;
+  bankConfig?: FnbBankConfig;
+  fnbOrders?: FnbOrderRecord[];
+  fnbTables?: FnbTableRecord[];
+  allStaff?: StaffRecord[];
+  onConfirmStationPayment?: (checkout: PaymentStationCheckoutDoc) => void;
+}
+
+const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
+
+export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
+  isStandaloneStation = false,
+  onExitToLogin,
+  onBackToDashboard,
+  bankConfig: externalBankConfig,
+  fnbOrders = [],
+  fnbTables = [],
+  allStaff = [],
+  onConfirmStationPayment,
+}) => {
+  const bankConfig = externalBankConfig || loadFnbBankConfig();
+  const [now, setNow] = useState<Date>(() => new Date());
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(isStandaloneStation);
+  const [activeCheckout, setActiveCheckout] = useState<PaymentStationCheckoutDoc | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [stationLinkQrUrl, setStationLinkQrUrl] = useState<string>('');
+  const [copiedAccount, setCopiedAccount] = useState(false);
+  const [copiedStationLink, setCopiedStationLink] = useState(false);
+  const [discountInput, setDiscountInput] = useState<number>(0);
+  const [cashTendered, setCashTendered] = useState<number>(0);
+  const [isConfirming, setIsConfirming] = useState(false);
+
+  const wasNativeFsRef = useRef(false);
+  const prevStatusByCheckoutRef = useRef<{ id: string; status: string } | null>(null);
+  const autoPrintedIdsRef = useRef<Set<string>>(new Set());
+
+  const dedicatedStationUrl = useMemo(() => getDedicatedPaymentStationUrl(), []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribePaymentStationCheckout((next) => {
+      setActiveCheckout(next);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!activeCheckout) {
+      setDiscountInput(0);
+      setCashTendered(0);
+      return;
+    }
+    setDiscountInput(activeCheckout.discount || 0);
+    setCashTendered((prev) =>
+      prev === 0 || prev < activeCheckout.total ? activeCheckout.total : prev
+    );
+  }, [activeCheckout?.checkoutId, activeCheckout?.total, activeCheckout?.discount]);
+
+  // Auto-trigger receipt print when a pending checkout transitions to PAID (from either Admin Dashboard or Payment Station)
+  useEffect(() => {
+    if (!activeCheckout) return;
+    const prev = prevStatusByCheckoutRef.current;
+    const transitionedToPaid =
+      activeCheckout.status === 'PAID' &&
+      prev &&
+      prev.id === activeCheckout.checkoutId &&
+      prev.status === 'PENDING_PAYMENT';
+
+    prevStatusByCheckoutRef.current = {
+      id: activeCheckout.checkoutId,
+      status: activeCheckout.status,
+    };
+
+    if (transitionedToPaid && !autoPrintedIdsRef.current.has(activeCheckout.checkoutId)) {
+      autoPrintedIdsRef.current.add(activeCheckout.checkoutId);
+      playSuccessChime();
+      window.setTimeout(() => {
+        triggerFnbReceiptPrint();
+      }, 280);
+    }
+  }, [activeCheckout]);
+
+  const effectiveBankConfig = activeCheckout?.bankConfig || bankConfig;
+  const effectiveNetTotal = activeCheckout
+    ? Math.max(0, activeCheckout.subtotal - Math.max(0, discountInput))
+    : 0;
+
+  const vietQrPayload = useMemo(() => {
+    if (!activeCheckout || activeCheckout.status === 'CANCELLED') return '';
+    return buildVietQrPayload({
+      bankBin: effectiveBankConfig.bankBin,
+      accountNumber: effectiveBankConfig.accountNumber,
+      amount: activeCheckout.status === 'PAID' ? activeCheckout.total : effectiveNetTotal,
+      memo: activeCheckout.transferMemo || `TT ${activeCheckout.tableName}`,
+    });
+  }, [activeCheckout, effectiveBankConfig, effectiveNetTotal]);
+
+  useEffect(() => {
+    if (!vietQrPayload) {
+      setQrDataUrl('');
+      return;
+    }
+    let active = true;
+    QRCode.toDataURL(vietQrPayload, {
+      width: 340,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#0f172a', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [vietQrPayload]);
+
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(dedicatedStationUrl, {
+      width: 240,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#0f172a', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (active) setStationLinkQrUrl(url);
+      })
+      .catch(() => {
+        if (active) setStationLinkQrUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [dedicatedStationUrl]);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (document.fullscreenElement) {
+        wasNativeFsRef.current = true;
+        setIsFullscreen(true);
+      } else if (wasNativeFsRef.current) {
+        wasNativeFsRef.current = false;
+        setIsFullscreen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreen && !document.fullscreenElement && !isStandaloneStation) {
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullscreen, isStandaloneStation]);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        setIsFullscreen(true);
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } else {
+        setIsFullscreen(false);
+        await document.exitFullscreen();
+      }
+    } catch {
+      setIsFullscreen((prev) => !prev);
+    }
+  }, []);
+
+  // Build occupied table quick-select list from live orders when available
+  const occupiedTableOptions = useMemo<PaymentStationOccupiedTableOption[]>(() => {
+    const activeByTable = new Map<string, FnbOrderRecord[]>();
+    for (const o of fnbOrders) {
+      if (o.status === 'PAID' || o.status === 'CANCELLED') continue;
+      const key = o.tableId;
+      const arr = activeByTable.get(key) || [];
+      arr.push(o);
+      activeByTable.set(key, arr);
+    }
+
+    const list: PaymentStationOccupiedTableOption[] = [];
+    activeByTable.forEach((orders, tableId) => {
+      const items = orders.flatMap((o) => o.items);
+      if (items.length === 0) return;
+      const subtotal = items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0);
+      const matchedTable = fnbTables.find((t) => t.id === tableId);
+      const matchedEmp = tableId.startsWith('EMP-')
+        ? allStaff.find((s) => `EMP-${s.employeeId}` === tableId)
+        : undefined;
+      const primaryOrder = orders[0];
+      list.push({
+        tableId,
+        tableName: matchedTable?.name || primaryOrder.tableName || tableId,
+        zoneLabel: matchedTable?.zone || (matchedEmp ? 'Bàn nhân viên' : 'Tại bàn'),
+        staffName: matchedEmp?.fullName,
+        staffId: matchedEmp?.employeeId,
+        customerName: primaryOrder.customerName || matchedEmp?.fullName || 'Khách Tại Bàn',
+        invoiceNumber: primaryOrder.orderNumber,
+        items,
+        subtotal,
+      });
+    });
+    return list;
+  }, [fnbOrders, fnbTables, allStaff]);
+
+  const handleCopyAccount = async () => {
+    try {
+      await navigator.clipboard.writeText(effectiveBankConfig.accountNumber);
+      setCopiedAccount(true);
+      window.setTimeout(() => setCopiedAccount(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCopyStationUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(dedicatedStationUrl);
+      setCopiedStationLink(true);
+      window.setTimeout(() => setCopiedStationLink(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSwitchMethod = async (method: 'CASH' | 'VIETQR') => {
+    if (!activeCheckout || activeCheckout.status !== 'PENDING_PAYMENT') return;
+    await updatePaymentStationCheckoutDraft(activeCheckout, {
+      paymentMethod: method,
+      discount: discountInput,
+    });
+  };
+
+  const handleDiscountChange = async (val: number) => {
+    if (!activeCheckout || activeCheckout.status !== 'PENDING_PAYMENT') return;
+    const clamped = Math.min(activeCheckout.subtotal, Math.max(0, val));
+    setDiscountInput(clamped);
+    await updatePaymentStationCheckoutDraft(activeCheckout, {
+      paymentMethod: activeCheckout.paymentMethod,
+      discount: clamped,
+    });
+  };
+
+  const handleConfirmAndPrint = async () => {
+    if (!activeCheckout || activeCheckout.status !== 'PENDING_PAYMENT' || isConfirming) return;
+    setIsConfirming(true);
+    try {
+      const paidDoc = await markPaymentStationPaid(activeCheckout, {
+        paymentMethod: activeCheckout.paymentMethod,
+        discount: discountInput,
+      });
+      setActiveCheckout(paidDoc);
+      autoPrintedIdsRef.current.add(paidDoc.checkoutId);
+      onConfirmStationPayment?.(paidDoc);
+      playSuccessChime();
+      window.setTimeout(() => {
+        triggerFnbReceiptPrint();
+      }, 280);
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
+  const handleReturnToStandby = async () => {
+    await clearPaymentStationCheckout(activeCheckout);
+    setActiveCheckout(null);
+  };
+
+  const handleSelectOccupiedTable = async (opt: PaymentStationOccupiedTableOption) => {
+    await publishPaymentStationCheckout({
+      tableId: opt.tableId,
+      tableName: opt.tableName,
+      zoneLabel: opt.zoneLabel,
+      staffName: opt.staffName,
+      staffId: opt.staffId,
+      customerName: opt.customerName,
+      invoiceNumber: opt.invoiceNumber,
+      items: opt.items,
+      subtotal: opt.subtotal,
+      paymentMethod: 'VIETQR',
+      bankConfig,
+      initiatedBy: 'Trạm Thanh Toán',
+    });
+  };
+
+  const timeString = now.toLocaleTimeString('vi-VN', {
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const dateString = now.toLocaleDateString('vi-VN', {
+    weekday: 'long',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+
+  const isActiveVisible = Boolean(activeCheckout && activeCheckout.status !== 'CANCELLED');
+  const isPaid = activeCheckout?.status === 'PAID';
+  const cashShort = Math.max(0, effectiveNetTotal - cashTendered);
+  const cashChange = Math.max(0, cashTendered - effectiveNetTotal);
+
+  const quickCashOptions = Array.from(
+    new Set([
+      effectiveNetTotal,
+      Math.ceil(effectiveNetTotal / 50000) * 50000,
+      Math.ceil(effectiveNetTotal / 100000) * 100000,
+      500000,
+    ])
+  )
+    .filter((v) => v >= effectiveNetTotal && v > 0)
+    .sort((a, b) => a - b)
+    .slice(0, 4);
+
+  return (
+    <div
+      className={
+        isFullscreen || isStandaloneStation
+          ? 'fixed inset-0 z-[95] bg-[#020810] text-slate-100 safe-area-page overflow-y-auto flex flex-col items-center justify-start sm:justify-center'
+          : 'min-h-full bg-transparent text-slate-100 p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden'
+      }
+    >
+      {(isFullscreen || isStandaloneStation) && <GlassyWaveBackdrop variant="vivid" />}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.12),transparent_55%)]" />
+
+      <div
+        className={`relative z-10 w-full max-w-6xl space-y-4 ${
+          isFullscreen || isStandaloneStation ? 'my-auto' : ''
+        }`}
+      >
+        {/* Top Station Header Bar (Mirrors AttendanceQRKiosk) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl px-4 py-3 print:hidden">
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+                isPaid
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                  : 'bg-amber-500/15 border-amber-500/40 text-amber-400'
+              }`}
+            >
+              <CreditCard className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-extrabold text-white tracking-wider uppercase truncate">
+                LÁ &amp; CÀ PHÊ BISTRO · TRẠM THANH TOÁN QR
+              </div>
+              <div className="text-[11px] font-mono flex items-center gap-1.5 truncate">
+                <span
+                  className={`w-2 h-2 rounded-full animate-pulse shrink-0 ${
+                    isPaid
+                      ? 'bg-emerald-400'
+                      : isActiveVisible
+                      ? 'bg-cyan-400'
+                      : 'bg-amber-400'
+                  }`}
+                />
+                <span
+                  className={
+                    isPaid
+                      ? 'text-emerald-400'
+                      : isActiveVisible
+                      ? 'text-cyan-300'
+                      : 'text-amber-300'
+                  }
+                >
+                  {isPaid
+                    ? `Đã thanh toán ${activeCheckout?.tableName} · Sẵn sàng in hóa đơn đóng dấu`
+                    : isActiveVisible
+                    ? `Đang thanh toán: ${activeCheckout?.tableName} (${formatVnd(effectiveNetTotal)})`
+                    : 'Đang chờ Admin kích chọn bàn thanh toán từ Trang chủ'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={handleCopyStationUrl}
+              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              title="Sao chép link mở màn hình Trạm Thanh Toán trên iPad / Màn hình phụ (?payment=1)"
+            >
+              {copiedStationLink ? (
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <Link2 className="w-3.5 h-3.5 text-cyan-400" />
+              )}
+              <span className="hidden sm:inline">
+                {copiedStationLink ? 'Đã chép link trạm!' : 'Link Màn Hình Phụ'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                isFullscreen
+                  ? 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/50 text-amber-200'
+                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+              }`}
+              title={isFullscreen ? 'Thu nhỏ màn hình' : 'Phóng to toàn màn hình'}
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-3.5 h-3.5 text-amber-400" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
+              )}
+              <span className="hidden sm:inline">
+                {isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
+              </span>
+            </button>
+
+            {isActiveVisible && (
+              <button
+                type="button"
+                onClick={handleReturnToStandby}
+                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                title="Đưa màn hình thanh toán về trạng thái chờ bàn tiếp theo"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
+                <span>Chờ Bàn Mới</span>
+              </button>
+            )}
+
+            {!isStandaloneStation && onBackToDashboard && (
+              <button
+                type="button"
+                onClick={onBackToDashboard}
+                className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 text-amber-300" />
+                <span>Trang Chủ</span>
+              </button>
+            )}
+
+            {isStandaloneStation && onExitToLogin && (
+              <button
+                type="button"
+                onClick={onExitToLogin}
+                className="px-3 py-1.5 rounded-lg bg-cyan-950/70 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Thoát Trạm</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* BODY: ACTIVE CHECKOUT OR STANDBY SCREEN */}
+        {!isActiveVisible || !activeCheckout ? (
+          /* STANDBY WAITING SCREEN (Mirrors AttendanceQRKiosk layout) */
+          <div className="bg-slate-900/90 border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-5 flex flex-col items-center space-y-4">
+              <div className="p-4 sm:p-5 rounded-3xl bg-white shadow-[0_0_40px_rgba(245,158,11,0.18)] border-4 border-amber-400/50">
+                {stationLinkQrUrl ? (
+                  <img
+                    src={stationLinkQrUrl}
+                    alt="Mã QR mở Trạm Thanh Toán trên màn hình phụ"
+                    className="w-52 h-52 sm:w-64 sm:h-64 object-contain select-none"
+                  />
+                ) : (
+                  <div className="w-52 h-52 sm:w-64 sm:h-64 flex items-center justify-center text-slate-500 text-xs">
+                    Đang tạo mã QR trạm...
+                  </div>
+                )}
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/80 border border-amber-500/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider text-center">
+                <ScanLine className="w-3.5 h-3.5 shrink-0" />
+                <span>Quét Để Mở Trạm Thanh Toán Trên Máy Phụ</span>
+              </div>
+            </div>
+
+            <div className="md:col-span-7 space-y-5 min-w-0">
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2 text-center md:text-left">
+                <div className="flex flex-wrap items-center justify-center md:justify-between gap-2 text-xs text-slate-400">
+                  <span className="flex items-center gap-1.5 uppercase font-bold tracking-wider text-cyan-300">
+                    <Clock className="w-4 h-4 text-cyan-400 shrink-0" />
+                    <span>Trạm Hiển Thị Hóa Đơn &amp; QR</span>
+                  </span>
+                  <span className="px-3 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-950/60 text-emerald-300 border-emerald-500/40 inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                    <span>Sẵn Sàng Đồng Bộ</span>
+                  </span>
+                </div>
+
+                <div className="text-4xl sm:text-5xl font-black font-mono tracking-wider text-white tabular-nums pt-1">
+                  {timeString}
+                </div>
+
+                <div className="flex items-center justify-center md:justify-start gap-1.5 text-xs text-slate-300 font-medium capitalize">
+                  <CalendarDays className="w-3.5 h-3.5 text-amber-400" />
+                  <span>{dateString}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 text-xs">
+                <div className="font-bold text-slate-200 uppercase tracking-wider text-[11px]">
+                  Quy Trình Thanh Toán Tự Động
+                </div>
+
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                  <span className="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[11px] flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <p className="text-slate-300 leading-relaxed">
+                    Tại màn hình <strong className="text-white">Trang chủ</strong>, Admin kích vào nút <strong className="text-emerald-300">Tiền Mặt</strong> hoặc <strong className="text-cyan-300">Chuyển Khoản QR</strong> của bàn khách cần thanh toán.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                  <span className="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold text-[11px] flex items-center justify-center shrink-0">
+                    2
+                  </span>
+                  <p className="text-slate-300 leading-relaxed">
+                    Tab <strong className="text-white">Thanh Toán</strong> tự động hiển thị chi tiết món khách đặt, tổng tiền &amp; <strong className="text-cyan-300">mã QR VietQR</strong> theo đúng số tiền của bàn đó.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] flex items-center justify-center shrink-0">
+                    3
+                  </span>
+                  <p className="text-slate-300 leading-relaxed">
+                    Bấm <strong className="text-emerald-300">Xác Nhận Thanh Toán &amp; In Hóa Đơn</strong> để đóng dấu <strong className="text-rose-400">“ĐÃ THANH TOÁN”</strong>, in phiếu và đưa bàn về trạng thái trống.
+                  </p>
+                </div>
+              </div>
+
+              {/* Optional quick-select list of currently occupied tables when inside logged-in app */}
+              {occupiedTableOptions.length > 0 && (
+                <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                    <UtensilsCrossed className="w-3.5 h-3.5" />
+                    <span>Hoặc Chọn Nhanh Bàn Đang Phục Vụ ({occupiedTableOptions.length})</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto custom-scrollbar">
+                    {occupiedTableOptions.map((opt) => (
+                      <button
+                        key={opt.tableId}
+                        type="button"
+                        onClick={() => handleSelectOccupiedTable(opt)}
+                        className="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-400/60 text-left transition-all cursor-pointer"
+                      >
+                        <div className="text-xs font-bold text-white">{opt.tableName}</div>
+                        <div className="text-[10px] font-mono text-amber-300">
+                          {opt.items.length} món · {formatVnd(opt.subtotal)}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* ACTIVE INVOICE & QR PAYMENT DISPLAY */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* LEFT COLUMN: Printable Stamped Receipt Preview */}
+            <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Receipt className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wider truncate">
+                    Hóa Đơn · {activeCheckout.tableName}
+                  </span>
+                </div>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${
+                    isPaid
+                      ? 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                      : 'bg-amber-500/15 border-amber-400/50 text-amber-300'
+                  }`}
+                >
+                  {isPaid ? 'Đã đóng dấu: ĐÃ THANH TOÁN' : 'Chờ xác nhận thanh toán'}
+                </span>
+              </div>
+
+              <div className="flex justify-center bg-slate-950/90 rounded-2xl p-3 sm:p-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                <FnbReceiptPaper
+                  invoiceNumber={activeCheckout.invoiceNumber}
+                  tableName={activeCheckout.tableName}
+                  customerName={activeCheckout.customerName}
+                  staffName={activeCheckout.staffName || activeCheckout.initiatedBy}
+                  items={activeCheckout.items}
+                  subtotal={activeCheckout.subtotal}
+                  discount={isPaid ? activeCheckout.discount : discountInput}
+                  isPaid={isPaid}
+                  paidAt={activeCheckout.paidAt}
+                  paidMethod={activeCheckout.paymentMethod}
+                  transferRef={activeCheckout.transferRef}
+                  qrDataUrl={qrDataUrl}
+                  bankShortName={effectiveBankConfig.bankShortName}
+                  accountNumber={effectiveBankConfig.accountNumber}
+                  hideShareSection={true}
+                />
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: Dynamic Payment QR / Cash & Stamp-Print Action */}
+            <div className="lg:col-span-6 bg-slate-900/90 border border-cyan-500/30 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+              {isPaid ? (
+                /* PAID + STAMPED + AUTO-PRINT VIEW */
+                <div className="space-y-5 text-center py-2">
+                  <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-300 shadow-[0_0_32px_rgba(16,185,129,0.28)]">
+                    <CheckCircle2 className="w-9 h-9" />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/50 text-rose-300 text-[11px] font-extrabold uppercase tracking-widest">
+                      <Stamp className="w-3.5 h-3.5" />
+                      <span>Đã Đóng Dấu: ĐÃ THANH TOÁN</span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-black text-white">
+                      Đã Thu {formatVnd(activeCheckout.total)}
+                    </h3>
+                    <p className="text-xs text-slate-300">
+                      Bàn <strong className="text-amber-300">{activeCheckout.tableName}</strong> đã hoàn tất thanh toán và tự động chuyển về trạng thái <strong className="text-emerald-300">Bàn trống · Chờ khách</strong>.
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-2 text-xs text-left">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-400">Số hóa đơn</span>
+                      <span className="font-mono font-bold text-white">
+                        {activeCheckout.invoiceNumber}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-400">Hình thức thanh toán</span>
+                      <span className="font-bold text-emerald-300">
+                        {activeCheckout.paymentMethod === 'VIETQR'
+                          ? `Chuyển khoản QR (${effectiveBankConfig.bankShortName})`
+                          : 'Tiền mặt tại quầy'}
+                      </span>
+                    </div>
+                    {activeCheckout.transferRef && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-400">Mã giao dịch</span>
+                        <span className="font-mono font-bold text-cyan-300">
+                          {activeCheckout.transferRef}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-400">Thời gian đóng dấu</span>
+                      <span className="font-mono text-slate-200">{activeCheckout.paidAt}</span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => triggerFnbReceiptPrint()}
+                      className="py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                    >
+                      <Printer className="w-4 h-4" />
+                      <span>In Hóa Đơn (Có Dấu)</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleReturnToStandby}
+                      className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <RefreshCw className="w-4 h-4 text-amber-400" />
+                      <span>Hoàn Tất · Chờ Bàn Tiếp</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                /* PENDING PAYMENT: VIETQR OR CASH + CONFIRM & AUTO PRINT */
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[11px] uppercase tracking-wider font-bold text-cyan-300">
+                        Thanh Toán Cho {activeCheckout.tableName}
+                      </div>
+                      <div className="text-xs text-slate-400 mt-0.5">
+                        Khách: <strong className="text-slate-200">{activeCheckout.customerName}</strong>
+                        {activeCheckout.staffName ? ` · NV: ${activeCheckout.staffName}` : ''}
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-[11px] text-amber-300 font-bold">
+                      {activeCheckout.invoiceNumber}
+                    </span>
+                  </div>
+
+                  {/* Method Switch */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchMethod('VIETQR')}
+                      className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${
+                        activeCheckout.paymentMethod === 'VIETQR'
+                          ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-lg shadow-cyan-950/40'
+                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <QrCode className="w-4 h-4" />
+                      <span>Chuyển Khoản QR</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchMethod('CASH')}
+                      className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${
+                        activeCheckout.paymentMethod === 'CASH'
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-lg shadow-emerald-950/40'
+                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <Banknote className="w-4 h-4" />
+                      <span>Tiền Mặt</span>
+                    </button>
+                  </div>
+
+                  {/* Discount Input */}
+                  <div className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 flex items-center justify-between gap-3 text-xs">
+                    <label className="text-slate-300 font-semibold">
+                      Giảm giá / Voucher (VNĐ)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={activeCheckout.subtotal}
+                      step={1000}
+                      value={discountInput}
+                      onChange={(e) => handleDiscountChange(Number(e.target.value) || 0)}
+                      className="w-32 text-right rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-mono font-bold text-white focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+
+                  {activeCheckout.paymentMethod === 'VIETQR' ? (
+                    <div className="rounded-2xl bg-slate-950/90 border border-cyan-500/35 p-4 sm:p-5 space-y-4">
+                      <div className="flex flex-col items-center">
+                        <div className="p-3.5 rounded-3xl bg-white border-4 border-cyan-400/60 shadow-[0_0_36px_rgba(34,211,238,0.2)]">
+                          {qrDataUrl ? (
+                            <img
+                              src={qrDataUrl}
+                              alt={`Mã QR thanh toán ${formatVnd(effectiveNetTotal)}`}
+                              className="w-52 h-52 sm:w-60 sm:h-60 object-contain select-none"
+                            />
+                          ) : (
+                            <div className="w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center text-slate-500 text-xs">
+                              Đang tạo mã VietQR...
+                            </div>
+                          )}
+                        </div>
+                        <div className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300">
+                          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                          <span>Khách quét mã VietQR để chuyển đúng số tiền</span>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-gradient-to-br from-cyan-950/60 to-slate-900 border border-cyan-500/35 flex items-center justify-between gap-3">
+                        <span className="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">
+                          Số tiền cần thanh toán
+                        </span>
+                        <span className="text-2xl font-black font-mono text-amber-300 tabular-nums">
+                          {formatVnd(effectiveNetTotal)}
+                        </span>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5 text-xs">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-slate-400">Ngân hàng:</span>
+                          <span className="font-bold text-white">
+                            {effectiveBankConfig.bankShortName}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center gap-2">
+                          <span className="text-slate-400">Số tài khoản:</span>
+                          <button
+                            type="button"
+                            onClick={handleCopyAccount}
+                            className="inline-flex items-center gap-1.5 font-mono font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                          >
+                            <span>{effectiveBankConfig.accountNumber}</span>
+                            {copiedAccount ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-slate-400">Chủ tài khoản:</span>
+                          <span className="font-bold text-slate-100">
+                            {effectiveBankConfig.accountName}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2 pt-1 border-t border-slate-800">
+                          <span className="text-slate-400">Nội dung CK:</span>
+                          <span className="font-mono font-semibold text-amber-200">
+                            {activeCheckout.transferMemo}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl bg-slate-950/90 border border-emerald-500/35 p-4 sm:p-5 space-y-4">
+                      <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/35 flex items-center justify-between gap-3">
+                        <span className="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">
+                          Tổng tiền mặt cần thu
+                        </span>
+                        <span className="text-2xl font-black font-mono text-amber-300 tabular-nums">
+                          {formatVnd(effectiveNetTotal)}
+                        </span>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="block text-xs text-slate-400">
+                          Tiền khách đưa (VNĐ)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          step={1000}
+                          value={cashTendered}
+                          onChange={(e) => setCashTendered(Math.max(0, Number(e.target.value) || 0))}
+                          className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:border-emerald-400"
+                        />
+                        <div className="flex flex-wrap gap-1.5">
+                          {quickCashOptions.map((amt) => (
+                            <button
+                              key={amt}
+                              type="button"
+                              onClick={() => setCashTendered(amt)}
+                              className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
+                                cashTendered === amt
+                                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                              }`}
+                            >
+                              {amt === effectiveNetTotal
+                                ? `Đủ (${formatVnd(amt)})`
+                                : formatVnd(amt)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-300">
+                          {cashShort > 0 ? 'Còn thiếu' : 'Tiền thừa trả khách'}
+                        </span>
+                        <span
+                          className={`text-base font-mono font-extrabold tabular-nums ${
+                            cashShort > 0 ? 'text-rose-400' : 'text-emerald-400'
+                          }`}
+                        >
+                          {cashShort > 0 ? formatVnd(cashShort) : formatVnd(cashChange)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Confirm Payment & Print Stamped Invoice Button */}
+                  <button
+                    type="button"
+                    disabled={
+                      isConfirming ||
+                      (activeCheckout.paymentMethod === 'CASH' && cashShort > 0)
+                    }
+                    onClick={handleConfirmAndPrint}
+                    className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-[0_8px_28px_rgba(16,185,129,0.3)] transition-all active:scale-[0.99]"
+                  >
+                    <ShieldCheck className="w-5 h-5" />
+                    <span>
+                      {isConfirming
+                        ? 'Đang xác nhận & đóng dấu...'
+                        : 'Xác Nhận Thanh Toán & In Hóa Đơn (Đóng Dấu)'}
+                    </span>
+                    <Printer className="w-4 h-4" />
+                  </button>
+
+                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>
+                      Khi bấm xác nhận, hóa đơn sẽ được đóng dấu <strong className="text-rose-400">“ĐÃ THANH TOÁN”</strong>, tự động mở hộp thoại in và trả bàn về trạng thái trống.
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Dedicated White Printable Portal Root */}
+      {isActiveVisible &&
+        activeCheckout &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div id="fnb-receipt-print-root">
+            <FnbReceiptPaper
+              invoiceNumber={activeCheckout.invoiceNumber}
+              tableName={activeCheckout.tableName}
+              customerName={activeCheckout.customerName}
+              staffName={activeCheckout.staffName || activeCheckout.initiatedBy}
+              items={activeCheckout.items}
+              subtotal={activeCheckout.subtotal}
+              discount={isPaid ? activeCheckout.discount : discountInput}
+              isPaid={isPaid}
+              paidAt={activeCheckout.paidAt}
+              paidMethod={activeCheckout.paymentMethod}
+              transferRef={activeCheckout.transferRef}
+              qrDataUrl={qrDataUrl}
+              bankShortName={effectiveBankConfig.bankShortName}
+              accountNumber={effectiveBankConfig.accountNumber}
+              hideShareSection={true}
+            />
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+};

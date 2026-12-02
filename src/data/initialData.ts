@@ -7,6 +7,7 @@ export const INITIAL_USERS: UserAccount[] = [
   { username: 'hr', password: '123', fullName: 'Hành Chính Nhân Sự', role: 'hr', employeeId: 'HR001', department: 'HR' },
   { username: 'NV001', password: '123', fullName: 'Nguyễn Văn Quân', role: 'staff', employeeId: 'NV001', department: 'MULTI' },
   { username: 'QRCODE', password: '123', fullName: 'Trạm QR Chấm Công', role: 'qrcode', employeeId: 'QRCODE', department: 'ALL' },
+  { username: 'THANHTOAN', password: '123', fullName: 'Trạm Thanh Toán & Hóa Đơn QR', role: 'payment_kiosk', employeeId: 'THANHTOAN', department: 'ALL' },
   { username: 'AN NINH', password: '123', fullName: 'Bảo Vệ / Kiểm Soát Ca', role: 'security', employeeId: 'ANNINH', department: 'SECURITY' },
   { username: 'GIAO ĐƠN', password: '123', fullName: 'Nhân Viên Giao Đơn', role: 'delivery', employeeId: 'GIAODON', department: 'DELIVERY' },
 ];
