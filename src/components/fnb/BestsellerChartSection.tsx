@@ -262,10 +262,10 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
   return (
     <section className="rounded-2xl bg-[#0a1222]/90 backdrop-blur-md border border-slate-800 overflow-hidden">
       {/* Top Header + Controls */}
-      <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-col gap-4">
+      <div className="p-3 sm:p-5 border-b border-slate-800 flex flex-col gap-3.5 sm:gap-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
+          <div className="space-y-1 text-center lg:text-left">
+            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
               <BarChart3 className="w-4 h-4 text-amber-400 shrink-0" />
               <span>Biểu Đồ Chỉ Số Bán Chạy Theo Từng Món</span>
             </h2>
@@ -298,13 +298,13 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {/* Metric Switch */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px]">
+            <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px]">
               <button
                 type="button"
                 onClick={() => setMetricMode('UNITS')}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   metricMode === 'UNITS'
                     ? 'bg-amber-500 text-slate-950'
                     : 'text-slate-400 hover:text-white'
@@ -315,7 +315,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setMetricMode('REVENUE')}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   metricMode === 'REVENUE'
                     ? 'bg-cyan-500 text-slate-950'
                     : 'text-slate-400 hover:text-white'
@@ -326,11 +326,11 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
             </div>
 
             {/* Chart Style Switch */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px]">
+            <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px]">
               <button
                 type="button"
                 onClick={() => setChartStyle('COLUMN')}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   chartStyle === 'COLUMN'
                     ? 'bg-slate-800 text-white'
                     : 'text-slate-400 hover:text-white'
@@ -341,7 +341,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setChartStyle('RANKING')}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   chartStyle === 'RANKING'
                     ? 'bg-slate-800 text-white'
                     : 'text-slate-400 hover:text-white'
@@ -355,7 +355,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('fnb_menu_inventory')}
-                className="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                className="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>Thực đơn &amp; Kho</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-cyan-400" />
@@ -365,11 +365,11 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 text-[11px]">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 pb-0.5 text-[11px]">
           <button
             type="button"
             onClick={() => setCategoryFilter('ALL')}
-            className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
               categoryFilter === 'ALL'
                 ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
                 : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white'
@@ -385,7 +385,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setCategoryFilter(cat.id)}
-                className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   active
                     ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
                     : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white'
@@ -401,7 +401,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
       {/* Main Analytics Grid (12 cols: 8 cols Chart + 4 cols Donut & Top 3) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 items-stretch">
         {/* Left: Primary Chart Canvas */}
-        <div className="xl:col-span-8 p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div className="xl:col-span-8 p-3 sm:p-5 flex flex-col justify-between gap-4">
           {chartDishes.length === 0 ? (
             <div className="py-14 text-center space-y-3 border border-dashed border-slate-800 rounded-xl">
               <Coffee className="w-9 h-9 text-slate-600 mx-auto" />
@@ -411,7 +411,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setCategoryFilter('ALL')}
-                className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
+                className="mx-auto px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs inline-flex items-center justify-center cursor-pointer"
               >
                 Xem tất cả món
               </button>
