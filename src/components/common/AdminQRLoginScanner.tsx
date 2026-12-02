@@ -17,6 +17,7 @@ import {
   Link2,
   Copy,
   Check,
+  CreditCard,
 } from 'lucide-react';
 import { UserAccount } from '../../types';
 import {
@@ -292,7 +293,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
           <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
             Chế độ thực thi sau khi quét mã QR:
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <button
               type="button"
               onClick={() => setScanMode('AUTO')}
@@ -310,7 +311,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               <div>
                 <div className="text-xs font-bold">Tự động theo mã QR</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">
-                  Tự nhận biết mở Trạm QRCODE (?qrcode=1) hoặc Thoát Trạm
+                  Tự nhận diện Trạm QRCODE hoặc Trạm Thanh Toán
                 </div>
               </div>
             </button>
@@ -332,7 +333,29 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               <div>
                 <div className="text-xs font-bold">Đăng nhập Trạm QRCODE</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">
-                  Tự động mở tab QRCODE chấm công trên thiết bị kia (giống Zalo)
+                  Mở tab QRCODE chấm công trên thiết bị kia
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setScanMode('LOGIN_PAYMENT_KIOSK')}
+              className={`p-3 rounded-xl border text-left flex items-start gap-2.5 cursor-pointer transition-all ${
+                scanMode === 'LOGIN_PAYMENT_KIOSK'
+                  ? 'bg-amber-500/15 border-amber-400 text-white shadow-md'
+                  : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <CreditCard
+                className={`w-4 h-4 mt-0.5 shrink-0 ${
+                  scanMode === 'LOGIN_PAYMENT_KIOSK' ? 'text-amber-400' : 'text-slate-500'
+                }`}
+              />
+              <div>
+                <div className="text-xs font-bold">Đăng nhập Trạm Thanh Toán</div>
+                <div className="text-[11px] text-slate-400 mt-0.5">
+                  Mở tab Trạm Thanh Toán (?payment=1) trên máy phụ
                 </div>
               </div>
             </button>
@@ -354,7 +377,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               <div>
                 <div className="text-xs font-bold">Thoát Trạm QRCODE</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">
-                  Thoát khỏi trạm chấm công và đưa thiết bị về màn hình Đăng nhập
+                  Đưa thiết bị về màn hình đăng nhập
                 </div>
               </div>
             </button>
