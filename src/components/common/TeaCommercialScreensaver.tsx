@@ -447,21 +447,13 @@ export const TeaCommercialScreensaver: React.FC<TeaCommercialScreensaverProps> =
           {/* Rotating Radiant Tea Aura Ring */}
           <div className="absolute -inset-2.5 rounded-[32px] bg-gradient-to-tr from-amber-400 via-emerald-400 to-cyan-400 opacity-70 blur-md animate-tea-aura" />
 
-          {/* Official Shield Badge Logo Container with 97 (left) and 79 (right) */}
-          <div className="relative flex items-center justify-center gap-3.5">
-            <span className="text-amber-300 font-mono font-black text-sm sm:text-base tracking-tighter drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-              97
-            </span>
-            <div className="relative w-20 h-24 sm:w-24 sm:h-28 rounded-2xl bg-[#3a1b0a] border-2 border-amber-400/80 shadow-[0_0_35px_rgba(245,158,11,0.5)] overflow-hidden flex items-center justify-center p-1.5 transition-transform hover:scale-105">
-              <img
-                src="/assets/aistudio/image_887ec9b5.png"
-                alt="Logo Lá &amp; Cafe"
-                className="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
-              />
-            </div>
-            <span className="text-amber-300 font-mono font-black text-sm sm:text-base tracking-tighter drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-              79
-            </span>
+          {/* Official Shield Badge Logo Container */}
+          <div className="relative w-20 h-24 sm:w-24 sm:h-28 rounded-2xl bg-[#3a1b0a] border-2 border-amber-400/80 shadow-[0_0_35px_rgba(245,158,11,0.5)] overflow-hidden flex items-center justify-center p-1.5 transition-transform hover:scale-105">
+            <img
+              src="/assets/aistudio/image_887ec9b5.png"
+              alt="Logo Lá &amp; Cafe"
+              className="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+            />
           </div>
         </div>
 
