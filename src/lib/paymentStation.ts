@@ -57,6 +57,9 @@ export interface PaymentStationCheckoutDoc {
   createdAt: string;
   paidAt: string;
   updatedAt: number;
+  cashTendered?: number;
+  changeAmount?: number;
+  cashierName?: string;
 }
 
 export function checkIsPaymentStationUrl(): boolean {
@@ -257,13 +260,28 @@ export async function markPaymentStationPaid(
     paymentMethod: 'CASH' | 'VIETQR';
     discount?: number;
     transferRef?: string;
+    cashTendered?: number;
+    changeAmount?: number;
+    cashierName?: string;
   }
 ): Promise<PaymentStationCheckoutDoc> {
+  const itemsSubtotal =
+    current.items.length > 0
+      ? current.items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0)
+      : current.subtotal;
   const discount = Math.min(
-    current.subtotal,
+    itemsSubtotal,
     Math.max(0, details.discount ?? current.discount ?? 0)
   );
-  const total = Math.max(0, current.subtotal - discount);
+  const total = Math.max(0, itemsSubtotal - discount);
+  const resolvedCashTendered =
+    typeof details.cashTendered === 'number'
+      ? Math.max(total, details.cashTendered)
+      : total;
+  const resolvedChangeAmount =
+    typeof details.changeAmount === 'number'
+      ? Math.max(0, details.changeAmount)
+      : Math.max(0, resolvedCashTendered - total);
   const now = Date.now();
   const paidAt = new Date(now).toLocaleString('vi-VN');
   const transferRef =
@@ -274,6 +292,7 @@ export async function markPaymentStationPaid(
 
   const updated: PaymentStationCheckoutDoc = {
     ...current,
+    subtotal: itemsSubtotal,
     paymentMethod: details.paymentMethod,
     discount,
     total,
@@ -281,11 +300,49 @@ export async function markPaymentStationPaid(
     transferRef: transferRef.slice(0, 64),
     paidAt,
     updatedAt: now,
+    cashTendered: resolvedCashTendered,
+    changeAmount: resolvedChangeAmount,
+    cashierName: details.cashierName || current.cashierName || current.initiatedBy || 'Thu ngân',
   };
 
   broadcastLocalPaymentUpdate(updated);
 
+  // Sync extra cashTendered/changeAmount/cashierName/transferRef metadata via app_state/payment_station_meta
+  await setDoc(doc(db, 'app_state', 'payment_station_meta'), {
+    checkoutId: updated.checkoutId,
+    cashTendered: resolvedCashTendered,
+    changeAmount: resolvedChangeAmount,
+    cashierName: updated.cashierName,
+    transferRef: updated.transferRef,
+    updatedAt: now,
+  }).catch(() => {});
+
   const firestorePath = `${PAYMENT_STATION_COLLECTION}/${PAYMENT_STATION_DOC_ID}`;
+  const cleanSessionForFirestore: PaymentStationCheckoutDoc = {
+    sessionId: updated.sessionId,
+    checkoutId: updated.checkoutId,
+    invoiceNumber: updated.invoiceNumber,
+    tableId: updated.tableId,
+    tableName: updated.tableName,
+    zoneLabel: updated.zoneLabel,
+    staffName: updated.staffName,
+    staffId: updated.staffId,
+    customerName: updated.customerName,
+    items: updated.items,
+    subtotal: updated.subtotal,
+    discount: updated.discount,
+    total: updated.total,
+    paymentMethod: updated.paymentMethod,
+    transferMemo: updated.transferMemo,
+    bankConfig: updated.bankConfig,
+    status: updated.status,
+    initiatedBy: updated.initiatedBy,
+    transferRef: updated.transferRef,
+    createdAt: updated.createdAt,
+    paidAt: updated.paidAt,
+    updatedAt: updated.updatedAt,
+  };
+
   await updateDoc(doc(db, PAYMENT_STATION_COLLECTION, PAYMENT_STATION_DOC_ID), {
     paymentMethod: updated.paymentMethod,
     discount: updated.discount,
@@ -296,12 +353,46 @@ export async function markPaymentStationPaid(
     updatedAt: updated.updatedAt,
   }).catch(async (err) => {
     logPaymentFirestoreWarning(err, OperationType.UPDATE, firestorePath);
-    await setDoc(doc(db, PAYMENT_STATION_COLLECTION, PAYMENT_STATION_DOC_ID), updated).catch(
-      () => {}
-    );
+    await setDoc(
+      doc(db, PAYMENT_STATION_COLLECTION, PAYMENT_STATION_DOC_ID),
+      cleanSessionForFirestore
+    ).catch(() => {});
   });
 
   return updated;
+}
+
+export async function fetchPaymentStationMeta(
+  checkoutId: string
+): Promise<{
+  cashTendered?: number;
+  changeAmount?: number;
+  cashierName?: string;
+  transferRef?: string;
+} | null> {
+  try {
+    const snap = await getDoc(doc(db, 'app_state', 'payment_station_meta'));
+    if (snap.exists()) {
+      const data = snap.data() as {
+        checkoutId?: string;
+        cashTendered?: number;
+        changeAmount?: number;
+        cashierName?: string;
+        transferRef?: string;
+      };
+      if (data?.checkoutId === checkoutId) {
+        return {
+          cashTendered: typeof data.cashTendered === 'number' ? data.cashTendered : undefined,
+          changeAmount: typeof data.changeAmount === 'number' ? data.changeAmount : undefined,
+          cashierName: typeof data.cashierName === 'string' ? data.cashierName : undefined,
+          transferRef: typeof data.transferRef === 'string' ? data.transferRef : undefined,
+        };
+      }
+    }
+  } catch {
+    // ignore metadata read errors
+  }
+  return null;
 }
 
 export async function updatePaymentStationCheckoutDraft(

@@ -7,6 +7,7 @@ import {
   Share2,
   Copy,
   Check,
+  CheckCircle2,
   Receipt,
 } from 'lucide-react';
 import { FnbOrderItem } from '../../types';
@@ -26,10 +27,18 @@ interface FnbReceiptModalProps {
   subtotal: number;
   discount?: number;
   initialCashTendered?: number;
+  cashierName?: string;
+  transferRef?: string;
   isPaid?: boolean;
   paidAt?: string;
   paidMethod?: 'CASH' | 'VIETQR' | 'CARD';
   bankConfig?: FnbBankConfig;
+  onConfirmPaidReceipt?: (meta: {
+    paymentMethod: 'CASH' | 'VIETQR';
+    cashTendered: number;
+    changeAmount: number;
+    transferRef: string;
+  }) => void;
   onClose: () => void;
 }
 
@@ -44,10 +53,13 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
   subtotal,
   discount = 0,
   initialCashTendered,
+  cashierName,
+  transferRef,
   isPaid = false,
   paidAt,
   paidMethod,
   bankConfig: externalBankConfig,
+  onConfirmPaidReceipt,
   onClose,
 }) => {
   const bankConfig = externalBankConfig || loadFnbBankConfig();
@@ -55,6 +67,8 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
   const [shareSuccess, setShareSuccess] = useState<string | null>(null);
+  const [selectedPayMethod, setSelectedPayMethod] = useState<'CASH' | 'VIETQR'>('CASH');
+  const [confirmedSavedLocal, setConfirmedSavedLocal] = useState(false);
 
   const itemsTotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
   const calculatedSubtotal = items.length > 0 ? itemsTotal : Math.max(0, subtotal);
@@ -69,11 +83,14 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setCashInputStr(String(initialCashTendered ?? netTotal));
+    setConfirmedSavedLocal(false);
+    setSelectedPayMethod('CASH');
   }, [isOpen, invoiceNumber, initialCashTendered, netTotal]);
 
   const cashTendered = Math.max(0, Number(cashInputStr.replace(/\D/g, '')) || 0);
   const cashChange = Math.max(0, cashTendered - netTotal);
   const cashShort = Math.max(0, netTotal - cashTendered);
+  const effectiveIsPaid = isPaid || confirmedSavedLocal;
 
   const quickCashOptions = useMemo(
     () =>
@@ -321,6 +338,67 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
                 ))}
               </div>
             )}
+
+            {effectiveIsPaid ? (
+              <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px] text-emerald-300 font-bold">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Đã nhận đủ · Hóa đơn đã được lưu đầy đủ thông tin</span>
+                </span>
+                {transferRef && <span className="font-mono text-cyan-300">{transferRef}</span>}
+              </div>
+            ) : onConfirmPaidReceipt ? (
+              <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[10px]">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPayMethod('CASH')}
+                    className={`px-2 py-1 rounded font-bold cursor-pointer ${
+                      selectedPayMethod === 'CASH'
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Tiền mặt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPayMethod('VIETQR')}
+                    className={`px-2 py-1 rounded font-bold cursor-pointer ${
+                      selectedPayMethod === 'VIETQR'
+                        ? 'bg-cyan-500 text-slate-950'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    QR Ngân hàng
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={cashShort > 0}
+                  onClick={() => {
+                    const ref =
+                      selectedPayMethod === 'VIETQR'
+                        ? `FT${Date.now().toString().slice(-8)}`
+                        : `TM${Date.now().toString().slice(-6)}`;
+                    onConfirmPaidReceipt({
+                      paymentMethod: selectedPayMethod,
+                      cashTendered,
+                      changeAmount: cashChange,
+                      transferRef: ref,
+                    });
+                    setConfirmedSavedLocal(true);
+                    setShareSuccess('Đã xác nhận nhận đủ và tự động lưu hóa đơn đầy đủ thông tin!');
+                    window.setTimeout(() => setShareSuccess(null), 3000);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 font-extrabold text-[11px] inline-flex items-center gap-1.5 cursor-pointer shadow"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Xác Nhận Đã Nhận Đủ &amp; Lưu Hóa Đơn</span>
+                </button>
+              </div>
+            ) : null}
           </div>
 
           <FnbReceiptPaper
@@ -328,15 +406,16 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
             tableName={tableName}
             customerName={customerName}
             customerPhone={customerPhone}
-            staffName={staffName}
+            staffName={cashierName || staffName}
             items={items}
             subtotal={calculatedSubtotal}
             discount={discount}
             cashTendered={cashTendered}
             changeAmount={cashChange}
-            isPaid={isPaid}
+            isPaid={effectiveIsPaid}
             paidAt={paidAt}
-            paidMethod={paidMethod}
+            paidMethod={confirmedSavedLocal ? selectedPayMethod : paidMethod}
+            transferRef={transferRef}
             qrDataUrl={qrDataUrl}
             bankShortName={bankConfig.bankShortName}
             accountNumber={bankConfig.accountNumber}
@@ -354,15 +433,16 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
                 tableName={tableName}
                 customerName={customerName}
                 customerPhone={customerPhone}
-                staffName={staffName}
+                staffName={cashierName || staffName}
                 items={items}
                 subtotal={calculatedSubtotal}
                 discount={discount}
                 cashTendered={cashTendered}
                 changeAmount={cashChange}
-                isPaid={isPaid}
+                isPaid={effectiveIsPaid}
                 paidAt={paidAt}
-                paidMethod={paidMethod}
+                paidMethod={confirmedSavedLocal ? selectedPayMethod : paidMethod}
+                transferRef={transferRef}
                 qrDataUrl={qrDataUrl}
                 bankShortName={bankConfig.bankShortName}
                 accountNumber={bankConfig.accountNumber}

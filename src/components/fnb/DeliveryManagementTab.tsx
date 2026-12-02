@@ -66,7 +66,14 @@ interface DeliveryManagementTabProps {
     orderId: string,
     paymentMethod: 'CASH' | 'VIETQR' | 'CARD',
     discount?: number,
-    meta?: { cashTendered?: number; changeAmount?: number }
+    meta?: {
+      cashTendered?: number;
+      changeAmount?: number;
+      transferRef?: string;
+      bankShortName?: string;
+      accountNumber?: string;
+      cashierName?: string;
+    }
   ) => void;
   defaultDriverName?: string;
 }
@@ -1034,6 +1041,11 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
           subtitle={`${invoiceOrder.customerName || 'Khách hàng'} · ${
             invoiceOrder.customerPhone || ''
           } · ${invoiceOrder.customerAddress || ''}`}
+          invoiceNumber={invoiceOrder.orderNumber}
+          tableName={invoiceOrder.tableName}
+          customerName={invoiceOrder.customerName}
+          customerPhone={invoiceOrder.customerPhone}
+          cashierName={driverInput.trim() || defaultDriverName}
           items={invoiceOrder.items}
           subtotal={invoiceOrder.subtotal}
           transferMemo={`GD ${invoiceOrder.orderNumber} ${invoiceOrder.customerName || ''}`}
@@ -1058,6 +1070,10 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
               onSettleOrder(invoiceOrder.id, method, discount, {
                 cashTendered: meta?.cashTendered,
                 changeAmount: meta?.changeAmount,
+                transferRef: meta?.transferRef,
+                bankShortName: meta?.bankShortName || activeBankConfig.bankShortName,
+                accountNumber: meta?.accountNumber || activeBankConfig.accountNumber,
+                cashierName: meta?.cashierName || driverInput.trim() || defaultDriverName,
               });
             } else {
               onUpdateOrderStatus?.(invoiceOrder.id, 'PAID');

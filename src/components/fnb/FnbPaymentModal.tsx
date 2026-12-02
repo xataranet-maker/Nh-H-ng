@@ -13,6 +13,7 @@ import {
   Copy,
   Check,
   PackageCheck,
+  Printer,
 } from 'lucide-react';
 import { FnbOrderItem } from '../../types';
 import {
@@ -22,11 +23,17 @@ import {
   loadFnbBankConfig,
   saveFnbBankConfig,
 } from '../../lib/vietQr';
+import { FnbReceiptModal } from './FnbReceiptModal';
 
 interface FnbPaymentModalProps {
   isOpen: boolean;
   title: string;
   subtitle?: string;
+  invoiceNumber?: string;
+  tableName?: string;
+  customerName?: string;
+  customerPhone?: string;
+  cashierName?: string;
   items: FnbOrderItem[];
   subtotal: number;
   transferMemo: string;
@@ -51,6 +58,7 @@ interface FnbPaymentModalProps {
       transferRef?: string;
       cashTendered?: number;
       changeAmount?: number;
+      cashierName?: string;
     }
   ) => void;
 }
@@ -61,6 +69,11 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   isOpen,
   title,
   subtitle,
+  invoiceNumber,
+  tableName,
+  customerName,
+  customerPhone,
+  cashierName,
   items,
   subtotal,
   transferMemo,
@@ -100,6 +113,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   const [showBankEditor, setShowBankEditor] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copiedAccount, setCopiedAccount] = useState(false);
+  const [showSavedReceiptModal, setShowSavedReceiptModal] = useState(false);
 
   useEffect(() => {
     if (externalBankConfig) {
@@ -116,6 +130,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
     changeAmount: number;
   } | null>(null);
   const [cashPaidSuccess, setCashPaidSuccess] = useState<{
+    transferRef: string;
     paidAt: string;
     amount: number;
     cashTendered: number;
@@ -131,6 +146,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
     setQrScanSuccess(null);
     setCashPaidSuccess(null);
     setShowBankEditor(false);
+    setShowSavedReceiptModal(false);
   }, [isOpen, initialMethod, itemsSubtotal, initialCashTendered]);
 
   useEffect(() => {
@@ -213,38 +229,43 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   };
 
   const handleConfirmCash = () => {
+    if (cashTendered < netTotal) return;
+    const ref = `TM${Date.now().toString().slice(-6)}`;
+    const nowStr = new Date().toLocaleString('vi-VN');
     onConfirmPayment('CASH', Math.max(0, discountAmount), {
+      transferRef: ref,
       cashTendered,
       changeAmount: cashChange,
+      cashierName,
     });
-    if (deliveryMode) {
-      setCashPaidSuccess({
-        paidAt: new Date().toLocaleTimeString('vi-VN'),
-        amount: netTotal,
-        cashTendered,
-        changeAmount: cashChange,
-      });
-    } else {
-      onClose();
-    }
-  };
-
-  const handleSimulateOrConfirmQrSuccess = () => {
-    const ref = `FT${Date.now().toString().slice(-8)}`;
-    const nowStr = new Date().toLocaleTimeString('vi-VN');
-    setQrScanSuccess({
+    setCashPaidSuccess({
       transferRef: ref,
       paidAt: nowStr,
       amount: netTotal,
       cashTendered,
       changeAmount: cashChange,
     });
+  };
+
+  const handleSimulateOrConfirmQrSuccess = () => {
+    const ref = `FT${Date.now().toString().slice(-8)}`;
+    const nowStr = new Date().toLocaleString('vi-VN');
+    const resolvedCash = cashTendered >= netTotal ? cashTendered : netTotal;
+    const resolvedChange = Math.max(0, resolvedCash - netTotal);
+    setQrScanSuccess({
+      transferRef: ref,
+      paidAt: nowStr,
+      amount: netTotal,
+      cashTendered: resolvedCash,
+      changeAmount: resolvedChange,
+    });
     onConfirmPayment('VIETQR', Math.max(0, discountAmount), {
       bankShortName: bankConfig.bankShortName,
       accountNumber: bankConfig.accountNumber,
       transferRef: ref,
-      cashTendered,
-      changeAmount: cashChange,
+      cashTendered: resolvedCash,
+      changeAmount: resolvedChange,
+      cashierName,
     });
   };
 
@@ -299,67 +320,88 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <div className="space-y-1">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-bold">
+                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-extrabold">
                   {qrScanSuccess
-                    ? 'QUÉT QR CHUYỂN KHOẢN THÀNH CÔNG'
-                    : 'THANH TOÁN TIỀN MẶT THÀNH CÔNG'}
+                    ? 'ĐÃ NHẬN ĐỦ · TỰ ĐỘNG LƯU HÓA ĐƠN (VIETQR)'
+                    : 'ĐÃ NHẬN ĐỦ · TỰ ĐỘNG LƯU HÓA ĐƠN (TIỀN MẶT)'}
                 </div>
                 <h4 className="text-lg font-extrabold text-white">
-                  Đã Nhận {formatVnd((qrScanSuccess || cashPaidSuccess)!.amount)}
+                  Đã Nhận Đủ {formatVnd((qrScanSuccess || cashPaidSuccess)!.amount)}
                 </h4>
                 <p className="text-xs text-slate-300">
-                  {qrScanSuccess
-                    ? `Khách hàng đã quét mã QR ${bankConfig.bankShortName} và hoàn tất thanh toán.`
-                    : 'Người giao hàng đã xác nhận thu đủ tiền mặt từ khách hàng.'}
+                  Hóa đơn đã được tự động lưu đầy đủ thông tin khách hàng, chi tiết {items.length} món, thanh toán &amp; tiền thừa vào hệ thống.
                 </p>
               </div>
 
-              <div className="max-w-sm mx-auto rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2 text-left text-[11px]">
+              <div className="max-w-md mx-auto rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2 text-left text-[11px]">
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-400">Mã hóa đơn / Bàn</span>
+                  <span className="font-mono font-bold text-white">
+                    {invoiceNumber || 'HD-MOI'} · {tableName || title}
+                  </span>
+                </div>
+                {customerName && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-400">Khách hàng</span>
+                    <span className="font-semibold text-slate-100">
+                      {customerName}
+                      {customerPhone ? ` · ${customerPhone}` : ''}
+                    </span>
+                  </div>
+                )}
+                {cashierName && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-400">Thu ngân xác nhận</span>
+                    <span className="font-semibold text-cyan-200">{cashierName}</span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-400">Mã giao dịch</span>
+                  <span className="font-mono font-bold text-emerald-300">
+                    {(qrScanSuccess || cashPaidSuccess)!.transferRef}
+                  </span>
+                </div>
                 {qrScanSuccess ? (
                   <>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Mã giao dịch</span>
-                      <span className="font-mono font-bold text-emerald-300">
-                        {qrScanSuccess.transferRef}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-2">
                       <span className="text-slate-400">Ngân hàng nhận</span>
                       <span className="font-semibold text-white">
                         {bankConfig.bankShortName} · {bankConfig.accountNumber}
                       </span>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-2">
                       <span className="text-slate-400">Nội dung</span>
                       <span className="font-mono text-cyan-300">{transferMemo}</span>
                     </div>
                   </>
                 ) : (
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <span className="text-slate-400">Hình thức</span>
-                    <span className="font-semibold text-emerald-300">Tiền mặt (COD)</span>
+                    <span className="font-semibold text-emerald-300">
+                      {deliveryMode ? 'Tiền mặt (COD)' : 'Tiền mặt tại quầy'}
+                    </span>
                   </div>
                 )}
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2 pt-1 border-t border-slate-800">
                   <span className="text-slate-400">Số tiền cần thanh toán</span>
                   <span className="font-mono font-bold text-amber-300">
                     {formatVnd((qrScanSuccess || cashPaidSuccess)!.amount)}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span className="text-slate-400">Số tiền khách đưa</span>
                   <span className="font-mono font-bold text-white">
                     {formatVnd((qrScanSuccess || cashPaidSuccess)!.cashTendered)}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span className="text-slate-400">Số tiền thừa trả khách</span>
                   <span className="font-mono font-bold text-emerald-300">
                     {formatVnd((qrScanSuccess || cashPaidSuccess)!.changeAmount)}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Thời gian</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-400">Thời gian lưu</span>
                   <span className="font-mono text-slate-200">
                     {(qrScanSuccess || cashPaidSuccess)!.paidAt}
                   </span>
@@ -375,7 +417,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                         onConfirmDeliverySuccess();
                         onClose();
                       }}
-                      className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-2 cursor-pointer shadow-lg"
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-2 cursor-pointer shadow-lg"
                     >
                       <PackageCheck className="w-4 h-4" />
                       <span>Xác Nhận Giao Thành Công</span>
@@ -388,6 +430,14 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   )}
                   <button
                     type="button"
+                    onClick={() => setShowSavedReceiptModal(true)}
+                    className="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>Xem &amp; In Hóa Đơn</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={onClose}
                     className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
                   >
@@ -395,13 +445,23 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   </button>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer shadow-lg"
-                >
-                  Hoàn Tất &amp; Đóng
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowSavedReceiptModal(true)}
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-2 cursor-pointer shadow-lg"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>Xem &amp; In Hóa Đơn Đã Lưu</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs cursor-pointer"
+                  >
+                    Hoàn Tất &amp; Đóng
+                  </button>
+                </div>
               )}
             </div>
           ) : (
@@ -850,6 +910,28 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
           )}
         </div>
       </div>
+
+      {showSavedReceiptModal && (qrScanSuccess || cashPaidSuccess) && (
+        <FnbReceiptModal
+          isOpen={showSavedReceiptModal}
+          invoiceNumber={invoiceNumber || (qrScanSuccess || cashPaidSuccess)!.transferRef}
+          tableName={tableName || title}
+          customerName={customerName || 'Khách Tại Bàn'}
+          customerPhone={customerPhone}
+          staffName={cashierName}
+          cashierName={cashierName}
+          transferRef={(qrScanSuccess || cashPaidSuccess)!.transferRef}
+          items={items}
+          subtotal={itemsSubtotal}
+          discount={discountAmount}
+          initialCashTendered={(qrScanSuccess || cashPaidSuccess)!.cashTendered}
+          isPaid={true}
+          paidAt={(qrScanSuccess || cashPaidSuccess)!.paidAt}
+          paidMethod={qrScanSuccess ? 'VIETQR' : 'CASH'}
+          bankConfig={bankConfig}
+          onClose={() => setShowSavedReceiptModal(false)}
+        />
+      )}
     </div>
   );
 };

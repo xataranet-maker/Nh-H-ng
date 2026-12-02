@@ -56,11 +56,13 @@ import { PaymentStationTab } from './components/fnb/PaymentStationTab';
 import { PaymentStationLoginGate } from './components/common/PaymentStationLoginGate';
 import {
   checkIsPaymentStationUrl,
+  fetchPaymentStationMeta,
   PAYMENT_STATION_ACCOUNT,
   PaymentStationCheckoutDoc,
   subscribePaymentStationCheckout,
   updatePaymentStationUrl,
 } from './lib/paymentStation';
+import { numberToVietnameseWords } from './lib/numberToWords';
 import {
   FnbBankConfig,
   loadFnbBankConfig,
@@ -1613,14 +1615,24 @@ export default function App() {
       orderId: string,
       paymentMethod: 'CASH' | 'VIETQR' | 'CARD',
       discount = 0,
-      paymentMeta?: { cashTendered?: number; changeAmount?: number }
+      paymentMeta?: {
+        cashTendered?: number;
+        changeAmount?: number;
+        transferRef?: string;
+        bankShortName?: string;
+        accountNumber?: string;
+        cashierName?: string;
+      }
     ) => {
       const targetOrder = fnbOrders.find((o) => o.id === orderId);
       const settledTableId = targetOrder?.tableId || '';
       const paidAt = new Date().toLocaleString('vi-VN');
+      const fallbackRef = `${paymentMethod === 'VIETQR' ? 'FT' : 'TM'}${Date.now()
+        .toString()
+        .slice(-6)}`;
 
-      setFnbOrders((prev) =>
-        prev.map((o) => {
+      setFnbOrders((prev) => {
+        const updated = prev.map((o) => {
           if (o.id !== orderId) return o;
           const itemsTotal =
             o.items.length > 0
@@ -1629,30 +1641,51 @@ export default function App() {
           const nextTotal = Math.max(0, itemsTotal - discount);
           const cashTendered =
             typeof paymentMeta?.cashTendered === 'number'
-              ? Math.max(0, paymentMeta.cashTendered)
-              : o.cashTendered;
+              ? Math.max(nextTotal, paymentMeta.cashTendered)
+              : typeof o.cashTendered === 'number'
+              ? Math.max(nextTotal, o.cashTendered)
+              : nextTotal;
           const changeAmount =
             typeof paymentMeta?.changeAmount === 'number'
               ? Math.max(0, paymentMeta.changeAmount)
-              : typeof cashTendered === 'number'
-              ? Math.max(0, cashTendered - nextTotal)
-              : o.changeAmount;
+              : Math.max(0, cashTendered - nextTotal);
+          const resolvedCashier =
+            paymentMeta?.cashierName ||
+            o.cashierName ||
+            currentUser?.fullName ||
+            currentUser?.username ||
+            'Thu ngân';
+          const resolvedRef = paymentMeta?.transferRef || o.transferRef || fallbackRef;
           return {
             ...o,
             subtotal: itemsTotal,
             discount,
             total: nextTotal,
-            status: 'PAID',
+            status: 'PAID' as const,
             paymentMethod,
-            ...(typeof cashTendered === 'number' ? { cashTendered } : {}),
-            ...(typeof changeAmount === 'number' ? { changeAmount } : {}),
+            cashTendered,
+            changeAmount,
+            cashierName: resolvedCashier,
+            transferRef: resolvedRef,
+            bankShortName:
+              paymentMeta?.bankShortName || o.bankShortName || fnbBankConfig.bankShortName,
+            accountNumber:
+              paymentMeta?.accountNumber || o.accountNumber || fnbBankConfig.accountNumber,
+            amountInWords: numberToVietnameseWords(nextTotal),
             paidAt,
+            invoiceSavedAt: paidAt,
             ...(o.orderType === 'DELIVERY' || o.customerAddress
-              ? { deliveryStatus: o.deliveryStatus || 'DELIVERING' }
+              ? { deliveryStatus: o.deliveryStatus || ('DELIVERING' as const) }
               : {}),
           };
-        })
-      );
+        });
+        try {
+          localStorage.setItem('app_fnb_orders', JSON.stringify(updated));
+        } catch {
+          // ignore storage quota errors
+        }
+        return updated;
+      });
 
       if (settledTableId && settledTableId !== 'TAKEAWAY' && settledTableId !== 'DELIVERY') {
         const stillActive = fnbOrders.some(
@@ -1670,8 +1703,12 @@ export default function App() {
           );
         }
       }
+
+      window.setTimeout(() => {
+        void performSync(true);
+      }, 150);
     },
-    [fnbOrders]
+    [fnbOrders, fnbBankConfig, currentUser, performSync]
   );
 
   const handleAddFnbTable = useCallback((newTable: FnbTableRecord) => {
@@ -1775,15 +1812,28 @@ export default function App() {
       discount: number;
       cashTendered?: number;
       changeAmount?: number;
+      transferRef?: string;
+      bankShortName?: string;
+      accountNumber?: string;
+      cashierName?: string;
     }) => {
       const paidAt = new Date().toLocaleString('vi-VN');
+      const resolvedCashier =
+        payload.cashierName || currentUser?.fullName || currentUser?.username || 'Thu ngân';
+      const resolvedRef =
+        payload.transferRef ||
+        `${payload.paymentMethod === 'VIETQR' ? 'FT' : 'TM'}${Date.now().toString().slice(-6)}`;
+      const resolvedBankShort = payload.bankShortName || fnbBankConfig.bankShortName;
+      const resolvedAccountNum = payload.accountNumber || fnbBankConfig.accountNumber;
+
       setFnbOrders((prev) => {
         const hasActive = prev.some(
           (o) => o.tableId === payload.tableId && o.status !== 'PAID' && o.status !== 'CANCELLED'
         );
+        let nextOrders: FnbOrderRecord[];
         if (hasActive) {
           let discountApplied = false;
-          return prev.map((o) => {
+          nextOrders = prev.map((o) => {
             if (o.tableId !== payload.tableId || o.status === 'PAID' || o.status === 'CANCELLED') {
               return o;
             }
@@ -1794,53 +1844,79 @@ export default function App() {
                 ? o.items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0)
                 : o.subtotal;
             const nextTotal = Math.max(0, itemsTotal - appliedDiscount);
+            const cashTendered =
+              typeof payload.cashTendered === 'number'
+                ? Math.max(nextTotal, payload.cashTendered)
+                : nextTotal;
+            const changeAmount =
+              typeof payload.changeAmount === 'number'
+                ? Math.max(0, payload.changeAmount)
+                : Math.max(0, cashTendered - nextTotal);
             return {
               ...o,
               subtotal: itemsTotal,
               discount: appliedDiscount,
               total: nextTotal,
-              status: 'PAID',
+              status: 'PAID' as const,
               paymentMethod: payload.paymentMethod,
-              ...(typeof payload.cashTendered === 'number'
-                ? { cashTendered: payload.cashTendered }
-                : {}),
-              ...(typeof payload.changeAmount === 'number'
-                ? { changeAmount: payload.changeAmount }
-                : {}),
+              cashTendered,
+              changeAmount,
+              cashierName: resolvedCashier,
+              transferRef: resolvedRef,
+              bankShortName: resolvedBankShort,
+              accountNumber: resolvedAccountNum,
+              amountInWords: numberToVietnameseWords(nextTotal),
               paidAt,
+              invoiceSavedAt: paidAt,
             };
           });
+        } else {
+          const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+          const appliedDiscount = Math.max(0, payload.discount);
+          const nextTotal = Math.max(0, subtotal - appliedDiscount);
+          const cashTendered =
+            typeof payload.cashTendered === 'number'
+              ? Math.max(nextTotal, payload.cashTendered)
+              : nextTotal;
+          const changeAmount =
+            typeof payload.changeAmount === 'number'
+              ? Math.max(0, payload.changeAmount)
+              : Math.max(0, cashTendered - nextTotal);
+          const nextNum = 101 + prev.length;
+          const settledOrder: FnbOrderRecord = {
+            id: `ord-emp-${Date.now()}`,
+            orderNumber: `ORD-${nextNum}`,
+            tableId: payload.tableId,
+            tableName: payload.staff
+              ? `${payload.tableName} · ${payload.staff.fullName}`
+              : payload.tableName,
+            customerName: payload.staff?.fullName || 'Khách Tại Bàn',
+            orderType: 'DINE_IN',
+            items: payload.items,
+            subtotal,
+            discount: appliedDiscount,
+            total: nextTotal,
+            status: 'PAID',
+            paymentMethod: payload.paymentMethod,
+            cashTendered,
+            changeAmount,
+            cashierName: resolvedCashier,
+            transferRef: resolvedRef,
+            bankShortName: resolvedBankShort,
+            accountNumber: resolvedAccountNum,
+            amountInWords: numberToVietnameseWords(nextTotal),
+            createdAt: paidAt,
+            paidAt,
+            invoiceSavedAt: paidAt,
+          };
+          nextOrders = [settledOrder, ...prev];
         }
-
-        const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
-        const appliedDiscount = Math.max(0, payload.discount);
-        const nextTotal = Math.max(0, subtotal - appliedDiscount);
-        const nextNum = 101 + prev.length;
-        const settledOrder: FnbOrderRecord = {
-          id: `ord-emp-${Date.now()}`,
-          orderNumber: `ORD-${nextNum}`,
-          tableId: payload.tableId,
-          tableName: payload.staff
-            ? `${payload.tableName} · ${payload.staff.fullName}`
-            : payload.tableName,
-          customerName: payload.staff?.fullName || 'Khách Tại Bàn',
-          orderType: 'DINE_IN',
-          items: payload.items,
-          subtotal,
-          discount: appliedDiscount,
-          total: nextTotal,
-          status: 'PAID',
-          paymentMethod: payload.paymentMethod,
-          ...(typeof payload.cashTendered === 'number'
-            ? { cashTendered: payload.cashTendered }
-            : {}),
-          ...(typeof payload.changeAmount === 'number'
-            ? { changeAmount: payload.changeAmount }
-            : {}),
-          createdAt: paidAt,
-          paidAt,
-        };
-        return [settledOrder, ...prev];
+        try {
+          localStorage.setItem('app_fnb_orders', JSON.stringify(nextOrders));
+        } catch {
+          // ignore
+        }
+        return nextOrders;
       });
       if (!payload.tableId.startsWith('EMP-')) {
         setFnbTables((prev) =>
@@ -1850,15 +1926,18 @@ export default function App() {
         );
       }
       lastPaidTableTimestampRef.current.set(payload.tableId, Date.now());
+      window.setTimeout(() => {
+        void performSync(true);
+      }, 150);
     },
-    []
+    [currentUser, fnbBankConfig, performSync]
   );
 
   const lastPaidTableTimestampRef = useRef<Map<string, number>>(new Map());
   const settledStationCheckoutIdsRef = useRef<Set<string>>(new Set());
 
   const handleConfirmStationCheckout = useCallback(
-    (checkout: PaymentStationCheckoutDoc) => {
+    async (checkout: PaymentStationCheckoutDoc) => {
       if (!checkout?.checkoutId) return;
       if (settledStationCheckoutIdsRef.current.has(checkout.checkoutId)) return;
       settledStationCheckoutIdsRef.current.add(checkout.checkoutId);
@@ -1866,6 +1945,11 @@ export default function App() {
       // Avoid double-settling if Dashboard FnbPaymentModal already settled this table moments ago
       const lastTablePaidTs = lastPaidTableTimestampRef.current.get(checkout.tableId) || 0;
       if (Date.now() - lastTablePaidTs < 8000) return;
+
+      const remoteMeta =
+        typeof checkout.cashTendered === 'number'
+          ? null
+          : await fetchPaymentStationMeta(checkout.checkoutId);
 
       const matchedStaff = checkout.staffId
         ? allStaff.find((s) => s.employeeId === checkout.staffId)
@@ -1885,9 +1969,25 @@ export default function App() {
         })),
         paymentMethod: checkout.paymentMethod,
         discount: checkout.discount,
+        cashTendered:
+          typeof checkout.cashTendered === 'number'
+            ? checkout.cashTendered
+            : remoteMeta?.cashTendered,
+        changeAmount:
+          typeof checkout.changeAmount === 'number'
+            ? checkout.changeAmount
+            : remoteMeta?.changeAmount,
+        transferRef: checkout.transferRef || remoteMeta?.transferRef,
+        bankShortName: checkout.bankConfig?.bankShortName || fnbBankConfig.bankShortName,
+        accountNumber: checkout.bankConfig?.accountNumber || fnbBankConfig.accountNumber,
+        cashierName:
+          checkout.cashierName ||
+          remoteMeta?.cashierName ||
+          checkout.staffName ||
+          checkout.initiatedBy,
       });
     },
-    [allStaff, handlePayEmployeeTable]
+    [allStaff, fnbBankConfig, handlePayEmployeeTable]
   );
 
   // Listen for confirmations coming from a standalone/remote Payment Station (?payment=1)
@@ -2310,6 +2410,7 @@ export default function App() {
                 tableName={targetOrder.tableName}
                 customerName={targetOrder.customerName}
                 customerPhone={targetOrder.customerPhone}
+                cashierName={targetOrder.cashierName}
                 items={targetOrder.items}
                 subtotal={targetOrder.subtotal}
                 discount={targetOrder.discount}
@@ -2317,7 +2418,12 @@ export default function App() {
                 isPaid={targetOrder.status === 'PAID'}
                 paidAt={targetOrder.paidAt || targetOrder.createdAt}
                 paidMethod={targetOrder.paymentMethod}
-                bankConfig={fnbBankConfig}
+                transferRef={targetOrder.transferRef}
+                bankConfig={{
+                  ...fnbBankConfig,
+                  bankShortName: targetOrder.bankShortName || fnbBankConfig.bankShortName,
+                  accountNumber: targetOrder.accountNumber || fnbBankConfig.accountNumber,
+                }}
                 onClose={() => {
                   updatePublicInvoiceUrl(false);
                   setPublicInvoiceId(null);
@@ -2578,6 +2684,7 @@ export default function App() {
           fnbOrders={fnbOrders}
           fnbTables={fnbTables}
           allStaff={allStaff}
+          cashierName={currentUser.fullName || currentUser.username}
           onConfirmStationPayment={handleConfirmStationCheckout}
         />
       );
@@ -2738,6 +2845,7 @@ export default function App() {
             fnbOrders={fnbOrders}
             fnbTables={fnbTables}
             allStaff={allStaff}
+            cashierName={currentUser.fullName || currentUser.username}
             onConfirmStationPayment={handleConfirmStationCheckout}
           />
         );
@@ -2798,6 +2906,7 @@ export default function App() {
             orders={fnbOrders}
             staffList={allStaff}
             isAdmin={currentUser.role === 'admin'}
+            cashierName={currentUser.fullName || currentUser.username}
             bankConfig={fnbBankConfig}
             onUpdateBankConfig={setFnbBankConfig}
             onAddTable={handleAddFnbTable}
@@ -3275,6 +3384,7 @@ export default function App() {
             tableName={targetOrder.tableName}
             customerName={targetOrder.customerName}
             customerPhone={targetOrder.customerPhone}
+            cashierName={targetOrder.cashierName}
             items={targetOrder.items}
             subtotal={targetOrder.subtotal}
             discount={targetOrder.discount}
@@ -3282,7 +3392,12 @@ export default function App() {
             isPaid={targetOrder.status === 'PAID'}
             paidAt={targetOrder.paidAt || targetOrder.createdAt}
             paidMethod={targetOrder.paymentMethod}
-            bankConfig={fnbBankConfig}
+            transferRef={targetOrder.transferRef}
+            bankConfig={{
+              ...fnbBankConfig,
+              bankShortName: targetOrder.bankShortName || fnbBankConfig.bankShortName,
+              accountNumber: targetOrder.accountNumber || fnbBankConfig.accountNumber,
+            }}
             onClose={() => {
               updatePublicInvoiceUrl(false);
               setPublicInvoiceId(null);

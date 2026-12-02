@@ -17,6 +17,7 @@ import {
 } from '../../types';
 import { DEFAULT_MENU_CATEGORIES, INITIAL_MENU_ITEMS, isMenuItemSoldOut } from '../../data/fnbData';
 import { FnbPaymentModal } from '../fnb/FnbPaymentModal';
+import { FnbReceiptModal } from '../fnb/FnbReceiptModal';
 import { BestsellerChartSection } from '../fnb/BestsellerChartSection';
 import {
   AdminAddItemToTableModal,
@@ -107,6 +108,10 @@ interface DashboardProps {
     discount: number;
     cashTendered?: number;
     changeAmount?: number;
+    transferRef?: string;
+    bankShortName?: string;
+    accountNumber?: string;
+    cashierName?: string;
   }) => void;
   onReopenEmployeeTable?: (payload: {
     tableId: string;
@@ -185,6 +190,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [activeStationCheckout, setActiveStationCheckout] =
     useState<PaymentStationCheckoutDoc | null>(null);
   const [stationSyncBanner, setStationSyncBanner] = useState<string | null>(null);
+  const [viewingSavedOrder, setViewingSavedOrder] = useState<FnbOrderRecord | null>(null);
+  const [savedInvoiceSearch, setSavedInvoiceSearch] = useState('');
+
+  const savedPaidInvoices = useMemo(() => {
+    const q = savedInvoiceSearch.trim().toLowerCase();
+    return fnbOrders
+      .filter((o) => o.status === 'PAID')
+      .filter((o) => {
+        if (!q) return true;
+        return (
+          o.orderNumber.toLowerCase().includes(q) ||
+          o.tableName.toLowerCase().includes(q) ||
+          (o.customerName || '').toLowerCase().includes(q) ||
+          (o.cashierName || '').toLowerCase().includes(q) ||
+          (o.transferRef || '').toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 12);
+  }, [fnbOrders, savedInvoiceSearch]);
 
   const employeeTableRows = useMemo(() => {
     const catalog = menuItems.length > 0 ? menuItems : INITIAL_MENU_ITEMS;
@@ -1340,6 +1364,110 @@ export const Dashboard: React.FC<DashboardProps> = ({
             ))}
           </div>
         )}
+
+        {/* Saved Complete Customer Invoices Panel */}
+        <div className="pt-4 border-t border-slate-800/80 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
+                <Receipt className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
+                  Hóa Đơn Khách Hàng Đã Lưu Đầy Đủ ({fnbOrders.filter((o) => o.status === 'PAID').length})
+                </h3>
+                <p className="text-[11px] text-slate-400">
+                  Mỗi hóa đơn khi xác nhận đã nhận đủ sẽ tự động lưu đầy đủ món, tổng tiền, khách đưa, tiền thừa, thu ngân &amp; mã giao dịch.
+                </p>
+              </div>
+            </div>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={savedInvoiceSearch}
+                onChange={(e) => setSavedInvoiceSearch(e.target.value)}
+                placeholder="Tìm mã HĐ, bàn, khách hàng..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50"
+              />
+            </div>
+          </div>
+
+          {savedPaidInvoices.length === 0 ? (
+            <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center text-xs text-slate-500">
+              Chưa có hóa đơn đã thanh toán nào khớp tìm kiếm.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+              {savedPaidInvoices.map((ord) => (
+                <div
+                  key={ord.id}
+                  className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-emerald-500/45 transition-colors space-y-2 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-mono font-bold text-white">{ord.orderNumber}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 text-[10px] font-bold">
+                          {ord.tableName}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                        {ord.customerName || 'Khách tại bàn'}
+                        {ord.cashierName ? ` · Thu ngân: ${ord.cashierName}` : ''}
+                      </div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold shrink-0">
+                      Đã nhận đủ
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5 text-[11px] bg-slate-900/75 rounded-lg p-2 border border-slate-800/80">
+                    <div>
+                      <div className="text-slate-400 text-[10px]">Cần TT</div>
+                      <div className="font-mono font-bold text-amber-300">
+                        {ord.total.toLocaleString('vi-VN')}đ
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-slate-400 text-[10px]">Khách đưa</div>
+                      <div className="font-mono font-bold text-white">
+                        {(typeof ord.cashTendered === 'number'
+                          ? ord.cashTendered
+                          : ord.total
+                        ).toLocaleString('vi-VN')}đ
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-slate-400 text-[10px]">Tiền thừa</div>
+                      <div className="font-mono font-bold text-emerald-300">
+                        {(typeof ord.changeAmount === 'number'
+                          ? ord.changeAmount
+                          : 0
+                        ).toLocaleString('vi-VN')}đ
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+                    <span className="text-slate-400 truncate font-mono">
+                      {ord.paymentMethod === 'VIETQR' ? 'VietQR' : 'Tiền mặt'}
+                      {ord.transferRef ? ` · ${ord.transferRef}` : ''} · {ord.paidAt || ord.createdAt}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setViewingSavedOrder(ord)}
+                      className="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-cyan-200 font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
+                    >
+                      Xem &amp; In HĐ
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* 1. MANPOWER OVERVIEW STATS (NHÂN LỰC, ĐI LÀM, NGHỈ, CA SÁNG, CA CHIỀU-TỐI) */}
@@ -1661,6 +1789,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 }`
               : 'Khách tại bàn · Hóa đơn thanh toán trực tiếp'
           }
+          invoiceNumber={`HD-${payingTableRow.tableId}`}
+          tableName={payingTableRow.tableName}
+          customerName={
+            payingTableRow.staff
+              ? `Khách · ${payingTableRow.staff.fullName}`
+              : 'Khách Tại Bàn'
+          }
+          cashierName={currentUser.fullName || currentUser.username}
           items={payingTableRow.items}
           subtotal={payingTableRow.subtotal}
           transferMemo={`TT ${payingTableRow.tableName} ${
@@ -1672,6 +1808,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           canEditBank={isAdmin}
           onClose={() => setPayingTableRow(null)}
           onConfirmPayment={(method, discount, meta) => {
+            const cashier = meta?.cashierName || currentUser.fullName || currentUser.username;
             onPayEmployeeTable?.({
               tableId: payingTableRow.tableId,
               tableName: payingTableRow.tableName,
@@ -1681,15 +1818,47 @@ export const Dashboard: React.FC<DashboardProps> = ({
               discount,
               cashTendered: meta?.cashTendered,
               changeAmount: meta?.changeAmount,
+              transferRef: meta?.transferRef,
+              bankShortName: meta?.bankShortName || activeBankConfig.bankShortName,
+              accountNumber: meta?.accountNumber || activeBankConfig.accountNumber,
+              cashierName: cashier,
             });
             if (activeStationCheckout && activeStationCheckout.tableId === payingTableRow.tableId) {
               void markPaymentStationPaid(activeStationCheckout, {
                 paymentMethod: method,
                 discount,
                 transferRef: meta?.transferRef,
+                cashTendered: meta?.cashTendered,
+                changeAmount: meta?.changeAmount,
+                cashierName: cashier,
               });
             }
           }}
+        />
+      )}
+
+      {viewingSavedOrder && (
+        <FnbReceiptModal
+          isOpen={Boolean(viewingSavedOrder)}
+          invoiceNumber={viewingSavedOrder.orderNumber}
+          tableName={viewingSavedOrder.tableName}
+          customerName={viewingSavedOrder.customerName}
+          customerPhone={viewingSavedOrder.customerPhone}
+          cashierName={viewingSavedOrder.cashierName || currentUser.fullName || currentUser.username}
+          items={viewingSavedOrder.items}
+          subtotal={viewingSavedOrder.subtotal}
+          discount={viewingSavedOrder.discount}
+          initialCashTendered={viewingSavedOrder.cashTendered}
+          isPaid={true}
+          paidAt={viewingSavedOrder.paidAt || viewingSavedOrder.createdAt}
+          paidMethod={viewingSavedOrder.paymentMethod}
+          transferRef={viewingSavedOrder.transferRef}
+          bankConfig={{
+            ...activeBankConfig,
+            bankShortName: viewingSavedOrder.bankShortName || activeBankConfig.bankShortName,
+            accountNumber: viewingSavedOrder.accountNumber || activeBankConfig.accountNumber,
+          }}
+          onClose={() => setViewingSavedOrder(null)}
         />
       )}
 

@@ -34,6 +34,7 @@ interface RestaurantPosKitchenTabProps {
   orders: FnbOrderRecord[];
   staffList?: StaffRecord[];
   isAdmin?: boolean;
+  cashierName?: string;
   bankConfig?: FnbBankConfig;
   onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
   onAddTable?: (table: FnbTableRecord) => void;
@@ -44,7 +45,14 @@ interface RestaurantPosKitchenTabProps {
     orderId: string,
     paymentMethod: 'CASH' | 'VIETQR' | 'CARD',
     discount?: number,
-    meta?: { cashTendered?: number; changeAmount?: number }
+    meta?: {
+      cashTendered?: number;
+      changeAmount?: number;
+      transferRef?: string;
+      bankShortName?: string;
+      accountNumber?: string;
+      cashierName?: string;
+    }
   ) => void;
   onOpenMenuForTable: (tableId: string) => void;
 }
@@ -109,6 +117,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   orders,
   staffList = [],
   isAdmin = false,
+  cashierName,
   bankConfig,
   onUpdateBankConfig,
   onAddTable,
@@ -179,10 +188,20 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   const handleConfirmPayment = (
     method: 'CASH' | 'VIETQR',
     discount: number,
-    meta?: { cashTendered?: number; changeAmount?: number }
+    meta?: {
+      cashTendered?: number;
+      changeAmount?: number;
+      transferRef?: string;
+      bankShortName?: string;
+      accountNumber?: string;
+      cashierName?: string;
+    }
   ) => {
     if (!checkoutOrder) return;
-    onSettleOrder(checkoutOrder.id, method, Math.max(0, discount), meta);
+    onSettleOrder(checkoutOrder.id, method, Math.max(0, discount), {
+      ...meta,
+      cashierName: meta?.cashierName || cashierName,
+    });
   };
 
   return (
@@ -685,9 +704,40 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                           className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-600 hover:text-white border border-slate-700 text-cyan-300 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
                         >
                           <Receipt className="w-3.5 h-3.5" />
-                          <span>Hóa Đơn</span>
+                          <span>{ord.status === 'PAID' ? 'Xem Hóa Đơn Lưu' : 'Hóa Đơn'}</span>
                         </button>
                       </div>
+
+                    {ord.status === 'PAID' && (
+                      <div className="w-full pt-2 mt-1 border-t border-slate-800/70 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-300">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold">
+                          Đã nhận đủ · Đã lưu đầy đủ
+                        </span>
+                        {typeof ord.cashTendered === 'number' && (
+                          <span>
+                            Khách đưa: <strong className="font-mono text-white">{formatVnd(ord.cashTendered)}</strong>
+                          </span>
+                        )}
+                        {typeof ord.changeAmount === 'number' && (
+                          <span>
+                            Tiền thừa: <strong className="font-mono text-emerald-300">{formatVnd(ord.changeAmount)}</strong>
+                          </span>
+                        )}
+                        {ord.cashierName && (
+                          <span>
+                            Thu ngân: <strong className="text-cyan-200">{ord.cashierName}</strong>
+                          </span>
+                        )}
+                        {ord.transferRef && (
+                          <span>
+                            Mã GD: <strong className="font-mono text-cyan-300">{ord.transferRef}</strong>
+                          </span>
+                        )}
+                        {ord.paidAt && (
+                          <span className="text-slate-400">Giờ TT: {ord.paidAt}</span>
+                        )}
+                      </div>
+                    )}
 
                       {ord.status !== 'PAID' && ord.status !== 'CANCELLED' && (
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -756,6 +806,11 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           isOpen={Boolean(checkoutOrder)}
           title={`Thanh Toán · ${checkoutOrder.orderNumber}`}
           subtitle={`${checkoutOrder.tableName}${checkoutOrder.customerName ? ` · ${checkoutOrder.customerName}` : ''}`}
+          invoiceNumber={checkoutOrder.orderNumber}
+          tableName={checkoutOrder.tableName}
+          customerName={checkoutOrder.customerName}
+          customerPhone={checkoutOrder.customerPhone}
+          cashierName={cashierName}
           items={checkoutOrder.items}
           subtotal={checkoutOrder.subtotal}
           transferMemo={`TT ${checkoutOrder.orderNumber} ${checkoutOrder.tableName}`}
@@ -775,6 +830,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           tableName={receiptOrder.tableName}
           customerName={receiptOrder.customerName}
           customerPhone={receiptOrder.customerPhone}
+          cashierName={receiptOrder.cashierName || cashierName}
           items={receiptOrder.items}
           subtotal={receiptOrder.subtotal}
           discount={receiptOrder.discount}
@@ -782,7 +838,48 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           isPaid={receiptOrder.status === 'PAID'}
           paidAt={receiptOrder.paidAt || receiptOrder.createdAt}
           paidMethod={receiptOrder.paymentMethod}
-          bankConfig={bankConfig}
+          transferRef={receiptOrder.transferRef}
+          bankConfig={{
+            ...(bankConfig || {
+              bankBin: '970422',
+              bankShortName: 'MB Bank',
+              accountNumber: '0904123456',
+              accountName: 'LA VA CA PHE BISTRO',
+            }),
+            bankShortName: receiptOrder.bankShortName || bankConfig?.bankShortName || 'MB Bank',
+            accountNumber: receiptOrder.accountNumber || bankConfig?.accountNumber || '0904123456',
+          }}
+          onConfirmPaidReceipt={
+            receiptOrder.status !== 'PAID'
+              ? (meta) => {
+                  const appliedDiscount = receiptOrder.discount || 0;
+                  const net = Math.max(0, receiptOrder.subtotal - appliedDiscount);
+                  onSettleOrder(receiptOrder.id, meta.paymentMethod, appliedDiscount, {
+                    cashTendered: meta.cashTendered,
+                    changeAmount: meta.changeAmount,
+                    transferRef: meta.transferRef,
+                    bankShortName: bankConfig?.bankShortName,
+                    accountNumber: bankConfig?.accountNumber,
+                    cashierName,
+                  });
+                  setReceiptOrder((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          status: 'PAID',
+                          total: net,
+                          paymentMethod: meta.paymentMethod,
+                          cashTendered: meta.cashTendered,
+                          changeAmount: meta.changeAmount,
+                          transferRef: meta.transferRef,
+                          cashierName,
+                          paidAt: new Date().toLocaleString('vi-VN'),
+                        }
+                      : null
+                  );
+                }
+              : undefined
+          }
           onClose={() => setReceiptOrder(null)}
         />
       )}

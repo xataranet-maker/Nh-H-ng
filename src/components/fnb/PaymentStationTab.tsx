@@ -38,6 +38,7 @@ import {
   updatePaymentStationCheckoutDraft,
 } from '../../lib/paymentStation';
 import { FnbReceiptPaper, triggerFnbReceiptPrint } from './FnbReceiptPaper';
+import { FnbReceiptModal } from './FnbReceiptModal';
 import { PaymentStationScreensaver } from './PaymentStationScreensaver';
 import { GlassyWaveBackdrop } from '../common/GlassyWaveBackdrop';
 
@@ -61,6 +62,7 @@ interface PaymentStationTabProps {
   fnbOrders?: FnbOrderRecord[];
   fnbTables?: FnbTableRecord[];
   allStaff?: StaffRecord[];
+  cashierName?: string;
   onConfirmStationPayment?: (checkout: PaymentStationCheckoutDoc) => void;
 }
 
@@ -74,12 +76,14 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
   fnbOrders = [],
   fnbTables = [],
   allStaff = [],
+  cashierName,
   onConfirmStationPayment,
 }) => {
   const bankConfig = externalBankConfig || loadFnbBankConfig();
   const [now, setNow] = useState<Date>(() => new Date());
   const [isFullscreen, setIsFullscreen] = useState<boolean>(isStandaloneStation);
   const [activeCheckout, setActiveCheckout] = useState<PaymentStationCheckoutDoc | null>(null);
+  const [viewingSavedOrder, setViewingSavedOrder] = useState<FnbOrderRecord | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [stationLinkQrUrl, setStationLinkQrUrl] = useState<string>('');
   const [copiedAccount, setCopiedAccount] = useState(false);
@@ -374,11 +378,20 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
 
   const handleConfirmAndPrint = async () => {
     if (!activeCheckout || activeCheckout.status !== 'PENDING_PAYMENT' || isConfirming) return;
+    if (activeCheckout.paymentMethod === 'CASH' && cashTendered < effectiveNetTotal) return;
     setIsConfirming(true);
     try {
+      const resolvedCash =
+        cashTendered >= effectiveNetTotal ? cashTendered : effectiveNetTotal;
+      const resolvedChange = Math.max(0, resolvedCash - effectiveNetTotal);
+      const resolvedCashier =
+        cashierName || activeCheckout.staffName || activeCheckout.initiatedBy || 'Trạm Thanh Toán';
       const paidDoc = await markPaymentStationPaid(activeCheckout, {
         paymentMethod: activeCheckout.paymentMethod,
         discount: discountInput,
+        cashTendered: resolvedCash,
+        changeAmount: resolvedChange,
+        cashierName: resolvedCashier,
       });
       setActiveCheckout(paidDoc);
       autoPrintedIdsRef.current.add(paidDoc.checkoutId);
@@ -429,6 +442,18 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
 
   const isActiveVisible = Boolean(activeCheckout && activeCheckout.status !== 'CANCELLED');
   const isPaid = activeCheckout?.status === 'PAID';
+  const savedPaidOrders = useMemo(
+    () => fnbOrders.filter((o) => o.status === 'PAID').slice(0, 6),
+    [fnbOrders]
+  );
+  const displayCashTendered =
+    isPaid && typeof activeCheckout?.cashTendered === 'number'
+      ? activeCheckout.cashTendered
+      : cashTendered;
+  const displayCashChange =
+    isPaid && typeof activeCheckout?.changeAmount === 'number'
+      ? activeCheckout.changeAmount
+      : Math.max(0, displayCashTendered - effectiveNetTotal);
   const cashShort = Math.max(0, effectiveNetTotal - cashTendered);
   const cashChange = Math.max(0, cashTendered - effectiveNetTotal);
 
@@ -696,6 +721,40 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                   </div>
                 </div>
               )}
+
+              {savedPaidOrders.length > 0 && (
+                <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                    <Receipt className="w-3.5 h-3.5" />
+                    <span>Hóa Đơn Đã Nhận Đủ &amp; Lưu Gần Đây ({savedPaidOrders.length})</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto custom-scrollbar">
+                    {savedPaidOrders.map((ord) => (
+                      <button
+                        key={ord.id}
+                        type="button"
+                        onClick={() => setViewingSavedOrder(ord)}
+                        className="p-2.5 rounded-xl bg-slate-950 hover:bg-emerald-500/10 border border-slate-800 hover:border-emerald-500/45 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-white truncate">
+                            {ord.orderNumber} · {ord.tableName}
+                          </div>
+                          <div className="text-[10px] text-slate-400 truncate">
+                            {ord.customerName || 'Khách tại bàn'} · {ord.paidAt || ord.createdAt}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-xs font-mono font-extrabold text-emerald-300">
+                            {formatVnd(ord.total)}
+                          </div>
+                          <div className="text-[10px] text-cyan-300">Xem / In</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         ) : (
@@ -726,12 +785,17 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                   invoiceNumber={activeCheckout.invoiceNumber}
                   tableName={activeCheckout.tableName}
                   customerName={activeCheckout.customerName}
-                  staffName={activeCheckout.staffName || activeCheckout.initiatedBy}
+                  staffName={
+                    activeCheckout.cashierName ||
+                    cashierName ||
+                    activeCheckout.staffName ||
+                    activeCheckout.initiatedBy
+                  }
                   items={activeCheckout.items}
                   subtotal={itemsSubtotal}
                   discount={isPaid ? activeCheckout.discount : discountInput}
-                  cashTendered={cashTendered}
-                  changeAmount={cashChange}
+                  cashTendered={displayCashTendered}
+                  changeAmount={displayCashChange}
                   isPaid={isPaid}
                   paidAt={activeCheckout.paidAt}
                   paidMethod={activeCheckout.paymentMethod}
@@ -754,15 +818,21 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/50 text-rose-300 text-[11px] font-extrabold uppercase tracking-widest">
-                      <Stamp className="w-3.5 h-3.5" />
-                      <span>Đã Đóng Dấu: ĐÃ THANH TOÁN</span>
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/50 text-rose-300 text-[11px] font-extrabold uppercase tracking-widest">
+                        <Stamp className="w-3.5 h-3.5" />
+                        <span>Đã Đóng Dấu: ĐÃ THANH TOÁN</span>
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[11px] font-extrabold">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        <span>Đã nhận đủ · Tự động lưu hóa đơn đầy đủ</span>
+                      </div>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-black text-white">
                       Đã Thu {formatVnd(activeCheckout.total)}
                     </h3>
                     <p className="text-xs text-slate-300">
-                      Bàn <strong className="text-amber-300">{activeCheckout.tableName}</strong> đã hoàn tất thanh toán và tự động chuyển về trạng thái <strong className="text-emerald-300">Bàn trống · Chờ khách</strong>.
+                      Bàn <strong className="text-amber-300">{activeCheckout.tableName}</strong> đã xác nhận nhận đủ tiền, tự động lưu hóa đơn đầy đủ thông tin và chuyển bàn về trạng thái <strong className="text-emerald-300">Bàn trống · Chờ khách</strong>.
                     </p>
                   </div>
 
@@ -774,6 +844,21 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
+                      <span className="text-slate-400">Khách hàng</span>
+                      <span className="font-semibold text-slate-100">
+                        {activeCheckout.customerName || 'Khách tại bàn'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-400">Thu ngân xác nhận</span>
+                      <span className="font-semibold text-cyan-200">
+                        {activeCheckout.cashierName ||
+                          cashierName ||
+                          activeCheckout.staffName ||
+                          activeCheckout.initiatedBy}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
                       <span className="text-slate-400">Số tiền cần thanh toán</span>
                       <span className="font-mono font-bold text-amber-300">
                         {formatVnd(effectiveNetTotal)}
@@ -782,13 +867,13 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-400">Số tiền khách đưa</span>
                       <span className="font-mono font-bold text-white">
-                        {formatVnd(cashTendered)}
+                        {formatVnd(displayCashTendered)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-400">Số tiền thừa trả khách</span>
                       <span className="font-mono font-bold text-emerald-300">
-                        {formatVnd(cashChange)}
+                        {formatVnd(displayCashChange)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -808,7 +893,7 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                       </div>
                     )}
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Thời gian đóng dấu</span>
+                      <span className="text-slate-400">Thời gian lưu &amp; đóng dấu</span>
                       <span className="font-mono text-slate-200">{activeCheckout.paidAt}</span>
                     </div>
                   </div>
@@ -1076,16 +1161,21 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
         typeof document !== 'undefined' &&
         createPortal(
           <div id="fnb-receipt-print-root">
-            <FnbReceiptPaper
+              <FnbReceiptPaper
               invoiceNumber={activeCheckout.invoiceNumber}
               tableName={activeCheckout.tableName}
               customerName={activeCheckout.customerName}
-              staffName={activeCheckout.staffName || activeCheckout.initiatedBy}
+              staffName={
+                activeCheckout.cashierName ||
+                cashierName ||
+                activeCheckout.staffName ||
+                activeCheckout.initiatedBy
+              }
               items={activeCheckout.items}
               subtotal={itemsSubtotal}
               discount={isPaid ? activeCheckout.discount : discountInput}
-              cashTendered={cashTendered}
-              changeAmount={cashChange}
+              cashTendered={displayCashTendered}
+              changeAmount={displayCashChange}
               isPaid={isPaid}
               paidAt={activeCheckout.paidAt}
               paidMethod={activeCheckout.paymentMethod}
@@ -1098,6 +1188,31 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
           </div>,
           document.body
         )}
+
+      {viewingSavedOrder && (
+        <FnbReceiptModal
+          isOpen={Boolean(viewingSavedOrder)}
+          invoiceNumber={viewingSavedOrder.orderNumber}
+          tableName={viewingSavedOrder.tableName}
+          customerName={viewingSavedOrder.customerName}
+          customerPhone={viewingSavedOrder.customerPhone}
+          cashierName={viewingSavedOrder.cashierName || cashierName}
+          items={viewingSavedOrder.items}
+          subtotal={viewingSavedOrder.subtotal}
+          discount={viewingSavedOrder.discount}
+          initialCashTendered={viewingSavedOrder.cashTendered}
+          isPaid={true}
+          paidAt={viewingSavedOrder.paidAt || viewingSavedOrder.createdAt}
+          paidMethod={viewingSavedOrder.paymentMethod}
+          transferRef={viewingSavedOrder.transferRef}
+          bankConfig={{
+            ...effectiveBankConfig,
+            bankShortName: viewingSavedOrder.bankShortName || effectiveBankConfig.bankShortName,
+            accountNumber: viewingSavedOrder.accountNumber || effectiveBankConfig.accountNumber,
+          }}
+          onClose={() => setViewingSavedOrder(null)}
+        />
+      )}
 
       {isIdleScreensaver && (
         <PaymentStationScreensaver

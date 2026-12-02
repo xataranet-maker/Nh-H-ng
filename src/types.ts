@@ -910,6 +910,12 @@ export interface FnbOrderRecord {
     paymentMethod?: 'CASH' | 'VIETQR' | 'CARD';
     cashTendered?: number;
     changeAmount?: number;
+    cashierName?: string;
+    transferRef?: string;
+    bankShortName?: string;
+    accountNumber?: string;
+    amountInWords?: string;
+    invoiceSavedAt?: string;
     createdAt: string;
     paidAt?: string;
     note?: string;
