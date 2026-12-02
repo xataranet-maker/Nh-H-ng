@@ -28,6 +28,7 @@ import { InstallerDownloadLinks } from '../../lib/installerLinks';
 import { isPackagedAppShell } from '../../lib/apiBase';
 import { normalizePhoneUsername, verifyCustomerPassword } from '../../lib/storeLocation';
 import { GlassyWaveBackdrop } from './GlassyWaveBackdrop';
+import { BrandLogoBadge } from './BrandLogoBadge';
 
 const REMEMBER_USER_KEY = 'newprotec_remember_login_id';
 
@@ -287,12 +288,7 @@ export const Login: React.FC<LoginProps> = ({
       <header className="relative z-10 flex flex-col md:flex-row md:justify-between md:items-center gap-3 max-w-6xl mx-auto w-full">
         <div className="flex items-center justify-between gap-2 w-full md:w-auto">
           <div className="flex items-center gap-2.5 shrink-0">
-            <img
-              src="/app-logo.png"
-              alt="Lá & Cà Phê · Bistro, Tea & Cafe V2.1"
-              referrerPolicy="no-referrer"
-              className="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(34,211,238,0.45)] shrink-0"
-            />
+            <BrandLogoBadge size="sm" />
             <div className="whitespace-nowrap">
               <div className="font-bold text-sm tracking-tight text-white leading-tight">
                 LÁ &amp; CÀ PHÊ

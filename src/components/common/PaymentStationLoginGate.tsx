@@ -26,6 +26,7 @@ import { getDedicatedPaymentStationUrl } from '../../lib/paymentStation';
 import { playSuccessChime } from '../../lib/attendanceQr';
 import { AdminContactFooter } from './AdminContactFooter';
 import { GlassyWaveBackdrop } from './GlassyWaveBackdrop';
+import { BrandLogoBadge } from './BrandLogoBadge';
 
 interface PaymentStationLoginGateProps {
   onApprovedPaymentLogin: (approvedByName?: string) => void;
@@ -142,10 +143,8 @@ export const PaymentStationLoginGate: React.FC<PaymentStationLoginGateProps> = (
 
       {/* Header */}
       <div className="relative z-10 max-w-5xl mx-auto w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-6">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
-            <CreditCard className="w-5 h-5" />
-          </div>
+        <div className="flex items-center gap-3">
+          <BrandLogoBadge size="sm" />
           <div className="min-w-0">
             <div className="font-bold text-sm tracking-tight text-white">LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE</div>
             <div className="text-[10px] text-amber-400 font-mono tracking-wider uppercase truncate">
