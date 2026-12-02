@@ -65,7 +65,8 @@ interface DeliveryManagementTabProps {
   onSettleOrder?: (
     orderId: string,
     paymentMethod: 'CASH' | 'VIETQR' | 'CARD',
-    discount?: number
+    discount?: number,
+    meta?: { cashTendered?: number; changeAmount?: number }
   ) => void;
   defaultDriverName?: string;
 }
@@ -1044,6 +1045,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
           alreadyPaid={invoiceOrder.status === 'PAID'}
           paidMethod={invoiceOrder.paymentMethod}
           paidAt={invoiceOrder.paidAt}
+          initialCashTendered={invoiceOrder.cashTendered}
           isDelivered={resolveEffectiveDeliveryStatus(invoiceOrder) === 'DELIVERED'}
           onConfirmDeliverySuccess={() => {
             onUpdateOrderDeliveryStatus(invoiceOrder.id, 'DELIVERED', {
@@ -1051,9 +1053,12 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
             });
           }}
           onClose={() => setInvoiceModalOrderId(null)}
-          onConfirmPayment={(method, discount) => {
+          onConfirmPayment={(method, discount, meta) => {
             if (onSettleOrder) {
-              onSettleOrder(invoiceOrder.id, method, discount);
+              onSettleOrder(invoiceOrder.id, method, discount, {
+                cashTendered: meta?.cashTendered,
+                changeAmount: meta?.changeAmount,
+              });
             } else {
               onUpdateOrderStatus?.(invoiceOrder.id, 'PAID');
             }

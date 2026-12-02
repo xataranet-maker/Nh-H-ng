@@ -43,7 +43,8 @@ interface RestaurantPosKitchenTabProps {
   onSettleOrder: (
     orderId: string,
     paymentMethod: 'CASH' | 'VIETQR' | 'CARD',
-    discount?: number
+    discount?: number,
+    meta?: { cashTendered?: number; changeAmount?: number }
   ) => void;
   onOpenMenuForTable: (tableId: string) => void;
 }
@@ -175,9 +176,13 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
     return { occupied, activeCount, paidRevenue, pendingRevenue };
   }, [tables, orders]);
 
-  const handleConfirmPayment = (method: 'CASH' | 'VIETQR', discount: number) => {
+  const handleConfirmPayment = (
+    method: 'CASH' | 'VIETQR',
+    discount: number,
+    meta?: { cashTendered?: number; changeAmount?: number }
+  ) => {
     if (!checkoutOrder) return;
-    onSettleOrder(checkoutOrder.id, method, Math.max(0, discount));
+    onSettleOrder(checkoutOrder.id, method, Math.max(0, discount), meta);
   };
 
   return (
@@ -759,7 +764,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           onUpdateBankConfig={onUpdateBankConfig}
           canEditBank={isAdmin}
           onClose={() => setCheckoutOrder(null)}
-          onConfirmPayment={(method, discount) => handleConfirmPayment(method, discount)}
+          onConfirmPayment={(method, discount, meta) => handleConfirmPayment(method, discount, meta)}
         />
       )}
 
@@ -773,8 +778,9 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           items={receiptOrder.items}
           subtotal={receiptOrder.subtotal}
           discount={receiptOrder.discount}
+          initialCashTendered={receiptOrder.cashTendered}
           isPaid={receiptOrder.status === 'PAID'}
-          paidAt={receiptOrder.createdAt}
+          paidAt={receiptOrder.paidAt || receiptOrder.createdAt}
           paidMethod={receiptOrder.paymentMethod}
           bankConfig={bankConfig}
           onClose={() => setReceiptOrder(null)}

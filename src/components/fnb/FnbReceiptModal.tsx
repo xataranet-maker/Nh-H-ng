@@ -25,6 +25,7 @@ interface FnbReceiptModalProps {
   items: FnbOrderItem[];
   subtotal: number;
   discount?: number;
+  initialCashTendered?: number;
   isPaid?: boolean;
   paidAt?: string;
   paidMethod?: 'CASH' | 'VIETQR' | 'CARD';
@@ -42,6 +43,7 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
   items,
   subtotal,
   discount = 0,
+  initialCashTendered,
   isPaid = false,
   paidAt,
   paidMethod,
@@ -54,10 +56,41 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
   const [copiedShareLink, setCopiedShareLink] = useState(false);
   const [shareSuccess, setShareSuccess] = useState<string | null>(null);
 
-  const calculatedSubtotal = subtotal > 0 ? subtotal : items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const itemsTotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const calculatedSubtotal = items.length > 0 ? itemsTotal : Math.max(0, subtotal);
   const netTotal = Math.max(0, calculatedSubtotal - Math.max(0, discount));
   const amountInWords = numberToVietnameseWords(netTotal);
   const nowStr = paidAt || new Date().toLocaleString('vi-VN');
+
+  const [cashInputStr, setCashInputStr] = useState<string>(() =>
+    String(initialCashTendered ?? netTotal)
+  );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setCashInputStr(String(initialCashTendered ?? netTotal));
+  }, [isOpen, invoiceNumber, initialCashTendered, netTotal]);
+
+  const cashTendered = Math.max(0, Number(cashInputStr.replace(/\D/g, '')) || 0);
+  const cashChange = Math.max(0, cashTendered - netTotal);
+  const cashShort = Math.max(0, netTotal - cashTendered);
+
+  const quickCashOptions = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          netTotal,
+          Math.ceil(netTotal / 50000) * 50000,
+          Math.ceil(netTotal / 100000) * 100000,
+          200000,
+          500000,
+        ])
+      )
+        .filter((v) => v >= netTotal && v > 0)
+        .sort((a, b) => a - b)
+        .slice(0, 5),
+    [netTotal]
+  );
 
   const invoiceShareUrl = useMemo(() => {
     const origin = getPublicShareOrigin();
@@ -115,7 +148,11 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
           (i) => `${i.name}${i.size ? ` [${i.size}]` : ''} x${i.quantity} : ${(i.unitPrice * i.quantity).toLocaleString('vi-VN')}đ`
         ),
         `----------------------------------------`,
-        `PHẢI THANH TOÁN: ${netTotal.toLocaleString('vi-VN')}đ`,
+        `Số tiền cần thanh toán: ${netTotal.toLocaleString('vi-VN')}đ`,
+        `Số tiền khách đưa: ${cashTendered.toLocaleString('vi-VN')}đ`,
+        cashShort > 0
+          ? `Còn thiếu: ${cashShort.toLocaleString('vi-VN')}đ`
+          : `Số tiền thừa trả khách: ${cashChange.toLocaleString('vi-VN')}đ`,
         `(${amountInWords})`,
         `Trạng thái: ${isPaid ? `Đã thanh toán (${paidMethod || 'CASH'})` : 'Chưa thanh toán'}`,
         `Tra cứu trực tuyến: ${invoiceShareUrl}`,
@@ -222,7 +259,70 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
         </div>
 
         {/* Thermal Receipt Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar bg-slate-950 text-slate-900 flex justify-center">
+        <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar bg-slate-950 text-slate-900 flex flex-col items-center gap-4">
+          {/* Interactive 3-Box Payment Summary */}
+          <div className="w-full max-w-[420px] rounded-xl bg-slate-900/95 border border-amber-500/35 p-3.5 text-slate-100 space-y-2.5 print:hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="rounded-lg bg-slate-950 border border-slate-800 p-2.5">
+                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                  Số tiền cần thanh toán
+                </div>
+                <div className="text-sm font-black font-mono text-amber-300 tabular-nums mt-0.5">
+                  {netTotal.toLocaleString('vi-VN')}đ
+                </div>
+              </div>
+
+              <div className="rounded-lg bg-slate-950 border border-cyan-500/40 p-2.5">
+                <label className="block text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                  Số tiền khách đưa
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={cashInputStr}
+                  onChange={(e) => setCashInputStr(e.target.value.replace(/\D/g, ''))}
+                  placeholder="0"
+                  className="w-full mt-0.5 bg-transparent border-b border-slate-700 focus:border-cyan-400 text-sm font-black font-mono text-white tabular-nums focus:outline-none"
+                />
+              </div>
+
+              <div className="rounded-lg bg-slate-950 border border-emerald-500/35 p-2.5">
+                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                  {cashShort > 0 ? 'Còn thiếu' : 'Số tiền thừa trả khách'}
+                </div>
+                <div
+                  className={`text-sm font-black font-mono tabular-nums mt-0.5 ${
+                    cashShort > 0 ? 'text-rose-400' : 'text-emerald-400'
+                  }`}
+                >
+                  {cashShort > 0
+                    ? `${cashShort.toLocaleString('vi-VN')}đ`
+                    : `${cashChange.toLocaleString('vi-VN')}đ`}
+                </div>
+              </div>
+            </div>
+
+            {quickCashOptions.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] text-slate-400 mr-1">Gợi ý khách đưa:</span>
+                {quickCashOptions.map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setCashInputStr(String(amt))}
+                    className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold cursor-pointer ${
+                      cashTendered === amt
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                        : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                    }`}
+                  >
+                    {amt === netTotal ? `Đủ (${amt.toLocaleString('vi-VN')}đ)` : `${amt.toLocaleString('vi-VN')}đ`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           <FnbReceiptPaper
             invoiceNumber={invoiceNumber}
             tableName={tableName}
@@ -230,8 +330,10 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
             customerPhone={customerPhone}
             staffName={staffName}
             items={items}
-            subtotal={subtotal}
+            subtotal={calculatedSubtotal}
             discount={discount}
+            cashTendered={cashTendered}
+            changeAmount={cashChange}
             isPaid={isPaid}
             paidAt={paidAt}
             paidMethod={paidMethod}
@@ -254,8 +356,10 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
                 customerPhone={customerPhone}
                 staffName={staffName}
                 items={items}
-                subtotal={subtotal}
+                subtotal={calculatedSubtotal}
                 discount={discount}
+                cashTendered={cashTendered}
+                changeAmount={cashChange}
                 isPaid={isPaid}
                 paidAt={paidAt}
                 paidMethod={paidMethod}

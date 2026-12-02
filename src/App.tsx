@@ -1609,7 +1609,12 @@ export default function App() {
   );
 
   const handleSettleFnbOrder = useCallback(
-    (orderId: string, paymentMethod: 'CASH' | 'VIETQR' | 'CARD', discount = 0) => {
+    (
+      orderId: string,
+      paymentMethod: 'CASH' | 'VIETQR' | 'CARD',
+      discount = 0,
+      paymentMeta?: { cashTendered?: number; changeAmount?: number }
+    ) => {
       const targetOrder = fnbOrders.find((o) => o.id === orderId);
       const settledTableId = targetOrder?.tableId || '';
       const paidAt = new Date().toLocaleString('vi-VN');
@@ -1617,12 +1622,30 @@ export default function App() {
       setFnbOrders((prev) =>
         prev.map((o) => {
           if (o.id !== orderId) return o;
+          const itemsTotal =
+            o.items.length > 0
+              ? o.items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0)
+              : o.subtotal;
+          const nextTotal = Math.max(0, itemsTotal - discount);
+          const cashTendered =
+            typeof paymentMeta?.cashTendered === 'number'
+              ? Math.max(0, paymentMeta.cashTendered)
+              : o.cashTendered;
+          const changeAmount =
+            typeof paymentMeta?.changeAmount === 'number'
+              ? Math.max(0, paymentMeta.changeAmount)
+              : typeof cashTendered === 'number'
+              ? Math.max(0, cashTendered - nextTotal)
+              : o.changeAmount;
           return {
             ...o,
+            subtotal: itemsTotal,
             discount,
-            total: Math.max(0, o.subtotal - discount),
+            total: nextTotal,
             status: 'PAID',
             paymentMethod,
+            ...(typeof cashTendered === 'number' ? { cashTendered } : {}),
+            ...(typeof changeAmount === 'number' ? { changeAmount } : {}),
             paidAt,
             ...(o.orderType === 'DELIVERY' || o.customerAddress
               ? { deliveryStatus: o.deliveryStatus || 'DELIVERING' }
@@ -1750,6 +1773,8 @@ export default function App() {
       items: FnbOrderItem[];
       paymentMethod: 'CASH' | 'VIETQR';
       discount: number;
+      cashTendered?: number;
+      changeAmount?: number;
     }) => {
       const paidAt = new Date().toLocaleString('vi-VN');
       setFnbOrders((prev) => {
@@ -1764,12 +1789,24 @@ export default function App() {
             }
             const appliedDiscount = !discountApplied ? Math.max(0, payload.discount) : 0;
             discountApplied = true;
+            const itemsTotal =
+              o.items.length > 0
+                ? o.items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0)
+                : o.subtotal;
+            const nextTotal = Math.max(0, itemsTotal - appliedDiscount);
             return {
               ...o,
+              subtotal: itemsTotal,
               discount: appliedDiscount,
-              total: Math.max(0, o.subtotal - appliedDiscount),
+              total: nextTotal,
               status: 'PAID',
               paymentMethod: payload.paymentMethod,
+              ...(typeof payload.cashTendered === 'number'
+                ? { cashTendered: payload.cashTendered }
+                : {}),
+              ...(typeof payload.changeAmount === 'number'
+                ? { changeAmount: payload.changeAmount }
+                : {}),
               paidAt,
             };
           });
@@ -1777,6 +1814,7 @@ export default function App() {
 
         const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
         const appliedDiscount = Math.max(0, payload.discount);
+        const nextTotal = Math.max(0, subtotal - appliedDiscount);
         const nextNum = 101 + prev.length;
         const settledOrder: FnbOrderRecord = {
           id: `ord-emp-${Date.now()}`,
@@ -1790,9 +1828,15 @@ export default function App() {
           items: payload.items,
           subtotal,
           discount: appliedDiscount,
-          total: Math.max(0, subtotal - appliedDiscount),
+          total: nextTotal,
           status: 'PAID',
           paymentMethod: payload.paymentMethod,
+          ...(typeof payload.cashTendered === 'number'
+            ? { cashTendered: payload.cashTendered }
+            : {}),
+          ...(typeof payload.changeAmount === 'number'
+            ? { changeAmount: payload.changeAmount }
+            : {}),
           createdAt: paidAt,
           paidAt,
         };
@@ -2269,6 +2313,7 @@ export default function App() {
                 items={targetOrder.items}
                 subtotal={targetOrder.subtotal}
                 discount={targetOrder.discount}
+                initialCashTendered={targetOrder.cashTendered}
                 isPaid={targetOrder.status === 'PAID'}
                 paidAt={targetOrder.paidAt || targetOrder.createdAt}
                 paidMethod={targetOrder.paymentMethod}
@@ -3233,6 +3278,7 @@ export default function App() {
             items={targetOrder.items}
             subtotal={targetOrder.subtotal}
             discount={targetOrder.discount}
+            initialCashTendered={targetOrder.cashTendered}
             isPaid={targetOrder.status === 'PAID'}
             paidAt={targetOrder.paidAt || targetOrder.createdAt}
             paidMethod={targetOrder.paymentMethod}

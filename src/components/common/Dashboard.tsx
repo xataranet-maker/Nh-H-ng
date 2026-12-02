@@ -105,6 +105,8 @@ interface DashboardProps {
     items: FnbOrderItem[];
     paymentMethod: 'CASH' | 'VIETQR';
     discount: number;
+    cashTendered?: number;
+    changeAmount?: number;
   }) => void;
   onReopenEmployeeTable?: (payload: {
     tableId: string;
@@ -1677,6 +1679,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
               items: payingTableRow.items,
               paymentMethod: method,
               discount,
+              cashTendered: meta?.cashTendered,
+              changeAmount: meta?.changeAmount,
             });
             if (activeStationCheckout && activeStationCheckout.tableId === payingTableRow.tableId) {
               void markPaymentStationPaid(activeStationCheckout, {

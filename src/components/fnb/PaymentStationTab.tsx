@@ -85,7 +85,8 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [copiedStationLink, setCopiedStationLink] = useState(false);
   const [discountInput, setDiscountInput] = useState<number>(0);
-  const [cashTendered, setCashTendered] = useState<number>(0);
+  const [cashInputStr, setCashInputStr] = useState<string>('0');
+  const [hasEditedCash, setHasEditedCash] = useState<boolean>(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isIdleScreensaver, setIsIdleScreensaver] = useState(false);
   const [idleSecondsLeft, setIdleSecondsLeft] = useState<number>(60);
@@ -146,14 +147,19 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
   useEffect(() => {
     if (!activeCheckout) {
       setDiscountInput(0);
-      setCashTendered(0);
+      setHasEditedCash(false);
+      setCashInputStr('0');
       return;
     }
+    const itemsSum =
+      activeCheckout.items.length > 0
+        ? activeCheckout.items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0)
+        : activeCheckout.subtotal;
+    const net = Math.max(0, itemsSum - Math.max(0, activeCheckout.discount || 0));
     setDiscountInput(activeCheckout.discount || 0);
-    setCashTendered((prev) =>
-      prev === 0 || prev < activeCheckout.total ? activeCheckout.total : prev
-    );
-  }, [activeCheckout?.checkoutId, activeCheckout?.total, activeCheckout?.discount]);
+    setHasEditedCash(false);
+    setCashInputStr(String(net));
+  }, [activeCheckout?.checkoutId]);
 
   // Auto-trigger receipt print when a pending checkout transitions to PAID
   useEffect(() => {
@@ -184,9 +190,22 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
   }, [activeCheckout]);
 
   const effectiveBankConfig = activeCheckout?.bankConfig || bankConfig;
+  const itemsSubtotal = useMemo(() => {
+    if (!activeCheckout) return 0;
+    const sum = activeCheckout.items.reduce((acc, it) => acc + it.unitPrice * it.quantity, 0);
+    return activeCheckout.items.length > 0 ? sum : Math.max(0, activeCheckout.subtotal);
+  }, [activeCheckout]);
+
   const effectiveNetTotal = activeCheckout
-    ? Math.max(0, activeCheckout.subtotal - Math.max(0, discountInput))
+    ? Math.max(0, itemsSubtotal - Math.max(0, discountInput))
     : 0;
+
+  useEffect(() => {
+    if (!activeCheckout || hasEditedCash) return;
+    setCashInputStr(String(effectiveNetTotal));
+  }, [activeCheckout, effectiveNetTotal, hasEditedCash]);
+
+  const cashTendered = Math.max(0, Number(cashInputStr.replace(/\D/g, '')) || 0);
 
   const vietQrPayload = useMemo(() => {
     if (!activeCheckout || activeCheckout.status === 'CANCELLED') return '';
@@ -418,12 +437,13 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
       effectiveNetTotal,
       Math.ceil(effectiveNetTotal / 50000) * 50000,
       Math.ceil(effectiveNetTotal / 100000) * 100000,
+      200000,
       500000,
     ])
   )
     .filter((v) => v >= effectiveNetTotal && v > 0)
     .sort((a, b) => a - b)
-    .slice(0, 4);
+    .slice(0, 5);
 
   return (
     <div
@@ -708,8 +728,10 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                   customerName={activeCheckout.customerName}
                   staffName={activeCheckout.staffName || activeCheckout.initiatedBy}
                   items={activeCheckout.items}
-                  subtotal={activeCheckout.subtotal}
+                  subtotal={itemsSubtotal}
                   discount={isPaid ? activeCheckout.discount : discountInput}
+                  cashTendered={cashTendered}
+                  changeAmount={cashChange}
                   isPaid={isPaid}
                   paidAt={activeCheckout.paidAt}
                   paidMethod={activeCheckout.paymentMethod}
@@ -749,6 +771,24 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                       <span className="text-slate-400">Số hóa đơn</span>
                       <span className="font-mono font-bold text-white">
                         {activeCheckout.invoiceNumber}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-400">Số tiền cần thanh toán</span>
+                      <span className="font-mono font-bold text-amber-300">
+                        {formatVnd(effectiveNetTotal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-400">Số tiền khách đưa</span>
+                      <span className="font-mono font-bold text-white">
+                        {formatVnd(cashTendered)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-400">Số tiền thừa trả khách</span>
+                      <span className="font-mono font-bold text-emerald-300">
+                        {formatVnd(cashChange)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -847,12 +887,81 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                     <input
                       type="number"
                       min={0}
-                      max={activeCheckout.subtotal}
+                      max={itemsSubtotal}
                       step={1000}
                       value={discountInput}
                       onChange={(e) => handleDiscountChange(Number(e.target.value) || 0)}
                       className="w-32 text-right rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-mono font-bold text-white focus:outline-none focus:border-amber-400"
                     />
+                  </div>
+
+                  {/* Unified 3-Box Invoice Amount Calculator */}
+                  <div className="rounded-2xl bg-slate-950/90 border border-amber-500/35 p-3.5 space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                          Số tiền cần thanh toán
+                        </div>
+                        <div className="text-lg font-black font-mono text-amber-300 tabular-nums mt-0.5">
+                          {formatVnd(effectiveNetTotal)}
+                        </div>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-slate-900/90 border border-cyan-500/45">
+                        <label className="block text-[10px] uppercase tracking-wider text-cyan-300 font-bold">
+                          Số tiền khách đưa (VNĐ)
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={cashInputStr}
+                          onChange={(e) => {
+                            setHasEditedCash(true);
+                            setCashInputStr(e.target.value.replace(/\D/g, ''));
+                          }}
+                          placeholder="0"
+                          className="w-full mt-0.5 bg-transparent border-b border-slate-700 focus:border-cyan-400 text-lg font-black font-mono text-white tabular-nums focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/40">
+                        <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                          {cashShort > 0 ? 'Còn thiếu' : 'Số tiền thừa trả khách'}
+                        </div>
+                        <div
+                          className={`text-lg font-black font-mono tabular-nums mt-0.5 ${
+                            cashShort > 0 ? 'text-rose-400' : 'text-emerald-400'
+                          }`}
+                        >
+                          {cashShort > 0 ? formatVnd(cashShort) : formatVnd(cashChange)}
+                        </div>
+                      </div>
+                    </div>
+
+                    {quickCashOptions.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] text-slate-400 mr-1">Gợi ý khách đưa:</span>
+                        {quickCashOptions.map((amt) => (
+                          <button
+                            key={amt}
+                            type="button"
+                            onClick={() => {
+                              setHasEditedCash(true);
+                              setCashInputStr(String(amt));
+                            }}
+                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
+                              cashTendered === amt
+                                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                                : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                            }`}
+                          >
+                            {amt === effectiveNetTotal
+                              ? `Đủ (${formatVnd(amt)})`
+                              : formatVnd(amt)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {activeCheckout.paymentMethod === 'VIETQR' ? (
@@ -875,15 +984,6 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                           <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
                           <span>Khách quét mã VietQR để chuyển đúng số tiền</span>
                         </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-xl bg-gradient-to-br from-cyan-950/60 to-slate-900 border border-cyan-500/35 flex items-center justify-between gap-3">
-                        <span className="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">
-                          Số tiền cần thanh toán
-                        </span>
-                        <span className="text-2xl font-black font-mono text-amber-300 tabular-nums">
-                          {formatVnd(effectiveNetTotal)}
-                        </span>
                       </div>
 
                       <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5 text-xs">
@@ -923,60 +1023,18 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-2xl bg-slate-950/90 border border-emerald-500/35 p-4 sm:p-5 space-y-4">
-                      <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/35 flex items-center justify-between gap-3">
-                        <span className="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">
-                          Tổng tiền mặt cần thu
-                        </span>
-                        <span className="text-2xl font-black font-mono text-amber-300 tabular-nums">
-                          {formatVnd(effectiveNetTotal)}
-                        </span>
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="block text-xs text-slate-400">
-                          Tiền khách đưa (VNĐ)
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          step={1000}
-                          value={cashTendered}
-                          onChange={(e) => setCashTendered(Math.max(0, Number(e.target.value) || 0))}
-                          className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:border-emerald-400"
-                        />
-                        <div className="flex flex-wrap gap-1.5">
-                          {quickCashOptions.map((amt) => (
-                            <button
-                              key={amt}
-                              type="button"
-                              onClick={() => setCashTendered(amt)}
-                              className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
-                                cashTendered === amt
-                                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
-                              }`}
-                            >
-                              {amt === effectiveNetTotal
-                                ? `Đủ (${formatVnd(amt)})`
-                                : formatVnd(amt)}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-300">
-                          {cashShort > 0 ? 'Còn thiếu' : 'Tiền thừa trả khách'}
-                        </span>
-                        <span
-                          className={`text-base font-mono font-extrabold tabular-nums ${
-                            cashShort > 0 ? 'text-rose-400' : 'text-emerald-400'
-                          }`}
-                        >
-                          {cashShort > 0 ? formatVnd(cashShort) : formatVnd(cashChange)}
-                        </span>
-                      </div>
+                    <div className="rounded-2xl bg-slate-950/90 border border-emerald-500/35 p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-emerald-300">
+                        Thanh Toán Tiền Mặt Tại Quầy
+                      </span>
+                      <span className="font-mono text-slate-200">
+                        Khách đưa <strong className="text-white">{formatVnd(cashTendered)}</strong> ·{' '}
+                        {cashShort > 0 ? (
+                          <strong className="text-rose-400">Thiếu {formatVnd(cashShort)}</strong>
+                        ) : (
+                          <strong className="text-emerald-400">Trả khách {formatVnd(cashChange)}</strong>
+                        )}
+                      </span>
                     </div>
                   )}
 
@@ -1024,8 +1082,10 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
               customerName={activeCheckout.customerName}
               staffName={activeCheckout.staffName || activeCheckout.initiatedBy}
               items={activeCheckout.items}
-              subtotal={activeCheckout.subtotal}
+              subtotal={itemsSubtotal}
               discount={isPaid ? activeCheckout.discount : discountInput}
+              cashTendered={cashTendered}
+              changeAmount={cashChange}
               isPaid={isPaid}
               paidAt={activeCheckout.paidAt}
               paidMethod={activeCheckout.paymentMethod}

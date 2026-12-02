@@ -38,13 +38,20 @@ interface FnbPaymentModalProps {
   alreadyPaid?: boolean;
   paidMethod?: 'CASH' | 'VIETQR' | 'CARD';
   paidAt?: string;
+  initialCashTendered?: number;
   isDelivered?: boolean;
   onConfirmDeliverySuccess?: () => void;
   onClose: () => void;
   onConfirmPayment: (
     paymentMethod: 'CASH' | 'VIETQR',
     discount: number,
-    meta?: { bankShortName?: string; accountNumber?: string; transferRef?: string }
+    meta?: {
+      bankShortName?: string;
+      accountNumber?: string;
+      transferRef?: string;
+      cashTendered?: number;
+      changeAmount?: number;
+    }
   ) => void;
 }
 
@@ -65,6 +72,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   alreadyPaid = false,
   paidMethod,
   paidAt,
+  initialCashTendered,
   isDelivered = false,
   onConfirmDeliverySuccess,
   onClose,
@@ -72,7 +80,18 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
 }) => {
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'VIETQR'>(initialMethod);
   const [discountAmount, setDiscountAmount] = useState<number>(0);
-  const [cashTendered, setCashTendered] = useState<number>(0);
+
+  const itemsSubtotal = useMemo(() => {
+    const sum = items.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
+    return items.length > 0 ? sum : Math.max(0, subtotal);
+  }, [items, subtotal]);
+
+  const netTotal = Math.max(0, itemsSubtotal - Math.max(0, discountAmount));
+
+  const [cashInputStr, setCashInputStr] = useState<string>(() =>
+    String(initialCashTendered ?? itemsSubtotal)
+  );
+  const [hasEditedCash, setHasEditedCash] = useState<boolean>(false);
 
   const [localBankConfig, setLocalBankConfig] = useState<FnbBankConfig>(
     () => externalBankConfig || loadFnbBankConfig()
@@ -93,27 +112,34 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
     transferRef: string;
     paidAt: string;
     amount: number;
+    cashTendered: number;
+    changeAmount: number;
   } | null>(null);
   const [cashPaidSuccess, setCashPaidSuccess] = useState<{
     paidAt: string;
     amount: number;
+    cashTendered: number;
+    changeAmount: number;
   } | null>(null);
-
-  const netTotal = Math.max(0, subtotal - Math.max(0, discountAmount));
 
   useEffect(() => {
     if (!isOpen) return;
     setPaymentMethod(initialMethod);
     setDiscountAmount(0);
-    setCashTendered(subtotal);
+    setHasEditedCash(false);
+    setCashInputStr(String(initialCashTendered ?? itemsSubtotal));
     setQrScanSuccess(null);
     setCashPaidSuccess(null);
     setShowBankEditor(false);
-  }, [isOpen, initialMethod, subtotal]);
+  }, [isOpen, initialMethod, itemsSubtotal, initialCashTendered]);
 
   useEffect(() => {
-    setCashTendered((prev) => (prev === subtotal ? netTotal : prev));
-  }, [netTotal, subtotal]);
+    if (!hasEditedCash && initialCashTendered === undefined) {
+      setCashInputStr(String(netTotal));
+    }
+  }, [netTotal, hasEditedCash, initialCashTendered]);
+
+  const cashTendered = Math.max(0, Number(cashInputStr.replace(/\D/g, '')) || 0);
 
   const vietQrPayload = useMemo(
     () =>
@@ -187,11 +213,16 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   };
 
   const handleConfirmCash = () => {
-    onConfirmPayment('CASH', Math.max(0, discountAmount));
+    onConfirmPayment('CASH', Math.max(0, discountAmount), {
+      cashTendered,
+      changeAmount: cashChange,
+    });
     if (deliveryMode) {
       setCashPaidSuccess({
         paidAt: new Date().toLocaleTimeString('vi-VN'),
         amount: netTotal,
+        cashTendered,
+        changeAmount: cashChange,
       });
     } else {
       onClose();
@@ -205,11 +236,15 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
       transferRef: ref,
       paidAt: nowStr,
       amount: netTotal,
+      cashTendered,
+      changeAmount: cashChange,
     });
     onConfirmPayment('VIETQR', Math.max(0, discountAmount), {
       bankShortName: bankConfig.bankShortName,
       accountNumber: bankConfig.accountNumber,
       transferRef: ref,
+      cashTendered,
+      changeAmount: cashChange,
     });
   };
 
@@ -218,12 +253,13 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
       netTotal,
       Math.ceil(netTotal / 50000) * 50000,
       Math.ceil(netTotal / 100000) * 100000,
+      200000,
       500000,
     ])
   )
     .filter((v) => v >= netTotal && v > 0)
     .sort((a, b) => a - b)
-    .slice(0, 4);
+    .slice(0, 5);
 
   return (
     <div
@@ -304,6 +340,24 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                     <span className="font-semibold text-emerald-300">Tiền mặt (COD)</span>
                   </div>
                 )}
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Số tiền cần thanh toán</span>
+                  <span className="font-mono font-bold text-amber-300">
+                    {formatVnd((qrScanSuccess || cashPaidSuccess)!.amount)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Số tiền khách đưa</span>
+                  <span className="font-mono font-bold text-white">
+                    {formatVnd((qrScanSuccess || cashPaidSuccess)!.cashTendered)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Số tiền thừa trả khách</span>
+                  <span className="font-mono font-bold text-emerald-300">
+                    {formatVnd((qrScanSuccess || cashPaidSuccess)!.changeAmount)}
+                  </span>
+                </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Thời gian</span>
                   <span className="font-mono text-slate-200">
@@ -387,30 +441,93 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                 </div>
                 <div className="px-3.5 py-2.5 bg-slate-900/70 border-t border-slate-800 space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-slate-400">
-                    <span>Tạm tính</span>
-                    <span className="font-mono tabular-nums">{formatVnd(subtotal)}</span>
+                    <span>Tổng tiền các món</span>
+                    <span className="font-mono tabular-nums">{formatVnd(itemsSubtotal)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-slate-400">Giảm giá / Voucher (VNĐ)</label>
                     <input
                       type="number"
                       min={0}
-                      max={subtotal}
+                      max={itemsSubtotal}
                       step={1000}
                       value={discountAmount}
                       onChange={(e) =>
                         setDiscountAmount(
-                          Math.min(subtotal, Math.max(0, Number(e.target.value) || 0))
+                          Math.min(itemsSubtotal, Math.max(0, Number(e.target.value) || 0))
                         )
                       }
                       className="w-28 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 font-mono text-white focus:outline-none focus:border-amber-400"
                     />
                   </div>
-                  <div className="flex items-center justify-between pt-1.5 border-t border-slate-800 text-sm font-extrabold text-amber-300">
-                    <span>Tổng Số Tiền Cần Thanh Toán</span>
-                    <span className="font-mono text-base tabular-nums">{formatVnd(netTotal)}</span>
+                </div>
+              </div>
+
+              {/* 3-Box Payment Amount Calculator (Always visible for every invoice) */}
+              <div className="rounded-xl bg-slate-950/90 border border-amber-500/35 p-3.5 space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                      Số tiền cần thanh toán
+                    </div>
+                    <div className="text-lg font-extrabold font-mono text-amber-300 tabular-nums mt-0.5">
+                      {formatVnd(netTotal)}
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-cyan-500/45">
+                    <label className="block text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                      Số tiền khách đưa (VNĐ)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={cashInputStr}
+                      onChange={(e) => {
+                        setHasEditedCash(true);
+                        setCashInputStr(e.target.value.replace(/\D/g, ''));
+                      }}
+                      placeholder="0"
+                      className="w-full mt-0.5 bg-transparent border-b border-slate-700 focus:border-cyan-400 text-lg font-extrabold font-mono text-white tabular-nums focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/40">
+                    <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                      {cashShort > 0 ? 'Còn thiếu' : 'Số tiền thừa trả khách'}
+                    </div>
+                    <div
+                      className={`text-lg font-extrabold font-mono tabular-nums mt-0.5 ${
+                        cashShort > 0 ? 'text-rose-400' : 'text-emerald-400'
+                      }`}
+                    >
+                      {cashShort > 0 ? formatVnd(cashShort) : formatVnd(cashChange)}
+                    </div>
                   </div>
                 </div>
+
+                {quickCashOptions.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] text-slate-400 mr-1">Khách đưa nhanh:</span>
+                    {quickCashOptions.map((amt) => (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => {
+                          setHasEditedCash(true);
+                          setCashInputStr(String(amt));
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
+                          cashTendered === amt
+                            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                            : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                        }`}
+                      >
+                        {amt === netTotal ? `Đủ (${formatVnd(amt)})` : formatVnd(amt)}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {alreadyPaid ? (
@@ -500,56 +617,17 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
               {/* Method 1: Cash */}
               {paymentMethod === 'CASH' ? (
                 <div className="rounded-xl bg-slate-950/85 border border-emerald-500/30 p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-emerald-300">
                       Thanh Toán Bằng Tiền Mặt
                     </span>
-                    <span className="text-[11px] text-slate-400">
-                      Cần thu:{' '}
-                      <strong className="text-amber-300 font-mono">{formatVnd(netTotal)}</strong>
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] text-slate-400">
-                      Tiền khách đưa (VNĐ)
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1000}
-                      value={cashTendered}
-                      onChange={(e) => setCashTendered(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-mono font-bold text-white focus:outline-none focus:border-emerald-400"
-                    />
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {quickCashOptions.map((amt) => (
-                        <button
-                          key={amt}
-                          type="button"
-                          onClick={() => setCashTendered(amt)}
-                          className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
-                            cashTendered === amt
-                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                              : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
-                          }`}
-                        >
-                          {amt === netTotal ? `Đủ (${formatVnd(amt)})` : formatVnd(amt)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-300 font-semibold">
-                      {cashShort > 0 ? 'Còn thiếu' : 'Tiền thừa trả khách'}
-                    </span>
-                    <span
-                      className={`text-sm font-mono font-extrabold tabular-nums ${
-                        cashShort > 0 ? 'text-rose-400' : 'text-emerald-400'
-                      }`}
-                    >
-                      {cashShort > 0 ? formatVnd(cashShort) : formatVnd(cashChange)}
+                    <span className="text-slate-300 font-mono">
+                      Khách đưa: <strong className="text-white">{formatVnd(cashTendered)}</strong> ·{' '}
+                      {cashShort > 0 ? (
+                        <strong className="text-rose-400">Thiếu {formatVnd(cashShort)}</strong>
+                      ) : (
+                        <strong className="text-emerald-400">Trả lại {formatVnd(cashChange)}</strong>
+                      )}
                     </span>
                   </div>
 

@@ -22,6 +22,8 @@ interface FnbReceiptPaperProps {
   items: ReceiptPaperItem[];
   subtotal: number;
   discount?: number;
+  cashTendered?: number;
+  changeAmount?: number;
   isPaid?: boolean;
   paidAt?: string;
   paidMethod?: 'CASH' | 'VIETQR' | 'CARD';
@@ -66,6 +68,8 @@ export const FnbReceiptPaper: React.FC<FnbReceiptPaperProps> = ({
   items,
   subtotal,
   discount = 0,
+  cashTendered,
+  changeAmount,
   isPaid = false,
   paidAt,
   paidMethod,
@@ -78,11 +82,16 @@ export const FnbReceiptPaper: React.FC<FnbReceiptPaperProps> = ({
   copiedShareLink = false,
   hideShareSection = false,
 }) => {
-  const calculatedSubtotal =
-    subtotal > 0
-      ? subtotal
-      : items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const itemsTotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const calculatedSubtotal = items.length > 0 ? itemsTotal : Math.max(0, subtotal);
   const netTotal = Math.max(0, calculatedSubtotal - Math.max(0, discount));
+  const hasCustomerCash = typeof cashTendered === 'number' || isPaid;
+  const resolvedCashTendered = typeof cashTendered === 'number' ? Math.max(0, cashTendered) : netTotal;
+  const resolvedChange =
+    typeof changeAmount === 'number'
+      ? Math.max(0, changeAmount)
+      : Math.max(0, resolvedCashTendered - netTotal);
+  const resolvedShort = Math.max(0, netTotal - resolvedCashTendered);
   const amountInWords = numberToVietnameseWords(netTotal);
   const nowStr = paidAt || new Date().toLocaleString('vi-VN');
 
@@ -183,22 +192,46 @@ export const FnbReceiptPaper: React.FC<FnbReceiptPaperProps> = ({
       {/* Totals */}
       <div className="pt-3 border-t border-dashed border-slate-400 space-y-1.5 font-sans">
         <div className="flex justify-between text-xs text-slate-700">
-          <span>Tổng tiền hàng:</span>
-          <span className="font-mono font-bold">{formatVnd(calculatedSubtotal)}</span>
+          <span>Tổng tiền các món:</span>
+          <span className="font-mono font-bold tabular-nums">{formatVnd(calculatedSubtotal)}</span>
         </div>
         {discount > 0 && (
           <div className="flex justify-between text-xs text-slate-600">
             <span>Giảm giá / Voucher:</span>
-            <span className="font-mono">-{formatVnd(discount)}</span>
+            <span className="font-mono tabular-nums">-{formatVnd(discount)}</span>
           </div>
         )}
-        <div className="flex justify-between items-baseline pt-2 border-t border-slate-300">
-          <span className="text-sm font-black uppercase tracking-wider text-slate-950">
-            PHẢI THANH TOÁN
-          </span>
-          <span className="text-base font-black font-mono text-slate-950 tabular-nums">
-            {formatVnd(netTotal)}
-          </span>
+        <div className="mt-1 rounded-lg border border-slate-300 bg-slate-50 p-2.5 space-y-1.5">
+          <div className="flex justify-between items-baseline">
+            <span className="text-xs font-black uppercase tracking-wide text-slate-950">
+              Số tiền cần thanh toán
+            </span>
+            <span className="text-base font-black font-mono text-slate-950 tabular-nums">
+              {formatVnd(netTotal)}
+            </span>
+          </div>
+          {hasCustomerCash && (
+            <>
+              <div className="flex justify-between items-baseline text-xs text-slate-700 pt-1 border-t border-slate-200">
+                <span className="font-semibold">Số tiền khách đưa:</span>
+                <span className="font-mono font-bold text-slate-900 tabular-nums">
+                  {formatVnd(resolvedCashTendered)}
+                </span>
+              </div>
+              <div className="flex justify-between items-baseline text-xs">
+                <span className="font-semibold text-slate-700">
+                  {resolvedShort > 0 ? 'Còn thiếu:' : 'Số tiền thừa trả khách:'}
+                </span>
+                <span
+                  className={`font-mono font-extrabold tabular-nums ${
+                    resolvedShort > 0 ? 'text-rose-700' : 'text-emerald-700'
+                  }`}
+                >
+                  {resolvedShort > 0 ? formatVnd(resolvedShort) : formatVnd(resolvedChange)}
+                </span>
+              </div>
+            </>
+          )}
         </div>
         <div className="text-center text-[10px] italic text-slate-600 font-serif pb-2 border-b border-dashed border-slate-400">
           ({amountInWords})

@@ -908,6 +908,8 @@ export interface FnbOrderRecord {
     deliveryRouteSummary?: string;
     deliveryDriverName?: string;
     paymentMethod?: 'CASH' | 'VIETQR' | 'CARD';
+    cashTendered?: number;
+    changeAmount?: number;
     createdAt: string;
     paidAt?: string;
     note?: string;
