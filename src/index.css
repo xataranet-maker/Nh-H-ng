@@ -341,4 +341,35 @@ input[type="month"] {
   }
 }
 
+/* Waving water currents & floating fruit animations */
+@keyframes waterWaveSway {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-12px) scaleY(1.08);
+  }
+}
+
+@keyframes fruitFloatDrift {
+  0% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-24px) rotate(8deg) scale(1.05);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+}
+
+.animate-water-wave {
+  animation: waterWaveSway 6s ease-in-out infinite;
+}
+
+.animate-fruit-drift {
+  animation: fruitFloatDrift 5s ease-in-out infinite;
+}
+
+
 

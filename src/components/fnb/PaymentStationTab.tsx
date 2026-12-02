@@ -23,6 +23,7 @@ import {
   Sparkles,
   Stamp,
   UtensilsCrossed,
+  Moon,
 } from 'lucide-react';
 import { FnbOrderItem, FnbOrderRecord, FnbTableRecord, StaffRecord } from '../../types';
 import { buildVietQrPayload, FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
@@ -37,6 +38,7 @@ import {
   updatePaymentStationCheckoutDraft,
 } from '../../lib/paymentStation';
 import { FnbReceiptPaper, triggerFnbReceiptPrint } from './FnbReceiptPaper';
+import { PaymentStationScreensaver } from './PaymentStationScreensaver';
 import { GlassyWaveBackdrop } from '../common/GlassyWaveBackdrop';
 
 export interface PaymentStationOccupiedTableOption {
@@ -85,6 +87,7 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
   const [discountInput, setDiscountInput] = useState<number>(0);
   const [cashTendered, setCashTendered] = useState<number>(0);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isIdleScreensaver, setIsIdleScreensaver] = useState(false);
 
   const wasNativeFsRef = useRef(false);
   const prevStatusByCheckoutRef = useRef<{ id: string; status: string } | null>(null);
@@ -137,6 +140,9 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
       window.setTimeout(() => {
         triggerFnbReceiptPrint();
       }, 280);
+      window.setTimeout(() => {
+        setIsIdleScreensaver(true);
+      }, 15000); // Enter screensaver mode 15s after payment completion
     }
   }, [activeCheckout]);
 
@@ -458,6 +464,16 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
               <span className="hidden sm:inline">
                 {copiedStationLink ? 'Đã chép link trạm!' : 'Link Màn Hình Phụ'}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsIdleScreensaver(true)}
+              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              title="Chuyển sang chế độ màn hình nghỉ / chờ với hiệu ứng nước bồng bềnh và hoa quả"
+            >
+              <Moon className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Màn hình nghỉ</span>
             </button>
 
             <button
@@ -982,6 +998,22 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
           </div>,
           document.body
         )}
+
+      {isIdleScreensaver && (
+        <PaymentStationScreensaver
+          now={now}
+          onDismiss={() => setIsIdleScreensaver(false)}
+          lastPaidSummary={
+            activeCheckout?.status === 'PAID'
+              ? {
+                  tableName: activeCheckout.tableName,
+                  total: activeCheckout.total,
+                  paymentMethod: activeCheckout.paymentMethod,
+                }
+              : null
+          }
+        />
+      )}
     </div>
   );
 };
