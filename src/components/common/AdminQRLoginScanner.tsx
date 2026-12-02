@@ -29,11 +29,19 @@ import { playSuccessChime } from '../../lib/attendanceQr';
 
 interface AdminQRLoginScannerProps {
   currentUser: UserAccount;
+  defaultScanMode?: ScannerModeOption;
+  titleLabel?: string;
+  dedicatedUrlGetter?: () => string;
 }
 
 type ScannerModeOption = 'AUTO' | QrLoginTargetAction;
 
-export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({ currentUser }) => {
+export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
+  currentUser,
+  defaultScanMode = 'AUTO',
+  titleLabel = 'HỆ THỐNG QUÉT MÃ ĐĂNG NHẬP TRẠM',
+  dedicatedUrlGetter = getDedicatedQrcodeStationUrl,
+}) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -47,7 +55,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({ curren
   );
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
-  const [scanMode, setScanMode] = useState<ScannerModeOption>('AUTO');
+  const [scanMode, setScanMode] = useState<ScannerModeOption>(defaultScanMode);
   const [manualCode, setManualCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -57,7 +65,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({ curren
     approvedAt: string;
   } | null>(null);
 
-  const dedicatedQrcodeUrl = getDedicatedQrcodeStationUrl();
+  const dedicatedQrcodeUrl = dedicatedUrlGetter();
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
