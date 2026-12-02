@@ -14,6 +14,7 @@ import {
 import { FnbOrderItem } from '../../types';
 import { buildVietQrPayload, FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
 import { numberToVietnameseWords } from '../../lib/numberToWords';
+import { getPublicShareOrigin } from '../../lib/staffQr';
 
 interface FnbReceiptModalProps {
   isOpen: boolean;
@@ -53,12 +54,19 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
   const bankConfig = externalBankConfig || loadFnbBankConfig();
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
   const [shareSuccess, setShareSuccess] = useState<string | null>(null);
 
   const calculatedSubtotal = subtotal > 0 ? subtotal : items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
   const netTotal = Math.max(0, calculatedSubtotal - Math.max(0, discount));
   const amountInWords = numberToVietnameseWords(netTotal);
   const nowStr = paidAt || new Date().toLocaleString('vi-VN');
+
+  const invoiceShareUrl = useMemo(() => {
+    const origin = getPublicShareOrigin();
+    const cleanId = encodeURIComponent(invoiceNumber || '');
+    return `${origin}?invoice=${cleanId}`;
+  }, [invoiceNumber]);
 
   const vietQrPayload = useMemo(
     () =>
@@ -113,31 +121,72 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
         `PHẢI THANH TOÁN: ${netTotal.toLocaleString('vi-VN')}đ`,
         `(${amountInWords})`,
         `Trạng thái: ${isPaid ? `Đã thanh toán (${paidMethod || 'CASH'})` : 'Chưa thanh toán'}`,
+        `Tra cứu trực tuyến: ${invoiceShareUrl}`,
         `Cảm ơn quý khách đã ủng hộ!`,
       ].join('\n');
 
       await navigator.clipboard.writeText(textSummary);
       setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2000);
+      setShareSuccess('Đã sao chép toàn bộ nội dung hóa đơn!');
+      window.setTimeout(() => {
+        setCopiedLink(false);
+        setShareSuccess(null);
+      }, 2500);
     } catch {
       // fallback
     }
   };
 
-  const handleShareSocial = (platform: 'zalo' | 'facebook' | 'whatsapp') => {
-    const summary = encodeURIComponent(
-      `Hóa đơn ${invoiceNumber} - ${tableName}: ${netTotal.toLocaleString('vi-VN')}đ (${isPaid ? 'Đã thanh toán' : 'Chờ thanh toán'}). Cảm ơn quý khách!`
-    );
+  const handleCopyInvoiceLink = async () => {
+    try {
+      await navigator.clipboard.writeText(invoiceShareUrl);
+      setCopiedShareLink(true);
+      setShareSuccess('Đã sao chép link tra cứu hóa đơn trực tuyến!');
+      window.setTimeout(() => {
+        setCopiedShareLink(false);
+        setShareSuccess(null);
+      }, 2500);
+    } catch {
+      // fallback
+    }
+  };
+
+  const handleShareSocial = async (platform: 'zalo' | 'facebook' | 'whatsapp' | 'native') => {
+    const summaryText = `Hóa đơn ${invoiceNumber} (${tableName}) - ${netTotal.toLocaleString('vi-VN')}đ [${isPaid ? 'ĐÃ THANH TOÁN' : 'CHỜ THANH TOÁN'}]. Tra cứu: ${invoiceShareUrl}`;
+
+    if (platform === 'native' && typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: `Hóa Đơn ${invoiceNumber} · Lá & Cà Phê Bistro`,
+          text: summaryText,
+          url: invoiceShareUrl,
+        });
+        setShareSuccess('Đã mở chia sẻ thành công!');
+        window.setTimeout(() => setShareSuccess(null), 2500);
+        return;
+      } catch {
+        // User cancelled or unsupported
+      }
+    }
+
     let shareUrl = '';
     if (platform === 'zalo') {
-      shareUrl = `https://zalome.me/share?text=${summary}`;
+      // Official Zalo Web share link pointing to public shared invoice URL
+      shareUrl = `https://zalo.me/share?url=${encodeURIComponent(invoiceShareUrl)}`;
+      // Also copy text to clipboard as handy fallback for pasting in Zalo chat
+      try {
+        await navigator.clipboard.writeText(`${summaryText}\n${invoiceShareUrl}`);
+      } catch {
+        // ignore clipboard error
+      }
     } else if (platform === 'facebook') {
-      shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${summary}`;
+      shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(invoiceShareUrl)}&quote=${encodeURIComponent(summaryText)}`;
     } else {
-      shareUrl = `https://api.whatsapp.com/send?text=${summary}`;
+      shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(summaryText)}`;
     }
-    window.open(shareUrl, '_blank', 'width=600,height=500');
-    setShareSuccess(`Đã mở chia sẻ qua ${platform.toUpperCase()}!`);
+
+    window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    setShareSuccess(`Đã mở trang chia sẻ ${platform === 'zalo' ? 'ZALO' : platform.toUpperCase()}!`);
     window.setTimeout(() => setShareSuccess(null), 2500);
   };
 
@@ -309,6 +358,24 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
                 </p>
               </div>
             </div>
+
+            {/* Online Invoice Shareable Link Display */}
+            <div className="pt-2.5 border-t border-dashed border-slate-400 text-center space-y-1 font-sans">
+              <p className="text-[10px] text-slate-500 font-medium">Link tra cứu hóa đơn điện tử trực tuyến:</p>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-[10px] text-slate-700 max-w-full">
+                <span className="font-mono text-cyan-800 font-semibold truncate max-w-[280px]">
+                  {invoiceShareUrl}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyInvoiceLink}
+                  className="p-1 hover:bg-slate-200 rounded text-slate-600 hover:text-cyan-700 shrink-0 cursor-pointer transition-colors"
+                  title="Sao chép link hóa đơn Zalo"
+                >
+                  {copiedShareLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -319,41 +386,77 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
               <Share2 className="w-3.5 h-3.5 text-cyan-400" />
               <span>Chia sẻ:</span>
             </span>
+
+            {/* Zalo Button */}
             <button
               type="button"
               onClick={() => handleShareSocial('zalo')}
-              className="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-bold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 font-extrabold cursor-pointer transition-all active:scale-95 shadow"
+              title="Chia sẻ hóa đơn trực tiếp lên Zalo"
             >
-              Zalo
+              <span className="w-4 h-4 rounded bg-sky-500 text-slate-950 text-[10px] font-black flex items-center justify-center leading-none">
+                Z
+              </span>
+              <span>Gửi qua Zalo</span>
             </button>
+
+            {/* Facebook Button */}
             <button
               type="button"
               onClick={() => handleShareSocial('facebook')}
               className="px-2.5 py-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-200 font-bold cursor-pointer transition-colors"
+              title="Chia sẻ qua Facebook"
             >
               Facebook
             </button>
+
+            {/* Native Mobile Share (Zalo App, Messenger, etc.) */}
+            {typeof navigator !== 'undefined' && 'share' in navigator && (
+              <button
+                type="button"
+                onClick={() => handleShareSocial('native')}
+                className="px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 font-bold cursor-pointer transition-colors inline-flex items-center gap-1"
+                title="Mở ứng dụng Zalo / Tin nhắn trên điện thoại"
+              >
+                <Share2 className="w-3 h-3 text-purple-300" />
+                <span>App ĐT</span>
+              </button>
+            )}
+
+            {/* Copy Link Button */}
+            <button
+              type="button"
+              onClick={handleCopyInvoiceLink}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+              title="Sao chép link web để gửi Zalo hoặc tin nhắn"
+            >
+              {copiedShareLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-cyan-400" />}
+              <span>{copiedShareLink ? 'Đã chép link!' : 'Chép link Zalo'}</span>
+            </button>
+
+            {/* Copy Text Receipt Button */}
             <button
               type="button"
               onClick={handleCopyInvoiceText}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+              title="Sao chép toàn bộ nội dung text hóa đơn"
             >
-              {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-cyan-400" />}
-              <span>{copiedLink ? 'Đã sao chép nội dung!' : 'Sao chép hóa đơn'}</span>
+              {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-amber-400" />}
+              <span>{copiedLink ? 'Đã chép nội dung!' : 'Chép chữ'}</span>
             </button>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer transition-colors"
           >
             Đóng
           </button>
         </div>
 
         {shareSuccess && (
-          <div className="px-4 py-2 bg-emerald-950 text-emerald-300 text-center text-[11px] font-semibold border-t border-emerald-500/30 shrink-0 print:hidden">
+          <div className="px-4 py-2 bg-emerald-950 text-emerald-300 text-center text-[11px] font-semibold border-t border-emerald-500/30 shrink-0 print:hidden animate-fade-in">
             {shareSuccess}
           </div>
         )}

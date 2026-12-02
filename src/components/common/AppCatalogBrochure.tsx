@@ -30,6 +30,7 @@ import {
   LogIn,
   Layers,
 } from 'lucide-react';
+import { getPublicShareOrigin } from '../../lib/staffQr';
 
 interface AppCatalogBrochureProps {
   onClose?: () => void;
@@ -569,8 +570,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
   });
 
   const promoUrl = useMemo(() => {
-    if (typeof window === 'undefined') return 'https://lacaphe-bistro.app/?catalog=1';
-    return `${window.location.origin}${window.location.pathname}?catalog=1`;
+    return `${getPublicShareOrigin()}?catalog=1`;
   }, []);
 
   const shareText =

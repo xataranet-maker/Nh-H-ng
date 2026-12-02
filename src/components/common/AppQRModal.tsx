@@ -22,7 +22,7 @@ interface AppQRCodeSvgProps {
 }
 
 const SHARED_APP_URL =
-  'https://ais-pre-pd7mefhivzxrv2ypqhd7yd-389586521748.asia-southeast1.run.app';
+  'https://ais-pre-p3c6arqr7tdepdxywsr323-389586521748.asia-southeast1.run.app';
 
 export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
   value,

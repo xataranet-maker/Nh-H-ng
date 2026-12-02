@@ -26,7 +26,7 @@ import {
 } from './lib/qrLogin';
 import { SecurityGateControl } from './components/security/SecurityGateControl';
 import { AppCatalogBrochure } from './components/common/AppCatalogBrochure';
-import { QrCode, ShieldOff, LogIn, Loader2 } from 'lucide-react';
+import { QrCode, ShieldOff, LogIn, Loader2, Receipt, Coffee } from 'lucide-react';
 import {
   parseStaffQrParamsFromUrl,
   setStaffQrParamsInUrl,
@@ -51,6 +51,7 @@ import { CustomerMenuTab } from './components/fnb/CustomerMenuTab';
 import { RestaurantPosKitchenTab } from './components/fnb/RestaurantPosKitchenTab';
 import { MenuInventoryManagerTab } from './components/fnb/MenuInventoryManagerTab';
 import { DeliveryManagementTab } from './components/fnb/DeliveryManagementTab';
+import { FnbReceiptModal } from './components/fnb/FnbReceiptModal';
 import {
   FnbBankConfig,
   loadFnbBankConfig,
@@ -275,6 +276,34 @@ const updatePublicCatalogUrl = (open: boolean) => {
   }
 };
 
+const checkIsPublicInvoiceUrl = (): { open: boolean; invoiceId: string } => {
+  if (typeof window === 'undefined') return { open: false, invoiceId: '' };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const invoiceParam = (params.get('invoice') || params.get('bill') || '').trim();
+    return { open: Boolean(invoiceParam), invoiceId: invoiceParam };
+  } catch {
+    return { open: false, invoiceId: '' };
+  }
+};
+
+const updatePublicInvoiceUrl = (open: boolean, invoiceId?: string) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    if (open && invoiceId) {
+      url.searchParams.set('invoice', invoiceId);
+      window.history.replaceState({}, '', url.toString());
+    } else {
+      url.searchParams.delete('invoice');
+      url.searchParams.delete('bill');
+      window.history.replaceState({}, '', url.toString());
+    }
+  } catch {
+    // ignore URL errors
+  }
+};
+
 export default function App() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
@@ -295,6 +324,10 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [qrRouteParams, setQrRouteParams] = useState<{ employeeId: string; token: string } | null>(() =>
     parseStaffQrParamsFromUrl()
+  );
+  const initialInvoiceRoute = useMemo(() => checkIsPublicInvoiceUrl(), []);
+  const [publicInvoiceId, setPublicInvoiceId] = useState<string | null>(() =>
+    initialInvoiceRoute.open ? initialInvoiceRoute.invoiceId : null
   );
   const initialMenuRoute = useMemo(() => checkIsPublicMenuUrl(), []);
   const [isPublicCatalogOpen, setIsPublicCatalogOpen] = useState<boolean>(() =>
@@ -439,6 +472,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (publicInvoiceId) {
+      applyPageSeo({
+        title: `Hóa Đơn ${publicInvoiceId} | Lá & Cà Phê Bistro`,
+        description: `Chi tiết hóa đơn điện tử #${publicInvoiceId} Lá & Cà Phê Bistro. Hỗ trợ tra cứu món, tổng tiền thanh toán và mã VietQR chuyển khoản nhanh.`,
+        keywords: 'hóa đơn điện tử, thanh toán hóa đơn, Lá & Cà Phê, tra cứu hóa đơn, trà cafe bistro',
+        canonicalSearch: `?invoice=${encodeURIComponent(publicInvoiceId)}`,
+      });
+      return;
+    }
+
     if (isPublicMenuOpen) {
       applyPageSeo({
         title: 'Menu Chọn Món Tại Bàn | Lá & Cà Phê · Bistro, Tea & Cafe',
@@ -2087,6 +2130,125 @@ export default function App() {
       );
     }
 
+    if (publicInvoiceId) {
+      const targetOrder = fnbOrders.find(
+        (o) =>
+          o.orderNumber.trim().toLowerCase() === publicInvoiceId.trim().toLowerCase() ||
+          o.id.trim().toLowerCase() === publicInvoiceId.trim().toLowerCase()
+      );
+
+      return (
+        <div className="h-dvh bg-[#020810] text-slate-100 flex flex-col safe-area-inset-shell relative overflow-hidden">
+          <GlassyWaveBackdrop variant="balanced" />
+          <header className="relative z-10 h-14 bg-[#07111e]/85 backdrop-blur-xl border-b border-slate-800/90 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+                <Receipt className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold text-white tracking-wider uppercase truncate">
+                  LÁ &amp; CÀ PHÊ BISTRO · HÓA ĐƠN ĐIỆN TỬ
+                </div>
+                <div className="text-[11px] text-amber-300 font-mono truncate">
+                  Mã HĐ: {publicInvoiceId}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  updatePublicInvoiceUrl(false);
+                  setPublicInvoiceId(null);
+                  const targetTable = targetOrder?.tableId || 'B01';
+                  updatePublicMenuUrl(true, targetTable);
+                  setSelectedMenuTableId(targetTable);
+                  setIsPublicMenuOpen(true);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow transition-colors"
+              >
+                <Coffee className="w-3.5 h-3.5" />
+                <span>Xem Menu Đặt Món</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  updatePublicInvoiceUrl(false);
+                  setPublicInvoiceId(null);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <LogIn className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Đăng Nhập Quán</span>
+              </button>
+            </div>
+          </header>
+
+          <main className="relative z-10 flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-6 flex items-center justify-center">
+            {targetOrder ? (
+              <FnbReceiptModal
+                isOpen={true}
+                invoiceNumber={targetOrder.orderNumber}
+                tableName={targetOrder.tableName}
+                customerName={targetOrder.customerName}
+                customerPhone={targetOrder.customerPhone}
+                items={targetOrder.items}
+                subtotal={targetOrder.subtotal}
+                discount={targetOrder.discount}
+                isPaid={targetOrder.status === 'PAID'}
+                paidAt={targetOrder.paidAt || targetOrder.createdAt}
+                paidMethod={targetOrder.paymentMethod}
+                bankConfig={fnbBankConfig}
+                onClose={() => {
+                  updatePublicInvoiceUrl(false);
+                  setPublicInvoiceId(null);
+                }}
+              />
+            ) : (
+              <div className="max-w-md w-full p-6 rounded-2xl bg-slate-900/90 border border-slate-800 text-center space-y-4 shadow-2xl">
+                <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                  <Receipt className="w-6 h-6" />
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-base font-bold text-white">Tra Cứu Hóa Đơn Điện Tử</h3>
+                  <p className="text-xs text-slate-300">
+                    Đang tìm kiếm thông tin hóa đơn số <strong className="text-amber-300 font-mono">{publicInvoiceId}</strong>. Bạn có thể mở Menu gọi món tại bàn hoặc quay về trang đăng nhập của quán.
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updatePublicInvoiceUrl(false);
+                      setPublicInvoiceId(null);
+                      setIsPublicMenuOpen(true);
+                      updatePublicMenuUrl(true, 'B01');
+                    }}
+                    className="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow"
+                  >
+                    <Coffee className="w-3.5 h-3.5" />
+                    <span>Mở Menu Chọn Món</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updatePublicInvoiceUrl(false);
+                      setPublicInvoiceId(null);
+                    }}
+                    className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+                  >
+                    Về Trang Chủ
+                  </button>
+                </div>
+              </div>
+            )}
+          </main>
+          <PWAPrompt installerLinks={installerLinks} />
+        </div>
+      );
+    }
+
     if (isPublicMenuOpen) {
       return (
         <div className="h-dvh bg-[#020810] text-slate-100 flex flex-col safe-area-inset-shell relative overflow-hidden">
@@ -2892,6 +3054,35 @@ export default function App() {
         onClose={() => setShowAppDownloadModal(false)}
         links={installerLinks}
       />
+
+      {publicInvoiceId && (() => {
+        const targetOrder = fnbOrders.find(
+          (o) =>
+            o.orderNumber.trim().toLowerCase() === publicInvoiceId.trim().toLowerCase() ||
+            o.id.trim().toLowerCase() === publicInvoiceId.trim().toLowerCase()
+        );
+        if (!targetOrder) return null;
+        return (
+          <FnbReceiptModal
+            isOpen={true}
+            invoiceNumber={targetOrder.orderNumber}
+            tableName={targetOrder.tableName}
+            customerName={targetOrder.customerName}
+            customerPhone={targetOrder.customerPhone}
+            items={targetOrder.items}
+            subtotal={targetOrder.subtotal}
+            discount={targetOrder.discount}
+            isPaid={targetOrder.status === 'PAID'}
+            paidAt={targetOrder.paidAt || targetOrder.createdAt}
+            paidMethod={targetOrder.paymentMethod}
+            bankConfig={fnbBankConfig}
+            onClose={() => {
+              updatePublicInvoiceUrl(false);
+              setPublicInvoiceId(null);
+            }}
+          />
+        );
+      })()}
 
       {showSyncRepairModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">

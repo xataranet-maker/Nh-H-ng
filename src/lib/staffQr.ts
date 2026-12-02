@@ -1,7 +1,7 @@
 import { StaffRecord } from '../types';
 
 export const SHARED_APP_BASE_URL =
-  'https://ais-pre-pd7mefhivzxrv2ypqhd7yd-389586521748.asia-southeast1.run.app';
+  'https://ais-pre-p3c6arqr7tdepdxywsr323-389586521748.asia-southeast1.run.app';
 
 export const QR_EMP_PARAM = 'qr_emp';
 export const QR_TOKEN_PARAM = 'qr_token';
@@ -50,6 +50,24 @@ export function getPreferredAppOrigin(): string {
     !window.location.origin.includes('127.0.0.1')
   ) {
     return window.location.origin;
+  }
+  return SHARED_APP_BASE_URL;
+}
+
+/**
+ * Returns a public origin safe for external sharing (Zalo, QR, social media).
+ * Excludes localhost, 127.0.0.1 and private developer sandbox URLs (ais-dev-*).
+ */
+export function getPublicShareOrigin(): string {
+  if (typeof window !== 'undefined' && window.location.origin) {
+    const origin = window.location.origin;
+    if (
+      !origin.includes('localhost') &&
+      !origin.includes('127.0.0.1') &&
+      !origin.includes('ais-dev-')
+    ) {
+      return origin;
+    }
   }
   return SHARED_APP_BASE_URL;
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { X, Printer, Copy, Check, QrCode } from 'lucide-react';
 import { FnbTableRecord } from '../../types';
+import { getPublicShareOrigin } from '../../lib/staffQr';
 
 interface TableQrModalProps {
   isOpen: boolean;
@@ -14,8 +15,8 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({ isOpen, table, onClo
   const [copied, setCopied] = useState(false);
 
   const tableUrl = table
-    ? `${window.location.origin}${window.location.pathname}?menu=1&table=${encodeURIComponent(table.id)}`
-    : window.location.href;
+    ? `${getPublicShareOrigin()}?menu=1&table=${encodeURIComponent(table.id)}`
+    : getPublicShareOrigin();
 
   useEffect(() => {
     if (!isOpen || !table) return;
