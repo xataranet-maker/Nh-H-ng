@@ -291,7 +291,7 @@ export const Login: React.FC<LoginProps> = ({
             <BrandLogoBadge size="sm" />
             <div className="whitespace-nowrap">
               <div className="font-bold text-sm tracking-tight text-white leading-tight">
-                LÁ &amp; CÀ PHÊ
+                QUỲNH TEA
               </div>
               <div className="text-[10px] text-amber-300 font-mono tracking-widest uppercase leading-tight">
                 BISTRO, TEA &amp; CAFE · V2.1
@@ -793,7 +793,7 @@ export const Login: React.FC<LoginProps> = ({
       <div className="relative z-10">
         <AdminContactFooter
           variant="centered"
-          systemLabel="LÁ & CÀ PHÊ · BISTRO, TEA & CAFE V2.1 · F&B & HRM SYSTEM"
+          systemLabel="QUỲNH TEA · BISTRO, TEA & CAFE V2.1 · F&B & HRM SYSTEM"
         />
       </div>
 

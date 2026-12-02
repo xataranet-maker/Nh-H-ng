@@ -459,7 +459,7 @@ export const TeaCommercialScreensaver: React.FC<TeaCommercialScreensaverProps> =
 
         <div className="space-y-1">
           <div className="text-xl sm:text-3xl font-black tracking-wider text-white uppercase font-serif drop-shadow-[0_2px_12px_rgba(16,185,129,0.4)]">
-            LÁ &amp; CAFE
+            QUỲNH TEA
           </div>
           <div className="text-xs sm:text-sm font-semibold tracking-widest text-amber-300 uppercase font-mono">
             BISTRO · TEA &amp; CAFE
@@ -586,7 +586,7 @@ export const TeaCommercialScreensaver: React.FC<TeaCommercialScreensaverProps> =
         )}
 
         <div className="text-[11px] text-slate-400 font-mono text-center">
-          LÁ &amp; CAFE · Hệ thống quản lý bán hàng &amp; Chấm công thông minh
+          QUỲNH TEA · Hệ thống quản lý bán hàng &amp; Chấm công thông minh
         </div>
       </div>
     </div>

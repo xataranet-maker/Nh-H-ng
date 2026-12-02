@@ -81,7 +81,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <div className="flex items-center gap-2 overflow-hidden">
           <span className="font-bold tracking-tight text-slate-100 text-sm hidden md:inline whitespace-nowrap">
-            LÁ &amp; CÀ PHÊ <span className="text-amber-400">V2.1</span>
+            QUỲNH TEA <span className="text-amber-400">V2.1</span>
           </span>
           <span className="text-slate-600 hidden md:inline">/</span>
           <button 

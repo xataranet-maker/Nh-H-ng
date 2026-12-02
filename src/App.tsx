@@ -488,9 +488,9 @@ export default function App() {
   useEffect(() => {
     if (publicInvoiceId) {
       applyPageSeo({
-        title: `Hóa Đơn ${publicInvoiceId} | Lá & Cà Phê Bistro`,
-        description: `Chi tiết hóa đơn điện tử #${publicInvoiceId} Lá & Cà Phê Bistro. Hỗ trợ tra cứu món, tổng tiền thanh toán và mã VietQR chuyển khoản nhanh.`,
-        keywords: 'hóa đơn điện tử, thanh toán hóa đơn, Lá & Cà Phê, tra cứu hóa đơn, trà cafe bistro',
+        title: `Hóa Đơn ${publicInvoiceId} | QUỲNH TEA`,
+        description: `Chi tiết hóa đơn điện tử #${publicInvoiceId} QUỲNH TEA. Hỗ trợ tra cứu món, tổng tiền thanh toán và mã VietQR chuyển khoản nhanh.`,
+        keywords: 'hóa đơn điện tử, thanh toán hóa đơn, QUỲNH TEA, tra cứu hóa đơn, trà cafe bistro',
         canonicalSearch: `?invoice=${encodeURIComponent(publicInvoiceId)}`,
       });
       return;
@@ -498,11 +498,11 @@ export default function App() {
 
     if (isPublicMenuOpen) {
       applyPageSeo({
-        title: 'Menu Chọn Món Tại Bàn | Lá & Cà Phê · Bistro, Tea & Cafe',
+        title: 'Menu Chọn Món Tại Bàn | QUỲNH TEA · Bistro, Tea & Cafe',
         description:
-          'Thực đơn đặt món điện tử Lá & Cà Phê: cà phê đặc sản, trà trái cây, trà sữa, món Âu Bistro và bánh ngọt nướng mỗi ngày.',
+          'Thực đơn đặt món điện tử QUỲNH TEA: cà phê đặc sản, trà trái cây, trà sữa, món Âu Bistro và bánh ngọt nướng mỗi ngày.',
         keywords:
-          'menu chọn món, đặt món nhà hàng, menu cafe trà sữa, quán cafe trà bánh, Lá & Cà Phê',
+          'menu chọn món, đặt món nhà hàng, menu cafe trà sữa, quán cafe trà bánh, QUỲNH TEA',
         canonicalSearch: '?menu=1',
       });
       return;
@@ -510,11 +510,11 @@ export default function App() {
 
     if (isPublicCatalogOpen) {
       applyPageSeo({
-        title: 'Catalog Hệ Thống Quản Lý Nhà Hàng, Tea, Cafe & HRM | Lá & Cà Phê',
+        title: 'Catalog Hệ Thống Quản Lý Nhà Hàng, Tea, Cafe & HRM | QUỲNH TEA',
         description:
           'Khám phá hệ thống quản lý nhà hàng, quán trà & cafe tích hợp Menu QR đặt món, quản lý bàn bếp POS/KDS, kho nguyên liệu và HC-NS chấm công tự động.',
         keywords:
-          'quản lý nhà hàng, quản lý quán cafe, quản lý quán trà, menu chọn món QR, HRM, chấm công QR code, Lá & Cà Phê',
+          'quản lý nhà hàng, quản lý quán cafe, quản lý quán trà, menu chọn món QR, HRM, chấm công QR code, QUỲNH TEA',
         canonicalSearch: '?catalog=1',
       });
       return;
@@ -522,7 +522,7 @@ export default function App() {
 
     if (isPaymentStationOpen) {
       applyPageSeo({
-        title: 'Trạm Thanh Toán & Hóa Đơn QR - Lá & Cà Phê',
+        title: 'Trạm Thanh Toán & Hóa Đơn QR - QUỲNH TEA',
         description: 'Màn hình hiển thị hóa đơn, chi tiết món khách đặt, mã VietQR thanh toán và in hóa đơn đóng dấu.',
         noIndex: true,
       });
@@ -531,7 +531,7 @@ export default function App() {
 
     if (isQrcodeGateOpen) {
       applyPageSeo({
-        title: 'Trạm Chấm Công QRCODE - Lá & Cà Phê HRM',
+        title: 'Trạm Chấm Công QRCODE - QUỲNH TEA HRM',
         description: 'Cổng kết nối thiết bị chấm công QR Code và khuôn mặt cho nhân viên nhà hàng, quầy bar và bếp.',
         noIndex: true,
       });
@@ -540,17 +540,17 @@ export default function App() {
 
     if (!currentUser) {
       applyPageSeo({
-        title: 'Lá & Cà Phê – Quản Lý Nhà Hàng, Tea, Cafe & Hệ Thống HC-NS',
+        title: 'QUỲNH TEA – Quản Lý Nhà Hàng, Tea, Cafe & Hệ Thống HC-NS',
         description:
           'Giải pháp quản lý toàn diện nhà hàng, quán trà và cafe: Menu khách chọn món QR, sơ đồ bàn & bếp POS/KDS, kho nguyên liệu và hệ thống HC-NS chấm công tính lương.',
         keywords:
-          'quản lý nhà hàng, quản lý quán cafe, quản lý trà sữa, menu chọn món, đặt món tại bàn, HRM, chấm công QR code, tính lương, Lá & Cà Phê',
+          'quản lý nhà hàng, quản lý quán cafe, quản lý trà sữa, menu chọn món, đặt món tại bàn, HRM, chấm công QR code, tính lương, QUỲNH TEA',
       });
       return;
     }
 
     applyPageSeo({
-      title: 'Lá & Cà Phê V2.1 – Quản Lý Nhà Hàng, Tea, Cafe & HC-NS',
+      title: 'QUỲNH TEA V2.1 – Quản Lý Nhà Hàng, Tea, Cafe & HC-NS',
       description:
         'Nền tảng quản trị nhà hàng, trà, cafe, menu chọn món khách hàng, bàn bếp POS và hành chính nhân sự thông minh.',
       noIndex: true,
@@ -2364,7 +2364,7 @@ export default function App() {
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-extrabold text-white tracking-wider uppercase truncate">
-                  LÁ &amp; CÀ PHÊ BISTRO · HÓA ĐƠN ĐIỆN TỬ
+                  QUỲNH TEA · HÓA ĐƠN ĐIỆN TỬ
                 </div>
                 <div className="text-[11px] text-amber-300 font-mono truncate">
                   Mã HĐ: {publicInvoiceId}

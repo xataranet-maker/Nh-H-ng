@@ -247,7 +247,7 @@ export const AppUpdateNotifier: React.FC<AppUpdateNotifierProps> = ({ installerL
           <div className="flex items-start gap-3">
             <img
               src="/app-logo.png"
-              alt="Lá & Cà Phê Bistro, Tea & Cafe V2.1"
+              alt="QUỲNH TEA Bistro, Tea & Cafe V2.1"
               className="w-10 h-10 object-contain drop-shadow-md shrink-0"
             />
             <div className="flex-1 min-w-0">

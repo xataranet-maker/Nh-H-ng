@@ -574,7 +574,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
   }, []);
 
   const shareText =
-    'Khám phá Catalog tính năng Lá & Cà Phê V2.1 — Quản lý Nhà hàng, Trà & Cafe, Menu Khách Chọn Món, HC&NS, Chấm công QR/Khuôn mặt & Bảng lương bảo mật.';
+    'Khám phá Catalog tính năng QUỲNH TEA V2.1 — Quản lý Nhà hàng, Trà & Cafe, Menu Khách Chọn Món, HC&NS, Chấm công QR/Khuôn mặt & Bảng lương bảo mật.';
 
   const handleCopyPromoLink = async () => {
     try {
@@ -1012,7 +1012,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
             }}
           >
             <Sparkles style={{ width: '14px', height: '14px', color: '#22d3ee' }} />
-            <span>CATALOG TÍNH NĂNG TOÀN DIỆN THEO TỪNG TAB · LÁ &amp; CÀ PHÊ</span>
+            <span>CATALOG TÍNH NĂNG TOÀN DIỆN THEO TỪNG TAB · QUỲNH TEA</span>
           </div>
 
           <h1
@@ -1025,7 +1025,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               margin: 0,
             }}
           >
-            LÁ &amp; CÀ PHÊ <span style={{ color: '#22d3ee' }}>BISTRO, TEA &amp; CAFE V2.1</span>
+            QUỲNH TEA <span style={{ color: '#22d3ee' }}>BISTRO, TEA &amp; CAFE V2.1</span>
           </h1>
 
           <p
@@ -1216,7 +1216,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
                         color: '#64748b',
                       }}
                     >
-                      LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE V2.1
+                      QUỲNH TEA · BISTRO, TEA &amp; CAFE V2.1
                     </span>
                   </div>
                   <h2
@@ -1267,7 +1267,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Lock style={{ width: '14px', height: '14px', color: '#34d399' }} />
           <span>
-            <strong style={{ color: '#ffffff' }}>LÁ &amp; CÀ PHÊ · F&amp;B &amp; HRM SYSTEM V2.1</strong> · Dữ liệu đồng bộ Cloud thời gian thực · Không hiển thị thông tin mật khẩu trên tài liệu quảng bá.
+            <strong style={{ color: '#ffffff' }}>QUỲNH TEA · F&amp;B &amp; HRM SYSTEM V2.1</strong> · Dữ liệu đồng bộ Cloud thời gian thực · Không hiển thị thông tin mật khẩu trên tài liệu quảng bá.
           </span>
         </div>
         <div style={{ fontFamily: 'monospace', color: '#22d3ee', fontWeight: 700 }}>
@@ -1791,7 +1791,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
             <span>Desktop &amp; Mobile App</span>
             <span className="text-slate-700">|</span>
             <Clock className="w-4 h-4 text-emerald-400" />
-            <span>Lá &amp; Cà Phê V2.1</span>
+            <span>QUỲNH TEA V2.1</span>
           </div>
           {isPublicView && onBackToLogin && (
             <button

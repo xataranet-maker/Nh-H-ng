@@ -320,7 +320,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 46px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('LÁ & CÀ PHÊ · BISTRO, TEA & CAFE', canvas.width / 2, 118);
+        ctx.fillText('QUỲNH TEA · BISTRO, TEA & CAFE', canvas.width / 2, 118);
 
         ctx.fillStyle = '#22d3ee';
         ctx.font = 'bold 24px monospace';
@@ -407,7 +407,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
             </div>
             <div className="mt-3 text-center">
               <div className="text-xs font-bold tracking-wider text-white uppercase">
-                LÁ &amp; CÀ PHÊ V2.1
+                QUỲNH TEA V2.1
               </div>
               <div className="text-[10px] text-cyan-400 font-mono mt-0.5 flex items-center justify-center gap-1">
                 <Smartphone className="w-3 h-3" />
@@ -433,7 +433,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
                   : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
               }`}
             >
-              <div>Lá &amp; Cà Phê</div>
+              <div>QUỲNH TEA</div>
               <div className="text-[10px] font-normal opacity-75">Navy &amp; Cyan</div>
             </button>
             <button

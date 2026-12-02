@@ -701,7 +701,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       >
         <Icon className="w-10 h-10 opacity-85" />
         <span className="text-[10px] font-semibold tracking-wider uppercase opacity-70">
-          Lá &amp; Cà Phê Kitchen
+          QUỲNH TEA Kitchen
         </span>
       </div>
     );
@@ -1048,13 +1048,13 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             <div className="flex items-center gap-2.5">
               <img
                 src="/app-logo.png"
-                alt="Lá & Cà Phê"
+                alt="QUỲNH TEA"
                 referrerPolicy="no-referrer"
                 className="w-8 h-8 object-contain"
               />
               <div>
                 <div className="text-sm font-bold text-white tracking-tight">
-                  LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE
+                  QUỲNH TEA · BISTRO, TEA &amp; CAFE
                 </div>
                 <div className="text-[11px] text-amber-300">
                   Menu Chọn Món Điện Tử Tại Bàn, Mang Về &amp; Giao Tận Nơi
@@ -1133,7 +1133,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           <div className="relative h-48 sm:h-60 w-full">
             <img
               src={FNB_HERO_IMAGE}
-              alt="Không gian Bistro, Tea & Cafe Lá & Cà Phê"
+              alt="Không gian Bistro, Tea & Cafe QUỲNH TEA"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
@@ -1141,7 +1141,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             <div className="absolute inset-0 p-5 sm:p-8 flex flex-col justify-between">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-[11px] font-semibold text-amber-300 tracking-wider uppercase">
-                  Lá &amp; Cà Phê · Bistro, Tea &amp; Cafe · 07:00 – 23:00
+                  QUỲNH TEA · Bistro, Tea &amp; Cafe · 07:00 – 23:00
                 </div>
                 <button
                   type="button"

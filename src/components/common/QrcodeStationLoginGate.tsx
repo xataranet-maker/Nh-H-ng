@@ -144,11 +144,11 @@ export const QrcodeStationLoginGate: React.FC<QrcodeStationLoginGateProps> = ({
         <div className="flex items-center gap-2.5">
           <img
             src="/app-logo.png"
-            alt="Lá & Cà Phê Bistro, Tea & Cafe V2.1"
+            alt="QUỲNH TEA Bistro, Tea & Cafe V2.1"
             className="w-9 h-9 object-contain drop-shadow-md shrink-0"
           />
           <div className="min-w-0">
-            <div className="font-bold text-sm tracking-tight text-white">LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE</div>
+            <div className="font-bold text-sm tracking-tight text-white">QUỲNH TEA · BISTRO, TEA &amp; CAFE</div>
             <div className="text-[10px] text-emerald-400 font-mono tracking-wider uppercase truncate">
               TRẠM CHẤM CÔNG QRCODE · ĐĂNG NHẬP BẰNG QR
             </div>

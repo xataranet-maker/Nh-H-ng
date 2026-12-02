@@ -146,7 +146,7 @@ export const PaymentStationLoginGate: React.FC<PaymentStationLoginGateProps> = (
         <div className="flex items-center gap-3">
           <BrandLogoBadge size="sm" />
           <div className="min-w-0">
-            <div className="font-bold text-sm tracking-tight text-white">LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE</div>
+            <div className="font-bold text-sm tracking-tight text-white">QUỲNH TEA · BISTRO, TEA &amp; CAFE</div>
             <div className="text-[10px] text-amber-400 font-mono tracking-wider uppercase truncate">
               TRẠM THANH TOÁN · QUÉT QR ĐĂNG NHẬP MÁY PHỤ
             </div>

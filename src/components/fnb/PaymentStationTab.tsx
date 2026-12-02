@@ -500,7 +500,7 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
             </div>
             <div className="min-w-0">
               <div className="text-xs sm:text-sm font-extrabold text-white tracking-wider uppercase truncate">
-                LÁ &amp; CÀ PHÊ BISTRO · TRẠM THANH TOÁN QR
+                QUỲNH TEA · TRẠM THANH TOÁN QR
               </div>
               <div className="text-[11px] font-mono flex items-center gap-1.5 truncate">
                 <span
@@ -552,7 +552,7 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
               type="button"
               onClick={() => setIsIdleScreensaver(true)}
               className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-              title="Chuyển sang chế độ màn hình nghỉ trà tự nhiên LÁ & CAFE (Tự động bật sau 1 phút không có biến động)"
+              title="Chuyển sang chế độ màn hình nghỉ trà tự nhiên QUỲNH TEA (Tự động bật sau 1 phút không có biến động)"
             >
               <Moon className="w-3.5 h-3.5 text-cyan-400" />
               <span className="hidden sm:inline">Màn hình nghỉ</span>

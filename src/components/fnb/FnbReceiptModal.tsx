@@ -155,7 +155,7 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
   const handleCopyInvoiceText = async () => {
     try {
       const textSummary = [
-        `=== LÁ & CÀ PHÊ BISTRO ===`,
+        `=== QUỲNH TEA · TEA & CAFE ===`,
         `ĐC: 1 Tràng Tiền, Hoàn Kiếm, Hà Nội`,
         `ĐT: 0904 123 456`,
         `HÓA ĐƠN THANH TOÁN: ${invoiceNumber} (${nowStr})`,
@@ -208,7 +208,7 @@ export const FnbReceiptModal: React.FC<FnbReceiptModalProps> = ({
     if (platform === 'native' && typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `Hóa Đơn ${invoiceNumber} · Lá & Cà Phê Bistro`,
+          title: `Hóa Đơn ${invoiceNumber} · QUỲNH TEA`,
           text: summaryText,
           url: invoiceShareUrl,
         });

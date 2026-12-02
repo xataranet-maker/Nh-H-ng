@@ -409,12 +409,12 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
         <div className="flex items-center gap-2 min-w-0">
           <img
             src="/app-logo.png"
-            alt="Logo Lá & Cà Phê"
+            alt="Logo QUỲNH TEA"
             className="w-6 h-6 object-contain shrink-0 drop-shadow-sm"
           />
           <div className="min-w-0">
             <div className="text-[9px] font-extrabold tracking-wider text-white uppercase leading-tight truncate">
-              LÁ &amp; CÀ PHÊ · BISTRO, TEA &amp; CAFE
+              QUỲNH TEA · BISTRO, TEA &amp; CAFE
             </div>
             <div className="text-[8px] font-mono font-semibold text-cyan-400 tracking-widest uppercase leading-tight">
               THẺ NHÂN VIÊN

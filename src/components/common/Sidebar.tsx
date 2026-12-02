@@ -461,13 +461,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             >
               <img
                 src="/app-logo.png"
-                alt="Lá & Cà Phê Bistro, Tea & Cafe"
+                alt="QUỲNH TEA · Bistro, Tea & Cafe"
                 className={`${effectiveCollapsed ? 'w-8 h-8' : 'w-9 h-9'} object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] transition-transform group-hover:scale-105`}
               />
               {!effectiveCollapsed && (
                 <div className="text-left min-w-0">
                   <div className="font-bold text-white text-[13px] tracking-tight whitespace-nowrap truncate">
-                    Lá &amp; Cà Phê
+                    QUỲNH TEA
                   </div>
                   <div className="text-[10px] text-amber-300/80 font-medium whitespace-nowrap truncate">
                     Bistro · Tea · Cafe

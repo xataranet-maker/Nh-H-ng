@@ -55,8 +55,8 @@ export default defineConfig(() => {
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg', 'app-logo.png'],
         manifest: {
           id: '/',
-          name: 'Lá & Cà Phê V2.1 - Quản Lý Nhà Hàng, Tea & Cafe',
-          short_name: 'Lá & Cà Phê',
+          name: 'QUỲNH TEA V2.1 - Quản Lý Nhà Hàng, Tea & Cafe',
+          short_name: 'QUỲNH TEA',
           description: 'Hệ thống quản lý nhà hàng, quán trà, cafe với Menu chọn món cho khách hàng, quản lý bàn & bếp POS/KDS, kho nguyên liệu và Hành Chính Nhân Sự (HC-NS).',
           theme_color: '#020617',
           background_color: '#020617',

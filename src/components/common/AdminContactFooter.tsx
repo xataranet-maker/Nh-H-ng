@@ -13,7 +13,7 @@ export const ADMIN_CONTACT_PHONE_HREF = 'tel:0364468228';
 
 export const AdminContactFooter: React.FC<AdminContactFooterProps> = ({
   variant = 'bar',
-  systemLabel = 'LÁ & CÀ PHÊ · BISTRO, TEA & CAFE V2.1 · F&B & HRM',
+  systemLabel = 'QUỲNH TEA · BISTRO, TEA & CAFE V2.1 · F&B & HRM',
   className = '',
 }) => {
   if (variant === 'centered') {

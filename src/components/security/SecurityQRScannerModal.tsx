@@ -140,7 +140,7 @@ export const SecurityQRScannerModal: React.FC<SecurityQRScannerModalProps> = ({
           setScanError(
             parsed.type === 'APP_URL'
               ? 'Đây là QR mở trang chủ, vui lòng quét Mã QR trên Thẻ Nhân Viên.'
-              : 'Mã QR không hợp lệ hoặc không phải Thẻ Nhân Viên Lá & Cà Phê.'
+              : 'Mã QR không hợp lệ hoặc không phải Thẻ Nhân Viên QUỲNH TEA.'
           );
         }
         return;

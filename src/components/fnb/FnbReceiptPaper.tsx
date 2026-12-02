@@ -111,7 +111,7 @@ export const FnbReceiptPaper: React.FC<FnbReceiptPaperProps> = ({
       {/* Store Header */}
       <div className="text-center space-y-1">
         <h2 className="text-base sm:text-lg font-black uppercase tracking-wider text-slate-950 font-sans">
-          LÁ &amp; CÀ PHÊ BISTRO
+          QUỲNH TEA · TEA &amp; CAFE
         </h2>
         <p className="text-[11px] text-slate-600 font-sans leading-tight">
           ĐC: 1 Tràng Tiền, Hoàn Kiếm, Hà Nội
@@ -272,10 +272,10 @@ export const FnbReceiptPaper: React.FC<FnbReceiptPaperProps> = ({
         )}
 
         <p className="text-[11px] text-slate-600 leading-tight">
-          Hóa đơn điện tử được theo dõi tự động trên hệ thống Lá &amp; Cà Phê. Vui lòng giữ phiếu để đối chiếu.
+          Hóa đơn điện tử được theo dõi tự động trên hệ thống QUỲNH TEA. Vui lòng giữ phiếu để đối chiếu.
         </p>
         <p className="text-xs font-bold text-slate-900 pt-1 font-serif">
-          Cảm ơn quý khách đã tin chọn Lá &amp; Cà Phê!
+          Cảm ơn quý khách đã tin chọn QUỲNH TEA!
         </p>
       </div>
 

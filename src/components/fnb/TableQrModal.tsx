@@ -94,7 +94,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({ isOpen, table, onClo
             {/* Store Branding */}
             <div className="space-y-1 pb-3 border-b-2 border-slate-900">
               <h2 className="text-lg font-black uppercase tracking-wider text-slate-950">
-                LÁ &amp; CÀ PHÊ BISTRO
+                QUỲNH TEA · TEA &amp; CAFE
               </h2>
               <p className="text-xs font-bold text-cyan-700 uppercase tracking-widest font-mono">
                 {table.name} {table.zone ? `· ${table.zone}` : ''}

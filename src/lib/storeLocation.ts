@@ -4,7 +4,7 @@ import { resolveApiUrl } from './apiBase';
 export const STORE_LOCATION_STORAGE_KEY = 'app_fnb_store_location';
 
 export const DEFAULT_STORE_LOCATION: FnbStoreLocationConfig = {
-  storeName: 'Lá & Cà Phê · Bistro, Tea & Cafe',
+  storeName: 'QUỲNH TEA · Bistro, Tea & Cafe',
   address: '1 Tràng Tiền, Hoàn Kiếm, Hà Nội',
   phone: '0901 234 567',
   lat: 21.0245,
