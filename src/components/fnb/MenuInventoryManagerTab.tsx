@@ -148,6 +148,27 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
     );
   };
 
+  const updateMenuPrice = (id: string, nextPrice: number) => {
+    const cleanPrice = Math.max(0, Math.round(Number.isFinite(nextPrice) ? nextPrice : 0));
+    onUpdateMenuItems(
+      menuItems.map((m) =>
+        m.id === id
+          ? {
+              ...m,
+              price: cleanPrice,
+              sizePrices: m.supportsDrinkOptions
+                ? {
+                    S: Math.max(10000, cleanPrice - 6000),
+                    M: cleanPrice,
+                    L: cleanPrice + 10000,
+                  }
+                : undefined,
+            }
+          : m
+      )
+    );
+  };
+
   const adjustMenuStock = (id: string, delta: number) => {
     onUpdateMenuItems(
       menuItems.map((m) => {
@@ -490,8 +511,20 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
                         <td className="py-3 px-4 text-slate-300 whitespace-nowrap">
                           {resolveCategoryLabel(categories, item.category)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-amber-300 tabular-nums whitespace-nowrap">
-                          {formatVnd(item.price)}
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1">
+                            <input
+                              type="number"
+                              min={0}
+                              step={1000}
+                              value={item.price}
+                              onChange={(e) => updateMenuPrice(item.id, Number(e.target.value))}
+                              aria-label={`Giá bán của ${item.name}`}
+                              className="w-24 text-right font-mono font-bold text-xs text-amber-300 bg-transparent focus:outline-none tabular-nums"
+                              title="Nhập giá bán mới (cập nhật tự động)"
+                            />
+                            <span className="text-[10px] text-amber-400 font-mono">đ</span>
+                          </div>
                         </td>
                         <td className="py-3 px-4 text-center whitespace-nowrap">
                           <div className="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1">
