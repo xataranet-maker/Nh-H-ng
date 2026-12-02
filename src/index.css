@@ -341,13 +341,22 @@ input[type="month"] {
   }
 }
 
-/* Waving water currents & floating fruit animations */
+/* Waving water currents & floating fruit animations (Tea Commercial TVC) */
 @keyframes waterWaveSway {
   0%, 100% {
     transform: translateY(0px) scaleY(1);
   }
   50% {
-    transform: translateY(-12px) scaleY(1.08);
+    transform: translateY(-14px) scaleY(1.08);
+  }
+}
+
+@keyframes waterWaveSwayFast {
+  0%, 100% {
+    transform: translateY(-6px) scaleY(1.04);
+  }
+  50% {
+    transform: translateY(8px) scaleY(0.96);
   }
 }
 
@@ -356,19 +365,84 @@ input[type="month"] {
     transform: translateY(0px) rotate(0deg) scale(1);
   }
   50% {
-    transform: translateY(-24px) rotate(8deg) scale(1.05);
+    transform: translateY(-26px) rotate(10deg) scale(1.06);
   }
   100% {
     transform: translateY(0px) rotate(0deg) scale(1);
   }
 }
 
+@keyframes fruitFloatDriftReverse {
+  0% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(22px) rotate(-12deg) scale(0.96);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes teaBubbleRise {
+  0% {
+    transform: translateY(110vh) translateX(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-10vh) translateX(24px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes teaSunRayShimmer {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.05) rotate(2deg);
+  }
+}
+
+@keyframes teaAuraSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 .animate-water-wave {
-  animation: waterWaveSway 6s ease-in-out infinite;
+  animation: waterWaveSway 7s ease-in-out infinite;
+}
+
+.animate-water-wave-fast {
+  animation: waterWaveSwayFast 5s ease-in-out infinite;
 }
 
 .animate-fruit-drift {
-  animation: fruitFloatDrift 5s ease-in-out infinite;
+  animation: fruitFloatDrift 6s ease-in-out infinite;
+}
+
+.animate-fruit-drift-rev {
+  animation: fruitFloatDriftReverse 7s ease-in-out infinite;
+}
+
+.animate-tea-sunray {
+  animation: teaSunRayShimmer 8s ease-in-out infinite;
+}
+
+.animate-tea-aura {
+  animation: teaAuraSpin 32s linear infinite;
 }
 
 

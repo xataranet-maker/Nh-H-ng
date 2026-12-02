@@ -88,24 +88,60 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
   const [cashTendered, setCashTendered] = useState<number>(0);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isIdleScreensaver, setIsIdleScreensaver] = useState(false);
+  const [idleSecondsLeft, setIdleSecondsLeft] = useState<number>(60);
 
   const wasNativeFsRef = useRef(false);
   const prevStatusByCheckoutRef = useRef<{ id: string; status: string } | null>(null);
   const autoPrintedIdsRef = useRef<Set<string>>(new Set());
+  const lastActivityAtRef = useRef<number>(Date.now());
 
   const dedicatedStationUrl = useMemo(() => getDedicatedPaymentStationUrl(), []);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
+  const markStationActivity = useCallback((wakeUp = false) => {
+    lastActivityAtRef.current = Date.now();
+    setIdleSecondsLeft(60);
+    if (wakeUp) {
+      setIsIdleScreensaver(false);
+    }
   }, []);
+
+  // 1-second interval clock and idle timer (auto screensaver after 60s of inactivity)
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+      if (!isIdleScreensaver) {
+        const elapsed = Date.now() - lastActivityAtRef.current;
+        const remaining = Math.max(0, Math.ceil((60_000 - elapsed) / 1000));
+        setIdleSecondsLeft(remaining);
+        if (elapsed >= 60_000) {
+          setIsIdleScreensaver(true);
+        }
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isIdleScreensaver]);
+
+  // Wake up & reset idle timer on user interaction
+  useEffect(() => {
+    if (isIdleScreensaver) return;
+    const onUserInteract = () => markStationActivity(false);
+    window.addEventListener('keydown', onUserInteract);
+    window.addEventListener('touchstart', onUserInteract, { passive: true });
+    window.addEventListener('mousedown', onUserInteract);
+    return () => {
+      window.removeEventListener('keydown', onUserInteract);
+      window.removeEventListener('touchstart', onUserInteract);
+      window.removeEventListener('mousedown', onUserInteract);
+    };
+  }, [isIdleScreensaver, markStationActivity]);
 
   useEffect(() => {
     const unsubscribe = subscribePaymentStationCheckout((next) => {
       setActiveCheckout(next);
+      markStationActivity(true);
     });
     return unsubscribe;
-  }, []);
+  }, [markStationActivity]);
 
   useEffect(() => {
     if (!activeCheckout) {
@@ -119,7 +155,7 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
     );
   }, [activeCheckout?.checkoutId, activeCheckout?.total, activeCheckout?.discount]);
 
-  // Auto-trigger receipt print when a pending checkout transitions to PAID (from either Admin Dashboard or Payment Station)
+  // Auto-trigger receipt print when a pending checkout transitions to PAID
   useEffect(() => {
     if (!activeCheckout) return;
     const prev = prevStatusByCheckoutRef.current;
@@ -140,9 +176,10 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
       window.setTimeout(() => {
         triggerFnbReceiptPrint();
       }, 280);
+      // Auto enter screensaver after payment is settled
       window.setTimeout(() => {
         setIsIdleScreensaver(true);
-      }, 15000); // Enter screensaver mode 15s after payment completion
+      }, 15000);
     }
   }, [activeCheckout]);
 
@@ -470,10 +507,13 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
               type="button"
               onClick={() => setIsIdleScreensaver(true)}
               className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-              title="Chuyển sang chế độ màn hình nghỉ / chờ với hiệu ứng nước bồng bềnh và hoa quả"
+              title="Chuyển sang chế độ màn hình nghỉ trà tự nhiên LÁ & CAFE (Tự động bật sau 1 phút không có biến động)"
             >
               <Moon className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Màn hình nghỉ</span>
+              <span className="hidden sm:inline">Màn hình nghỉ</span>
+              <span className="text-[10px] font-mono text-cyan-300/90 tabular-nums">
+                ({idleSecondsLeft}s)
+              </span>
             </button>
 
             <button
@@ -1002,7 +1042,10 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
       {isIdleScreensaver && (
         <PaymentStationScreensaver
           now={now}
-          onDismiss={() => setIsIdleScreensaver(false)}
+          onDismiss={() => {
+            setIsIdleScreensaver(false);
+            markStationActivity(true);
+          }}
           lastPaidSummary={
             activeCheckout?.status === 'PAID'
               ? {
@@ -1012,6 +1055,7 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
                 }
               : null
           }
+          idleCountdownSeconds={idleSecondsLeft}
         />
       )}
     </div>
