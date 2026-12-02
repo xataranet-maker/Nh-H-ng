@@ -71,6 +71,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<UserRole>('multiauto');
   const [department, setDepartment] = useState('MULTI');
+  const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
+  const [newPassword, setNewPassword] = useState('');
 
   // Local draft for Salary Security Config
   const [draftSecurity, setDraftSecurity] = useState<SalarySecurityConfig>(() =>
@@ -143,6 +145,20 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     if (confirm(`Bạn có chắc muốn xóa tài khoản ${uName}?`)) {
       onUpdateUsers(users.filter((u) => u.username.toLowerCase() !== uName.toLowerCase()));
     }
+  };
+
+  const handleSavePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser || !newPassword.trim()) return;
+    const updated = users.map((u) =>
+      u.username.toLowerCase() === editingUser.username.toLowerCase()
+        ? { ...u, password: newPassword.trim() }
+        : u
+    );
+    onUpdateUsers(updated);
+    setEditingUser(null);
+    setNewPassword('');
+    alert(`Đã đổi mật khẩu thành công cho tài khoản @${editingUser.username}!`);
   };
 
   const persistSecurity = (nextCfg: SalarySecurityConfig, toastText?: string) => {
@@ -420,7 +436,20 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   )}
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap items-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingUser(u);
+                      setNewPassword(u.password || '');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                    title="Đổi mật khẩu tài khoản"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" />
+                    <span>Đổi MK</span>
+                  </button>
+
                   {!isRoot && u.role !== 'customer' && onUpdateSalarySecurity && (
                     <button
                       type="button"
@@ -967,6 +996,63 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   className="px-4 py-1.5 rounded-lg bg-cyan-600 text-white font-bold cursor-pointer"
                 >
                   Tạo Tài Khoản
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editingUser && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white">Đổi Mật Khẩu Tài Khoản</h3>
+                  <div className="text-[11px] text-cyan-400 font-mono">@{editingUser.username} ({editingUser.fullName})</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                className="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePassword} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-300">
+                  Mật khẩu mới
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Nhập mật khẩu mới..."
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer shadow-md"
+                >
+                  Xác Nhận Đổi Mật Khẩu
                 </button>
               </div>
             </form>
