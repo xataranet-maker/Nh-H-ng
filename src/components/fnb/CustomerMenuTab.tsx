@@ -1605,7 +1605,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           {/* Left: Filter Bar & Menu Cards */}
           <div className="xl:col-span-8 space-y-5">
             {/* Mobile Step 1 Guide: Quét mã QR chọn bàn trước khi chọn món */}
-            {(!hasScannedTable || activeMobileTab === 'table_qr') && (
+            {activeMobileTab === 'table_qr' && (
               <div className="sm:hidden rounded-2xl bg-gradient-to-br from-[#092224] via-[#0b2b2e] to-[#041416] border-2 border-teal-400/50 p-4 shadow-xl space-y-3 animate-in fade-in duration-300">
                 <div className="flex items-start gap-3">
                   <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-teal-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black shadow-[0_0_16px_rgba(45,212,191,0.5)] shrink-0">
@@ -1630,14 +1630,27 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 </div>
 
                 <div className="pt-1 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowMobileTableQrScanner(true)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-300 hover:to-emerald-300 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shadow-lg shadow-teal-950/50 cursor-pointer active:scale-[0.99] transition-transform"
-                  >
-                    <Camera className="w-4 h-4 shrink-0" />
-                    <span>Mở Camera Quét QR Bàn</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowMobileTableQrScanner(true)}
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-300 hover:to-emerald-300 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shadow-lg shadow-teal-950/50 cursor-pointer active:scale-[0.99] transition-transform"
+                    >
+                      <Camera className="w-4 h-4 shrink-0" />
+                      <span>Mở Camera Quét QR Bàn</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileTableQrScanner(false);
+                        setActiveMobileTab('ALL');
+                        setActiveCategory('ALL');
+                      }}
+                      className="py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs shrink-0 cursor-pointer transition-colors"
+                    >
+                      Thoát
+                    </button>
+                  </div>
 
                   {/* Quick Select Table chips if camera unavailable */}
                   <div className="space-y-1.5 pt-1">
@@ -2339,7 +2352,11 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         isOpen={showMobileTableQrScanner}
         tables={tables.filter((t) => t.id !== 'DELIVERY' && t.id !== 'TAKEAWAY')}
         currentTableId={hasScannedTable ? selectedTableId : undefined}
-        onClose={() => setShowMobileTableQrScanner(false)}
+        onClose={() => {
+          setShowMobileTableQrScanner(false);
+          setActiveMobileTab('ALL');
+          setActiveCategory('ALL');
+        }}
         onTableSelected={handleTableScannedSuccess}
       />
     </div>
