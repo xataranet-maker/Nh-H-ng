@@ -304,7 +304,8 @@ input[type="month"] {
   .animate-glassy-wave-a,
   .animate-glassy-wave-b,
   .animate-glassy-orb,
-  .animate-glassy-sheen {
+  .animate-glassy-sheen,
+  .animate-fruit-drift {
     animation: none !important;
   }
 }

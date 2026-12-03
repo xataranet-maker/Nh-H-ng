@@ -27,7 +27,7 @@ import { getEffectiveStaffPin } from '../../lib/staffPin';
 import { InstallerDownloadLinks } from '../../lib/installerLinks';
 import { isPackagedAppShell } from '../../lib/apiBase';
 import { normalizePhoneUsername, verifyCustomerPassword } from '../../lib/storeLocation';
-import { GlassyWaveBackdrop } from './GlassyWaveBackdrop';
+import { FruitSplashLoginBackdrop } from './FruitSplashLoginBackdrop';
 import { BrandLogoBadge } from './BrandLogoBadge';
 
 const REMEMBER_USER_KEY = 'newprotec_remember_login_id';
@@ -281,8 +281,8 @@ export const Login: React.FC<LoginProps> = ({
 
   return (
     <div className="min-h-screen bg-[#020810] flex flex-col justify-between gap-6 safe-area-page select-none text-slate-100 relative overflow-x-hidden">
-      {/* Animated 3D Liquid-Metal Cyan Wave Backdrop */}
-      <GlassyWaveBackdrop variant="vivid" />
+      {/* Animated 3D Colliding Fruits & Refreshing Aqua Water Splash Backdrop */}
+      <FruitSplashLoginBackdrop />
 
       {/* Slim Glass Header Bar */}
       <header className="relative z-10 flex flex-col md:flex-row md:justify-between md:items-center gap-3 max-w-6xl mx-auto w-full">
