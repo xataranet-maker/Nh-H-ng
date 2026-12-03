@@ -15,6 +15,7 @@ import {
   FnbOrderItem,
   FnbIngredientRecord,
   FnbStaffCallRecord,
+  ShareDiscountConfig,
   TableStaffAssignmentMap,
 } from '../../types';
 import { DEFAULT_MENU_CATEGORIES, INITIAL_MENU_ITEMS, isMenuItemSoldOut } from '../../data/fnbData';
@@ -29,8 +30,10 @@ import {
   AdminAssignTableStaffModal,
   AdminBankSettingsModal,
   AdminManageCategoriesModal,
+  AdminShareDiscountModal,
 } from '../fnb/AdminFnbModals';
 import { FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
+import { useSyncedShareDiscountConfig } from '../../lib/shareDiscount';
 import {
   getEmployeeProfileMatrixData,
   MATRIX_UPDATED_EVENT,
@@ -64,6 +67,7 @@ import {
   UserCog,
   X,
   BellRing,
+  Share2,
 } from 'lucide-react';
 import {
   markPaymentStationPaid,
@@ -89,6 +93,13 @@ interface DashboardProps {
   fnbIngredients?: FnbIngredientRecord[];
   bankConfig?: FnbBankConfig;
   onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
+  shareDiscountConfig?: ShareDiscountConfig;
+  onUpdateShareDiscountConfig?: (cfg: ShareDiscountConfig) => void;
+  onApplyTableShareDiscount?: (
+    tableId: string,
+    nextTotalDiscount: number,
+    platform?: string
+  ) => void;
   onAddTable?: (table: FnbTableRecord) => void;
   onDeleteTable?: (tableId: string) => void;
   onUpdateTableStaffAssignments?: (updates: TableStaffAssignmentMap) => void;
@@ -143,6 +154,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   fnbIngredients = [],
   bankConfig,
   onUpdateBankConfig,
+  shareDiscountConfig,
+  onUpdateShareDiscountConfig,
+  onApplyTableShareDiscount,
   onAddTable,
   onDeleteTable,
   onUpdateTableStaffAssignments,
@@ -158,7 +172,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   currentUser,
 }) => {
   const isAdmin = currentUser.role === 'admin';
-  const activeBankConfig = bankConfig || loadFnbBankConfig();
+  const activeBankConfig = useMemo(() => bankConfig || loadFnbBankConfig(), [bankConfig]);
+  const activeShareConfig = useSyncedShareDiscountConfig(shareDiscountConfig);
   const now = new Date();
   const [selectedYear, setSelectedYear] = useState<number>(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth() + 1);
@@ -175,6 +190,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
   const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
   const [showBankSettingsModal, setShowBankSettingsModal] = useState(false);
+  const [showShareDiscountModal, setShowShareDiscountModal] = useState(false);
   const [addingItemForTable, setAddingItemForTable] = useState<{
     tableId: string;
     tableName: string;
@@ -186,6 +202,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     tableName: string;
     staff?: StaffRecord;
     items: FnbOrderItem[];
+    rawSubtotal: number;
+    discount: number;
     subtotal: number;
     initialMethod: 'CASH' | 'VIETQR';
   } | null>(null);
@@ -233,7 +251,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       if (activeOrders.length > 0) {
         const items = activeOrders.flatMap((o) => o.items);
-        const subtotal = activeOrders.reduce((s, o) => s + o.total, 0);
+        const rawSubtotal = activeOrders.reduce(
+          (s, o) =>
+            s +
+            (o.items.length > 0
+              ? o.items.reduce((is, it) => is + it.unitPrice * it.quantity, 0)
+              : o.subtotal),
+          0
+        );
+        const discount = activeOrders.reduce((s, o) => s + (o.discount || 0), 0);
+        const subtotal = Math.max(0, rawSubtotal - discount);
         return {
           tableId,
           tableName,
@@ -241,6 +268,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           isCustomAdminTable: false,
           staff: resolvedStaff,
           items,
+          rawSubtotal,
+          discount,
           subtotal,
           isPaid: false,
           isSample: false,
@@ -259,6 +288,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           isCustomAdminTable: false,
           staff: resolvedStaff,
           items: [] as FnbOrderItem[],
+          rawSubtotal: 0,
+          discount: 0,
           subtotal: 0,
           isPaid: false,
           isSample: false,
@@ -316,6 +347,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
         isCustomAdminTable: false,
         staff: resolvedStaff,
         items: picks,
+        rawSubtotal: subtotal,
+        discount: 0,
         subtotal,
         isPaid: false,
         isSample: true,
@@ -340,7 +373,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         if (activeOrders.length > 0) {
           const items = activeOrders.flatMap((o) => o.items);
-          const subtotal = activeOrders.reduce((s, o) => s + o.total, 0);
+          const rawSubtotal = activeOrders.reduce(
+            (s, o) =>
+              s +
+              (o.items.length > 0
+                ? o.items.reduce((is, it) => is + it.unitPrice * it.quantity, 0)
+                : o.subtotal),
+            0
+          );
+          const discount = activeOrders.reduce((s, o) => s + (o.discount || 0), 0);
+          const subtotal = Math.max(0, rawSubtotal - discount);
           return {
             tableId: table.id,
             tableName: table.name,
@@ -348,6 +390,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
             isCustomAdminTable: true,
             staff: assignedStaff,
             items,
+            rawSubtotal,
+            discount,
             subtotal,
             isPaid: false,
             isSample: false,
@@ -365,6 +409,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           isCustomAdminTable: true,
           staff: assignedStaff,
           items: [] as FnbOrderItem[],
+          rawSubtotal: 0,
+          discount: 0,
           subtotal: 0,
           isPaid: false,
           isSample: false,
@@ -376,6 +422,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
     return [...customRows, ...empRows];
   }, [allStaffData, fnbOrders, fnbTables, menuItems, tableStaffAssignments]);
+
+  const dashboardTablesForModal = useMemo(
+    () =>
+      employeeTableRows.map((r) => ({
+        tableId: r.tableId,
+        tableName: r.tableName,
+        zoneLabel: r.zoneLabel,
+        assignedStaffId: r.staff?.employeeId,
+        assignedStaffName: r.staff?.fullName,
+        isCustomAdminTable: r.isCustomAdminTable,
+        isOccupied: r.items.length > 0,
+      })),
+    [employeeTableRows]
+  );
 
   const filteredEmployeeTables = useMemo(() => {
     const q = tableSearch.trim().toLowerCase();
@@ -941,6 +1001,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <span>Ngân Hàng &amp; STK</span>
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setShowShareDiscountModal(true)}
+                    className="px-3 py-1.5 rounded-lg bg-pink-500/20 hover:bg-pink-500 hover:text-slate-950 border border-pink-400/50 text-pink-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                    title="Cấu hình số tiền giảm hóa đơn mỗi lần khách chia sẻ trang lên Mạng Xã Hội"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>
+                      Chia Sẻ Giảm Giá (
+                      {activeShareConfig.enabled && activeShareConfig.discountPerShare > 0
+                        ? `-${(activeShareConfig.discountPerShare / 1000).toLocaleString('vi-VN')}k`
+                        : 'Tắt'}
+                      )
+                    </span>
+                  </button>
                 </>
               )}
 
@@ -1164,28 +1239,60 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
                     ) : (
                       <div className="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-0.5">
-                        {row.items.map((item) => (
-                          <div
-                            key={item.id}
-                            className="p-2 rounded-lg bg-slate-900/75 border border-slate-800/80 flex items-start justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <div className="font-semibold text-slate-100 leading-snug">
-                                <span className="font-mono font-bold text-cyan-300 mr-1.5">
-                                  {item.quantity}x
-                                </span>
-                                <span>{item.name}</span>
+                        {row.items.map((item) => {
+                          const tpPerUnit = (item.toppings || []).reduce(
+                            (s, t) => s + Math.max(0, Number(t.price) || 0),
+                            0
+                          );
+                          const hasTpPrice =
+                            item.toppings &&
+                            item.toppings.length > 0 &&
+                            tpPerUnit > 0 &&
+                            item.unitPrice >= tpPerUnit;
+                          const baseUnit = hasTpPrice ? item.unitPrice - tpPerUnit : item.unitPrice;
+                          return (
+                            <div
+                              key={item.id}
+                              className="p-2 rounded-lg bg-slate-900/75 border border-slate-800/80 flex items-start justify-between gap-2"
+                            >
+                              <div className="min-w-0">
+                                <div className="font-semibold text-slate-100 leading-snug">
+                                  <span className="font-mono font-bold text-cyan-300 mr-1.5">
+                                    {item.quantity}x
+                                  </span>
+                                  <span>{item.name}</span>
+                                </div>
+                                <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                  {hasTpPrice ? 'Giá món:' : 'Đơn giá:'}{' '}
+                                  {baseUnit.toLocaleString('vi-VN')}đ
+                                  {item.size ? ` · Size ${item.size}` : ''}
+                                </div>
+                                {item.toppings && item.toppings.length > 0 && (
+                                  <div className="text-[10px] text-amber-300 font-mono mt-0.5 leading-snug">
+                                    + Topping:{' '}
+                                    {item.toppings
+                                      .map((t) =>
+                                        t.price > 0
+                                          ? `${t.name} (+${t.price.toLocaleString('vi-VN')}đ)`
+                                          : t.name
+                                      )
+                                      .join(', ')}
+                                  </div>
+                                )}
                               </div>
-                              <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                                Đơn giá: {item.unitPrice.toLocaleString('vi-VN')}đ
-                                {item.size ? ` · Size ${item.size}` : ''}
+                              <div className="text-right shrink-0">
+                                <span className="font-mono font-bold text-slate-200 tabular-nums block">
+                                  {(item.unitPrice * item.quantity).toLocaleString('vi-VN')}đ
+                                </span>
+                                {hasTpPrice && (
+                                  <span className="text-[9px] font-mono text-amber-300/90 tabular-nums">
+                                    (TP +{(tpPerUnit * item.quantity).toLocaleString('vi-VN')}đ)
+                                  </span>
+                                )}
                               </div>
                             </div>
-                            <span className="font-mono font-bold text-slate-200 tabular-nums shrink-0">
-                              {(item.unitPrice * item.quantity).toLocaleString('vi-VN')}đ
-                            </span>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -1193,32 +1300,44 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                 {/* Total Due + Cash / Bank QR Payment Actions */}
                 <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400 font-semibold">
-                      {row.items.length > 0 ? 'Tổng tiền cần thanh toán' : 'Trạng thái bàn'}
-                    </span>
-                    <span
-                      className={`text-base font-extrabold font-mono tabular-nums ${
-                        row.items.length > 0 ? 'text-amber-300' : 'text-emerald-400 text-xs'
-                      }`}
-                    >
-                      {row.items.length > 0
-                        ? `${row.subtotal.toLocaleString('vi-VN')}đ`
-                        : 'Sẵn sàng đón khách'}
-                    </span>
+                  <div className="space-y-1">
+                    {row.items.length > 0 && row.discount > 0 && (
+                      <div className="flex items-center justify-between text-[11px] text-pink-300">
+                        <span>Giảm chia sẻ MXH:</span>
+                        <span className="font-mono font-bold tabular-nums">
+                          -{row.discount.toLocaleString('vi-VN')}đ
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-400 font-semibold">
+                        {row.items.length > 0 ? 'Tổng tiền cần thanh toán' : 'Trạng thái bàn'}
+                      </span>
+                      <span
+                        className={`text-base font-extrabold font-mono tabular-nums ${
+                          row.items.length > 0 ? 'text-amber-300' : 'text-emerald-400 text-xs'
+                        }`}
+                      >
+                        {row.items.length > 0
+                          ? `${row.subtotal.toLocaleString('vi-VN')}đ`
+                          : 'Sẵn sàng đón khách'}
+                      </span>
+                    </div>
                   </div>
 
                   {row.items.length > 0 && (
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        disabled={row.subtotal <= 0}
+                        disabled={row.subtotal <= 0 && row.rawSubtotal <= 0}
                         onClick={() => {
                           setPayingTableRow({
                             tableId: row.tableId,
                             tableName: row.tableName,
                             staff: row.staff,
                             items: row.items,
+                            rawSubtotal: row.rawSubtotal,
+                            discount: row.discount,
                             subtotal: row.subtotal,
                             initialMethod: 'CASH',
                           });
@@ -1232,7 +1351,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                               ? `Khách · ${row.staff.fullName}`
                               : 'Khách Tại Bàn',
                             items: row.items,
-                            subtotal: row.subtotal,
+                            subtotal: row.rawSubtotal,
+                            discount: row.discount,
                             paymentMethod: 'CASH',
                             bankConfig: activeBankConfig,
                             initiatedBy: currentUser.fullName || currentUser.username,
@@ -1246,13 +1366,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                       <button
                         type="button"
-                        disabled={row.subtotal <= 0}
+                        disabled={row.subtotal <= 0 && row.rawSubtotal <= 0}
                         onClick={() => {
                           setPayingTableRow({
                             tableId: row.tableId,
                             tableName: row.tableName,
                             staff: row.staff,
                             items: row.items,
+                            rawSubtotal: row.rawSubtotal,
+                            discount: row.discount,
                             subtotal: row.subtotal,
                             initialMethod: 'VIETQR',
                           });
@@ -1266,7 +1388,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                               ? `Khách · ${row.staff.fullName}`
                               : 'Khách Tại Bàn',
                             items: row.items,
-                            subtotal: row.subtotal,
+                            subtotal: row.rawSubtotal,
+                            discount: row.discount,
                             paymentMethod: 'VIETQR',
                             bankConfig: activeBankConfig,
                             initiatedBy: currentUser.fullName || currentUser.username,
@@ -1717,13 +1840,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
           }
           cashierName={currentUser.fullName || currentUser.username}
           items={payingTableRow.items}
-          subtotal={payingTableRow.subtotal}
+          subtotal={payingTableRow.rawSubtotal}
+          initialDiscount={payingTableRow.discount}
           transferMemo={`TT ${payingTableRow.tableName} ${
             payingTableRow.staff?.employeeId || payingTableRow.tableId
           }`}
           initialMethod={payingTableRow.initialMethod}
           bankConfig={activeBankConfig}
           onUpdateBankConfig={onUpdateBankConfig}
+          shareDiscountConfig={activeShareConfig}
+          onShareDiscountApplied={(_, nextTotalDiscount, platform) => {
+            setPayingTableRow((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    discount: nextTotalDiscount,
+                    subtotal: Math.max(0, prev.rawSubtotal - nextTotalDiscount),
+                  }
+                : null
+            );
+            onApplyTableShareDiscount?.(payingTableRow.tableId, nextTotalDiscount, platform);
+          }}
           canEditBank={isAdmin}
           onClose={() => setPayingTableRow(null)}
           onConfirmPayment={(method, discount, meta) => {
@@ -1796,15 +1933,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <AdminAssignTableStaffModal
           isOpen={showAssignTableStaffModal}
           posTables={fnbTables}
-          dashboardTables={employeeTableRows.map((r) => ({
-            tableId: r.tableId,
-            tableName: r.tableName,
-            zoneLabel: r.zoneLabel,
-            assignedStaffId: r.staff?.employeeId,
-            assignedStaffName: r.staff?.fullName,
-            isCustomAdminTable: r.isCustomAdminTable,
-            isOccupied: r.items.length > 0,
-          }))}
+          dashboardTables={dashboardTablesForModal}
           staffList={allStaffData}
           defaultTab="DASHBOARD"
           onClose={() => setShowAssignTableStaffModal(false)}
@@ -1843,6 +1972,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
           bankConfig={activeBankConfig}
           onClose={() => setShowBankSettingsModal(false)}
           onSave={onUpdateBankConfig}
+        />
+      )}
+
+      {isAdmin && (
+        <AdminShareDiscountModal
+          isOpen={showShareDiscountModal}
+          config={activeShareConfig}
+          onClose={() => setShowShareDiscountModal(false)}
+          onSave={(cfg) => onUpdateShareDiscountConfig?.(cfg)}
         />
       )}
 

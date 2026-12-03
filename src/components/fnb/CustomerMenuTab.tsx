@@ -28,6 +28,8 @@ import {
   QrCode,
   Camera,
   BellRing,
+  Share2,
+  Gift,
 } from 'lucide-react';
 import {
   FnbOrderItem,
@@ -38,6 +40,7 @@ import {
   MenuCategory,
   MenuCategoryRecord,
   MenuItemRecord,
+  ShareDiscountConfig,
   UserAccount,
 } from '../../types';
 import {
@@ -52,6 +55,11 @@ import { CustomerAuthModal } from './CustomerAuthModal';
 import { CustomerTableQrScannerModal } from './CustomerTableQrScannerModal';
 import { CustomerMobileBottomNav, CustomerMobileNavTab } from './CustomerMobileBottomNav';
 import { FlyingCartItemData, FlyingCartItemOverlay } from './FlyingCartItemOverlay';
+import {
+  buildSocialShareUrl,
+  getShareableMenuUrl,
+  useSyncedShareDiscountConfig,
+} from '../../lib/shareDiscount';
 
 interface CustomerMenuTabProps {
   menuItems: MenuItemRecord[];
@@ -71,10 +79,14 @@ interface CustomerMenuTabProps {
     customerUsername?: string;
     note?: string;
     items: FnbOrderItem[];
+    discount?: number;
+    shareCount?: number;
+    sharePlatforms?: string[];
   }) => FnbOrderRecord;
   isGuestMode?: boolean;
   isAdmin?: boolean;
   currentUser?: UserAccount | null;
+  shareDiscountConfig?: ShareDiscountConfig;
   onRegisterCustomer?: (payload: {
     fullName: string;
     phone: string;
@@ -147,6 +159,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   isGuestMode = false,
   isAdmin = false,
   currentUser = null,
+  shareDiscountConfig: externalShareDiscountConfig,
   onRegisterCustomer,
   onCustomerLogin,
   onCustomerLogout,
@@ -158,6 +171,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   onCallStaff,
 }) => {
   const isCustomerAccount = currentUser?.role === 'customer';
+  const shareConfig = useSyncedShareDiscountConfig(externalShareDiscountConfig);
   const categories =
     menuCategories && menuCategories.length > 0 ? menuCategories : DEFAULT_MENU_CATEGORIES;
   const categoryTabs = useMemo(
@@ -254,6 +268,9 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   const [showMobileCart, setShowMobileCart] = useState(false);
   const [lastSubmittedOrder, setLastSubmittedOrder] = useState<FnbOrderRecord | null>(null);
   const [showOrderTracker, setShowOrderTracker] = useState(false);
+  const [shareCount, setShareCount] = useState(0);
+  const [sharedPlatforms, setSharedPlatforms] = useState<string[]>([]);
+  const [shareDiscountToast, setShareDiscountToast] = useState<string | null>(null);
   const [soldOutAlert, setSoldOutAlert] = useState<{ itemName: string; message: string } | null>(
     null
   );
@@ -516,6 +533,75 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
     [cart]
   );
 
+  const shareMenuUrl = useMemo(
+    () => getShareableMenuUrl(selectedTable?.id || selectedTableId),
+    [selectedTable?.id, selectedTableId]
+  );
+  const shareMessageText =
+    shareConfig.shareMessage ||
+    'Đồ uống ngon & không gian cực chill tại QUỲNH TEA! Đặt món ngay để nhận ưu đãi giảm giá trực tiếp vào hóa đơn.';
+  const isSharePromoActive = shareConfig.enabled && shareConfig.discountPerShare > 0;
+  const maxSharesLimit = shareConfig.maxSharesPerOrder;
+  const remainingShareSlots =
+    maxSharesLimit > 0 ? Math.max(0, maxSharesLimit - shareCount) : null;
+  const canApplyMoreShareDiscount =
+    isSharePromoActive && (maxSharesLimit === 0 || shareCount < maxSharesLimit);
+
+  const cartShareDiscount = useMemo(() => {
+    if (!isSharePromoActive || shareCount <= 0) return 0;
+    const rawDiscount = shareCount * shareConfig.discountPerShare;
+    return cartSubtotal > 0 ? Math.min(cartSubtotal, rawDiscount) : rawDiscount;
+  }, [isSharePromoActive, shareCount, shareConfig.discountPerShare, cartSubtotal]);
+
+  const cartNetTotal = useMemo(
+    () => Math.max(0, cartSubtotal - Math.min(cartSubtotal, cartShareDiscount)),
+    [cartSubtotal, cartShareDiscount]
+  );
+
+  const handleSocialShareAction = (platformLabel: string) => {
+    if (!isSharePromoActive) return;
+    if (maxSharesLimit > 0 && shareCount >= maxSharesLimit) {
+      setShareDiscountToast(
+        `Đơn này đã đạt tối đa ${maxSharesLimit} lần chia sẻ giảm giá (-${formatVnd(
+          maxSharesLimit * shareConfig.discountPerShare
+        )}).`
+      );
+      window.setTimeout(() => setShareDiscountToast(null), 4000);
+      return;
+    }
+    const nextCount = shareCount + 1;
+    setShareCount(nextCount);
+    setSharedPlatforms((prev) => [...prev, platformLabel]);
+    setShareDiscountToast(
+      `Đã chia sẻ lên ${platformLabel} · Giảm thêm -${formatVnd(
+        shareConfig.discountPerShare
+      )} (Tổng giảm đơn: -${formatVnd(nextCount * shareConfig.discountPerShare)})`
+    );
+    window.setTimeout(() => setShareDiscountToast(null), 4500);
+  };
+
+  const handleNativeOrCopyShare = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'QUỲNH TEA · Bistro, Tea & Cafe',
+          text: shareMessageText,
+          url: shareMenuUrl,
+        });
+        handleSocialShareAction('App MXH');
+        return;
+      } catch {
+        // user cancelled or unsupported -> fallback copy link
+      }
+    }
+    try {
+      await navigator.clipboard?.writeText(`${shareMessageText} ${shareMenuUrl}`);
+    } catch {
+      // ignore clipboard errors
+    }
+    handleSocialShareAction('Sao chép Link');
+  };
+
   const getCartQtyForMenu = (menuItemId: string) =>
     cart.filter((c) => c.menuItemId === menuItemId).reduce((sum, c) => sum + c.quantity, 0);
 
@@ -732,9 +818,14 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       customerUsername: isCustomerAccount ? currentUser?.username : undefined,
       note: orderNote.trim() || undefined,
       items: cart,
+      discount: cartShareDiscount > 0 ? Math.min(cartSubtotal, cartShareDiscount) : undefined,
+      shareCount: shareCount > 0 ? shareCount : undefined,
+      sharePlatforms: sharedPlatforms.length > 0 ? sharedPlatforms : undefined,
     });
     setLastSubmittedOrder(created);
     setCart([]);
+    setShareCount(0);
+    setSharedPlatforms([]);
     setOrderNote('');
     setShowMobileCart(false);
     setShowOrderTracker(true);
@@ -848,7 +939,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                       )}
                       {item.toppings && item.toppings.length > 0 && (
                         <div className="text-[11px] text-amber-300/90 mt-0.5">
-                          + {item.toppings.map((t) => t.name).join(', ')}
+                          +{' '}
+                          {item.toppings
+                            .map((t) =>
+                              t.price > 0 ? `${t.name} (+${formatVnd(t.price)})` : t.name
+                            )
+                            .join(', ')}
                         </div>
                       )}
                       {item.note && (
@@ -1023,11 +1119,76 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           className="w-full rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
         />
 
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-slate-400">Tổng tạm tính ({cartCount} món)</span>
-          <span className="text-base font-extrabold text-amber-300 tabular-nums">
-            {formatVnd(cartSubtotal)}
-          </span>
+        {isSharePromoActive && (
+          <div className="p-2.5 rounded-xl bg-gradient-to-r from-pink-950/60 via-slate-900 to-amber-950/40 border border-pink-500/35 space-y-2">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-bold text-pink-200 flex items-center gap-1">
+                <Gift className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                <span>Chia sẻ MXH giảm -{formatVnd(shareConfig.discountPerShare)}/lần</span>
+              </span>
+              <span className="text-[10px] font-mono text-amber-300 font-bold shrink-0">
+                {shareCount > 0
+                  ? `Đã dùng ${shareCount}${maxSharesLimit > 0 ? `/${maxSharesLimit}` : ''} lượt`
+                  : maxSharesLimit > 0
+                  ? `Tối đa ${maxSharesLimit} lần`
+                  : 'Không giới hạn'}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-1">
+              {(
+                [
+                  { id: 'facebook', label: 'FB', name: 'Facebook', cls: 'bg-blue-600/80 hover:bg-blue-500 text-white' },
+                  { id: 'zalo', label: 'Zalo', name: 'Zalo', cls: 'bg-sky-600/80 hover:bg-sky-500 text-white' },
+                  { id: 'threads', label: 'Threads', name: 'Threads', cls: 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600' },
+                  { id: 'telegram', label: 'Tele', name: 'Telegram', cls: 'bg-cyan-600/80 hover:bg-cyan-500 text-white' },
+                ] as const
+              ).map((p) => (
+                <a
+                  key={p.id}
+                  href={buildSocialShareUrl(p.id, shareMenuUrl, shareMessageText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => handleSocialShareAction(p.name)}
+                  className={`py-1.5 rounded-lg text-[10px] font-extrabold text-center transition-colors ${p.cls} ${
+                    !canApplyMoreShareDiscount ? 'opacity-60' : ''
+                  }`}
+                >
+                  {p.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={() => void handleNativeOrCopyShare()}
+                className="py-1.5 rounded-lg text-[10px] font-extrabold text-center bg-pink-500/25 hover:bg-pink-500 hover:text-slate-950 border border-pink-400/50 text-pink-200 cursor-pointer transition-colors"
+                title="Chia sẻ qua ứng dụng điện thoại hoặc sao chép link"
+              >
+                App ĐT
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-400">Tổng tạm tính ({cartCount} món)</span>
+            <span className="text-sm font-bold text-slate-200 tabular-nums">
+              {formatVnd(cartSubtotal)}
+            </span>
+          </div>
+          {cartShareDiscount > 0 && (
+            <div className="flex items-center justify-between text-xs text-pink-300 font-semibold">
+              <span>Giảm chia sẻ MXH ({shareCount} lần)</span>
+              <span className="font-mono font-bold tabular-nums">
+                -{formatVnd(cartSubtotal > 0 ? Math.min(cartSubtotal, cartShareDiscount) : cartShareDiscount)}
+              </span>
+            </div>
+          )}
+          <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-800/80">
+            <span className="font-bold text-slate-200">Thành tiền thanh toán</span>
+            <span className="text-base font-extrabold text-amber-300 tabular-nums">
+              {formatVnd(cartNetTotal)}
+            </span>
+          </div>
         </div>
 
         <button
@@ -1294,6 +1455,81 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             </div>
           </div>
         </section>
+
+        {/* Social Share Discount Promo Banner */}
+        {isSharePromoActive && (
+          <section className="rounded-2xl bg-gradient-to-r from-pink-950/60 via-slate-900/95 to-amber-950/50 border border-pink-500/35 px-4 py-3.5 shadow-lg">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-300 shrink-0">
+                  <Gift className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs sm:text-sm font-extrabold text-white">
+                      {shareConfig.promoTitle || 'Chia sẻ trang QUỲNH TEA lên Mạng Xã Hội'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold tabular-nums">
+                      Giảm -{formatVnd(shareConfig.discountPerShare)}/lần
+                    </span>
+                    {shareCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold tabular-nums">
+                        Đang giảm đơn: -{formatVnd(shareCount * shareConfig.discountPerShare)} ({shareCount} lần)
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-300 leading-snug">
+                    Mỗi lần bấm chia sẻ trang lên Facebook, Zalo, Threads hoặc Telegram sẽ được trừ ngay{' '}
+                    <strong className="text-amber-300">{formatVnd(shareConfig.discountPerShare)}</strong> vào hóa đơn
+                    {maxSharesLimit > 0
+                      ? ` (tối đa ${maxSharesLimit} lần/đơn${
+                          remainingShareSlots !== null ? ` · còn ${remainingShareSlots} lượt` : ''
+                        }).`
+                      : ' (không giới hạn số lần chia sẻ).'}
+                  </p>
+                  {shareDiscountToast && (
+                    <div className="text-[11px] font-bold text-emerald-300 pt-0.5">
+                      {shareDiscountToast}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                {(
+                  [
+                    { id: 'facebook', label: 'Facebook', cls: 'bg-blue-600 hover:bg-blue-500 text-white' },
+                    { id: 'zalo', label: 'Zalo', cls: 'bg-sky-600 hover:bg-sky-500 text-white' },
+                    { id: 'threads', label: 'Threads', cls: 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600' },
+                    { id: 'telegram', label: 'Telegram', cls: 'bg-cyan-600 hover:bg-cyan-500 text-white' },
+                  ] as const
+                ).map((p) => (
+                  <a
+                    key={p.id}
+                    href={buildSocialShareUrl(p.id, shareMenuUrl, shareMessageText)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => handleSocialShareAction(p.label)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-colors shadow ${p.cls} ${
+                      !canApplyMoreShareDiscount ? 'opacity-65' : ''
+                    }`}
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>{p.label}</span>
+                  </a>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => void handleNativeOrCopyShare()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-slate-950 text-[11px] font-extrabold cursor-pointer transition-colors shadow"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Chia sẻ / Copy</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Active Order Banner / Live Tracker */}
         {(lastSubmittedOrder || (showOrderTracker && activeTableOrders.length > 0)) && (
@@ -1826,13 +2062,14 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 <span>{showMobileCart ? 'Thu gọn đơn' : 'Xem Đơn'}</span>
                 {cartCount > 0 && (
                   <span className="font-mono font-black tabular-nums">
-                    · {formatVnd(cartSubtotal)}
+                    · {formatVnd(cartNetTotal)}
                   </span>
                 )}
               </div>
               {cartCount > 0 && (
                 <div className="text-[10px] font-bold text-slate-900/85">
                   {selectedTable?.name || 'Mang Về'} · {cartCount} món
+                  {cartShareDiscount > 0 ? ` · Đã giảm ${formatVnd(Math.min(cartSubtotal, cartShareDiscount))}` : ''}
                 </div>
               )}
             </div>

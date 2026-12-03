@@ -17,6 +17,8 @@ import {
   UserCog,
   Sparkles,
   RotateCcw,
+  Share2,
+  Gift,
 } from 'lucide-react';
 import {
   FnbOrderItem,
@@ -25,9 +27,11 @@ import {
   MenuCategory,
   MenuCategoryRecord,
   MenuItemRecord,
+  ShareDiscountConfig,
   StaffRecord,
   TableStaffAssignmentMap,
 } from '../../types';
+import { normalizeShareDiscountConfig } from '../../lib/shareDiscount';
 import {
   BANK_DIRECTORY,
   buildVietQrPayload,
@@ -65,12 +69,20 @@ export const AdminAddTableModal: React.FC<AdminAddTableModalProps> = ({
   const [seats, setSeats] = useState<number>(4);
   const [assignedStaffId, setAssignedStaffId] = useState<string>('');
 
+  const wasOpenRef = React.useRef(false);
+
   useEffect(() => {
-    if (!isOpen) return;
-    setName(`Bàn ${String(existingCount + 1).padStart(2, '0')}`);
-    setZone('SÂN VƯỜN');
-    setSeats(4);
-    setAssignedStaffId('');
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setName(`Bàn ${String(existingCount + 1).padStart(2, '0')}`);
+      setZone('SÂN VƯỜN');
+      setSeats(4);
+      setAssignedStaffId('');
+    }
   }, [isOpen, existingCount]);
 
   if (!isOpen) return null;
@@ -215,7 +227,8 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    setUrlDraft(value || '');
+    const nextVal = value || '';
+    setUrlDraft((prev) => (prev === nextVal ? prev : nextVal));
     setImgError(null);
   }, [value]);
 
@@ -384,8 +397,15 @@ export const AdminManageCategoriesModal: React.FC<AdminManageCategoriesModalProp
   const [supportsDrinkOptions, setSupportsDrinkOptions] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const wasOpenRef = React.useRef(false);
+
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
       setName('');
       setSupportsDrinkOptions(true);
       setError(null);
@@ -559,21 +579,29 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
   const [newCatName, setNewCatName] = useState('');
   const [newCatIsDrink, setNewCatIsDrink] = useState(true);
 
+  const wasOpenRef = React.useRef(false);
+
   useEffect(() => {
-    if (!isOpen) return;
-    setCode(`MON-${String(existingMenuCount + 1).padStart(3, '0')}`);
-    setName('');
-    setCategory(categories[0]?.id || 'COFFEE');
-    setPrice(45000);
-    setStockQuantity(25);
-    setPrepMinutes(5);
-    setDescription('');
-    setImageUrl(undefined);
-    setSupportsDrinkOptions(Boolean(categories[0]?.supportsDrinkOptions ?? true));
-    setIsSignature(false);
-    setShowNewCatForm(false);
-    setNewCatName('');
-  }, [isOpen, existingMenuCount]);
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setCode(`MON-${String(existingMenuCount + 1).padStart(3, '0')}`);
+      setName('');
+      setCategory(categories[0]?.id || 'COFFEE');
+      setPrice(45000);
+      setStockQuantity(25);
+      setPrepMinutes(5);
+      setDescription('');
+      setImageUrl(undefined);
+      setSupportsDrinkOptions(Boolean(categories[0]?.supportsDrinkOptions ?? true));
+      setIsSignature(false);
+      setShowNewCatForm(false);
+      setNewCatName('');
+    }
+  }, [isOpen, existingMenuCount, categories]);
 
   if (!isOpen) return null;
 
@@ -880,15 +908,23 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
   const [accountName, setAccountName] = useState<string>(bankConfig.accountName);
   const [previewQr, setPreviewQr] = useState<string>('');
 
+  const wasOpenRef = React.useRef(false);
+
   useEffect(() => {
-    if (!isOpen) return;
-    const inDir = BANK_DIRECTORY.some((b) => b.bin === bankConfig.bankBin);
-    setIsCustomBank(!inDir);
-    setSelectedBin(inDir ? bankConfig.bankBin : 'CUSTOM');
-    setCustomBin(bankConfig.bankBin);
-    setBankShortName(bankConfig.bankShortName);
-    setAccountNumber(bankConfig.accountNumber);
-    setAccountName(bankConfig.accountName);
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      const inDir = BANK_DIRECTORY.some((b) => b.bin === bankConfig.bankBin);
+      setIsCustomBank(!inDir);
+      setSelectedBin(inDir ? bankConfig.bankBin : 'CUSTOM');
+      setCustomBin(bankConfig.bankBin);
+      setBankShortName(bankConfig.bankShortName);
+      setAccountNumber(bankConfig.accountNumber);
+      setAccountName(bankConfig.accountName);
+    }
   }, [isOpen, bankConfig]);
 
   const activeBin = isCustomBank ? customBin.replace(/\D/g, '') || '970422' : selectedBin;
@@ -1388,23 +1424,31 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
   const [assignFilter, setAssignFilter] = useState<'ALL' | 'ASSIGNED' | 'UNASSIGNED'>('ALL');
   const [draftStaffIds, setDraftStaffIds] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (!isOpen) return;
-    setActiveTab(defaultTab === 'DASHBOARD' && hasDashboardTab ? 'DASHBOARD' : 'POS');
-    setSearch('');
-    setZoneFilter('ALL');
-    setAssignFilter('ALL');
+  const wasOpenRef = React.useRef(false);
 
-    const initial: Record<string, string> = {};
-    posTables.forEach((t) => {
-      initial[t.id] = t.assignedStaffId || '';
-    });
-    dashboardTables.forEach((d) => {
-      if (!(d.tableId in initial)) {
-        initial[d.tableId] = d.assignedStaffId || '';
-      }
-    });
-    setDraftStaffIds(initial);
+  useEffect(() => {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setActiveTab(defaultTab === 'DASHBOARD' && hasDashboardTab ? 'DASHBOARD' : 'POS');
+      setSearch('');
+      setZoneFilter('ALL');
+      setAssignFilter('ALL');
+
+      const initial: Record<string, string> = {};
+      posTables.forEach((t) => {
+        initial[t.id] = t.assignedStaffId || '';
+      });
+      dashboardTables.forEach((d) => {
+        if (!(d.tableId in initial)) {
+          initial[d.tableId] = d.assignedStaffId || '';
+        }
+      });
+      setDraftStaffIds(initial);
+    }
   }, [isOpen, defaultTab, hasDashboardTab, posTables, dashboardTables]);
 
   const sortedStaff = useMemo(
@@ -1773,3 +1817,254 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
     </div>
   );
 };
+
+interface AdminShareDiscountModalProps {
+  isOpen: boolean;
+  config: ShareDiscountConfig;
+  onClose: () => void;
+  onSave: (config: ShareDiscountConfig) => void;
+}
+
+export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = ({
+  isOpen,
+  config,
+  onClose,
+  onSave,
+}) => {
+  const [enabled, setEnabled] = useState<boolean>(config.enabled);
+  const [discountInput, setDiscountInput] = useState<string>(String(config.discountPerShare));
+  const [maxSharesInput, setMaxSharesInput] = useState<string>(String(config.maxSharesPerOrder));
+  const [promoTitle, setPromoTitle] = useState<string>(config.promoTitle || '');
+  const [shareMessage, setShareMessage] = useState<string>(config.shareMessage || '');
+
+  const wasOpenRef = React.useRef(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setEnabled(config.enabled);
+      setDiscountInput(String(config.discountPerShare));
+      setMaxSharesInput(String(config.maxSharesPerOrder));
+      setPromoTitle(config.promoTitle || 'Chia sẻ trang QUỲNH TEA lên Mạng Xã Hội');
+      setShareMessage(
+        config.shareMessage ||
+          'Đồ uống ngon & không gian cực chill tại QUỲNH TEA! Đặt món ngay để nhận ưu đãi giảm giá trực tiếp vào hóa đơn.'
+      );
+    }
+  }, [isOpen, config]);
+
+  if (!isOpen) return null;
+
+  const parsedDiscount = Math.max(0, Number(discountInput.replace(/\D/g, '')) || 0);
+  const parsedMaxShares = Math.max(
+    0,
+    Math.min(20, Math.floor(Number(maxSharesInput.replace(/\D/g, '')) || 0))
+  );
+  const maxTotalPreview =
+    parsedMaxShares > 0 ? parsedDiscount * parsedMaxShares : parsedDiscount;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalized = normalizeShareDiscountConfig({
+      enabled,
+      discountPerShare: parsedDiscount,
+      maxSharesPerOrder: parsedMaxShares,
+      promoTitle,
+      shareMessage,
+    });
+    onSave(normalized);
+    onClose();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-xl rounded-2xl bg-[#0b1324] border border-pink-500/40 shadow-2xl overflow-hidden text-xs max-h-[92dvh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <Share2 className="w-4 h-4 text-pink-400" />
+            <span>Cấu Hình Chia Sẻ Trang Giảm Giá Đơn (Admin)</span>
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
+          {/* Enable/Disable Switch */}
+          <div className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                <Gift className="w-4 h-4 text-pink-400" />
+                <span>Bật ưu đãi chia sẻ trang lên mạng xã hội</span>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Mỗi lần khách chia sẻ lên Facebook, Zalo, Threads, Telegram sẽ được trừ tiền trực tiếp vào hóa đơn.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEnabled((prev) => !prev)}
+              className={`px-3.5 py-1.5 rounded-full font-extrabold text-[11px] transition-colors cursor-pointer shrink-0 border ${
+                enabled
+                  ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+                  : 'bg-slate-800 border-slate-700 text-slate-300'
+              }`}
+            >
+              {enabled ? 'ĐANG BẬT' : 'ĐANG TẮT'}
+            </button>
+          </div>
+
+          {/* Discount Amount Per Share */}
+          <div className="space-y-2">
+            <label className="block text-[11px] font-semibold text-slate-300">
+              Số tiền giảm mỗi lần chia sẻ lên mạng xã hội (VNĐ) *
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={discountInput}
+              onChange={(e) => setDiscountInput(e.target.value.replace(/\D/g, ''))}
+              placeholder="VD: 10000"
+              className="w-full rounded-xl bg-slate-950 border border-pink-500/40 px-3.5 py-2.5 text-base font-mono font-extrabold text-amber-300 focus:outline-none focus:border-pink-400"
+              required
+            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] text-slate-400 mr-1">Chọn nhanh:</span>
+              {[5000, 10000, 15000, 20000, 30000, 50000].map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setDiscountInput(String(amt))}
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
+                    parsedDiscount === amt
+                      ? 'bg-pink-500/20 border-pink-400 text-pink-200'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  -{formatVnd(amt)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Max Shares Per Order */}
+          <div className="space-y-2">
+            <label className="block text-[11px] font-semibold text-slate-300">
+              Số lượt chia sẻ được giảm tối đa trên mỗi đơn (0 = Không giới hạn)
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={maxSharesInput}
+              onChange={(e) => setMaxSharesInput(e.target.value.replace(/\D/g, '').slice(0, 2))}
+              placeholder="VD: 3"
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2 text-sm font-mono font-bold text-cyan-300 focus:outline-none focus:border-cyan-400"
+            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { val: 1, label: '1 lần / đơn' },
+                { val: 2, label: '2 lần / đơn' },
+                { val: 3, label: '3 lần / đơn' },
+                { val: 5, label: '5 lần / đơn' },
+                { val: 0, label: 'Không giới hạn' },
+              ].map((opt) => (
+                <button
+                  key={opt.val}
+                  type="button"
+                  onClick={() => setMaxSharesInput(String(opt.val))}
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
+                    parsedMaxShares === opt.val
+                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Title & Message */}
+          <div className="grid grid-cols-1 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Tiêu đề hiển thị cho khách
+              </label>
+              <input
+                type="text"
+                value={promoTitle}
+                onChange={(e) => setPromoTitle(e.target.value)}
+                placeholder="VD: Chia sẻ trang QUỲNH TEA lên Mạng Xã Hội"
+                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-pink-400"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Nội dung đính kèm khi khách chia sẻ link quán
+              </label>
+              <textarea
+                rows={2}
+                value={shareMessage}
+                onChange={(e) => setShareMessage(e.target.value)}
+                placeholder="Nội dung giới thiệu quán khi khách bấm chia sẻ..."
+                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-pink-400 resize-none"
+              />
+            </div>
+          </div>
+
+          {/* Live Customer Preview */}
+          <div className="rounded-xl bg-gradient-to-r from-pink-950/50 via-slate-900 to-amber-950/40 border border-pink-500/35 p-3.5 space-y-1">
+            <div className="text-[10px] uppercase tracking-wider font-extrabold text-pink-300">
+              Xem trước trên Menu &amp; Hóa đơn khách hàng
+            </div>
+            {enabled && parsedDiscount > 0 ? (
+              <div className="text-xs text-slate-100 leading-relaxed">
+                <strong>{promoTitle || 'Chia sẻ trang lên Mạng Xã Hội'}</strong>: Mỗi lần chia sẻ giảm{' '}
+                <strong className="text-amber-300">-{formatVnd(parsedDiscount)}</strong> trực tiếp vào hóa đơn
+                {parsedMaxShares > 0
+                  ? ` (Tối đa ${parsedMaxShares} lần/đơn · Giảm tới ${formatVnd(maxTotalPreview)}).`
+                  : ' (Không giới hạn số lượt chia sẻ).'}
+              </div>
+            ) : (
+              <div className="text-xs text-slate-400 italic">
+                Chương trình giảm giá khi chia sẻ hiện đang tắt hoặc mức giảm = 0đ.
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-slate-950 font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Lưu Cấu Hình Giảm Giá</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+

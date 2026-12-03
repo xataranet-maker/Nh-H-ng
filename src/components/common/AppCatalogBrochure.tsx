@@ -543,6 +543,9 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
     openPreview(CATALOG_ITEMS[nextIdx]);
   };
 
+  const navigatePreviewRef = useRef(navigatePreview);
+  navigatePreviewRef.current = navigatePreview;
+
   useEffect(() => {
     if (!previewItem) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -550,10 +553,10 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
         setPreviewItem(null);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        navigatePreview(-1);
+        navigatePreviewRef.current(-1);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        navigatePreview(1);
+        navigatePreviewRef.current(1);
       } else if (e.key === '+' || e.key === '=') {
         e.preventDefault();
         setZoomScale((z) => Math.min(4, Number((z + 0.25).toFixed(2))));
@@ -567,7 +570,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  }, [previewItem]);
 
   const promoUrl = useMemo(() => {
     return `${getPublicShareOrigin()}?catalog=1`;

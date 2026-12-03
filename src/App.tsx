@@ -70,6 +70,13 @@ import {
   saveFnbBankConfig,
 } from './lib/vietQr';
 import {
+  areShareDiscountConfigsEqual,
+  loadShareDiscountConfig,
+  normalizeShareDiscountConfig,
+  saveShareDiscountConfig,
+  subscribeShareDiscountConfig,
+} from './lib/shareDiscount';
+import {
   loadStoreLocationConfig,
   normalizePhoneUsername,
   normalizeStoreLocationConfig,
@@ -141,6 +148,7 @@ import {
   FnbDeliveryStatus,
   FnbStoreLocationConfig,
   FnbStaffCallRecord,
+  ShareDiscountConfig,
   TableStaffAssignmentMap,
 } from './types';
 import {
@@ -464,10 +472,19 @@ export default function App() {
     loadFromStorage('app_fnb_ingredients', INITIAL_FNB_INGREDIENTS)
   );
   const [fnbBankConfig, setFnbBankConfig] = useState<FnbBankConfig>(() => loadFnbBankConfig());
+  const [shareDiscountConfig, setShareDiscountConfig] = useState<ShareDiscountConfig>(() =>
+    loadShareDiscountConfig()
+  );
   const [fnbStoreLocation, setFnbStoreLocation] = useState<FnbStoreLocationConfig>(() =>
     loadStoreLocationConfig()
   );
   const [matrixVersion, setMatrixVersion] = useState(0);
+
+  useEffect(() => {
+    return subscribeShareDiscountConfig((cfg) => {
+      setShareDiscountConfig((prev) => (areShareDiscountConfigsEqual(prev, cfg) ? prev : cfg));
+    });
+  }, []);
 
   useEffect(() => {
     setFnbTables((prev) => {
@@ -569,7 +586,7 @@ export default function App() {
         'Nền tảng quản trị nhà hàng, trà, cafe, menu chọn món khách hàng, bàn bếp POS và hành chính nhân sự thông minh.',
       noIndex: true,
     });
-  }, [currentUser, isPublicCatalogOpen, isPublicMenuOpen, isQrcodeGateOpen, isPaymentStationOpen]);
+  }, [currentUser, isPublicCatalogOpen, isPublicMenuOpen, isQrcodeGateOpen, isPaymentStationOpen, publicInvoiceId]);
 
   // --- AUTOMATIC PERSISTENCE INTO LOCALSTORAGE ---
   useEffect(() => {
@@ -603,6 +620,7 @@ export default function App() {
     localStorage.setItem('app_fnb_orders', JSON.stringify(fnbOrders));
     localStorage.setItem('app_fnb_ingredients', JSON.stringify(fnbIngredients));
     saveFnbBankConfig(fnbBankConfig);
+    saveShareDiscountConfig(shareDiscountConfig, { broadcast: false });
     saveStoreLocationConfig(fnbStoreLocation);
   }, [
     userAccounts,
@@ -635,6 +653,7 @@ export default function App() {
     fnbOrders,
     fnbIngredients,
     fnbBankConfig,
+    shareDiscountConfig,
     fnbStoreLocation,
   ]);
 
@@ -812,6 +831,7 @@ export default function App() {
       fnbOrders,
       fnbIngredients,
       fnbBankConfig,
+      shareDiscountConfig,
       fnbStoreLocation,
       matrixSnapshots: getAllStoredMatrixSnapshots(),
       language,
@@ -846,6 +866,7 @@ export default function App() {
       fnbOrders,
       fnbIngredients,
       fnbBankConfig,
+      shareDiscountConfig,
       fnbStoreLocation,
       matrixVersion,
       language,
@@ -897,6 +918,13 @@ export default function App() {
     if (Array.isArray(s.fnbIngredients)) setFnbIngredients(s.fnbIngredients);
     if (s.fnbBankConfig && typeof s.fnbBankConfig === 'object') {
       setFnbBankConfig(normalizeFnbBankConfig(s.fnbBankConfig));
+    }
+    if (s.shareDiscountConfig && typeof s.shareDiscountConfig === 'object') {
+      const syncedShareCfg = normalizeShareDiscountConfig(s.shareDiscountConfig);
+      saveShareDiscountConfig(syncedShareCfg, { broadcast: false });
+      setShareDiscountConfig((prev) =>
+        areShareDiscountConfigsEqual(prev, syncedShareCfg) ? prev : syncedShareCfg
+      );
     }
     if (s.fnbStoreLocation && typeof s.fnbStoreLocation === 'object') {
       setFnbStoreLocation(normalizeStoreLocationConfig(s.fnbStoreLocation));
@@ -1469,6 +1497,9 @@ export default function App() {
       customerUsername?: string;
       note?: string;
       items: FnbOrderItem[];
+      discount?: number;
+      shareCount?: number;
+      sharePlatforms?: string[];
     }): FnbOrderRecord => {
       const targetTable = combinedMenuTables.find((t) => t.id === payload.tableId);
       const resolvedOrderType: 'DINE_IN' | 'TAKEAWAY' | 'DELIVERY' =
@@ -1479,6 +1510,8 @@ export default function App() {
           ? 'TAKEAWAY'
           : 'DINE_IN');
       const subtotal = payload.items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+      const appliedDiscount = Math.min(subtotal, Math.max(0, payload.discount || 0));
+      const netTotal = Math.max(0, subtotal - appliedDiscount);
       const nextNum = 101 + fnbOrders.length;
       const resolvedTableName =
         resolvedOrderType === 'DELIVERY'
@@ -1502,8 +1535,11 @@ export default function App() {
         deliveryStatus: resolvedOrderType === 'DELIVERY' ? 'WAIT_CONFIRM' : undefined,
         items: payload.items,
         subtotal,
-        discount: 0,
-        total: subtotal,
+        discount: appliedDiscount,
+        shareCount: payload.shareCount || 0,
+        shareDiscountAmount: appliedDiscount,
+        sharePlatforms: payload.sharePlatforms,
+        total: netTotal,
         status: 'PENDING',
         createdAt: new Date().toLocaleString('vi-VN'),
         note: payload.note,
@@ -1767,6 +1803,100 @@ export default function App() {
       }, 150);
     },
     [fnbOrders, fnbBankConfig, currentUser, performSync]
+  );
+
+  const handleUpdateShareDiscountConfig = useCallback(
+    (nextCfg: ShareDiscountConfig) => {
+      const saved = saveShareDiscountConfig(nextCfg, { syncFirestore: true });
+      setShareDiscountConfig(saved);
+      window.setTimeout(() => {
+        void performSync(true);
+      }, 150);
+    },
+    [performSync]
+  );
+
+  const handleApplyOrderShareDiscount = useCallback(
+    (orderId: string, nextTotalDiscount: number, platform?: string) => {
+      setFnbOrders((prev) => {
+        const updated = prev.map((o) => {
+          if (o.id !== orderId || o.status === 'PAID' || o.status === 'CANCELLED') return o;
+          const itemsTotal =
+            o.items.length > 0
+              ? o.items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0)
+              : o.subtotal;
+          const safeDiscount = Math.min(itemsTotal, Math.max(0, nextTotalDiscount));
+          const nextTotal = Math.max(0, itemsTotal - safeDiscount);
+          const nextShareCount = (o.shareCount || 0) + 1;
+          const nextPlatforms = platform
+            ? [...(o.sharePlatforms || []), platform]
+            : o.sharePlatforms;
+          return {
+            ...o,
+            subtotal: itemsTotal,
+            discount: safeDiscount,
+            shareDiscountAmount: safeDiscount,
+            shareCount: nextShareCount,
+            sharePlatforms: nextPlatforms,
+            total: nextTotal,
+          };
+        });
+        try {
+          localStorage.setItem('app_fnb_orders', JSON.stringify(updated));
+        } catch {
+          // ignore
+        }
+        return updated;
+      });
+      window.setTimeout(() => {
+        void performSync(true);
+      }, 150);
+    },
+    [performSync]
+  );
+
+  const handleApplyTableShareDiscount = useCallback(
+    (tableId: string, nextTotalDiscount: number, platform?: string) => {
+      setFnbOrders((prev) => {
+        let appliedFirst = false;
+        const updated = prev.map((o) => {
+          if (
+            o.tableId !== tableId ||
+            o.status === 'PAID' ||
+            o.status === 'CANCELLED' ||
+            appliedFirst
+          ) {
+            return o;
+          }
+          appliedFirst = true;
+          const itemsTotal =
+            o.items.length > 0
+              ? o.items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0)
+              : o.subtotal;
+          const safeDiscount = Math.min(itemsTotal, Math.max(0, nextTotalDiscount));
+          const nextTotal = Math.max(0, itemsTotal - safeDiscount);
+          return {
+            ...o,
+            subtotal: itemsTotal,
+            discount: safeDiscount,
+            shareDiscountAmount: safeDiscount,
+            shareCount: (o.shareCount || 0) + 1,
+            sharePlatforms: platform ? [...(o.sharePlatforms || []), platform] : o.sharePlatforms,
+            total: nextTotal,
+          };
+        });
+        try {
+          localStorage.setItem('app_fnb_orders', JSON.stringify(updated));
+        } catch {
+          // ignore
+        }
+        return updated;
+      });
+      window.setTimeout(() => {
+        void performSync(true);
+      }, 150);
+    },
+    [performSync]
   );
 
   const handleAddFnbTable = useCallback((newTable: FnbTableRecord) => {
@@ -2611,6 +2741,13 @@ export default function App() {
                   bankShortName: targetOrder.bankShortName || fnbBankConfig.bankShortName,
                   accountNumber: targetOrder.accountNumber || fnbBankConfig.accountNumber,
                 }}
+                shareDiscountConfig={shareDiscountConfig}
+                onApplyShareDiscount={
+                  targetOrder.status !== 'PAID'
+                    ? (_, nextTotalDiscount, platform) =>
+                        handleApplyOrderShareDiscount(targetOrder.id, nextTotalDiscount, platform)
+                    : undefined
+                }
                 onClose={() => {
                   updatePublicInvoiceUrl(false);
                   setPublicInvoiceId(null);
@@ -2678,6 +2815,7 @@ export default function App() {
               }}
               onSubmitOrder={handleSubmitFnbOrder}
               onCallStaff={handleCallStaffForTable}
+              shareDiscountConfig={shareDiscountConfig}
               isGuestMode={true}
               onRegisterCustomer={handleRegisterCustomer}
               onCustomerLogin={handleCustomerLogin}
@@ -2963,6 +3101,9 @@ export default function App() {
             fnbIngredients={fnbIngredients}
             bankConfig={fnbBankConfig}
             onUpdateBankConfig={setFnbBankConfig}
+            shareDiscountConfig={shareDiscountConfig}
+            onUpdateShareDiscountConfig={handleUpdateShareDiscountConfig}
+            onApplyTableShareDiscount={handleApplyTableShareDiscount}
             onAddTable={handleAddFnbTable}
             onDeleteTable={handleDeleteFnbTable}
             onUpdateTableStaffAssignments={handleUpdateTableStaffAssignments}
@@ -3087,6 +3228,7 @@ export default function App() {
             }}
             onSubmitOrder={handleSubmitFnbOrder}
             onCallStaff={handleCallStaffForTable}
+            shareDiscountConfig={shareDiscountConfig}
             isAdmin={currentUser.role === 'admin'}
             currentUser={currentUser}
             onRegisterCustomer={handleRegisterCustomer}
@@ -3108,6 +3250,9 @@ export default function App() {
             cashierName={currentUser.fullName || currentUser.username}
             bankConfig={fnbBankConfig}
             onUpdateBankConfig={setFnbBankConfig}
+            shareDiscountConfig={shareDiscountConfig}
+            onUpdateShareDiscountConfig={handleUpdateShareDiscountConfig}
+            onApplyOrderShareDiscount={handleApplyOrderShareDiscount}
             onAddTable={handleAddFnbTable}
             onDeleteTable={handleDeleteFnbTable}
             onUpdateTableStaffAssignments={handleUpdateTableStaffAssignments}
@@ -3599,6 +3744,13 @@ export default function App() {
               bankShortName: targetOrder.bankShortName || fnbBankConfig.bankShortName,
               accountNumber: targetOrder.accountNumber || fnbBankConfig.accountNumber,
             }}
+            shareDiscountConfig={shareDiscountConfig}
+            onApplyShareDiscount={
+              targetOrder.status !== 'PAID'
+                ? (_, nextTotalDiscount, platform) =>
+                    handleApplyOrderShareDiscount(targetOrder.id, nextTotalDiscount, platform)
+                : undefined
+            }
             onClose={() => {
               updatePublicInvoiceUrl(false);
               setPublicInvoiceId(null);

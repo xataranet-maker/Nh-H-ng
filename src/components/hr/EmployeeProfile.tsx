@@ -190,18 +190,50 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
     shift: (staffInfo?.shift || 'DAY') as 'DAY' | 'NIGHT',
   });
 
+  const syncedFullName = staffInfo?.fullName || currentUser.fullName || '';
+  const syncedPosition = staffInfo?.position || 'Nhân viên';
+  const syncedDepartment = staffInfo?.department || currentUser.department || 'MULTI';
+  const syncedPhone = staffInfo?.phone || '';
+  const syncedHometown = staffInfo?.hometown || '';
+  const syncedDateJoined = staffInfo?.dateJoined || '';
+  const syncedDob = staffInfo?.dob || '';
+  const syncedShift = (staffInfo?.shift || 'DAY') as 'DAY' | 'NIGHT';
+
   useEffect(() => {
-    setEditForm({
-      fullName: staffInfo?.fullName || currentUser.fullName || '',
-      position: staffInfo?.position || 'Nhân viên',
-      department: staffInfo?.department || currentUser.department || 'MULTI',
-      phone: staffInfo?.phone || '',
-      hometown: staffInfo?.hometown || '',
-      dateJoined: staffInfo?.dateJoined || '',
-      dob: staffInfo?.dob || '',
-      shift: (staffInfo?.shift || 'DAY') as 'DAY' | 'NIGHT',
+    setEditForm((prev) => {
+      if (
+        prev.fullName === syncedFullName &&
+        prev.position === syncedPosition &&
+        prev.department === syncedDepartment &&
+        prev.phone === syncedPhone &&
+        prev.hometown === syncedHometown &&
+        prev.dateJoined === syncedDateJoined &&
+        prev.dob === syncedDob &&
+        prev.shift === syncedShift
+      ) {
+        return prev;
+      }
+      return {
+        fullName: syncedFullName,
+        position: syncedPosition,
+        department: syncedDepartment,
+        phone: syncedPhone,
+        hometown: syncedHometown,
+        dateJoined: syncedDateJoined,
+        dob: syncedDob,
+        shift: syncedShift,
+      };
     });
-  }, [staffInfo, currentUser]);
+  }, [
+    syncedFullName,
+    syncedPosition,
+    syncedDepartment,
+    syncedPhone,
+    syncedHometown,
+    syncedDateJoined,
+    syncedDob,
+    syncedShift,
+  ]);
 
   // Attendance correction request state
   const [reqDate, setReqDate] = useState(now.toISOString().split('T')[0]);

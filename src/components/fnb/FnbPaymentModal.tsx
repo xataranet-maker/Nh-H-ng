@@ -14,8 +14,10 @@ import {
   Check,
   PackageCheck,
   Printer,
+  Share2,
+  Gift,
 } from 'lucide-react';
-import { FnbOrderItem } from '../../types';
+import { FnbOrderItem, ShareDiscountConfig } from '../../types';
 import {
   BANK_DIRECTORY,
   buildVietQrPayload,
@@ -23,6 +25,11 @@ import {
   loadFnbBankConfig,
   saveFnbBankConfig,
 } from '../../lib/vietQr';
+import {
+  buildSocialShareUrl,
+  getShareableMenuUrl,
+  useSyncedShareDiscountConfig,
+} from '../../lib/shareDiscount';
 import { FnbReceiptModal } from './FnbReceiptModal';
 
 interface FnbPaymentModalProps {
@@ -38,8 +45,11 @@ interface FnbPaymentModalProps {
   subtotal: number;
   transferMemo: string;
   initialMethod?: 'CASH' | 'VIETQR';
+  initialDiscount?: number;
   bankConfig?: FnbBankConfig;
   onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
+  shareDiscountConfig?: ShareDiscountConfig;
+  onShareDiscountApplied?: (addedDiscount: number, newTotalDiscount: number, platform: string) => void;
   canEditBank?: boolean;
   deliveryMode?: boolean;
   alreadyPaid?: boolean;
@@ -78,8 +88,11 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   subtotal,
   transferMemo,
   initialMethod = 'VIETQR',
+  initialDiscount = 0,
   bankConfig: externalBankConfig,
   onUpdateBankConfig,
+  shareDiscountConfig: externalShareDiscountConfig,
+  onShareDiscountApplied,
   canEditBank = false,
   deliveryMode = false,
   alreadyPaid = false,
@@ -91,14 +104,28 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   onClose,
   onConfirmPayment,
 }) => {
+  const shareConfig = useSyncedShareDiscountConfig(externalShareDiscountConfig);
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'VIETQR'>(initialMethod);
-  const [discountAmount, setDiscountAmount] = useState<number>(0);
+  const [discountAmount, setDiscountAmount] = useState<number>(() => Math.max(0, initialDiscount));
+  const [modalShareCount, setModalShareCount] = useState<number>(0);
+  const [shareToastMsg, setShareToastMsg] = useState<string | null>(null);
 
   const itemsSubtotal = useMemo(() => {
     const sum = items.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
     return items.length > 0 ? sum : Math.max(0, subtotal);
   }, [items, subtotal]);
 
+  const toppingsSubtotal = useMemo(() => {
+    return items.reduce((acc, item) => {
+      const perUnit = (item.toppings || []).reduce(
+        (s, t) => s + Math.max(0, Number(t.price) || 0),
+        0
+      );
+      return acc + Math.min(item.unitPrice, perUnit) * item.quantity;
+    }, 0);
+  }, [items]);
+
+  const baseItemsSubtotal = Math.max(0, itemsSubtotal - toppingsSubtotal);
   const netTotal = Math.max(0, itemsSubtotal - Math.max(0, discountAmount));
 
   const [cashInputStr, setCashInputStr] = useState<string>(() =>
@@ -116,9 +143,18 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
   const [showSavedReceiptModal, setShowSavedReceiptModal] = useState(false);
 
   useEffect(() => {
-    if (externalBankConfig) {
-      setLocalBankConfig(externalBankConfig);
-    }
+    if (!externalBankConfig) return;
+    setLocalBankConfig((prev) => {
+      if (
+        prev.bankBin === externalBankConfig.bankBin &&
+        prev.bankShortName === externalBankConfig.bankShortName &&
+        prev.accountNumber === externalBankConfig.accountNumber &&
+        prev.accountName === externalBankConfig.accountName
+      ) {
+        return prev;
+      }
+      return externalBankConfig;
+    });
   }, [externalBankConfig]);
 
   // VietQR / Cash Scan Success State
@@ -137,23 +173,44 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
     changeAmount: number;
   } | null>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    setPaymentMethod(initialMethod);
-    setDiscountAmount(0);
-    setHasEditedCash(false);
-    setCashInputStr(String(initialCashTendered ?? itemsSubtotal));
-    setQrScanSuccess(null);
-    setCashPaidSuccess(null);
-    setShowBankEditor(false);
-    setShowSavedReceiptModal(false);
-  }, [isOpen, initialMethod, itemsSubtotal, initialCashTendered]);
+  const wasOpenRef = React.useRef(false);
 
   useEffect(() => {
-    if (!hasEditedCash && initialCashTendered === undefined) {
-      setCashInputStr(String(netTotal));
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
     }
-  }, [netTotal, hasEditedCash, initialCashTendered]);
+    const initDisc = Math.min(itemsSubtotal, Math.max(0, initialDiscount || 0));
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setPaymentMethod(initialMethod);
+      setDiscountAmount(initDisc);
+      setModalShareCount(0);
+      setShareToastMsg(null);
+      setHasEditedCash(false);
+      setCashInputStr(
+        String(
+          initialCashTendered !== undefined
+            ? initialCashTendered
+            : Math.max(0, itemsSubtotal - initDisc)
+        )
+      );
+      setQrScanSuccess(null);
+      setCashPaidSuccess(null);
+      setShowBankEditor(false);
+      setShowSavedReceiptModal(false);
+    } else {
+      setDiscountAmount((prev) => Math.max(prev, initDisc));
+    }
+  }, [isOpen, initialMethod, initialDiscount, itemsSubtotal, initialCashTendered]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (!hasEditedCash && initialCashTendered === undefined) {
+      const nextStr = String(netTotal);
+      setCashInputStr((prev) => (prev === nextStr ? prev : nextStr));
+    }
+  }, [isOpen, netTotal, hasEditedCash, initialCashTendered]);
 
   const cashTendered = Math.max(0, Number(cashInputStr.replace(/\D/g, '')) || 0);
 
@@ -191,10 +248,42 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
     };
   }, [isOpen, paymentMethod, vietQrPayload]);
 
+  const shareTargetUrl = useMemo(() => getShareableMenuUrl(), []);
+
   if (!isOpen) return null;
 
   const cashChange = Math.max(0, cashTendered - netTotal);
   const cashShort = Math.max(0, netTotal - cashTendered);
+
+  const shareTextPayload =
+    shareConfig.shareMessage ||
+    'Đồ uống ngon & không gian cực chill tại QUỲNH TEA! Đặt món ngay để nhận ưu đãi.';
+
+  const handleSocialShareClick = (platformLabel: string) => {
+    if (alreadyPaid || !shareConfig.enabled || shareConfig.discountPerShare <= 0) return;
+    const maxAllowed = shareConfig.maxSharesPerOrder;
+    if (maxAllowed > 0 && modalShareCount >= maxAllowed) {
+      setShareToastMsg(
+        `Đã đạt giới hạn tối đa ${maxAllowed} lượt chia sẻ giảm giá cho hóa đơn này.`
+      );
+      window.setTimeout(() => setShareToastMsg(null), 2600);
+      return;
+    }
+    const nextTotalDiscount = Math.min(
+      itemsSubtotal,
+      discountAmount + shareConfig.discountPerShare
+    );
+    const added = Math.max(0, nextTotalDiscount - discountAmount);
+    setDiscountAmount(nextTotalDiscount);
+    setModalShareCount((c) => c + 1);
+    onShareDiscountApplied?.(added, nextTotalDiscount, platformLabel);
+    setShareToastMsg(
+      added > 0
+        ? `Đã chia sẻ lên ${platformLabel}! Giảm thêm -${formatVnd(added)} vào hóa đơn.`
+        : `Đã ghi nhận chia sẻ lên ${platformLabel}!`
+    );
+    window.setTimeout(() => setShareToastMsg(null), 3000);
+  };
 
   const handleCopyAccount = async () => {
     try {
@@ -473,39 +562,93 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   <span>Thành Tiền</span>
                 </div>
                 <div className="max-h-40 overflow-y-auto custom-scrollbar divide-y divide-slate-800/70">
-                  {items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="px-3.5 py-2 flex items-start justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-semibold text-slate-100">
-                          <span className="font-mono text-amber-300 mr-1.5">
-                            {item.quantity}x
-                          </span>
-                          {item.name}
+                  {items.map((item) => {
+                    const toppingPerUnit = (item.toppings || []).reduce(
+                      (s, t) => s + Math.max(0, Number(t.price) || 0),
+                      0
+                    );
+                    const hasToppingPrices =
+                      item.toppings &&
+                      item.toppings.length > 0 &&
+                      toppingPerUnit > 0 &&
+                      item.unitPrice >= toppingPerUnit;
+                    const baseUnitPrice = hasToppingPrices
+                      ? item.unitPrice - toppingPerUnit
+                      : item.unitPrice;
+                    return (
+                      <div
+                        key={item.id}
+                        className="px-3.5 py-2 flex items-start justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold text-slate-100">
+                            <span className="font-mono text-amber-300 mr-1.5">
+                              {item.quantity}x
+                            </span>
+                            {item.name}
+                          </div>
+                          <div className="text-[10px] text-slate-400 font-mono">
+                            {hasToppingPrices ? 'Giá món:' : 'Đơn giá:'} {formatVnd(baseUnitPrice)}
+                            {item.size ? ` · Size ${item.size}` : ''}
+                          </div>
+                          {item.toppings && item.toppings.length > 0 && (
+                            <div className="text-[10px] text-amber-300/95 font-mono mt-0.5">
+                              + Topping:{' '}
+                              {item.toppings
+                                .map((t) =>
+                                  t.price > 0 ? `${t.name} (+${formatVnd(t.price)})` : t.name
+                                )
+                                .join(', ')}
+                              {toppingPerUnit > 0 && (
+                                <span className="text-amber-200 font-bold">
+                                  {' '}
+                                  = +{formatVnd(toppingPerUnit * item.quantity)}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono">
-                          Đơn giá: {formatVnd(item.unitPrice)}
-                          {item.size ? ` · Size ${item.size}` : ''}
-                          {item.toppings && item.toppings.length > 0
-                            ? ` · +${item.toppings.map((t) => t.name).join(', ')}`
-                            : ''}
+                        <div className="text-right shrink-0">
+                          <span className="font-mono font-bold text-slate-200 tabular-nums block">
+                            {formatVnd(item.unitPrice * item.quantity)}
+                          </span>
+                          {hasToppingPrices && (
+                            <span className="text-[10px] font-mono text-amber-300/90 tabular-nums">
+                              (Món {formatVnd(baseUnitPrice * item.quantity)} + TP{' '}
+                              {formatVnd(toppingPerUnit * item.quantity)})
+                            </span>
+                          )}
                         </div>
                       </div>
-                      <span className="font-mono font-bold text-slate-200 tabular-nums shrink-0">
-                        {formatVnd(item.unitPrice * item.quantity)}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <div className="px-3.5 py-2.5 bg-slate-900/70 border-t border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-slate-400">
-                    <span>Tổng tiền các món</span>
-                    <span className="font-mono tabular-nums">{formatVnd(itemsSubtotal)}</span>
-                  </div>
+                  {toppingsSubtotal > 0 ? (
+                    <>
+                      <div className="flex items-center justify-between gap-2 text-slate-400">
+                        <span>Tiền món chính</span>
+                        <span className="font-mono tabular-nums">{formatVnd(baseItemsSubtotal)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-amber-300">
+                        <span>Tiền topping thêm</span>
+                        <span className="font-mono font-bold tabular-nums">
+                          +{formatVnd(toppingsSubtotal)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-slate-200 font-semibold pt-1 border-t border-slate-800/80">
+                        <span>Tổng tiền (Món + Topping)</span>
+                        <span className="font-mono tabular-nums">{formatVnd(itemsSubtotal)}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2 text-slate-400">
+                      <span>Tổng tiền các món</span>
+                      <span className="font-mono tabular-nums">{formatVnd(itemsSubtotal)}</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-slate-400">Giảm giá / Voucher (VNĐ)</label>
+                    <label className="text-slate-400">Giảm giá / Chia sẻ MXH (VNĐ)</label>
                     <input
                       type="number"
                       min={0}
@@ -520,6 +663,73 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                       className="w-28 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 font-mono text-white focus:outline-none focus:border-amber-400"
                     />
                   </div>
+
+                  {!alreadyPaid && shareConfig.enabled && shareConfig.discountPerShare > 0 && (
+                    <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+                        <span className="inline-flex items-center gap-1 text-pink-300 font-bold">
+                          <Gift className="w-3 h-3 shrink-0" />
+                          <span>
+                            Chia sẻ trang lên MXH giảm ngay -{formatVnd(shareConfig.discountPerShare)}/lần
+                          </span>
+                        </span>
+                        <span className="text-slate-400 font-mono">
+                          Đã chia sẻ: {modalShareCount}
+                          {shareConfig.maxSharesPerOrder > 0
+                            ? `/${shareConfig.maxSharesPerOrder}`
+                            : ''}{' '}
+                          lần
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <a
+                          href={buildSocialShareUrl('facebook', shareTargetUrl, shareTextPayload)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => handleSocialShareClick('Facebook')}
+                          className="px-2.5 py-1 rounded-lg bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/45 text-blue-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                        >
+                          <Share2 className="w-3 h-3" />
+                          <span>Facebook (-{formatVnd(shareConfig.discountPerShare)})</span>
+                        </a>
+                        <a
+                          href={buildSocialShareUrl('zalo', shareTargetUrl, shareTextPayload)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => handleSocialShareClick('Zalo')}
+                          className="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                        >
+                          <Share2 className="w-3 h-3" />
+                          <span>Zalo (-{formatVnd(shareConfig.discountPerShare)})</span>
+                        </a>
+                        <a
+                          href={buildSocialShareUrl('threads', shareTargetUrl, shareTextPayload)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => handleSocialShareClick('Threads')}
+                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                        >
+                          <Share2 className="w-3 h-3" />
+                          <span>Threads</span>
+                        </a>
+                        <a
+                          href={buildSocialShareUrl('telegram', shareTargetUrl, shareTextPayload)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => handleSocialShareClick('Telegram')}
+                          className="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-cyan-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                        >
+                          <Share2 className="w-3 h-3" />
+                          <span>Telegram</span>
+                        </a>
+                      </div>
+                      {shareToastMsg && (
+                        <div className="text-[10px] text-emerald-300 font-semibold">
+                          {shareToastMsg}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 

@@ -23,6 +23,7 @@ export interface PaymentStationItem {
   quantity: number;
   unitPrice: number;
   size?: string;
+  toppings?: Array<{ name: string; price: number }>;
   toppingsText?: string;
   note?: string;
 }
@@ -175,8 +176,16 @@ export function toPaymentStationItems(items: FnbOrderItem[]): PaymentStationItem
     ...(item.size ? { size: String(item.size).slice(0, 32) } : {}),
     ...(item.toppings && item.toppings.length > 0
       ? {
+          toppings: item.toppings.map((t) => ({
+            name: String(t.name || '').slice(0, 80),
+            price: Math.max(0, Number(t.price) || 0),
+          })),
           toppingsText: item.toppings
-            .map((t) => t.name)
+            .map((t) =>
+              t.price > 0
+                ? `${t.name} (+${Number(t.price).toLocaleString('vi-VN')}đ)`
+                : t.name
+            )
             .join(', ')
             .slice(0, 180),
         }

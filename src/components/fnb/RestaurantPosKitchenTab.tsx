@@ -16,6 +16,7 @@ import {
   UserCog,
   X,
   BellRing,
+  Share2,
 } from 'lucide-react';
 import { useNewOrderAudioAlert } from '../../lib/newOrderAudioAlert';
 import {
@@ -25,14 +26,20 @@ import {
   FnbTableRecord,
   FnbTableStatus,
   FnbTableZone,
+  ShareDiscountConfig,
   StaffRecord,
   TableStaffAssignmentMap,
 } from '../../types';
 import { FnbBankConfig } from '../../lib/vietQr';
+import { useSyncedShareDiscountConfig } from '../../lib/shareDiscount';
 import { FnbPaymentModal } from './FnbPaymentModal';
 import { FnbReceiptModal } from './FnbReceiptModal';
 import { TableQrModal } from './TableQrModal';
-import { AdminAddTableModal, AdminAssignTableStaffModal } from './AdminFnbModals';
+import {
+  AdminAddTableModal,
+  AdminAssignTableStaffModal,
+  AdminShareDiscountModal,
+} from './AdminFnbModals';
 import { StaffCallAlertBanner } from './StaffCallAlertBanner';
 
 interface RestaurantPosKitchenTabProps {
@@ -44,6 +51,13 @@ interface RestaurantPosKitchenTabProps {
   cashierName?: string;
   bankConfig?: FnbBankConfig;
   onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
+  shareDiscountConfig?: ShareDiscountConfig;
+  onUpdateShareDiscountConfig?: (cfg: ShareDiscountConfig) => void;
+  onApplyOrderShareDiscount?: (
+    orderId: string,
+    nextTotalDiscount: number,
+    platform?: string
+  ) => void;
   onAddTable?: (table: FnbTableRecord) => void;
   onDeleteTable?: (tableId: string) => void;
   onUpdateTableStaffAssignments?: (updates: TableStaffAssignmentMap) => void;
@@ -130,6 +144,9 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   cashierName,
   bankConfig,
   onUpdateBankConfig,
+  shareDiscountConfig,
+  onUpdateShareDiscountConfig,
+  onApplyOrderShareDiscount,
   onAddTable,
   onDeleteTable,
   onUpdateTableStaffAssignments,
@@ -139,6 +156,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   onSettleOrder,
   onOpenMenuForTable,
 }) => {
+  const activeShareConfig = useSyncedShareDiscountConfig(shareDiscountConfig);
   const [zoneFilter, setZoneFilter] = useState<'ALL' | FnbTableZone>('ALL');
   const [selectedTableId, setSelectedTableId] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ACTIVE' | FnbOrderStatus | 'ALL'>('ACTIVE');
@@ -147,6 +165,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   const [qrModalTable, setQrModalTable] = useState<FnbTableRecord | null>(null);
   const [showAddTableModal, setShowAddTableModal] = useState(false);
   const [showAssignStaffModal, setShowAssignStaffModal] = useState(false);
+  const [showShareDiscountModal, setShowShareDiscountModal] = useState(false);
   const [editingStaffTableId, setEditingStaffTableId] = useState<string | null>(null);
 
   const {
@@ -440,6 +459,23 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                 >
                   <UserCog className="w-3.5 h-3.5" />
                   <span>Phân Công NV</span>
+                </button>
+              )}
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setShowShareDiscountModal(true)}
+                  className="px-2.5 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500 hover:text-slate-950 border border-pink-400/50 text-pink-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Cấu hình giảm giá hóa đơn khi khách chia sẻ lên Mạng Xã Hội"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>
+                    Chia Sẻ Giảm Giá (
+                    {activeShareConfig.enabled && activeShareConfig.discountPerShare > 0
+                      ? `-${(activeShareConfig.discountPerShare / 1000).toLocaleString('vi-VN')}k`
+                      : 'Tắt'}
+                    )
+                  </span>
                 </button>
               )}
               <button
@@ -812,7 +848,12 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                             )}
                             {item.toppings && item.toppings.length > 0 && (
                               <div className="text-[11px] text-amber-300/90 pl-6">
-                                + {item.toppings.map((t) => t.name).join(', ')}
+                                + Topping:{' '}
+                                {item.toppings
+                                  .map((t) =>
+                                    t.price > 0 ? `${t.name} (+${formatVnd(t.price)})` : t.name
+                                  )
+                                  .join(', ')}
                               </div>
                             )}
                             {item.note && (
@@ -842,6 +883,12 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                           <span className="text-sm font-extrabold text-amber-300 tabular-nums">
                             {formatVnd(ord.total)}
                           </span>
+                          {ord.discount > 0 && (
+                            <span className="ml-2 text-[11px] text-pink-300 font-semibold">
+                              (Đã giảm -{formatVnd(ord.discount)}
+                              {ord.shareCount ? ` · ${ord.shareCount}x MXH` : ''})
+                            </span>
+                          )}
                           {ord.paymentMethod && ord.status === 'PAID' && (
                             <span className="ml-2 text-[11px] text-emerald-400 font-semibold">
                               ({ord.paymentMethod})
@@ -971,10 +1018,24 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           cashierName={cashierName}
           items={checkoutOrder.items}
           subtotal={checkoutOrder.subtotal}
+          initialDiscount={checkoutOrder.discount || 0}
           transferMemo={`TT ${checkoutOrder.orderNumber} ${checkoutOrder.tableName}`}
           initialMethod="VIETQR"
           bankConfig={bankConfig}
           onUpdateBankConfig={onUpdateBankConfig}
+          shareDiscountConfig={activeShareConfig}
+          onShareDiscountApplied={(_, nextTotalDiscount, platform) => {
+            onApplyOrderShareDiscount?.(checkoutOrder.id, nextTotalDiscount, platform);
+            setCheckoutOrder((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    discount: nextTotalDiscount,
+                    total: Math.max(0, prev.subtotal - nextTotalDiscount),
+                  }
+                : null
+            );
+          }}
           canEditBank={isAdmin}
           onClose={() => setCheckoutOrder(null)}
           onConfirmPayment={(method, discount, meta) => handleConfirmPayment(method, discount, meta)}
@@ -1007,10 +1068,23 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
             bankShortName: receiptOrder.bankShortName || bankConfig?.bankShortName || 'MB Bank',
             accountNumber: receiptOrder.accountNumber || bankConfig?.accountNumber || '0904123456',
           }}
+          shareDiscountConfig={activeShareConfig}
+          onApplyShareDiscount={(_, nextTotalDiscount, platform) => {
+            onApplyOrderShareDiscount?.(receiptOrder.id, nextTotalDiscount, platform);
+            setReceiptOrder((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    discount: nextTotalDiscount,
+                    total: Math.max(0, prev.subtotal - nextTotalDiscount),
+                  }
+                : null
+            );
+          }}
           onConfirmPaidReceipt={
             receiptOrder.status !== 'PAID'
               ? (meta) => {
-                  const appliedDiscount = receiptOrder.discount || 0;
+                  const appliedDiscount = meta.discount ?? (receiptOrder.discount || 0);
                   const net = Math.max(0, receiptOrder.subtotal - appliedDiscount);
                   onSettleOrder(receiptOrder.id, meta.paymentMethod, appliedDiscount, {
                     cashTendered: meta.cashTendered,
@@ -1025,6 +1099,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                       ? {
                           ...prev,
                           status: 'PAID',
+                          discount: appliedDiscount,
                           total: net,
                           paymentMethod: meta.paymentMethod,
                           cashTendered: meta.cashTendered,
@@ -1068,6 +1143,15 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           defaultTab="POS"
           onClose={() => setShowAssignStaffModal(false)}
           onSaveAssignments={onUpdateTableStaffAssignments}
+        />
+      )}
+
+      {isAdmin && (
+        <AdminShareDiscountModal
+          isOpen={showShareDiscountModal}
+          config={activeShareConfig}
+          onClose={() => setShowShareDiscountModal(false)}
+          onSave={(cfg) => onUpdateShareDiscountConfig?.(cfg)}
         />
       )}
     </div>

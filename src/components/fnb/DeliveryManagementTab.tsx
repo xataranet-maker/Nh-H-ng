@@ -933,13 +933,25 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                   {selectedOrder.items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2 text-slate-300"
+                      className="flex items-start justify-between gap-2 text-slate-300"
                     >
-                      <span>
-                        <strong className="text-white">{item.quantity}x</strong> {item.name}
-                        {item.size ? ` (${item.size})` : ''}
-                      </span>
-                      <span className="font-mono text-amber-300 tabular-nums">
+                      <div className="min-w-0">
+                        <div>
+                          <strong className="text-white">{item.quantity}x</strong> {item.name}
+                          {item.size ? ` (${item.size})` : ''}
+                        </div>
+                        {item.toppings && item.toppings.length > 0 && (
+                          <div className="text-[10px] text-amber-300/90 font-mono">
+                            + Topping:{' '}
+                            {item.toppings
+                              .map((t) =>
+                                t.price > 0 ? `${t.name} (+${formatVnd(t.price)})` : t.name
+                              )
+                              .join(', ')}
+                          </div>
+                        )}
+                      </div>
+                      <span className="font-mono text-amber-300 tabular-nums shrink-0">
                         {formatVnd(item.unitPrice * item.quantity)}
                       </span>
                     </div>

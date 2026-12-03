@@ -909,6 +909,9 @@ export interface FnbOrderRecord {
     items: FnbOrderItem[];
     subtotal: number;
     discount: number;
+    shareCount?: number;
+    shareDiscountAmount?: number;
+    sharePlatforms?: string[];
     total: number;
     status: FnbOrderStatus;
     deliveryStatus?: FnbDeliveryStatus;
@@ -962,6 +965,10 @@ export interface FnbStaffCallRecord {
     handledBy?: string;
 }
 
-
-
-
+export interface ShareDiscountConfig {
+    enabled: boolean;
+    discountPerShare: number;
+    maxSharesPerOrder: number;
+    promoTitle?: string;
+    shareMessage?: string;
+}

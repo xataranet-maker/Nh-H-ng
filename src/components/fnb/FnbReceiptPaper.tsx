@@ -9,7 +9,7 @@ export interface ReceiptPaperItem {
   quantity: number;
   unitPrice: number;
   size?: string;
-  toppings?: { name: string }[];
+  toppings?: { name: string; price?: number }[];
   toppingsText?: string;
 }
 
@@ -83,7 +83,15 @@ export const FnbReceiptPaper: React.FC<FnbReceiptPaperProps> = ({
   hideShareSection = false,
 }) => {
   const itemsTotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const toppingsSubtotal = items.reduce((sum, i) => {
+    const perUnit = (i.toppings || []).reduce(
+      (s, t) => s + Math.max(0, Number(t.price) || 0),
+      0
+    );
+    return sum + Math.min(i.unitPrice, perUnit) * i.quantity;
+  }, 0);
   const calculatedSubtotal = items.length > 0 ? itemsTotal : Math.max(0, subtotal);
+  const baseItemsSubtotal = Math.max(0, calculatedSubtotal - toppingsSubtotal);
   const netTotal = Math.max(0, calculatedSubtotal - Math.max(0, discount));
   const hasCustomerCash = typeof cashTendered === 'number' || isPaid;
   const resolvedCashTendered = typeof cashTendered === 'number' ? Math.max(0, cashTendered) : netTotal;
@@ -160,29 +168,68 @@ export const FnbReceiptPaper: React.FC<FnbReceiptPaperProps> = ({
         </div>
         <div className="space-y-2 divide-y divide-slate-200">
           {items.map((item) => {
+            const rawToppings = item.toppings || [];
+            const rawToppingPerUnit = rawToppings.reduce(
+              (s, t) => s + Math.max(0, Number(t.price) || 0),
+              0
+            );
+            const hasPricedToppings =
+              rawToppings.length > 0 && rawToppingPerUnit > 0 && item.unitPrice >= rawToppingPerUnit;
+            const baseUnitPrice = hasPricedToppings
+              ? item.unitPrice - rawToppingPerUnit
+              : item.unitPrice;
             const toppingsDisplay =
               item.toppingsText ||
-              (item.toppings && item.toppings.length > 0
-                ? item.toppings.map((t) => t.name).join(', ')
+              (rawToppings.length > 0
+                ? rawToppings
+                    .map((t) =>
+                      t.price && t.price > 0
+                        ? `${t.name} (+${Number(t.price).toLocaleString('vi-VN')}đ)`
+                        : t.name
+                    )
+                    .join(', ')
                 : '');
             return (
-              <div key={item.id} className="grid grid-cols-12 pt-1.5 items-start text-xs">
-                <div className="col-span-6 font-medium pr-1 text-slate-900 font-sans leading-snug">
-                  {item.name}
-                  {item.size ? ` (${item.size})` : ''}
-                  {toppingsDisplay ? (
-                    <div className="text-[10px] text-slate-500 font-mono">
-                      +{toppingsDisplay}
-                    </div>
-                  ) : null}
+              <div key={item.id} className="pt-1.5 space-y-0.5 text-xs">
+                <div className="grid grid-cols-12 items-start">
+                  <div className="col-span-6 font-medium pr-1 text-slate-900 font-sans leading-snug">
+                    {item.name}
+                    {item.size ? ` (${item.size})` : ''}
+                    {!hasPricedToppings && toppingsDisplay ? (
+                      <div className="text-[10px] text-slate-500 font-mono">
+                        +{toppingsDisplay}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="col-span-2 text-center font-mono">{item.quantity}</div>
+                  <div className="col-span-2 text-right font-mono text-[11px]">
+                    {baseUnitPrice.toLocaleString('vi-VN')}
+                  </div>
+                  <div className="col-span-2 text-right font-mono font-bold text-[11px]">
+                    {(baseUnitPrice * item.quantity).toLocaleString('vi-VN')}
+                  </div>
                 </div>
-                <div className="col-span-2 text-center font-mono">{item.quantity}</div>
-                <div className="col-span-2 text-right font-mono text-[11px]">
-                  {item.unitPrice.toLocaleString('vi-VN')}
-                </div>
-                <div className="col-span-2 text-right font-mono font-bold text-[11px]">
-                  {(item.unitPrice * item.quantity).toLocaleString('vi-VN')}
-                </div>
+                {hasPricedToppings &&
+                  rawToppings.map((tp, tpIdx) => {
+                    const tpPrice = Math.max(0, Number(tp.price) || 0);
+                    return (
+                      <div
+                        key={`${item.id}-tp-${tpIdx}`}
+                        className="grid grid-cols-12 items-start text-[10px] text-slate-600"
+                      >
+                        <div className="col-span-6 pl-2 pr-1 font-sans leading-snug">
+                          + Topping: {tp.name}
+                        </div>
+                        <div className="col-span-2 text-center font-mono">{item.quantity}</div>
+                        <div className="col-span-2 text-right font-mono">
+                          {tpPrice.toLocaleString('vi-VN')}
+                        </div>
+                        <div className="col-span-2 text-right font-mono font-semibold text-slate-800">
+                          {(tpPrice * item.quantity).toLocaleString('vi-VN')}
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             );
           })}
@@ -191,14 +238,37 @@ export const FnbReceiptPaper: React.FC<FnbReceiptPaperProps> = ({
 
       {/* Totals */}
       <div className="pt-3 border-t border-dashed border-slate-400 space-y-1.5 font-sans">
-        <div className="flex justify-between text-xs text-slate-700">
-          <span>Tổng tiền các món:</span>
-          <span className="font-mono font-bold tabular-nums">{formatVnd(calculatedSubtotal)}</span>
-        </div>
+        {toppingsSubtotal > 0 ? (
+          <>
+            <div className="flex justify-between text-xs text-slate-700">
+              <span>Tiền món chính:</span>
+              <span className="font-mono font-semibold tabular-nums">
+                {formatVnd(baseItemsSubtotal)}
+              </span>
+            </div>
+            <div className="flex justify-between text-xs text-amber-800">
+              <span>Tiền topping thêm:</span>
+              <span className="font-mono font-bold tabular-nums">
+                +{formatVnd(toppingsSubtotal)}
+              </span>
+            </div>
+            <div className="flex justify-between text-xs text-slate-800 pt-0.5 border-t border-slate-200">
+              <span className="font-semibold">Tổng tiền (Món + Topping):</span>
+              <span className="font-mono font-bold tabular-nums">
+                {formatVnd(calculatedSubtotal)}
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="flex justify-between text-xs text-slate-700">
+            <span>Tổng tiền các món:</span>
+            <span className="font-mono font-bold tabular-nums">{formatVnd(calculatedSubtotal)}</span>
+          </div>
+        )}
         {discount > 0 && (
-          <div className="flex justify-between text-xs text-slate-600">
-            <span>Giảm giá / Voucher:</span>
-            <span className="font-mono tabular-nums">-{formatVnd(discount)}</span>
+          <div className="flex justify-between text-xs text-rose-700 font-semibold">
+            <span>Giảm giá / Chia sẻ MXH:</span>
+            <span className="font-mono font-bold tabular-nums">-{formatVnd(discount)}</span>
           </div>
         )}
         <div className="mt-1 rounded-lg border border-slate-300 bg-slate-50 p-2.5 space-y-1.5">
