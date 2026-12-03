@@ -833,6 +833,13 @@ export interface FnbTableRecord {
     assignedStaffName?: string;
 }
 
+export interface TableStaffAssignment {
+    staffId: string;
+    staffName: string;
+}
+
+export type TableStaffAssignmentMap = Record<string, TableStaffAssignment | null>;
+
 export interface FnbOrderItem {
     id: string;
     menuItemId: string;
@@ -890,6 +897,8 @@ export interface FnbOrderRecord {
     orderNumber: string;
     tableId: string;
     tableName: string;
+    assignedStaffId?: string;
+    assignedStaffName?: string;
     customerName?: string;
     customerPhone?: string;
     customerUsername?: string;
@@ -934,6 +943,25 @@ export interface FnbIngredientRecord {
     supplier?: string;
     updatedAt: string;
 }
+
+export type FnbStaffCallStatus = 'PENDING' | 'ACKNOWLEDGED' | 'DONE';
+
+export interface FnbStaffCallRecord {
+    id: string;
+    callNumber: string;
+    tableId: string;
+    tableName: string;
+    assignedStaffId?: string;
+    assignedStaffName?: string;
+    customerName?: string;
+    note?: string;
+    status: FnbStaffCallStatus;
+    createdAt: string;
+    createdAtMs: number;
+    handledAt?: string;
+    handledBy?: string;
+}
+
 
 
 

@@ -25,7 +25,7 @@ import {
   UtensilsCrossed,
   Moon,
 } from 'lucide-react';
-import { FnbOrderItem, FnbOrderRecord, FnbTableRecord, StaffRecord } from '../../types';
+import { FnbOrderItem, FnbOrderRecord, FnbTableRecord, StaffRecord, TableStaffAssignmentMap } from '../../types';
 import { buildVietQrPayload, FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
 import { playSuccessChime } from '../../lib/attendanceQr';
 import {
@@ -61,6 +61,7 @@ interface PaymentStationTabProps {
   bankConfig?: FnbBankConfig;
   fnbOrders?: FnbOrderRecord[];
   fnbTables?: FnbTableRecord[];
+  tableStaffAssignments?: TableStaffAssignmentMap;
   allStaff?: StaffRecord[];
   cashierName?: string;
   onConfirmStationPayment?: (checkout: PaymentStationCheckoutDoc) => void;
@@ -75,6 +76,7 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
   bankConfig: externalBankConfig,
   fnbOrders = [],
   fnbTables = [],
+  tableStaffAssignments = {},
   allStaff = [],
   cashierName,
   onConfirmStationPayment,
@@ -318,25 +320,36 @@ export const PaymentStationTab: React.FC<PaymentStationTabProps> = ({
       const items = orders.flatMap((o) => o.items);
       if (items.length === 0) return;
       const subtotal = items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0);
-      const matchedTable = fnbTables.find((t) => t.id === tableId);
-      const matchedEmp = tableId.startsWith('EMP-')
-        ? allStaff.find((s) => `EMP-${s.employeeId}` === tableId)
-        : undefined;
       const primaryOrder = orders[0];
+      const matchedTable = fnbTables.find((t) => t.id === tableId);
+      const hasOverride = Object.prototype.hasOwnProperty.call(tableStaffAssignments, tableId);
+      const override = hasOverride ? tableStaffAssignments[tableId] : undefined;
+      const resolvedStaffId =
+        matchedTable?.assignedStaffId ||
+        (hasOverride ? override?.staffId : undefined) ||
+        (tableId.startsWith('EMP-') ? tableId.slice(4) : undefined);
+      const matchedEmp = resolvedStaffId
+        ? allStaff.find((s) => s.employeeId === resolvedStaffId)
+        : undefined;
+      const resolvedStaffName =
+        matchedEmp?.fullName ||
+        matchedTable?.assignedStaffName ||
+        (hasOverride ? override?.staffName : undefined) ||
+        primaryOrder.assignedStaffName;
       list.push({
         tableId,
         tableName: matchedTable?.name || primaryOrder.tableName || tableId,
         zoneLabel: matchedTable?.zone || (matchedEmp ? 'Bàn nhân viên' : 'Tại bàn'),
-        staffName: matchedEmp?.fullName,
-        staffId: matchedEmp?.employeeId,
-        customerName: primaryOrder.customerName || matchedEmp?.fullName || 'Khách Tại Bàn',
+        staffName: resolvedStaffName,
+        staffId: matchedEmp?.employeeId || resolvedStaffId,
+        customerName: primaryOrder.customerName || resolvedStaffName || 'Khách Tại Bàn',
         invoiceNumber: primaryOrder.orderNumber,
         items,
         subtotal,
       });
     });
     return list;
-  }, [fnbOrders, fnbTables, allStaff]);
+  }, [fnbOrders, fnbTables, tableStaffAssignments, allStaff]);
 
   const handleCopyAccount = async () => {
     try {

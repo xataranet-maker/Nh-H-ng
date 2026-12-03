@@ -14,6 +14,9 @@ import {
   FolderPlus,
   Trash2,
   Link2,
+  UserCog,
+  Sparkles,
+  RotateCcw,
 } from 'lucide-react';
 import {
   FnbOrderItem,
@@ -23,6 +26,7 @@ import {
   MenuCategoryRecord,
   MenuItemRecord,
   StaffRecord,
+  TableStaffAssignmentMap,
 } from '../../types';
 import {
   BANK_DIRECTORY,
@@ -1342,6 +1346,428 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
           >
             Xong
           </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export interface DashboardTableSummary {
+  tableId: string;
+  tableName: string;
+  zoneLabel: string;
+  assignedStaffId?: string;
+  assignedStaffName?: string;
+  isCustomAdminTable?: boolean;
+  isOccupied?: boolean;
+}
+
+interface AdminAssignTableStaffModalProps {
+  isOpen: boolean;
+  posTables: FnbTableRecord[];
+  dashboardTables?: DashboardTableSummary[];
+  staffList: StaffRecord[];
+  defaultTab?: 'POS' | 'DASHBOARD';
+  onClose: () => void;
+  onSaveAssignments: (updates: TableStaffAssignmentMap) => void;
+}
+
+export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProps> = ({
+  isOpen,
+  posTables,
+  dashboardTables = [],
+  staffList,
+  defaultTab = 'POS',
+  onClose,
+  onSaveAssignments,
+}) => {
+  const hasDashboardTab = dashboardTables.length > 0;
+  const [activeTab, setActiveTab] = useState<'POS' | 'DASHBOARD'>(defaultTab);
+  const [search, setSearch] = useState('');
+  const [zoneFilter, setZoneFilter] = useState<'ALL' | FnbTableZone>('ALL');
+  const [assignFilter, setAssignFilter] = useState<'ALL' | 'ASSIGNED' | 'UNASSIGNED'>('ALL');
+  const [draftStaffIds, setDraftStaffIds] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setActiveTab(defaultTab === 'DASHBOARD' && hasDashboardTab ? 'DASHBOARD' : 'POS');
+    setSearch('');
+    setZoneFilter('ALL');
+    setAssignFilter('ALL');
+
+    const initial: Record<string, string> = {};
+    posTables.forEach((t) => {
+      initial[t.id] = t.assignedStaffId || '';
+    });
+    dashboardTables.forEach((d) => {
+      if (!(d.tableId in initial)) {
+        initial[d.tableId] = d.assignedStaffId || '';
+      }
+    });
+    setDraftStaffIds(initial);
+  }, [isOpen, defaultTab, hasDashboardTab, posTables, dashboardTables]);
+
+  const sortedStaff = useMemo(
+    () =>
+      [...staffList].sort((a, b) =>
+        a.fullName.localeCompare(b.fullName, 'vi', { sensitivity: 'base' })
+      ),
+    [staffList]
+  );
+
+  const staffById = useMemo(() => {
+    const map = new Map<string, StaffRecord>();
+    staffList.forEach((s) => map.set(s.employeeId, s));
+    return map;
+  }, [staffList]);
+
+  const currentRows = useMemo(() => {
+    if (activeTab === 'DASHBOARD' && hasDashboardTab) {
+      return dashboardTables.map((d) => ({
+        id: d.tableId,
+        name: d.tableName,
+        subLabel: d.zoneLabel,
+        zone: '' as string,
+        statusLabel: d.isOccupied ? 'Đang phục vụ' : 'Trống · Chờ khách',
+        isOccupied: Boolean(d.isOccupied),
+        isServiceChannel: false,
+      }));
+    }
+    return posTables.map((t) => ({
+      id: t.id,
+      name: t.name,
+      subLabel: `${t.zone}${t.seats > 0 ? ` · ${t.seats} chỗ` : ' · Mang về / Giao'}`,
+      zone: t.zone,
+      statusLabel:
+        t.status === 'OCCUPIED'
+          ? 'Đang phục vụ'
+          : t.status === 'PAYING'
+          ? 'Chờ thanh toán'
+          : t.status === 'RESERVED'
+          ? 'Đã đặt trước'
+          : 'Trống',
+      isOccupied: t.status === 'OCCUPIED' || t.status === 'PAYING',
+      isServiceChannel: t.id === 'DELIVERY' || t.id === 'TAKEAWAY',
+    }));
+  }, [activeTab, hasDashboardTab, dashboardTables, posTables]);
+
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return currentRows.filter((row) => {
+      const assignedId = draftStaffIds[row.id] || '';
+      const assignedStaff = assignedId ? staffById.get(assignedId) : undefined;
+      if (activeTab === 'POS' && zoneFilter !== 'ALL' && row.zone !== zoneFilter) {
+        return false;
+      }
+      if (assignFilter === 'ASSIGNED' && !assignedId) return false;
+      if (assignFilter === 'UNASSIGNED' && assignedId) return false;
+      if (!q) return true;
+      return (
+        row.name.toLowerCase().includes(q) ||
+        row.subLabel.toLowerCase().includes(q) ||
+        row.id.toLowerCase().includes(q) ||
+        (assignedStaff?.fullName || '').toLowerCase().includes(q) ||
+        (assignedStaff?.employeeId || '').toLowerCase().includes(q)
+      );
+    });
+  }, [currentRows, draftStaffIds, staffById, activeTab, zoneFilter, assignFilter, search]);
+
+  if (!isOpen) return null;
+
+  const assignedCount = currentRows.filter((r) => Boolean(draftStaffIds[r.id])).length;
+
+  const handleSetRowStaff = (tableId: string, staffId: string) => {
+    setDraftStaffIds((prev) => ({
+      ...prev,
+      [tableId]: staffId,
+    }));
+  };
+
+  const handleAutoDistribute = () => {
+    if (sortedStaff.length === 0) return;
+    setDraftStaffIds((prev) => {
+      const next = { ...prev };
+      let cursor = 0;
+      currentRows.forEach((row) => {
+        if (row.isServiceChannel) return;
+        const picked = sortedStaff[cursor % sortedStaff.length];
+        next[row.id] = picked.employeeId;
+        cursor += 1;
+      });
+      return next;
+    });
+  };
+
+  const handleClearTabAssignments = () => {
+    setDraftStaffIds((prev) => {
+      const next = { ...prev };
+      currentRows.forEach((row) => {
+        next[row.id] = '';
+      });
+      return next;
+    });
+  };
+
+  const handleSave = () => {
+    const updates: TableStaffAssignmentMap = {};
+    Object.entries(draftStaffIds).forEach(([tableId, staffId]) => {
+      if (!staffId) {
+        updates[tableId] = null;
+      } else {
+        const st = staffById.get(staffId);
+        if (st) {
+          updates[tableId] = {
+            staffId: st.employeeId,
+            staffName: st.fullName,
+          };
+        }
+      }
+    });
+    onSaveAssignments(updates);
+    onClose();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-3xl rounded-2xl bg-[#0b1324] border border-cyan-500/40 shadow-2xl overflow-hidden text-xs max-h-[90dvh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Header */}
+        <div className="px-4 sm:px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <div>
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <UserCog className="w-4 h-4 text-cyan-400" />
+              <span>Cấu Hình Nhân Viên Phụ Trách Theo Bàn (Admin)</span>
+            </h3>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Phân công nhân viên chịu trách nhiệm phục vụ và tính tiền cho từng bàn trong quán.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Tabs + Filters */}
+        <div className="p-3.5 sm:p-4 border-b border-slate-800 bg-slate-950/60 space-y-2.5 shrink-0">
+          {hasDashboardTab && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex rounded-xl bg-slate-900 border border-slate-800 p-1 gap-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('POS')}
+                  className={`px-3 py-1.5 rounded-lg font-bold text-[11px] cursor-pointer transition-colors ${
+                    activeTab === 'POS'
+                      ? 'bg-cyan-500 text-slate-950'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Bàn Nhà Hàng &amp; Bar ({posTables.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('DASHBOARD')}
+                  className={`px-3 py-1.5 rounded-lg font-bold text-[11px] cursor-pointer transition-colors ${
+                    activeTab === 'DASHBOARD'
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Bàn Trang Chủ ({dashboardTables.length})
+                </button>
+              </div>
+
+              <div className="text-[11px] font-mono text-cyan-300">
+                Đã phân công: <strong>{assignedCount}</strong> / {currentRows.length} bàn
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[180px]">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Tìm tên bàn, khu vực hoặc nhân viên..."
+                className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-8 pr-3 py-1.5 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleAutoDistribute}
+                disabled={sortedStaff.length === 0}
+                className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 disabled:opacity-40 border border-cyan-500/40 text-cyan-200 font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                title="Tự động chia đều nhân viên lần lượt cho các bàn"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Phân đều tự động</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleClearTabAssignments}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-200 font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                title="Xóa toàn bộ phân công ở danh sách đang xem"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Xóa hết</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {activeTab === 'POS' ? (
+              <div className="flex flex-wrap gap-1">
+                {(['ALL', 'SÂN VƯỜN', 'MÁY LẠNH', 'QUẦY BAR', 'MANG VỀ'] as const).map((z) => (
+                  <button
+                    key={z}
+                    type="button"
+                    onClick={() => setZoneFilter(z)}
+                    className={`px-2 py-1 rounded-lg border text-[10.5px] font-semibold cursor-pointer ${
+                      zoneFilter === z
+                        ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {z === 'ALL' ? 'Tất cả khu' : z}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span className="text-[11px] text-slate-400">
+                Chọn nhân viên phụ trách cho từng thẻ bàn hiển thị trên Trang chủ
+              </span>
+            )}
+
+            <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5 text-[10.5px]">
+              {(
+                [
+                  { id: 'ALL', label: 'Tất cả' },
+                  { id: 'ASSIGNED', label: 'Đã phân công' },
+                  { id: 'UNASSIGNED', label: 'Chưa phân công' },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setAssignFilter(f.id)}
+                  className={`px-2 py-1 rounded-md font-semibold cursor-pointer ${
+                    assignFilter === f.id
+                      ? 'bg-cyan-500 text-slate-950'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Table Assignment List */}
+        <div className="p-3.5 sm:p-4 overflow-y-auto custom-scrollbar space-y-2 flex-1">
+          {filteredRows.length === 0 ? (
+            <div className="py-10 text-center text-slate-500">
+              Không tìm thấy bàn nào phù hợp bộ lọc.
+            </div>
+          ) : (
+            filteredRows.map((row) => {
+              const selectedStaffId = draftStaffIds[row.id] || '';
+              const selectedStaff = selectedStaffId ? staffById.get(selectedStaffId) : undefined;
+
+              return (
+                <div
+                  key={row.id}
+                  className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${
+                    selectedStaff
+                      ? 'bg-slate-950/90 border-cyan-500/35'
+                      : 'bg-slate-950/60 border-slate-800'
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono font-bold text-[11px]">
+                        {row.name}
+                      </span>
+                      <span className="text-[11px] text-slate-400">{row.subLabel}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
+                          row.isOccupied
+                            ? 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+                            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                        }`}
+                      >
+                        {row.statusLabel}
+                      </span>
+                    </div>
+                    {selectedStaff ? (
+                      <div className="text-[11px] text-cyan-300 mt-1">
+                        Đang phụ trách: <strong>{selectedStaff.fullName}</strong> (
+                        {selectedStaff.employeeId}
+                        {selectedStaff.workUnit ? ` · ${selectedStaff.workUnit}` : ''})
+                      </div>
+                    ) : (
+                      <div className="text-[11px] text-slate-500 mt-1">
+                        Chưa phân công nhân viên phụ trách (tự do)
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 sm:w-72 shrink-0">
+                    <select
+                      value={selectedStaffId}
+                      onChange={(e) => handleSetRowStaff(row.id, e.target.value)}
+                      className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
+                    >
+                      <option value="">-- Chưa phân công (Tự do) --</option>
+                      {sortedStaff.map((s) => (
+                        <option key={s.employeeId} value={s.employeeId}>
+                          {s.fullName} ({s.employeeId})
+                          {s.workUnit ? ` · ${s.workUnit}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="px-4 sm:px-5 py-3 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="text-[11px] text-slate-400">
+            Đã phân công <strong className="text-cyan-300">{assignedCount}</strong> /{' '}
+            {currentRows.length} bàn
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Lưu Cấu Hình</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

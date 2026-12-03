@@ -27,11 +27,13 @@ import {
   Tag,
   QrCode,
   Camera,
+  BellRing,
 } from 'lucide-react';
 import {
   FnbOrderItem,
   FnbOrderRecord,
   FnbOrderStatus,
+  FnbStaffCallRecord,
   FnbTableRecord,
   MenuCategory,
   MenuCategoryRecord,
@@ -88,6 +90,12 @@ interface CustomerMenuTabProps {
   onAddMenuCategory?: (category: MenuCategoryRecord) => void;
   onDeleteMenuCategory?: (categoryId: string) => void;
   onBackToLogin?: () => void;
+  staffCalls?: FnbStaffCallRecord[];
+  onCallStaff?: (payload: {
+    tableId: string;
+    customerName?: string;
+    note?: string;
+  }) => FnbStaffCallRecord | void;
 }
 
 const getCategoryIcon = (categoryId: string, supportsDrink?: boolean): React.ComponentType<{ className?: string }> => {
@@ -146,6 +154,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   onAddMenuCategory,
   onDeleteMenuCategory,
   onBackToLogin,
+  staffCalls = [],
+  onCallStaff,
 }) => {
   const isCustomerAccount = currentUser?.role === 'customer';
   const categories =
@@ -415,6 +425,58 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
     () => tables.find((t) => t.id === selectedTableId) || tables[0],
     [tables, selectedTableId]
   );
+
+  const [staffCallToast, setStaffCallToast] = useState<{
+    tableName: string;
+    staffName?: string;
+    isError?: boolean;
+    message?: string;
+  } | null>(null);
+  const [callCooldownUntil, setCallCooldownUntil] = useState<number>(0);
+
+  const activeCallForSelectedTable = useMemo(
+    () =>
+      selectedTable
+        ? staffCalls.find((c) => c.tableId === selectedTable.id && c.status === 'PENDING')
+        : undefined,
+    [staffCalls, selectedTable]
+  );
+
+  const handleCallStaffClick = () => {
+    if (!onCallStaff) return;
+    const nowMs = Date.now();
+    if (nowMs < callCooldownUntil) return;
+
+    if (!selectedTable || selectedTable.id === 'DELIVERY' || selectedTable.id === 'TAKEAWAY') {
+      setStaffCallToast({
+        tableName: 'Chưa chọn bàn',
+        isError: true,
+        message: 'Vui lòng chọn hoặc quét mã QR bàn ngồi trước khi gọi nhân viên phục vụ!',
+      });
+      window.setTimeout(() => setStaffCallToast(null), 4000);
+      if (typeof window !== 'undefined' && window.innerWidth < 640) {
+        setShowMobileTableQrScanner(true);
+      }
+      return;
+    }
+
+    const created = onCallStaff({
+      tableId: selectedTable.id,
+      customerName: customerName.trim() || currentUser?.fullName || undefined,
+    });
+    const staffName =
+      (created && created.assignedStaffName) || selectedTable.assignedStaffName;
+
+    setCallCooldownUntil(nowMs + 3000);
+    setStaffCallToast({
+      tableName: selectedTable.name,
+      staffName,
+      message: staffName
+        ? `Đã báo nhân viên ${staffName} ra phục vụ ${selectedTable.name}.`
+        : `Đã gửi thông báo gọi nhân viên đến Trang chủ & Bếp cho ${selectedTable.name}.`,
+    });
+    window.setTimeout(() => setStaffCallToast(null), 5000);
+  };
 
   const filteredMenu = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -1041,6 +1103,55 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         </div>
       )}
 
+      {/* Toast Notification when customer calls staff */}
+      {staffCallToast && (
+        <div
+          className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md p-0.5 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-top-4 duration-300 ${
+            staffCallToast.isError
+              ? 'bg-gradient-to-r from-amber-500 to-rose-500'
+              : 'bg-gradient-to-r from-cyan-500 to-indigo-500'
+          }`}
+        >
+          <div className="bg-slate-950 rounded-[14px] px-4 py-3 flex items-center justify-between gap-3 text-slate-100">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
+                  staffCallToast.isError
+                    ? 'bg-amber-500/20 border-amber-400/40 text-amber-300'
+                    : 'bg-cyan-500/20 border-cyan-400/40 text-cyan-300'
+                }`}
+              >
+                <BellRing className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-white flex items-center gap-1.5 flex-wrap">
+                  <span>
+                    {staffCallToast.isError
+                      ? 'Vui lòng chọn bàn'
+                      : `Đang gọi phục vụ · ${staffCallToast.tableName}`}
+                  </span>
+                  {staffCallToast.staffName && (
+                    <span className="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 text-[10px]">
+                      NV: {staffCallToast.staffName}
+                    </span>
+                  )}
+                </div>
+                <div className="text-[11px] text-slate-300 leading-snug mt-0.5">
+                  {staffCallToast.message}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStaffCallToast(null)}
+              className="p-1 rounded-lg text-slate-400 hover:text-white cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-6 pb-32 sm:pb-16">
         {/* Guest Top Bar if opened directly from Login / ?menu=1 */}
         {isGuestMode && onBackToLogin && (
@@ -1143,14 +1254,33 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 <div className="text-[11px] font-semibold text-amber-300 tracking-wider uppercase">
                   QUỲNH TEA · Bistro, Tea &amp; Cafe · 07:00 – 23:00
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowOrderTracker((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-amber-400/35 text-amber-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Receipt className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Đơn bàn hiện tại ({activeTableOrders.length})</span>
-                </button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {onCallStaff && (
+                    <button
+                      type="button"
+                      onClick={handleCallStaffClick}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0 transition-all shadow ${
+                        activeCallForSelectedTable
+                          ? 'bg-cyan-500 text-slate-950 border-cyan-300 animate-pulse'
+                          : 'bg-cyan-500/20 hover:bg-cyan-500 hover:text-slate-950 border-cyan-400/60 text-cyan-200'
+                      }`}
+                      title="Gọi nhân viên phụ trách ra hỗ trợ bàn này"
+                    >
+                      <BellRing className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {activeCallForSelectedTable ? 'Đang Gọi Phục Vụ...' : 'Gọi Phục Vụ'}
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowOrderTracker((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-amber-400/35 text-amber-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <Receipt className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Đơn bàn hiện tại ({activeTableOrders.length})</span>
+                  </button>
+                </div>
               </div>
 
               <div className="max-w-xl space-y-1.5">
@@ -1323,7 +1453,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
                   <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <select
@@ -1341,6 +1471,34 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                     ))}
                   </select>
                 </div>
+
+                {onCallStaff && (
+                  <button
+                    type="button"
+                    onClick={handleCallStaffClick}
+                    className={`px-3 py-2 rounded-xl border text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0 ${
+                      activeCallForSelectedTable
+                        ? 'bg-cyan-500 text-slate-950 border-cyan-300 shadow'
+                        : 'bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border-cyan-400/50 text-cyan-200'
+                    }`}
+                    title={
+                      selectedTable?.assignedStaffName
+                        ? `Gọi nhân viên phụ trách: ${selectedTable.assignedStaffName}`
+                        : 'Gọi nhân viên phục vụ tại bàn'
+                    }
+                  >
+                    <BellRing className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {activeCallForSelectedTable
+                        ? 'Đã gọi NV'
+                        : selectedTable?.assignedStaffName &&
+                          selectedTable.id !== 'DELIVERY' &&
+                          selectedTable.id !== 'TAKEAWAY'
+                        ? `Gọi NV (${selectedTable.assignedStaffName})`
+                        : 'Gọi Nhân Viên'}
+                    </span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -1623,50 +1781,69 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           )}
         </div>
 
-        {/* Always-present Emerald Floating Cart Pill (Flight destination + Toggle) */}
-        <button
-          ref={mobileCartTargetRef}
-          type="button"
-          onClick={() => setShowMobileCart((prev) => !prev)}
-          className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 border border-emerald-200/70 shadow-[0_12px_30px_rgba(16,185,129,0.48)] cursor-pointer active:scale-95 transition-all duration-300 ${
-            cartBumping ? 'scale-110 ring-4 ring-emerald-300/65' : 'scale-100'
-          }`}
-        >
-          <div className="relative flex items-center justify-center w-7 h-7 rounded-full bg-slate-950/15 border border-slate-950/15">
-            <ShoppingBag className="w-4 h-4" />
-            {cartCount > 0 && (
-              <span
-                className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-950 text-emerald-300 text-[10px] font-black flex items-center justify-center tabular-nums shadow transition-transform duration-300 ${
-                  cartBumping ? 'scale-125' : 'scale-100'
-                }`}
-              >
-                {cartCount}
-              </span>
-            )}
-          </div>
+        {/* Mobile Floating Action Pills: Call Staff + Cart */}
+        <div className="flex items-center gap-2 pointer-events-auto">
+          {onCallStaff && (
+            <button
+              type="button"
+              onClick={handleCallStaffClick}
+              className={`flex items-center gap-1.5 px-3 py-2.5 rounded-full border font-extrabold text-xs shadow-[0_12px_30px_rgba(6,182,212,0.42)] cursor-pointer active:scale-95 transition-all ${
+                activeCallForSelectedTable
+                  ? 'bg-cyan-400 text-slate-950 border-cyan-200 animate-pulse'
+                  : 'bg-slate-900/95 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 border-cyan-400/70'
+              }`}
+              title="Gọi nhân viên phục vụ bàn"
+            >
+              <BellRing className="w-4 h-4 shrink-0" />
+              <span>{activeCallForSelectedTable ? 'Đang gọi' : 'Gọi NV'}</span>
+            </button>
+          )}
 
-          <div className="text-left leading-tight">
-            <div className="text-xs font-extrabold tracking-tight flex items-center gap-1.5">
-              <span>{showMobileCart ? 'Thu gọn đơn' : 'Xem Đơn'}</span>
+          {/* Always-present Emerald Floating Cart Pill (Flight destination + Toggle) */}
+          <button
+            ref={mobileCartTargetRef}
+            type="button"
+            onClick={() => setShowMobileCart((prev) => !prev)}
+            className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 border border-emerald-200/70 shadow-[0_12px_30px_rgba(16,185,129,0.48)] cursor-pointer active:scale-95 transition-all duration-300 ${
+              cartBumping ? 'scale-110 ring-4 ring-emerald-300/65' : 'scale-100'
+            }`}
+          >
+            <div className="relative flex items-center justify-center w-7 h-7 rounded-full bg-slate-950/15 border border-slate-950/15">
+              <ShoppingBag className="w-4 h-4" />
               {cartCount > 0 && (
-                <span className="font-mono font-black tabular-nums">
-                  · {formatVnd(cartSubtotal)}
+                <span
+                  className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-950 text-emerald-300 text-[10px] font-black flex items-center justify-center tabular-nums shadow transition-transform duration-300 ${
+                    cartBumping ? 'scale-125' : 'scale-100'
+                  }`}
+                >
+                  {cartCount}
                 </span>
               )}
             </div>
-            {cartCount > 0 && (
-              <div className="text-[10px] font-bold text-slate-900/85">
-                {selectedTable?.name || 'Mang Về'} · {cartCount} món
-              </div>
-            )}
-          </div>
 
-          <ChevronUp
-            className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
-              showMobileCart ? 'rotate-180' : 'rotate-0'
-            }`}
-          />
-        </button>
+            <div className="text-left leading-tight">
+              <div className="text-xs font-extrabold tracking-tight flex items-center gap-1.5">
+                <span>{showMobileCart ? 'Thu gọn đơn' : 'Xem Đơn'}</span>
+                {cartCount > 0 && (
+                  <span className="font-mono font-black tabular-nums">
+                    · {formatVnd(cartSubtotal)}
+                  </span>
+                )}
+              </div>
+              {cartCount > 0 && (
+                <div className="text-[10px] font-bold text-slate-900/85">
+                  {selectedTable?.name || 'Mang Về'} · {cartCount} món
+                </div>
+              )}
+            </div>
+
+            <ChevronUp
+              className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
+                showMobileCart ? 'rotate-180' : 'rotate-0'
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* Parabolic Flying Item Overlay */}

@@ -140,6 +140,8 @@ import {
   FnbOrderStatus,
   FnbDeliveryStatus,
   FnbStoreLocationConfig,
+  FnbStaffCallRecord,
+  TableStaffAssignmentMap,
 } from './types';
 import {
   DEFAULT_MENU_CATEGORIES,
@@ -168,6 +170,12 @@ import {
   InstallerDownloadLinks,
   normalizeInstallerLinks,
 } from './lib/installerLinks';
+import {
+  loadLocalStaffCalls,
+  publishStaffCallsUpdate,
+  STAFF_CALLS_STORAGE_KEY,
+  subscribeStaffCalls,
+} from './lib/staffCallAlert';
 
 const MAX_VERCEL_BATCH_BYTES = 1_500_000;
 const FIRESTORE_MAX_SAFE_BYTES = 950_000;
@@ -443,6 +451,12 @@ export default function App() {
   const [fnbTables, setFnbTables] = useState<FnbTableRecord[]>(() =>
     loadFromStorage('app_fnb_tables', INITIAL_FNB_TABLES)
   );
+  const [tableStaffAssignments, setTableStaffAssignments] = useState<TableStaffAssignmentMap>(
+    () => loadFromStorage('app_fnb_table_staff_map', {})
+  );
+  const [fnbStaffCalls, setFnbStaffCalls] = useState<FnbStaffCallRecord[]>(() =>
+    loadLocalStaffCalls()
+  );
   const [fnbOrders, setFnbOrders] = useState<FnbOrderRecord[]>(() =>
     loadFromStorage('app_fnb_orders', INITIAL_FNB_ORDERS)
   );
@@ -584,6 +598,8 @@ export default function App() {
     localStorage.setItem('app_fnb_menu_items', JSON.stringify(menuItems));
     localStorage.setItem('app_fnb_menu_categories', JSON.stringify(menuCategories));
     localStorage.setItem('app_fnb_tables', JSON.stringify(fnbTables));
+    localStorage.setItem('app_fnb_table_staff_map', JSON.stringify(tableStaffAssignments));
+    localStorage.setItem(STAFF_CALLS_STORAGE_KEY, JSON.stringify(fnbStaffCalls));
     localStorage.setItem('app_fnb_orders', JSON.stringify(fnbOrders));
     localStorage.setItem('app_fnb_ingredients', JSON.stringify(fnbIngredients));
     saveFnbBankConfig(fnbBankConfig);
@@ -614,6 +630,8 @@ export default function App() {
     menuItems,
     menuCategories,
     fnbTables,
+    tableStaffAssignments,
+    fnbStaffCalls,
     fnbOrders,
     fnbIngredients,
     fnbBankConfig,
@@ -635,22 +653,40 @@ export default function App() {
             status: 'AVAILABLE' as const,
           },
         ];
-    const empTables: FnbTableRecord[] = allStaff.map((staff, idx) => ({
-      id: `EMP-${staff.employeeId}`,
-      name: `Bàn ${String(idx + 1).padStart(2, '0')} · ${staff.fullName}`,
-      zone: staff.department === 'HR' ? 'MÁY LẠNH' : 'SÂN VƯỜN',
-      seats: 4,
-      status: fnbOrders.some(
-        (o) =>
-          o.tableId === `EMP-${staff.employeeId}` &&
-          o.status !== 'PAID' &&
-          o.status !== 'CANCELLED'
-      )
-        ? 'OCCUPIED'
-        : 'AVAILABLE',
-    }));
+    const empTables: FnbTableRecord[] = allStaff.map((staff, idx) => {
+      const tableId = `EMP-${staff.employeeId}`;
+      const hasOverride = Object.prototype.hasOwnProperty.call(tableStaffAssignments, tableId);
+      const override = hasOverride ? tableStaffAssignments[tableId] : undefined;
+      const resolvedStaff = hasOverride
+        ? override
+          ? allStaff.find((s) => s.employeeId === override.staffId) || {
+              employeeId: override.staffId,
+              fullName: override.staffName,
+            }
+          : undefined
+        : staff;
+
+      return {
+        id: tableId,
+        name: resolvedStaff
+          ? `Bàn ${String(idx + 1).padStart(2, '0')} · ${resolvedStaff.fullName}`
+          : `Bàn ${String(idx + 1).padStart(2, '0')}`,
+        zone: staff.department === 'HR' ? 'MÁY LẠNH' : 'SÂN VƯỜN',
+        seats: 4,
+        assignedStaffId: resolvedStaff?.employeeId,
+        assignedStaffName: resolvedStaff?.fullName,
+        status: fnbOrders.some(
+          (o) =>
+            o.tableId === tableId &&
+            o.status !== 'PAID' &&
+            o.status !== 'CANCELLED'
+        )
+          ? 'OCCUPIED'
+          : 'AVAILABLE',
+      };
+    });
     return [...baseTables, ...empTables];
-  }, [allStaff, fnbOrders, fnbTables]);
+  }, [allStaff, fnbOrders, fnbTables, tableStaffAssignments]);
 
   const matchedQrStaff = useMemo(() => {
     if (!qrRouteParams) return null;
@@ -771,6 +807,8 @@ export default function App() {
       menuItems,
       menuCategories,
       fnbTables,
+      tableStaffAssignments,
+      fnbStaffCalls,
       fnbOrders,
       fnbIngredients,
       fnbBankConfig,
@@ -803,6 +841,8 @@ export default function App() {
       menuItems,
       menuCategories,
       fnbTables,
+      tableStaffAssignments,
+      fnbStaffCalls,
       fnbOrders,
       fnbIngredients,
       fnbBankConfig,
@@ -847,6 +887,12 @@ export default function App() {
       setMenuCategories(normalizeMenuCategories(s.menuCategories));
     }
     if (Array.isArray(s.fnbTables)) setFnbTables(s.fnbTables);
+    if (s.tableStaffAssignments && typeof s.tableStaffAssignments === 'object') {
+      setTableStaffAssignments(s.tableStaffAssignments as TableStaffAssignmentMap);
+    }
+    if (Array.isArray(s.fnbStaffCalls)) {
+      setFnbStaffCalls(s.fnbStaffCalls as FnbStaffCallRecord[]);
+    }
     if (Array.isArray(s.fnbOrders)) setFnbOrders(s.fnbOrders);
     if (Array.isArray(s.fnbIngredients)) setFnbIngredients(s.fnbIngredients);
     if (s.fnbBankConfig && typeof s.fnbBankConfig === 'object') {
@@ -1153,6 +1199,16 @@ export default function App() {
   }, [buildCurrentState, currentUser, isQrAuthorized, performSync]);
 
   useEffect(() => {
+    const unsubscribe = subscribeStaffCalls((remoteCalls) => {
+      setFnbStaffCalls((prev) => {
+        if (JSON.stringify(prev) === JSON.stringify(remoteCalls)) return prev;
+        return remoteCalls;
+      });
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
@@ -1434,6 +1490,8 @@ export default function App() {
         orderNumber: `ORD-${nextNum}`,
         tableId: payload.tableId,
         tableName: resolvedTableName,
+        assignedStaffId: targetTable?.assignedStaffId,
+        assignedStaffName: targetTable?.assignedStaffName,
         customerName: payload.customerName,
         customerPhone: payload.customerPhone,
         customerUsername: payload.customerUsername,
@@ -1718,6 +1776,135 @@ export default function App() {
   const handleDeleteFnbTable = useCallback((tableId: string) => {
     setFnbTables((prev) => prev.filter((t) => t.id !== tableId));
   }, []);
+
+  const handleUpdateTableStaffAssignments = useCallback(
+    (updates: TableStaffAssignmentMap) => {
+      if (!updates || Object.keys(updates).length === 0) return;
+
+      const fnbTableIds = new Set(fnbTables.map((t) => t.id));
+      let touchedFnbTables = false;
+      const nextFnbTables = fnbTables.map((t) => {
+        if (!Object.prototype.hasOwnProperty.call(updates, t.id)) return t;
+        touchedFnbTables = true;
+        const assignment = updates[t.id];
+        return {
+          ...t,
+          assignedStaffId: assignment?.staffId || undefined,
+          assignedStaffName: assignment?.staffName || undefined,
+        };
+      });
+      if (touchedFnbTables) {
+        setFnbTables(nextFnbTables);
+        try {
+          localStorage.setItem('app_fnb_tables', JSON.stringify(nextFnbTables));
+        } catch {
+          // ignore
+        }
+      }
+
+      setTableStaffAssignments((prev) => {
+        const next = { ...prev };
+        let changed = false;
+        Object.entries(updates).forEach(([tableId, assignment]) => {
+          if (fnbTableIds.has(tableId)) return;
+          next[tableId] = assignment ? { staffId: assignment.staffId, staffName: assignment.staffName } : null;
+          changed = true;
+        });
+        if (!changed) return prev;
+        try {
+          localStorage.setItem('app_fnb_table_staff_map', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+
+      window.setTimeout(() => {
+        void performSync(true);
+      }, 150);
+    },
+    [fnbTables, performSync]
+  );
+
+  const handleCallStaffForTable = useCallback(
+    (payload: { tableId: string; customerName?: string; note?: string }): FnbStaffCallRecord => {
+      const targetTable = combinedMenuTables.find((t) => t.id === payload.tableId);
+      const hasOverride = Object.prototype.hasOwnProperty.call(
+        tableStaffAssignments,
+        payload.tableId
+      );
+      const override = hasOverride ? tableStaffAssignments[payload.tableId] : undefined;
+      const resolvedStaffId =
+        targetTable?.assignedStaffId ||
+        (hasOverride ? override?.staffId : undefined) ||
+        (payload.tableId.startsWith('EMP-') && !hasOverride ? payload.tableId.slice(4) : undefined);
+      const matchedStaff = resolvedStaffId
+        ? allStaff.find((s) => s.employeeId === resolvedStaffId)
+        : undefined;
+      const resolvedStaffName =
+        matchedStaff?.fullName ||
+        targetTable?.assignedStaffName ||
+        (hasOverride ? override?.staffName : undefined);
+
+      const cleanTableName = targetTable?.name
+        ? targetTable.name.split(' · ')[0].trim() || targetTable.name
+        : payload.tableId;
+
+      const nowMs = Date.now();
+      const nextCall: FnbStaffCallRecord = {
+        id: `call-${nowMs}-${Math.random().toString(36).slice(2, 6)}`,
+        callNumber: `CALL-${101 + fnbStaffCalls.length}`,
+        tableId: payload.tableId,
+        tableName: cleanTableName,
+        assignedStaffId: matchedStaff?.employeeId || resolvedStaffId,
+        assignedStaffName: resolvedStaffName,
+        customerName: payload.customerName,
+        note: payload.note,
+        status: 'PENDING',
+        createdAt: new Date().toLocaleString('vi-VN'),
+        createdAtMs: nowMs,
+      };
+
+      setFnbStaffCalls((prev) => {
+        const next = [nextCall, ...prev].slice(0, 60);
+        void publishStaffCallsUpdate(next);
+        return next;
+      });
+
+      window.setTimeout(() => {
+        void performSync(true);
+      }, 200);
+
+      return nextCall;
+    },
+    [combinedMenuTables, tableStaffAssignments, allStaff, fnbStaffCalls.length, performSync]
+  );
+
+  const handleResolveStaffCall = useCallback(
+    (callId: string, nextStatus: 'ACKNOWLEDGED' | 'DONE') => {
+      const handledAt = new Date().toLocaleString('vi-VN');
+      const handledBy = currentUser?.fullName || currentUser?.username || 'Nhân viên';
+      setFnbStaffCalls((prev) => {
+        const next = prev.map((c) =>
+          c.id === callId
+            ? {
+                ...c,
+                status: nextStatus,
+                handledAt,
+                handledBy,
+              }
+            : c
+        );
+        void publishStaffCallsUpdate(next);
+        return next;
+      });
+
+      window.setTimeout(() => {
+        void performSync(true);
+      }, 200);
+    },
+    [currentUser, performSync]
+  );
 
   const handleAddMenuItem = useCallback((newItem: MenuItemRecord) => {
     setMenuItems((prev) => [newItem, ...prev]);
@@ -2483,12 +2670,14 @@ export default function App() {
               menuCategories={menuCategories}
               tables={combinedMenuTables}
               orders={fnbOrders}
+              staffCalls={fnbStaffCalls}
               selectedTableId={selectedMenuTableId}
               onSelectTableId={(tableId) => {
                 setSelectedMenuTableId(tableId);
                 updatePublicMenuUrl(true, tableId);
               }}
               onSubmitOrder={handleSubmitFnbOrder}
+              onCallStaff={handleCallStaffForTable}
               isGuestMode={true}
               onRegisterCustomer={handleRegisterCustomer}
               onCustomerLogin={handleCustomerLogin}
@@ -2551,6 +2740,7 @@ export default function App() {
             bankConfig={fnbBankConfig}
             fnbOrders={fnbOrders}
             fnbTables={fnbTables}
+            tableStaffAssignments={tableStaffAssignments}
             allStaff={allStaff}
             onConfirmStationPayment={handleConfirmStationCheckout}
             onExitToLogin={() => {
@@ -2683,6 +2873,7 @@ export default function App() {
           bankConfig={fnbBankConfig}
           fnbOrders={fnbOrders}
           fnbTables={fnbTables}
+          tableStaffAssignments={tableStaffAssignments}
           allStaff={allStaff}
           cashierName={currentUser.fullName || currentUser.username}
           onConfirmStationPayment={handleConfirmStationCheckout}
@@ -2766,12 +2957,16 @@ export default function App() {
             menuItems={menuItems}
             menuCategories={menuCategories}
             fnbTables={fnbTables}
+            tableStaffAssignments={tableStaffAssignments}
+            staffCalls={fnbStaffCalls}
             fnbOrders={fnbOrders}
             fnbIngredients={fnbIngredients}
             bankConfig={fnbBankConfig}
             onUpdateBankConfig={setFnbBankConfig}
             onAddTable={handleAddFnbTable}
             onDeleteTable={handleDeleteFnbTable}
+            onUpdateTableStaffAssignments={handleUpdateTableStaffAssignments}
+            onResolveStaffCall={handleResolveStaffCall}
             onAddMenuItem={handleAddMenuItem}
             onAddMenuCategory={handleAddMenuCategory}
             onDeleteMenuCategory={handleDeleteMenuCategory}
@@ -2844,6 +3039,7 @@ export default function App() {
             bankConfig={fnbBankConfig}
             fnbOrders={fnbOrders}
             fnbTables={fnbTables}
+            tableStaffAssignments={tableStaffAssignments}
             allStaff={allStaff}
             cashierName={currentUser.fullName || currentUser.username}
             onConfirmStationPayment={handleConfirmStationCheckout}
@@ -2879,6 +3075,7 @@ export default function App() {
             menuCategories={menuCategories}
             tables={combinedMenuTables}
             orders={fnbOrders}
+            staffCalls={fnbStaffCalls}
             selectedTableId={selectedMenuTableId}
             onSelectTableId={(tableId) => {
               setSelectedMenuTableId(tableId);
@@ -2889,6 +3086,7 @@ export default function App() {
               }
             }}
             onSubmitOrder={handleSubmitFnbOrder}
+            onCallStaff={handleCallStaffForTable}
             isAdmin={currentUser.role === 'admin'}
             currentUser={currentUser}
             onRegisterCustomer={handleRegisterCustomer}
@@ -2904,6 +3102,7 @@ export default function App() {
           <RestaurantPosKitchenTab
             tables={fnbTables}
             orders={fnbOrders}
+            staffCalls={fnbStaffCalls}
             staffList={allStaff}
             isAdmin={currentUser.role === 'admin'}
             cashierName={currentUser.fullName || currentUser.username}
@@ -2911,6 +3110,8 @@ export default function App() {
             onUpdateBankConfig={setFnbBankConfig}
             onAddTable={handleAddFnbTable}
             onDeleteTable={handleDeleteFnbTable}
+            onUpdateTableStaffAssignments={handleUpdateTableStaffAssignments}
+            onResolveStaffCall={handleResolveStaffCall}
             onUpdateTableStatus={handleUpdateTableStatus}
             onUpdateOrderStatus={handleUpdateOrderStatus}
             onSettleOrder={handleSettleFnbOrder}

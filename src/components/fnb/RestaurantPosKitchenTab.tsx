@@ -13,25 +13,32 @@ import {
   QrCode,
   Volume2,
   VolumeX,
+  UserCog,
+  X,
+  BellRing,
 } from 'lucide-react';
 import { useNewOrderAudioAlert } from '../../lib/newOrderAudioAlert';
 import {
   FnbOrderRecord,
   FnbOrderStatus,
+  FnbStaffCallRecord,
   FnbTableRecord,
   FnbTableStatus,
   FnbTableZone,
   StaffRecord,
+  TableStaffAssignmentMap,
 } from '../../types';
 import { FnbBankConfig } from '../../lib/vietQr';
 import { FnbPaymentModal } from './FnbPaymentModal';
 import { FnbReceiptModal } from './FnbReceiptModal';
 import { TableQrModal } from './TableQrModal';
-import { AdminAddTableModal } from './AdminFnbModals';
+import { AdminAddTableModal, AdminAssignTableStaffModal } from './AdminFnbModals';
+import { StaffCallAlertBanner } from './StaffCallAlertBanner';
 
 interface RestaurantPosKitchenTabProps {
   tables: FnbTableRecord[];
   orders: FnbOrderRecord[];
+  staffCalls?: FnbStaffCallRecord[];
   staffList?: StaffRecord[];
   isAdmin?: boolean;
   cashierName?: string;
@@ -39,6 +46,8 @@ interface RestaurantPosKitchenTabProps {
   onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
   onAddTable?: (table: FnbTableRecord) => void;
   onDeleteTable?: (tableId: string) => void;
+  onUpdateTableStaffAssignments?: (updates: TableStaffAssignmentMap) => void;
+  onResolveStaffCall?: (callId: string, nextStatus: 'ACKNOWLEDGED' | 'DONE') => void;
   onUpdateTableStatus: (tableId: string, status: FnbTableStatus, guestCount?: number) => void;
   onUpdateOrderStatus: (orderId: string, status: FnbOrderStatus) => void;
   onSettleOrder: (
@@ -115,6 +124,7 @@ const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
 export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = ({
   tables,
   orders,
+  staffCalls = [],
   staffList = [],
   isAdmin = false,
   cashierName,
@@ -122,6 +132,8 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   onUpdateBankConfig,
   onAddTable,
   onDeleteTable,
+  onUpdateTableStaffAssignments,
+  onResolveStaffCall,
   onUpdateTableStatus,
   onUpdateOrderStatus,
   onSettleOrder,
@@ -134,6 +146,8 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
   const [receiptOrder, setReceiptOrder] = useState<FnbOrderRecord | null>(null);
   const [qrModalTable, setQrModalTable] = useState<FnbTableRecord | null>(null);
   const [showAddTableModal, setShowAddTableModal] = useState(false);
+  const [showAssignStaffModal, setShowAssignStaffModal] = useState(false);
+  const [editingStaffTableId, setEditingStaffTableId] = useState<string | null>(null);
 
   const {
     pendingOrders: pendingNewOrders,
@@ -245,6 +259,13 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           </div>
         </div>
       </div>
+
+      {/* Prominent Real-time Table Staff Call Alert Banner */}
+      <StaffCallAlertBanner
+        staffCalls={staffCalls}
+        contextLabel="BẾP & QUẦY BAR"
+        onResolveCall={onResolveStaffCall}
+      />
 
       {/* Prominent Real-time New Pending Orders Alert Banner */}
       {pendingNewOrders.length > 0 && (
@@ -399,7 +420,7 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
               <Utensils className="w-4 h-4 text-amber-400" />
               <span>Sơ Đồ Bàn &amp; Khu Vực</span>
             </h2>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {isAdmin && onAddTable && (
                 <button
                   type="button"
@@ -408,6 +429,17 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Thêm Bàn</span>
+                </button>
+              )}
+              {isAdmin && onUpdateTableStaffAssignments && (
+                <button
+                  type="button"
+                  onClick={() => setShowAssignStaffModal(true)}
+                  className="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500 hover:text-white border border-indigo-400/50 text-indigo-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Cấu hình nhân viên phụ trách theo bàn"
+                >
+                  <UserCog className="w-3.5 h-3.5" />
+                  <span>Phân Công NV</span>
                 </button>
               )}
               <button
@@ -464,9 +496,30 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                         <div className="text-xs font-bold text-white truncate">{table.name}</div>
                         <div className="text-[10px] text-slate-400 truncate">{table.zone}</div>
                       </div>
-                      <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold shrink-0 whitespace-nowrap ${style.badgeClass}`}>
-                        {style.label}
-                      </span>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold whitespace-nowrap ${style.badgeClass}`}>
+                          {style.label}
+                        </span>
+                        {(() => {
+                          const activeCall = staffCalls.find(
+                            (c) => c.tableId === table.id && c.status === 'PENDING'
+                          );
+                          return activeCall ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onResolveStaffCall?.(activeCall.id, 'DONE');
+                              }}
+                              className="px-1.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[9px] font-black inline-flex items-center gap-1 animate-pulse cursor-pointer"
+                              title="Xác nhận đã ra phục vụ bàn này"
+                            >
+                              <BellRing className="w-2.5 h-2.5" />
+                              <span>Đang gọi NV</span>
+                            </button>
+                          ) : null;
+                        })()}
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] text-slate-300 gap-1">
@@ -480,6 +533,94 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                         </span>
                       )}
                     </div>
+
+                    {(() => {
+                      const matchedStaff = table.assignedStaffId
+                        ? staffList.find((s) => s.employeeId === table.assignedStaffId)
+                        : undefined;
+                      const staffLabel = matchedStaff?.fullName || table.assignedStaffName;
+                      return (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-1.5 text-[10.5px]">
+                            <span
+                              className={`truncate ${
+                                staffLabel ? 'text-cyan-300 font-semibold' : 'text-slate-500'
+                              }`}
+                            >
+                              {staffLabel
+                                ? `Phụ trách: ${staffLabel}${
+                                    matchedStaff ? ` (${matchedStaff.employeeId})` : ''
+                                  }`
+                                : 'Chưa phân công NV'}
+                            </span>
+                            {isAdmin && onUpdateTableStaffAssignments && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditingStaffTableId((prev) =>
+                                    prev === table.id ? null : table.id
+                                  );
+                                }}
+                                className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
+                                  editingStaffTableId === table.id
+                                    ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                                    : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-cyan-300'
+                                }`}
+                                title="Đổi nhân viên phụ trách bàn này"
+                              >
+                                <UserCog className="w-3 h-3" />
+                                <span>{staffLabel ? 'Đổi NV' : 'Gán NV'}</span>
+                              </button>
+                            )}
+                          </div>
+
+                          {isAdmin &&
+                            onUpdateTableStaffAssignments &&
+                            editingStaffTableId === table.id && (
+                              <div
+                                className="flex items-center gap-1"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <select
+                                  value={table.assignedStaffId || ''}
+                                  onChange={(e) => {
+                                    const pickedId = e.target.value;
+                                    const picked = staffList.find(
+                                      (s) => s.employeeId === pickedId
+                                    );
+                                    onUpdateTableStaffAssignments({
+                                      [table.id]: picked
+                                        ? {
+                                            staffId: picked.employeeId,
+                                            staffName: picked.fullName,
+                                          }
+                                        : null,
+                                    });
+                                    setEditingStaffTableId(null);
+                                  }}
+                                  className="flex-1 min-w-0 rounded-lg bg-slate-900 border border-cyan-500/50 px-2 py-1 text-[10.5px] text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
+                                >
+                                  <option value="">-- Chưa phân công --</option>
+                                  {staffList.map((s) => (
+                                    <option key={s.employeeId} value={s.employeeId}>
+                                      {s.fullName} ({s.employeeId})
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingStaffTableId(null)}
+                                  className="p-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                                  title="Đóng"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
+                            )}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-800/70">
@@ -627,6 +768,15 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
                         <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 font-bold text-[11px]">
                           {ord.tableName}
                         </span>
+                        {(() => {
+                          const tbl = tables.find((t) => t.id === ord.tableId);
+                          const staffName = ord.assignedStaffName || tbl?.assignedStaffName;
+                          return staffName ? (
+                            <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-200 font-semibold text-[10.5px]">
+                              NV: {staffName}
+                            </span>
+                          ) : null;
+                        })()}
                         {ord.customerName && (
                           <span className="text-slate-300 font-medium">{ord.customerName}</span>
                         )}
@@ -805,7 +955,15 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
         <FnbPaymentModal
           isOpen={Boolean(checkoutOrder)}
           title={`Thanh Toán · ${checkoutOrder.orderNumber}`}
-          subtitle={`${checkoutOrder.tableName}${checkoutOrder.customerName ? ` · ${checkoutOrder.customerName}` : ''}`}
+          subtitle={`${checkoutOrder.tableName}${
+            checkoutOrder.assignedStaffName ||
+            tables.find((t) => t.id === checkoutOrder.tableId)?.assignedStaffName
+              ? ` · NV: ${
+                  checkoutOrder.assignedStaffName ||
+                  tables.find((t) => t.id === checkoutOrder.tableId)?.assignedStaffName
+                }`
+              : ''
+          }${checkoutOrder.customerName ? ` · ${checkoutOrder.customerName}` : ''}`}
           invoiceNumber={checkoutOrder.orderNumber}
           tableName={checkoutOrder.tableName}
           customerName={checkoutOrder.customerName}
@@ -899,6 +1057,17 @@ export const RestaurantPosKitchenTab: React.FC<RestaurantPosKitchenTabProps> = (
           staffList={staffList}
           onClose={() => setShowAddTableModal(false)}
           onSave={onAddTable}
+        />
+      )}
+
+      {isAdmin && onUpdateTableStaffAssignments && (
+        <AdminAssignTableStaffModal
+          isOpen={showAssignStaffModal}
+          posTables={tables}
+          staffList={staffList}
+          defaultTab="POS"
+          onClose={() => setShowAssignStaffModal(false)}
+          onSaveAssignments={onUpdateTableStaffAssignments}
         />
       )}
     </div>

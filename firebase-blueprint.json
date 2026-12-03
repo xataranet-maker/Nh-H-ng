@@ -11,6 +11,9 @@
         "netDataRecords": { "type": "array" },
         "staffRecords": { "type": "array" },
         "securityLogs": { "type": "array" },
+        "fnbTables": { "type": "array" },
+        "tableStaffAssignments": { "type": "object" },
+        "fnbStaffCalls": { "type": "array" },
         "updatedAt": { "type": "string", "maxLength": 64 }
       }
     },

@@ -14,15 +14,19 @@ import {
   FnbOrderRecord,
   FnbOrderItem,
   FnbIngredientRecord,
+  FnbStaffCallRecord,
+  TableStaffAssignmentMap,
 } from '../../types';
 import { DEFAULT_MENU_CATEGORIES, INITIAL_MENU_ITEMS, isMenuItemSoldOut } from '../../data/fnbData';
 import { FnbPaymentModal } from '../fnb/FnbPaymentModal';
 import { FnbReceiptModal } from '../fnb/FnbReceiptModal';
 import { BestsellerChartSection } from '../fnb/BestsellerChartSection';
+import { StaffCallAlertBanner } from '../fnb/StaffCallAlertBanner';
 import {
   AdminAddItemToTableModal,
   AdminAddMenuItemModal,
   AdminAddTableModal,
+  AdminAssignTableStaffModal,
   AdminBankSettingsModal,
   AdminManageCategoriesModal,
 } from '../fnb/AdminFnbModals';
@@ -57,6 +61,9 @@ import {
   Trash2,
   FolderPlus,
   CreditCard,
+  UserCog,
+  X,
+  BellRing,
 } from 'lucide-react';
 import {
   markPaymentStationPaid,
@@ -76,12 +83,16 @@ interface DashboardProps {
   menuItems?: MenuItemRecord[];
   menuCategories?: MenuCategoryRecord[];
   fnbTables?: FnbTableRecord[];
+  tableStaffAssignments?: TableStaffAssignmentMap;
+  staffCalls?: FnbStaffCallRecord[];
   fnbOrders?: FnbOrderRecord[];
   fnbIngredients?: FnbIngredientRecord[];
   bankConfig?: FnbBankConfig;
   onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
   onAddTable?: (table: FnbTableRecord) => void;
   onDeleteTable?: (tableId: string) => void;
+  onUpdateTableStaffAssignments?: (updates: TableStaffAssignmentMap) => void;
+  onResolveStaffCall?: (callId: string, nextStatus: 'ACKNOWLEDGED' | 'DONE') => void;
   onAddMenuItem?: (item: MenuItemRecord) => void;
   onAddMenuCategory?: (category: MenuCategoryRecord) => void;
   onDeleteMenuCategory?: (categoryId: string) => void;
@@ -126,12 +137,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
   menuItems = [],
   menuCategories,
   fnbTables = [],
+  tableStaffAssignments = {},
+  staffCalls = [],
   fnbOrders = [],
   fnbIngredients = [],
   bankConfig,
   onUpdateBankConfig,
   onAddTable,
   onDeleteTable,
+  onUpdateTableStaffAssignments,
+  onResolveStaffCall,
   onAddMenuItem,
   onAddMenuCategory,
   onDeleteMenuCategory,
@@ -155,6 +170,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [tableStatusFilter, setTableStatusFilter] = useState<'ALL' | 'OCCUPIED' | 'AVAILABLE'>('ALL');
   const [tableSearch, setTableSearch] = useState('');
   const [showAddTableModal, setShowAddTableModal] = useState(false);
+  const [showAssignTableStaffModal, setShowAssignTableStaffModal] = useState(false);
+  const [editingTableStaffId, setEditingTableStaffId] = useState<string | null>(null);
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
   const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
   const [showBankSettingsModal, setShowBankSettingsModal] = useState(false);
@@ -199,6 +216,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const empRows = allStaffData.map((staff, idx) => {
       const tableId = `EMP-${staff.employeeId}`;
       const tableName = `Bàn ${String(idx + 1).padStart(2, '0')}`;
+      const hasOverride = Object.prototype.hasOwnProperty.call(tableStaffAssignments, tableId);
+      const override = hasOverride ? tableStaffAssignments[tableId] : undefined;
+      const resolvedStaff: StaffRecord | undefined = hasOverride
+        ? override
+          ? allStaffData.find((s) => s.employeeId === override.staffId)
+          : undefined
+        : staff;
+
       const activeOrders = fnbOrders.filter(
         (o) => o.tableId === tableId && o.status !== 'PAID' && o.status !== 'CANCELLED'
       );
@@ -212,9 +237,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
         return {
           tableId,
           tableName,
-          zoneLabel: staff.workUnit || staff.position,
+          zoneLabel: (resolvedStaff || staff).workUnit || (resolvedStaff || staff).position,
           isCustomAdminTable: false,
-          staff: staff as StaffRecord | undefined,
+          staff: resolvedStaff,
           items,
           subtotal,
           isPaid: false,
@@ -230,9 +255,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
         return {
           tableId,
           tableName,
-          zoneLabel: staff.workUnit || staff.position,
+          zoneLabel: (resolvedStaff || staff).workUnit || (resolvedStaff || staff).position,
           isCustomAdminTable: false,
-          staff: staff as StaffRecord | undefined,
+          staff: resolvedStaff,
           items: [] as FnbOrderItem[],
           subtotal: 0,
           isPaid: false,
@@ -287,9 +312,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
       return {
         tableId,
         tableName,
-        zoneLabel: staff.workUnit || staff.position,
+        zoneLabel: (resolvedStaff || staff).workUnit || (resolvedStaff || staff).position,
         isCustomAdminTable: false,
-        staff: staff as StaffRecord | undefined,
+        staff: resolvedStaff,
         items: picks,
         subtotal,
         isPaid: false,
@@ -350,7 +375,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       });
 
     return [...customRows, ...empRows];
-  }, [allStaffData, fnbOrders, fnbTables, menuItems]);
+  }, [allStaffData, fnbOrders, fnbTables, menuItems, tableStaffAssignments]);
 
   const filteredEmployeeTables = useMemo(() => {
     const q = tableSearch.trim().toLowerCase();
@@ -730,6 +755,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </div>
 
+      {/* Real-time Table Staff Call Alert Banner with Chime + Speech */}
+      <StaffCallAlertBanner
+        staffCalls={staffCalls}
+        contextLabel="TRANG CHỦ"
+        onResolveCall={onResolveStaffCall}
+      />
+
       {/* 0. F&B LIVE OPERATIONS (NHÀ HÀNG, TRÀ & CAFE) - 2 CARDS PER ROW */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
         <div
@@ -868,6 +900,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <span>Thêm Bàn</span>
                     </button>
                   )}
+                  {onUpdateTableStaffAssignments && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAssignTableStaffModal(true)}
+                      className="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500 hover:text-white border border-indigo-400/50 text-indigo-200 font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer shadow whitespace-nowrap transition-colors"
+                      title="Cấu hình nhân viên phụ trách theo từng bàn"
+                    >
+                      <UserCog className="w-3.5 h-3.5" />
+                      <span>Phân Công NV Bàn</span>
+                    </button>
+                  )}
                   {onAddMenuCategory && (
                     <button
                       type="button"
@@ -973,45 +1016,123 @@ export const Dashboard: React.FC<DashboardProps> = ({
               >
                 <div className="space-y-3">
                   {/* Table Header + Assigned Staff */}
-                  <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-800/80">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono font-extrabold text-xs">
-                          {row.tableName}
-                        </span>
-                        <span className="font-bold text-white text-sm truncate">
-                          {row.staff ? row.staff.fullName : 'Khách Tại Bàn'}
-                        </span>
+                  <div className="space-y-2 pb-2.5 border-b border-slate-800/80">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono font-extrabold text-xs">
+                            {row.tableName}
+                          </span>
+                          <span className="font-bold text-white text-sm truncate">
+                            {row.staff ? row.staff.fullName : 'Chưa phân công NV'}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 mt-1 truncate font-mono">
+                          {row.staff
+                            ? `${row.staff.employeeId} · ${row.zoneLabel}`
+                            : `${row.zoneLabel} · Khách tự do`}
+                        </div>
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-1 truncate font-mono">
-                        {row.staff
-                          ? `${row.staff.employeeId} · ${row.zoneLabel}`
-                          : row.zoneLabel}
+
+                      <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                        {(() => {
+                          const pendingCall = staffCalls.find(
+                            (c) => c.tableId === row.tableId && c.status === 'PENDING'
+                          );
+                          return pendingCall ? (
+                            <button
+                              type="button"
+                              onClick={() => onResolveStaffCall?.(pendingCall.id, 'DONE')}
+                              className="px-2 py-0.5 rounded-full bg-cyan-500 text-slate-950 text-[10px] font-extrabold inline-flex items-center gap-1 animate-pulse cursor-pointer shadow"
+                              title="Nhấn để xác nhận đã tiếp nhận phục vụ bàn này"
+                            >
+                              <BellRing className="w-3 h-3" />
+                              <span>Đang gọi NV</span>
+                            </button>
+                          ) : null;
+                        })()}
+                        {row.items.length > 0 ? (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold">
+                            Đang phục vụ
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
+                            Bàn trống · Chờ khách
+                          </span>
+                        )}
+
+                        {isAdmin && onUpdateTableStaffAssignments && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingTableStaffId((prev) =>
+                                prev === row.tableId ? null : row.tableId
+                              )
+                            }
+                            className={`p-1 rounded-md border cursor-pointer transition-colors ${
+                              editingTableStaffId === row.tableId
+                                ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                                : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-cyan-300 hover:text-cyan-200'
+                            }`}
+                            title="Phân công / Đổi nhân viên phụ trách bàn này"
+                          >
+                            <UserCog className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+
+                        {isAdmin && row.isCustomAdminTable && onDeleteTable && row.items.length === 0 && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteTable(row.tableId)}
+                            className="p-1 rounded-md bg-slate-900 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 cursor-pointer"
+                            title="Xóa bàn này"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {row.items.length > 0 ? (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold">
-                          Đang phục vụ
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
-                          Bàn trống · Chờ khách
-                        </span>
+                    {isAdmin &&
+                      onUpdateTableStaffAssignments &&
+                      editingTableStaffId === row.tableId && (
+                        <div className="flex items-center gap-1.5 pt-1">
+                          <select
+                            value={row.staff?.employeeId || ''}
+                            onChange={(e) => {
+                              const pickedId = e.target.value;
+                              const pickedStaff = allStaffData.find(
+                                (s) => s.employeeId === pickedId
+                              );
+                              onUpdateTableStaffAssignments({
+                                [row.tableId]: pickedStaff
+                                  ? {
+                                      staffId: pickedStaff.employeeId,
+                                      staffName: pickedStaff.fullName,
+                                    }
+                                  : null,
+                              });
+                              setEditingTableStaffId(null);
+                            }}
+                            className="flex-1 rounded-lg bg-slate-900 border border-cyan-500/50 px-2.5 py-1.5 text-[11px] text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
+                          >
+                            <option value="">-- Chưa phân công (Tự do) --</option>
+                            {allStaffData.map((s) => (
+                              <option key={s.employeeId} value={s.employeeId}>
+                                {s.fullName} ({s.employeeId})
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => setEditingTableStaffId(null)}
+                            className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                            title="Đóng"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       )}
-
-                      {isAdmin && row.isCustomAdminTable && onDeleteTable && row.items.length === 0 && (
-                        <button
-                          type="button"
-                          onClick={() => onDeleteTable(row.tableId)}
-                          className="p-1 rounded-md bg-slate-900 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 cursor-pointer"
-                          title="Xóa bàn này"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
                   </div>
 
                   {/* Ordered Items with Explicit Unit Price */}
@@ -1668,6 +1789,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
           staffList={allStaffData}
           onClose={() => setShowAddTableModal(false)}
           onSave={onAddTable}
+        />
+      )}
+
+      {isAdmin && onUpdateTableStaffAssignments && (
+        <AdminAssignTableStaffModal
+          isOpen={showAssignTableStaffModal}
+          posTables={fnbTables}
+          dashboardTables={employeeTableRows.map((r) => ({
+            tableId: r.tableId,
+            tableName: r.tableName,
+            zoneLabel: r.zoneLabel,
+            assignedStaffId: r.staff?.employeeId,
+            assignedStaffName: r.staff?.fullName,
+            isCustomAdminTable: r.isCustomAdminTable,
+            isOccupied: r.items.length > 0,
+          }))}
+          staffList={allStaffData}
+          defaultTab="DASHBOARD"
+          onClose={() => setShowAssignTableStaffModal(false)}
+          onSaveAssignments={onUpdateTableStaffAssignments}
         />
       )}
 
