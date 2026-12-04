@@ -285,19 +285,24 @@ input[type="month"] {
 
 .glassy-chamfer-clip {
   clip-path: polygon(
-    36px 0,
-    calc(100% - 18px) 0,
-    calc(100% - 7px) 4px,
+    40px 0,
+    calc(100% - 20px) 0,
+    calc(100% - 8px) 3px,
     calc(100% - 2px) 10px,
-    100% 18px,
-    100% calc(100% - 36px),
-    calc(100% - 36px) 100%,
-    18px 100%,
-    7px calc(100% - 4px),
+    100% 20px,
+    100% calc(100% - 40px),
+    calc(100% - 40px) 100%,
+    20px 100%,
+    8px calc(100% - 3px),
     2px calc(100% - 10px),
-    0 calc(100% - 18px),
-    0 36px
+    0 calc(100% - 20px),
+    0 40px
   );
+}
+
+.glassy-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

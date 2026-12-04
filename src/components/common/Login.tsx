@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useEffect, useId, useState } from 'react';
+import { motion } from 'motion/react';
 import { UserAccount, StaffRecord, Language } from '../../types';
 import {
   Lock,
@@ -17,6 +17,10 @@ import {
   ChefHat,
   UserPlus,
   CreditCard,
+  Phone,
+  MapPin,
+  Loader2,
+  Check,
 } from 'lucide-react';
 import { AppQRModal } from './AppQRModal';
 import { AppDownloadModal } from './AppDownloadModal';
@@ -57,6 +61,97 @@ interface LoginProps {
   installerLinks?: InstallerDownloadLinks | null;
 }
 
+interface GlassyChamferShellProps {
+  children: React.ReactNode;
+  contentOpacity?: number;
+}
+
+const GlassyChamferShell: React.FC<GlassyChamferShellProps> = ({
+  children,
+  contentOpacity = 1,
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const topLeftGradId = `prismTopLeft-${uid}`;
+  const bottomRightGradId = `prismBottomRight-${uid}`;
+
+  return (
+    <div className="relative w-full drop-shadow-[0_32px_72px_rgba(0,0,0,0.88)]">
+      {/* Ambient Corner Glows at Chamfer Edges */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-3 -left-3 w-28 h-28 rounded-full bg-cyan-400/20 blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-3 -right-3 w-28 h-28 rounded-full bg-sky-400/20 blur-2xl"
+      />
+
+      {/* Specular Chamfered Rim Border */}
+      <div className="glassy-chamfer-clip p-[1.5px] bg-[linear-gradient(135deg,rgba(103,232,249,0.92)_0%,rgba(148,163,184,0.22)_28%,rgba(148,163,184,0.14)_72%,rgba(56,189,248,0.92)_100%)]">
+        {/* Frosted Glass Prism Surface */}
+        <div className="glassy-chamfer-clip relative bg-[#071320]/74 backdrop-blur-2xl px-6 py-7 sm:px-8 sm:py-8 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]">
+          {/* Signature Beveled Corner Prism Triangles (Top-Left & Bottom-Right) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 36 36"
+            className="pointer-events-none absolute top-2.5 left-2.5 w-7 h-7"
+          >
+            <defs>
+              <linearGradient id={topLeftGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.62" />
+                <stop offset="100%" stopColor="#0284c7" stopOpacity="0.12" />
+              </linearGradient>
+            </defs>
+            <polygon
+              points="0,0 32,0 0,32"
+              fill={`url(#${topLeftGradId})`}
+              stroke="rgba(165,243,252,0.72)"
+              strokeWidth="1.2"
+            />
+          </svg>
+
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 36 36"
+            className="pointer-events-none absolute bottom-2.5 right-2.5 w-7 h-7"
+          >
+            <defs>
+              <linearGradient id={bottomRightGradId} x1="100%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.62" />
+                <stop offset="100%" stopColor="#0284c7" stopOpacity="0.12" />
+              </linearGradient>
+            </defs>
+            <polygon
+              points="36,4 36,36 4,36"
+              fill={`url(#${bottomRightGradId})`}
+              stroke="rgba(165,243,252,0.72)"
+              strokeWidth="1.2"
+            />
+          </svg>
+
+          {/* Glossy Diagonal Surface Reflection */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgba(255,255,255,0.07)_0%,rgba(56,189,248,0.03)_35%,transparent_62%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-20 w-72 h-56 rounded-full bg-cyan-400/12 blur-2xl"
+          />
+
+          <motion.div
+            animate={{ opacity: contentOpacity }}
+            transition={{ duration: 0.22 }}
+            className="relative z-10"
+          >
+            {children}
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const Login: React.FC<LoginProps> = ({
   users,
   allStaff,
@@ -88,9 +183,28 @@ export const Login: React.FC<LoginProps> = ({
   });
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [cardView, setCardView] = useState<'login' | 'tools'>('login');
+
+  // 3D Card Flip State (matches Glassy Login Form v3 180-deg rotation)
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [isFlippingMid, setIsFlippingMid] = useState(false);
+  const [backTab, setBackTab] = useState<'register' | 'tools'>(
+    onRegisterCustomer ? 'register' : 'tools'
+  );
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [error, setError] = useState<string | null>(null);
+
+  // Create Account (Back Face) State
+  const [regFullName, setRegFullName] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regAddress, setRegAddress] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regConfirmPassword, setRegConfirmPassword] = useState('');
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [regAgreed, setRegAgreed] = useState(true);
+  const [regError, setRegError] = useState<string | null>(null);
+  const [regLoading, setRegLoading] = useState(false);
+
+  // Modals
   const [showQRModal, setShowQRModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showQRScanner, setShowQRScanner] = useState(false);
@@ -108,6 +222,17 @@ export const Login: React.FC<LoginProps> = ({
       // ignore storage failure
     }
   }, [rememberMe, username]);
+
+  const triggerFlip = (nextFlipped: boolean, targetBackTab?: 'register' | 'tools') => {
+    if (targetBackTab) setBackTab(targetBackTab);
+    setRegError(null);
+    setError(null);
+    setIsFlippingMid(true);
+    setIsFlipped(nextFlipped);
+    window.setTimeout(() => {
+      setIsFlippingMid(false);
+    }, 340);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -201,7 +326,7 @@ export const Login: React.FC<LoginProps> = ({
       }
     }
 
-    // 4. Fallback for demo ease if matching admin or quynhtea
+    // 4. Fallback shortcuts
     if (
       trimmedUser.toLowerCase() === 'quynhtea' &&
       (trimmedPass === 'New123@' || trimmedPass.toLowerCase() === 'new123@' || trimmedPass === '123')
@@ -265,14 +390,62 @@ export const Login: React.FC<LoginProps> = ({
     setError('Tài khoản hoặc mật khẩu không chính xác.');
   };
 
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onRegisterCustomer) return;
+    setRegError(null);
+
+    if (!regFullName.trim()) {
+      setRegError('Vui lòng nhập họ và tên.');
+      return;
+    }
+    if (!regPhone.trim()) {
+      setRegError('Vui lòng nhập số điện thoại.');
+      return;
+    }
+    if (!regAddress.trim()) {
+      setRegError('Vui lòng nhập địa chỉ giao hàng.');
+      return;
+    }
+    if (regPassword.trim().length < 3) {
+      setRegError('Mật khẩu cần tối thiểu 3 ký tự.');
+      return;
+    }
+    if (regPassword.trim() !== regConfirmPassword.trim()) {
+      setRegError('Mật khẩu xác nhận chưa trùng khớp.');
+      return;
+    }
+    if (!regAgreed) {
+      setRegError('Vui lòng xác nhận đồng ý điều khoản QUỲNH TEA.');
+      return;
+    }
+
+    setRegLoading(true);
+    try {
+      const result = await onRegisterCustomer({
+        fullName: regFullName.trim(),
+        phone: regPhone.trim(),
+        address: regAddress.trim(),
+        password: regPassword.trim(),
+      });
+      if (!result.ok) {
+        setRegError(result.error || 'Không thể tạo tài khoản. Vui lòng thử lại.');
+      }
+    } catch {
+      setRegError('Có lỗi xảy ra khi đăng ký tài khoản.');
+    } finally {
+      setRegLoading(false);
+    }
+  };
+
   const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
     setTilt({
-      rx: Math.max(-4, Math.min(4, -py * 7)),
-      ry: Math.max(-4, Math.min(4, px * 7)),
+      rx: Math.max(-4.5, Math.min(4.5, -py * 8)),
+      ry: Math.max(-4.5, Math.min(4.5, px * 8)),
     });
   };
 
@@ -281,63 +454,61 @@ export const Login: React.FC<LoginProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#020810] flex flex-col justify-between gap-6 safe-area-page select-none text-slate-100 relative overflow-x-hidden">
-      {/* Animated 3D Colliding Fruits & Refreshing Aqua Water Splash Backdrop */}
+    <div className="min-h-screen bg-[#02070f] flex flex-col justify-between gap-4 safe-area-page select-none text-slate-100 relative overflow-x-hidden">
+      {/* Liquid-Metal Cyan Wave & Video Backdrop */}
       <FruitSplashLoginBackdrop />
 
-      {/* Slim Glass Header Bar */}
-      <header className="relative z-10 flex flex-col md:flex-row md:justify-between md:items-center gap-3 max-w-6xl mx-auto w-full">
-        <div className="flex items-center justify-between gap-2 w-full md:w-auto">
-          <div className="flex items-center gap-2.5 shrink-0">
-            <BrandLogoBadge size="sm" />
-            <div className="whitespace-nowrap">
-              <div className="font-bold text-sm tracking-tight text-white leading-tight">
-                QUỲNH TEA
-              </div>
-              <div className="text-[10px] text-amber-300 font-mono tracking-widest uppercase leading-tight">
-                BISTRO, TEA &amp; CAFE · V2.1
-              </div>
+      {/* Slim Single-Row Header */}
+      <header className="relative z-10 flex items-center justify-between gap-4 max-w-6xl mx-auto w-full">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <BrandLogoBadge size="sm" />
+          <div className="whitespace-nowrap">
+            <div className="font-bold text-sm tracking-tight text-white leading-tight">
+              QUỲNH TEA
             </div>
-          </div>
-
-          <div className="flex md:hidden items-center gap-1.5 shrink-0">
-            {onOpenCustomerMenu && (
-              <button
-                type="button"
-                onClick={onOpenCustomerMenu}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold cursor-pointer whitespace-nowrap"
-              >
-                <Coffee className="w-3 h-3" />
-                <span>Menu</span>
-              </button>
-            )}
-            <div className="flex items-center gap-0.5 bg-[#081320]/80 backdrop-blur-md border border-cyan-300/20 rounded-lg p-1 text-[11px] shrink-0">
-              <Globe className="w-3 h-3 text-cyan-300/70 mx-1 shrink-0" />
-              {(['vi', 'ko', 'en'] as const).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => onLanguageChange(lang)}
-                  className={`px-1.5 py-0.5 rounded font-medium transition-colors cursor-pointer ${
-                    language === lang ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {lang === 'vi' ? 'VI' : lang === 'ko' ? '한국어' : 'EN'}
-                </button>
-              ))}
+            <div className="text-[10px] text-cyan-300/85 font-mono tracking-wider leading-tight">
+              Bistro, Tea &amp; Cafe
             </div>
           </div>
         </div>
 
-        {/* Clean Single-Line Quick Actions + Desktop Language Switcher */}
-        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+        {/* Mobile Quick Controls */}
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
           {onOpenCustomerMenu && (
             <button
               type="button"
               onClick={onOpenCustomerMenu}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-950/30 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
             >
-              <Coffee className="w-3.5 h-3.5" />
+              <Coffee className="w-3 h-3" />
+              <span>Menu</span>
+            </button>
+          )}
+          <div className="flex items-center gap-0.5 bg-[#081320]/80 backdrop-blur-md border border-cyan-300/20 rounded-lg p-1 text-[11px] shrink-0">
+            {(['vi', 'ko', 'en'] as const).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => onLanguageChange(lang)}
+                className={`px-1.5 py-0.5 rounded font-medium transition-colors cursor-pointer ${
+                  language === lang ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {lang === 'vi' ? 'VI' : lang === 'ko' ? '한국어' : 'EN'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Desktop Single-Line Actions + Language Switcher */}
+        <nav className="hidden md:flex items-center gap-2 shrink-0">
+          {onOpenCustomerMenu && (
+            <button
+              type="button"
+              onClick={onOpenCustomerMenu}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-cyan-300/30 text-cyan-200 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Coffee className="w-3.5 h-3.5 text-cyan-300" />
               <span>Menu Chọn Món</span>
             </button>
           )}
@@ -345,7 +516,7 @@ export const Login: React.FC<LoginProps> = ({
             <button
               type="button"
               onClick={onOpenQrcodeGate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-cyan-300/25 text-emerald-200 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-white/12 hover:border-cyan-300/40 text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <QrCode className="w-3.5 h-3.5 text-emerald-400" />
               <span>Trạm QRCODE</span>
@@ -355,7 +526,7 @@ export const Login: React.FC<LoginProps> = ({
             <button
               type="button"
               onClick={onOpenCatalog}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-cyan-300/25 text-amber-200 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-white/12 hover:border-cyan-300/40 text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <FileText className="w-3.5 h-3.5 text-amber-400" />
               <span>Catalog App</span>
@@ -365,7 +536,7 @@ export const Login: React.FC<LoginProps> = ({
             <button
               type="button"
               onClick={() => setShowDownloadModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-cyan-300/25 text-sky-200 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-white/12 hover:border-cyan-300/40 text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5 text-sky-400" />
               <span>Tải App</span>
@@ -374,13 +545,13 @@ export const Login: React.FC<LoginProps> = ({
           <button
             type="button"
             onClick={() => setShowQRModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-cyan-300/25 text-cyan-200 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-white/12 hover:border-cyan-300/40 text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <QrCode className="w-3.5 h-3.5 text-cyan-400" />
             <span>Mã QR App</span>
           </button>
 
-          <div className="flex items-center gap-1 bg-[#081320]/80 backdrop-blur-md border border-cyan-300/20 rounded-lg p-1 text-xs shrink-0">
+          <div className="flex items-center gap-1 bg-[#081320]/80 backdrop-blur-md border border-white/12 rounded-lg p-1 text-xs shrink-0">
             <Globe className="w-3.5 h-3.5 text-cyan-300/70 ml-1.5" />
             {(['vi', 'ko', 'en'] as const).map((lang) => (
               <button
@@ -395,18 +566,19 @@ export const Login: React.FC<LoginProps> = ({
               </button>
             ))}
           </div>
-        </div>
+        </nav>
       </header>
 
-      {/* Main 3D Glassy Chamfered Card Focal Centerpiece */}
+      {/* Main 3D Glassy Login Form V3 Focal Centerpiece */}
       <main
-        className="relative z-10 w-full max-w-[460px] mx-auto my-auto"
+        className="relative z-10 w-full max-w-[445px] mx-auto my-auto py-2"
         style={{ perspective: '1400px' }}
         onPointerMove={handleCardPointerMove}
         onPointerLeave={resetCardTilt}
       >
+        {/* Outer Pointer Parallax Tilt Wrapper */}
         <motion.div
-          initial={{ opacity: 0, rotateY: -18, y: 18, scale: 0.96 }}
+          initial={{ opacity: 0, rotateY: -22, y: 20, scale: 0.94 }}
           animate={{
             opacity: 1,
             rotateX: tilt.rx,
@@ -415,254 +587,484 @@ export const Login: React.FC<LoginProps> = ({
             scale: 1,
           }}
           transition={{
-            opacity: { duration: 0.45 },
-            y: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
-            scale: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
-            rotateX: { type: 'spring', stiffness: 220, damping: 24 },
-            rotateY: { type: 'spring', stiffness: 220, damping: 24 },
+            opacity: { duration: 0.5 },
+            y: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+            scale: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+            rotateX: { type: 'spring', stiffness: 210, damping: 24 },
+            rotateY: { type: 'spring', stiffness: 210, damping: 24 },
           }}
           style={{ transformStyle: 'preserve-3d' }}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={cardView}
-              initial={{ rotateY: cardView === 'tools' ? -90 : 90, opacity: 0.55, scale: 0.97 }}
-              animate={{ rotateY: 0, opacity: 1, scale: 1 }}
-              exit={{ rotateY: cardView === 'tools' ? 90 : -90, opacity: 0.55, scale: 0.97 }}
-              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-              style={{ transformStyle: 'preserve-3d' }}
-              className="drop-shadow-[0_32px_70px_rgba(0,0,0,0.85)]"
+          {/* Inner 180° 3D Flip Prism Container */}
+          <motion.div
+            animate={{
+              rotateY: isFlipped ? 180 : 0,
+              scale: isFlippingMid ? 0.94 : 1,
+            }}
+            transition={{
+              rotateY: { duration: 0.82, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: 0.34, ease: [0.16, 1, 0.3, 1] },
+            }}
+            style={{ transformStyle: 'preserve-3d' }}
+            className="grid grid-cols-1 items-center"
+          >
+            {/* ==================== FRONT FACE: SIGN IN (WELCOME BACK) ==================== */}
+            <div
+              className={`col-start-1 row-start-1 glassy-backface-hidden ${
+                isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
+              }`}
+              style={{ transform: 'rotateY(0deg) translateZ(2px)' }}
             >
-              {/* Outer Specular Rim Border (Glassy Chamfer Polygon) */}
-              <div className="glassy-chamfer-clip p-[1.5px] bg-gradient-to-br from-cyan-300/80 via-slate-300/20 to-cyan-400/75">
-                {/* Inner Frosted Glass Surface */}
-                <div className="glassy-chamfer-clip relative bg-[#081320]/76 backdrop-blur-2xl px-6 py-8 sm:px-9 sm:py-9 overflow-hidden">
-                  {/* Signature Beveled Corner Prism Triangles (Top-Left & Bottom-Right) */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-2.5 left-2.5 w-6 h-6 bg-gradient-to-br from-cyan-300/45 via-sky-400/20 to-transparent border-t border-l border-cyan-200/45"
-                    style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-2.5 right-2.5 w-6 h-6 bg-gradient-to-tl from-cyan-300/45 via-sky-400/20 to-transparent border-b border-r border-cyan-200/45"
-                    style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%)' }}
-                  />
+              <GlassyChamferShell contentOpacity={isFlippingMid ? 0.15 : 1}>
+                <div className="space-y-5">
+                  {/* Left-Aligned Two-Tone Heading */}
+                  <div className="text-left space-y-1 pt-0.5">
+                    <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight leading-tight">
+                      <span className="text-white">Đăng Nhập </span>
+                      <span className="text-[#22d3ee] drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
+                        Hệ Thống
+                      </span>
+                    </h1>
+                    <p className="text-xs text-slate-400">
+                      Nhập thông tin tài khoản để truy cập hệ thống QUỲNH TEA
+                    </p>
+                  </div>
 
-                  {/* Subtle Glossy Top Diagonal Reflection */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-24 -right-20 w-72 h-56 rounded-full bg-cyan-400/10 blur-2xl"
-                  />
-
-                  {cardView === 'login' ? (
-                    <div className="relative z-10 space-y-5">
-                      {/* Two-Tone Glass Header */}
-                      <div className="text-center space-y-1.5">
-                        <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight">
-                          <span className="text-white">Đăng Nhập </span>
-                          <span className="text-cyan-400 drop-shadow-[0_0_16px_rgba(34,211,238,0.45)]">
-                            Hệ Thống
-                          </span>
-                        </h2>
-                        <p className="text-xs text-slate-300/80">
-                          Đăng nhập nhân viên Bếp, Bar, Phục Vụ, HC-NS hoặc mở Menu Khách Chọn Món
-                        </p>
+                  <form onSubmit={handleSubmit} className="space-y-3.5">
+                    {error && (
+                      <div className="p-2.5 rounded-xl bg-rose-950/65 border border-rose-500/45 text-rose-200 text-xs text-center">
+                        {error}
                       </div>
+                    )}
 
-                      <form onSubmit={handleSubmit} className="space-y-4">
-                        {error && (
-                          <div className="p-2.5 rounded-xl bg-rose-950/65 border border-rose-500/45 text-rose-200 text-xs text-center">
-                            {error}
-                          </div>
-                        )}
+                    {/* Account / Employee ID / Phone */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                        Tài khoản / Mã NV / SĐT khách
+                      </label>
+                      <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 hover:border-cyan-300/35 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_22px_rgba(34,211,238,0.22)] rounded-xl transition-all duration-200">
+                        <User className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
+                        <input
+                          type="text"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          placeholder="Mã nhân viên, tài khoản hoặc SĐT"
+                          className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-[13px] text-white placeholder:text-slate-500 focus:outline-none"
+                          required
+                        />
+                      </div>
+                    </div>
 
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-medium text-slate-200/90 pl-1">
-                            Tài khoản / Mã nhân viên / SĐT khách hàng
-                          </label>
-                          <div className="relative flex items-center bg-[#040b14]/75 border border-cyan-200/15 focus-within:border-cyan-400/75 focus-within:shadow-[0_0_22px_rgba(34,211,238,0.18)] rounded-xl transition-all">
-                            <User className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
-                            <input
-                              type="text"
-                              value={username}
-                              onChange={(e) => setUsername(e.target.value)}
-                              placeholder="Nhập tài khoản, mã NV hoặc SĐT khách"
-                              className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none"
-                              required
-                            />
-                          </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-medium text-slate-200/90 pl-1">
-                            Mật khẩu / Mã PIN
-                          </label>
-                          <div className="relative flex items-center bg-[#040b14]/75 border border-cyan-200/15 focus-within:border-cyan-400/75 focus-within:shadow-[0_0_22px_rgba(34,211,238,0.18)] rounded-xl transition-all">
-                            <Lock className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
-                            <input
-                              type={showPassword ? 'text' : 'password'}
-                              value={password}
-                              onChange={(e) => setPassword(e.target.value)}
-                              placeholder="Nhập mật khẩu hoặc mã PIN"
-                              className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none"
-                              required
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword((prev) => !prev)}
-                              className="p-2 mr-1 text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
-                              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                            >
-                              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Remember ID + Helper row */}
-                        <div className="flex items-center justify-between gap-2 text-[11px] px-0.5">
-                          <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={rememberMe}
-                              onChange={(e) => setRememberMe(e.target.checked)}
-                              className="w-3.5 h-3.5 rounded accent-cyan-400 cursor-pointer"
-                            />
-                            <span>Ghi nhớ tài khoản</span>
-                          </label>
-                          <span className="text-slate-400">Dùng chung PIN cho ID &amp; QR</span>
-                        </div>
-
-                        {/* Luminous Primary CTA Button with Sheen Sweep */}
-                        <button
-                          type="submit"
-                          className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 hover:from-cyan-400 hover:via-sky-400 hover:to-blue-500 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(6,182,212,0.35)] hover:shadow-[0_10px_34px_rgba(34,211,238,0.5)] active:scale-[0.99] transition-all cursor-pointer"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-glassy-sheen"
-                          />
-                          <span className="relative z-10">Vào Hệ Thống</span>
-                          <ArrowRight className="w-4 h-4 relative z-10 group-hover:translate-x-0.5 transition-transform" />
-                        </button>
-
-                        {/* Divider */}
-                        <div className="relative flex items-center py-0.5">
-                          <div className="flex-grow border-t border-cyan-200/15" />
-                          <span className="shrink mx-3 text-[11px] font-medium text-slate-400">
-                            Hoặc truy cập nhanh
-                          </span>
-                          <div className="flex-grow border-t border-cyan-200/15" />
-                        </div>
-
-                        {/* Symmetrical 2-Button Glass Row + Customer Menu & Registration */}
-                        <div className="space-y-2.5">
-                          {onRegisterCustomer && (
-                            <button
-                              type="button"
-                              onClick={() => setCustomerModalMode('register')}
-                              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-xs font-bold transition-all cursor-pointer"
-                            >
-                              <UserPlus className="w-4 h-4 text-emerald-300 shrink-0" />
-                              <span className="whitespace-nowrap">Khách Hàng: Đăng Ký Tài Khoản Đặt Order</span>
-                            </button>
-                          )}
-
-                          {onOpenCustomerMenu && (
-                            <button
-                              type="button"
-                              onClick={onOpenCustomerMenu}
-                              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-bold transition-all cursor-pointer"
-                            >
-                              <Coffee className="w-4 h-4 text-amber-300 shrink-0" />
-                              <span className="whitespace-nowrap">Khách Hàng: Mở Menu Chọn Món</span>
-                            </button>
-                          )}
-
-                          <div className="grid grid-cols-2 gap-3">
-                            <button
-                              type="button"
-                              onClick={() => setShowQRScanner(true)}
-                              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071525]/85 hover:bg-cyan-500/15 border border-cyan-300/25 hover:border-cyan-300/55 text-slate-100 text-xs font-semibold transition-all cursor-pointer"
-                            >
-                              <ScanLine className="w-4 h-4 text-cyan-300 shrink-0" />
-                              <span className="whitespace-nowrap">Quét Mã QR</span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => (onOpenQrcodeGate ? onOpenQrcodeGate() : setShowQRModal(true))}
-                              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071525]/85 hover:bg-emerald-500/15 border border-cyan-300/25 hover:border-emerald-400/55 text-slate-100 text-xs font-semibold transition-all cursor-pointer"
-                            >
-                              <QrCode className="w-4 h-4 text-emerald-300 shrink-0" />
-                              <span className="whitespace-nowrap">
-                                {onOpenQrcodeGate ? 'Trạm QRCODE' : 'Mã QR App'}
-                              </span>
-                            </button>
-                          </div>
-                        </div>
-                      </form>
-
-                      {/* Bottom Flip Trigger */}
-                      <div className="pt-1 text-center text-xs text-slate-400">
-                        Tải ứng dụng, Catalog hoặc QR App?{' '}
+                    {/* Password / PIN */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                        Mật khẩu / Mã PIN
+                      </label>
+                      <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 hover:border-cyan-300/35 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_22px_rgba(34,211,238,0.22)] rounded-xl transition-all duration-200">
+                        <Lock className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="••••••••"
+                          className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-[13px] text-white placeholder:text-slate-500 focus:outline-none"
+                          required
+                        />
                         <button
                           type="button"
-                          onClick={() => setCardView('tools')}
-                          className="inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200 font-semibold underline-offset-4 hover:underline cursor-pointer"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          className="p-2 mr-1 text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
+                          aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                         >
-                          <span>Mở Tiện Ích</span>
-                          <RotateCw className="w-3 h-3" />
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                       </div>
                     </div>
-                  ) : (
-                    /* Side 2: 3D Flipped Quick Tools & App Install View */
-                    <div className="relative z-10 space-y-5">
-                      <div className="text-center space-y-1.5">
-                        <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight">
-                          <span className="text-white">Tiện Ích </span>
-                          <span className="text-cyan-400 drop-shadow-[0_0_16px_rgba(34,211,238,0.45)]">
-                            Hệ Thống
+
+                    {/* Remember me & PIN / Tools link */}
+                    <div className="flex items-center justify-between gap-2 text-[11.5px] pt-0.5">
+                      <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer group">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={rememberMe}
+                          onClick={() => setRememberMe((prev) => !prev)}
+                          className={`w-4 h-4 rounded flex items-center justify-center border transition-all cursor-pointer ${
+                            rememberMe
+                              ? 'bg-cyan-400 border-cyan-300 text-slate-950 shadow-[0_0_10px_rgba(34,211,238,0.5)]'
+                              : 'bg-[#040b14]/80 border-white/25 group-hover:border-cyan-400/60'
+                          }`}
+                        >
+                          {rememberMe && <Check className="w-3 h-3 stroke-[3]" />}
+                        </button>
+                        <span>Ghi nhớ tài khoản</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => triggerFlip(true, 'tools')}
+                        className="text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
+                      >
+                        Mở Tiện Ích &amp; Trạm?
+                      </button>
+                    </div>
+
+                    {/* Luminous Primary CTA Button */}
+                    <motion.button
+                      type="submit"
+                      whileHover={{ scale: 1.015 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.45)] hover:shadow-[0_10px_36px_rgba(34,211,238,0.58)] transition-all cursor-pointer"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-glassy-sheen"
+                      />
+                      <span className="relative z-10">Vào Hệ Thống</span>
+                      <ArrowRight className="w-4 h-4 relative z-10 group-hover:translate-x-0.5 transition-transform" />
+                    </motion.button>
+
+                    {/* Divider */}
+                    <div className="relative flex items-center py-1">
+                      <div className="flex-grow border-t border-white/12" />
+                      <span className="shrink mx-3 text-[11px] text-slate-400">
+                        Hoặc truy cập nhanh
+                      </span>
+                      <div className="flex-grow border-t border-white/12" />
+                    </div>
+
+                    {/* Symmetrical 2-Button Dark Glass Row */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <motion.button
+                        type="button"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() =>
+                          onOpenCustomerMenu ? onOpenCustomerMenu() : setShowQRModal(true)
+                        }
+                        className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071321]/82 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/50 text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        <Coffee className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span className="whitespace-nowrap">
+                          {onOpenCustomerMenu ? 'Menu Chọn Món' : 'Mã QR App'}
+                        </span>
+                      </motion.button>
+
+                      <motion.button
+                        type="button"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => setShowQRScanner(true)}
+                        className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071321]/82 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/50 text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        <ScanLine className="w-4 h-4 text-cyan-300 shrink-0" />
+                        <span className="whitespace-nowrap">Quét Mã QR</span>
+                      </motion.button>
+                    </div>
+                  </form>
+
+                  {/* Bottom 3D Flip Trigger ("Don't have an account? Sign Up") */}
+                  <div className="pt-1 text-center text-xs text-slate-400">
+                    {onRegisterCustomer ? 'Khách hàng mới đặt món?' : 'Cần mở trạm & tải app?'}{' '}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        triggerFlip(true, onRegisterCustomer ? 'register' : 'tools')
+                      }
+                      className="inline-flex items-center gap-1 text-[#22d3ee] hover:text-cyan-200 font-semibold underline-offset-4 hover:underline cursor-pointer"
+                    >
+                      <span>{onRegisterCustomer ? 'Đăng Ký Ngay' : 'Mở Tiện Ích'}</span>
+                    </button>
+                  </div>
+                </div>
+              </GlassyChamferShell>
+            </div>
+
+            {/* ==================== BACK FACE: CREATE ACCOUNT / SYSTEM TOOLS ==================== */}
+            <div
+              className={`col-start-1 row-start-1 glassy-backface-hidden ${
+                isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
+              style={{ transform: 'rotateY(180deg) translateZ(2px)' }}
+            >
+              <GlassyChamferShell contentOpacity={isFlippingMid ? 0.15 : 1}>
+                <div className="space-y-4">
+                  {/* Left-Aligned Header + Clean Mode Switcher */}
+                  <div className="flex items-start justify-between gap-2 pt-0.5">
+                    <div className="text-left space-y-1">
+                      <h2 className="text-[24px] sm:text-[26px] font-bold tracking-tight leading-tight">
+                        {backTab === 'register' && onRegisterCustomer ? (
+                          <>
+                            <span className="text-white">Tạo </span>
+                            <span className="text-[#22d3ee] drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
+                              Tài Khoản
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-white">Tiện Ích </span>
+                            <span className="text-[#22d3ee] drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
+                              Hệ Thống
+                            </span>
+                          </>
+                        )}
+                      </h2>
+                      <p className="text-xs text-slate-400">
+                        {backTab === 'register' && onRegisterCustomer
+                          ? 'Đăng ký tài khoản khách hàng đặt đồ uống & giao hàng'
+                          : 'Truy cập Trạm QR, Thanh Toán, Bộ Cài & Catalog'}
+                      </p>
+                    </div>
+
+                    {onRegisterCustomer && (
+                      <div className="flex items-center gap-1 bg-[#040b14]/85 border border-white/12 rounded-lg p-0.5 text-[11px] shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setBackTab('register')}
+                          className={`px-2 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                            backTab === 'register'
+                              ? 'bg-cyan-500 text-slate-950'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          Đăng Ký
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBackTab('tools')}
+                          className={`px-2 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                            backTab === 'tools'
+                              ? 'bg-cyan-500 text-slate-950'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          Tiện Ích
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {backTab === 'register' && onRegisterCustomer ? (
+                    <form onSubmit={handleRegisterSubmit} className="space-y-3">
+                      {regError && (
+                        <div className="p-2 rounded-xl bg-rose-950/65 border border-rose-500/45 text-rose-200 text-xs text-center">
+                          {regError}
+                        </div>
+                      )}
+
+                      {/* Full Name */}
+                      <div className="space-y-1">
+                        <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                          Họ và tên
+                        </label>
+                        <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
+                          <UserPlus className="w-4 h-4 text-slate-400 ml-3 shrink-0" />
+                          <input
+                            type="text"
+                            value={regFullName}
+                            onChange={(e) => setRegFullName(e.target.value)}
+                            placeholder="Nguyễn Văn A"
+                            className="w-full bg-transparent px-2.5 py-2 text-xs sm:text-[13px] text-white placeholder:text-slate-500 focus:outline-none"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      {/* Phone & Address */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                            Số điện thoại
+                          </label>
+                          <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
+                            <Phone className="w-3.5 h-3.5 text-slate-400 ml-3 shrink-0" />
+                            <input
+                              type="tel"
+                              value={regPhone}
+                              onChange={(e) => setRegPhone(e.target.value)}
+                              placeholder="09xx xxx xxx"
+                              className="w-full bg-transparent px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                            Địa chỉ giao hàng
+                          </label>
+                          <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 ml-3 shrink-0" />
+                            <input
+                              type="text"
+                              value={regAddress}
+                              onChange={(e) => setRegAddress(e.target.value)}
+                              placeholder="Số nhà, đường..."
+                              className="w-full bg-transparent px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                              required
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 2-Column Password & Confirm Password (exact video Create Account symmetry) */}
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="space-y-1">
+                          <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                            Mật khẩu
+                          </label>
+                          <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
+                            <Lock className="w-3.5 h-3.5 text-slate-400 ml-3 shrink-0" />
+                            <input
+                              type={showRegPassword ? 'text' : 'password'}
+                              value={regPassword}
+                              onChange={(e) => setRegPassword(e.target.value)}
+                              placeholder="••••••••"
+                              className="w-full bg-transparent px-2 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                            Xác nhận MK
+                          </label>
+                          <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
+                            <Lock className="w-3.5 h-3.5 text-slate-400 ml-3 shrink-0" />
+                            <input
+                              type={showRegPassword ? 'text' : 'password'}
+                              value={regConfirmPassword}
+                              onChange={(e) => setRegConfirmPassword(e.target.value)}
+                              placeholder="••••••••"
+                              className="w-full bg-transparent px-2 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                              required
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowRegPassword((p) => !p)}
+                              className="p-1.5 mr-1 text-slate-400 hover:text-cyan-300 cursor-pointer"
+                              aria-label="Hiện mật khẩu đăng ký"
+                            >
+                              {showRegPassword ? (
+                                <EyeOff className="w-3.5 h-3.5" />
+                              ) : (
+                                <Eye className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Terms Checkbox */}
+                      <label className="inline-flex items-center gap-2 text-[11.5px] text-slate-300 cursor-pointer pt-0.5">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={regAgreed}
+                          onClick={() => setRegAgreed((prev) => !prev)}
+                          className={`w-4 h-4 rounded flex items-center justify-center border transition-all cursor-pointer ${
+                            regAgreed
+                              ? 'bg-cyan-400 border-cyan-300 text-slate-950 shadow-[0_0_10px_rgba(34,211,238,0.5)]'
+                              : 'bg-[#040b14]/80 border-white/25'
+                          }`}
+                        >
+                          {regAgreed && <Check className="w-3 h-3 stroke-[3]" />}
+                        </button>
+                        <span>
+                          Tôi đồng ý{' '}
+                          <span className="text-[#22d3ee] font-medium">
+                            Điều khoản &amp; Chính sách QUỲNH TEA
                           </span>
-                        </h2>
-                        <p className="text-xs text-slate-300/80">
-                          Truy cập Menu chọn món, Trạm QR, tải bộ cài đa nền tảng &amp; tài liệu HRM
-                        </p>
+                        </span>
+                      </label>
+
+                      {/* Primary Luminous Create Account Button */}
+                      <motion.button
+                        type="submit"
+                        disabled={regLoading}
+                        whileHover={{ scale: 1.015 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.45)] transition-all cursor-pointer disabled:opacity-60"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-glassy-sheen"
+                        />
+                        {regLoading ? (
+                          <Loader2 className="w-4 h-4 animate-spin relative z-10" />
+                        ) : null}
+                        <span className="relative z-10">
+                          {regLoading ? 'Đang tạo tài khoản...' : 'Tạo Tài Khoản'}
+                        </span>
+                        {!regLoading && (
+                          <ArrowRight className="w-4 h-4 relative z-10 group-hover:translate-x-0.5 transition-transform" />
+                        )}
+                      </motion.button>
+
+                      {/* Divider + Quick 2-Button Glass Row */}
+                      <div className="relative flex items-center py-0.5">
+                        <div className="flex-grow border-t border-white/12" />
+                        <span className="shrink mx-3 text-[11px] text-slate-400">
+                          Hoặc truy cập ngay
+                        </span>
+                        <div className="flex-grow border-t border-white/12" />
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => onOpenCustomerMenu?.()}
+                          className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#071321]/82 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/50 text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          <Coffee className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                          <span>Menu Chọn Món</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBackTab('tools')}
+                          className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#071321]/82 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/50 text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          <ChefHat className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                          <span>Trạm &amp; Bộ Cài</span>
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    /* Tools & Stations Grid */
+                    <div className="space-y-3.5">
+                      <div className="grid grid-cols-2 gap-2.5">
                         {onOpenCustomerMenu && (
                           <button
                             type="button"
                             onClick={onOpenCustomerMenu}
-                            className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-amber-400/35 hover:border-amber-400/70 text-left space-y-1.5 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-amber-400/35 hover:border-amber-400/70 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <Coffee className="w-5 h-5 text-amber-300" />
+                            <Coffee className="w-4 h-4 text-amber-300" />
                             <div className="text-xs font-bold text-white">Menu Chọn Món</div>
-                            <div className="text-[11px] text-slate-400">Đặt đồ uống &amp; món ăn tại bàn</div>
+                            <div className="text-[11px] text-slate-400">Đặt đồ uống tại bàn</div>
                           </button>
                         )}
 
                         <button
                           type="button"
                           onClick={() => setShowQRScanner(true)}
-                          className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-cyan-500/15 border border-cyan-300/20 hover:border-cyan-300/60 text-left space-y-1.5 transition-all cursor-pointer"
+                          className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/60 text-left space-y-1 transition-all cursor-pointer"
                         >
-                          <ScanLine className="w-5 h-5 text-cyan-300" />
+                          <ScanLine className="w-4 h-4 text-cyan-300" />
                           <div className="text-xs font-bold text-white">Quét QR Cá Nhân</div>
-                          <div className="text-[11px] text-slate-400">Vào nhanh hồ sơ bằng thẻ QR</div>
+                          <div className="text-[11px] text-slate-400">Vào nhanh bằng thẻ QR</div>
                         </button>
 
                         {onOpenQrcodeGate && (
                           <button
                             type="button"
                             onClick={onOpenQrcodeGate}
-                            className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-emerald-500/15 border border-cyan-300/20 hover:border-emerald-400/60 text-left space-y-1.5 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-emerald-500/15 border border-white/14 hover:border-emerald-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <QrCode className="w-5 h-5 text-emerald-400" />
+                            <QrCode className="w-4 h-4 text-emerald-400" />
                             <div className="text-xs font-bold text-white">Trạm QRCODE</div>
-                            <div className="text-[11px] text-slate-400">Mở trạm điểm danh &amp; khuôn mặt</div>
+                            <div className="text-[11px] text-slate-400">Điểm danh &amp; khuôn mặt</div>
                           </button>
                         )}
 
@@ -670,11 +1072,11 @@ export const Login: React.FC<LoginProps> = ({
                           <button
                             type="button"
                             onClick={onOpenPaymentStation}
-                            className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-amber-400/25 hover:border-amber-400/70 text-left space-y-1.5 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-white/14 hover:border-amber-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <CreditCard className="w-5 h-5 text-amber-400" />
+                            <CreditCard className="w-4 h-4 text-amber-400" />
                             <div className="text-xs font-bold text-white">Trạm Thanh Toán</div>
-                            <div className="text-[11px] text-slate-400">Hiển thị hóa đơn &amp; QR thu tiền</div>
+                            <div className="text-[11px] text-slate-400">Hóa đơn &amp; QR thu tiền</div>
                           </button>
                         )}
 
@@ -682,9 +1084,9 @@ export const Login: React.FC<LoginProps> = ({
                           <button
                             type="button"
                             onClick={() => setShowDownloadModal(true)}
-                            className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-sky-500/15 border border-cyan-300/20 hover:border-sky-400/60 text-left space-y-1.5 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-sky-500/15 border border-white/14 hover:border-sky-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <Download className="w-5 h-5 text-sky-400" />
+                            <Download className="w-4 h-4 text-sky-400" />
                             <div className="text-xs font-bold text-white">Tải Bộ Cài App</div>
                             <div className="text-[11px] text-slate-400">Windows, Android &amp; iOS</div>
                           </button>
@@ -694,107 +1096,61 @@ export const Login: React.FC<LoginProps> = ({
                           <button
                             type="button"
                             onClick={onOpenCatalog}
-                            className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-cyan-300/20 hover:border-amber-400/60 text-left space-y-1.5 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-white/14 hover:border-amber-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <FileText className="w-5 h-5 text-amber-400" />
+                            <FileText className="w-4 h-4 text-amber-400" />
                             <div className="text-xs font-bold text-white">Catalog QUỲNH TEA</div>
-                            <div className="text-[11px] text-slate-400">Giới thiệu chi tiết từng tab</div>
+                            <div className="text-[11px] text-slate-400">Giới thiệu chi tiết tab</div>
                           </button>
                         ) : (
                           <button
                             type="button"
                             onClick={() => setShowQRModal(true)}
-                            className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-cyan-500/15 border border-cyan-300/20 hover:border-cyan-400/60 text-left space-y-1.5 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <QrCode className="w-5 h-5 text-cyan-300" />
+                            <QrCode className="w-4 h-4 text-cyan-300" />
                             <div className="text-xs font-bold text-white">Mã QR Ứng Dụng</div>
-                            <div className="text-[11px] text-slate-400">Quét chia sẻ link đăng nhập</div>
+                            <div className="text-[11px] text-slate-400">Quét chia sẻ link web</div>
                           </button>
                         )}
                       </div>
 
-                      <button
+                      <motion.button
                         type="button"
-                        onClick={() => setCardView('login')}
-                        className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 hover:from-cyan-400 hover:via-sky-400 hover:to-blue-500 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(6,182,212,0.35)] transition-all cursor-pointer"
+                        whileHover={{ scale: 1.015 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => triggerFlip(false)}
+                        className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.45)] transition-all cursor-pointer"
                       >
                         <RotateCw className="w-4 h-4" />
                         <span>Quay Lại Đăng Nhập</span>
-                      </button>
-
-                      <div className="pt-1 text-center text-xs text-slate-400">
-                        Hoặc mở nhanh{' '}
-                        <button
-                          type="button"
-                          onClick={() => setShowQRModal(true)}
-                          className="text-cyan-300 hover:text-cyan-200 font-semibold hover:underline cursor-pointer"
-                        >
-                          Mã QR Chia Sẻ App
-                        </button>
-                      </div>
+                      </motion.button>
                     </div>
                   )}
+
+                  {/* Bottom 3D Flip Prompt ("Already have an account? Sign In") */}
+                  <div className="pt-0.5 text-center text-xs text-slate-400">
+                    Đã có tài khoản?{' '}
+                    <button
+                      type="button"
+                      onClick={() => triggerFlip(false)}
+                      className="text-[#22d3ee] hover:text-cyan-200 font-semibold underline-offset-4 hover:underline cursor-pointer"
+                    >
+                      Đăng Nhập
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+              </GlassyChamferShell>
+            </div>
+          </motion.div>
         </motion.div>
       </main>
 
-      {/* Semantic Restaurant, Tea & Cafe + HR/HRM Overview */}
-      <section
-        aria-label="Hệ thống Quản lý Nhà hàng, Trà, Cafe và Nhân sự HC-NS"
-        className="relative z-10 w-full max-w-5xl mx-auto mt-4 mb-2 pt-5 border-t border-cyan-200/10 space-y-4"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h1 className="text-sm sm:text-base font-bold text-slate-100 tracking-tight">
-              Hệ Thống Quản Lý Nhà Hàng, Trà &amp; Cafe
-            </h1>
-            <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-              Nền tảng hợp nhất cho quán Cafe, Trà &amp; Bistro: khách hàng tự chọn món tại bàn qua Menu điện tử, đồng bộ bếp/quầy bar POS/KDS.
-            </p>
-          </div>
-          {onOpenCatalog && (
-            <button
-              type="button"
-              onClick={onOpenCatalog}
-              className="shrink-0 self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/80 hover:bg-cyan-500/15 border border-cyan-300/20 text-cyan-300 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Xem Tài Liệu Hệ Thống</span>
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <article className="bg-[#081320]/70 backdrop-blur-md border border-cyan-200/12 rounded-xl p-3.5 space-y-1.5">
-            <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
-              <Coffee className="w-4 h-4 shrink-0" />
-              <h2>Menu Khách Chọn Món &amp; Quầy Bar</h2>
-            </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Thực đơn trực quan cho Cà phê, Trà, Món Âu &amp; Bánh ngọt; tùy chỉnh Size, Đường, Đá, Topping và gửi đơn trực tiếp tới màn hình Bếp &amp; Barista.
-            </p>
-          </article>
-
-          <article className="bg-[#081320]/70 backdrop-blur-md border border-cyan-200/12 rounded-xl p-3.5 space-y-1.5">
-            <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold">
-              <ChefHat className="w-4 h-4 shrink-0" />
-              <h2>Quản Lý Bàn, Bếp &amp; Kho Nguyên Liệu</h2>
-            </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Theo dõi sơ đồ bàn Sân vườn, Máy lạnh, Quầy Bar, điều phối hàng đợi KDS, thanh toán POS và cảnh báo định mức nguyên liệu pha chế.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      {/* Footer */}
+      {/* Quiet Compact Footer */}
       <div className="relative z-10">
         <AdminContactFooter
           variant="centered"
-          systemLabel="QUỲNH TEA · BISTRO, TEA & CAFE V2.1 · F&B & HRM SYSTEM"
+          systemLabel="QUỲNH TEA · BISTRO, TEA & CAFE V2.1"
         />
       </div>
 

@@ -26,7 +26,7 @@ export const FruitSplashLoginBackdrop: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden z-0 bg-[#020810]"
+      className="pointer-events-none fixed inset-0 overflow-hidden z-0 bg-[#02070f]"
     >
       {/* Video Background Layer */}
       <video
@@ -38,12 +38,66 @@ export const FruitSplashLoginBackdrop: React.FC = () => {
         playsInline
         preload="auto"
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-          isVideoLoaded ? 'opacity-85' : 'opacity-40'
+          isVideoLoaded ? 'opacity-75' : 'opacity-35'
         }`}
       />
 
-      {/* Subtle Cyan-Slate Gradient Scrim for Optimal Login Card Legibility */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_50%_45%,rgba(2,8,16,0.65)_0%,rgba(2,12,22,0.45)_55%,rgba(2,6,12,0.82)_100%)] backdrop-blur-[1px]" />
+      {/* Flowing Cyan Liquid-Metal Wave Highlights (Glassy Login V3 Refraction) */}
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute -inset-10 w-[112%] h-[112%] opacity-60 animate-glassy-wave-a mix-blend-screen"
+      >
+        <defs>
+          <linearGradient id="loginWaveCyanA" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#082f49" stopOpacity="0" />
+            <stop offset="40%" stopColor="#0284c7" stopOpacity="0.32" />
+            <stop offset="56%" stopColor="#67e8f9" stopOpacity="0.58" />
+            <stop offset="78%" stopColor="#0ea5e9" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#020810" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M-120,310 C220,110 480,530 840,320 C1160,130 1350,390 1580,210"
+          fill="none"
+          stroke="url(#loginWaveCyanA)"
+          strokeWidth="34"
+        />
+        <path
+          d="M-120,314 C220,114 480,534 840,324 C1160,134 1350,394 1580,214"
+          fill="none"
+          stroke="#a5f3fc"
+          strokeOpacity="0.35"
+          strokeWidth="2.5"
+        />
+      </svg>
+
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute -inset-10 w-[112%] h-[112%] opacity-50 animate-glassy-wave-b mix-blend-screen"
+      >
+        <defs>
+          <linearGradient id="loginWaveCyanB" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#020810" stopOpacity="0" />
+            <stop offset="42%" stopColor="#0ea5e9" stopOpacity="0.26" />
+            <stop offset="60%" stopColor="#22d3ee" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#082f49" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M-100,640 C260,390 580,770 960,510 C1220,330 1390,590 1560,440"
+          fill="none"
+          stroke="url(#loginWaveCyanB)"
+          strokeWidth="28"
+        />
+      </svg>
+
+      {/* Ambient Cyan Core Bloom behind the Glass Prism Card */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full bg-cyan-500/12 blur-[120px] animate-glassy-orb" />
+
+      {/* Measured Contrast Vignette Scrim */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_68%_at_50%_48%,rgba(3,10,20,0.42)_0%,rgba(2,8,16,0.62)_58%,rgba(1,5,11,0.88)_100%)]" />
     </div>
   );
 };
