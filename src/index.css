@@ -305,11 +305,39 @@ input[type="month"] {
   -webkit-backface-visibility: hidden;
 }
 
+@keyframes glassyLedChase {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@keyframes glassyLedChaseReverse {
+  0% {
+    stroke-dashoffset: -500;
+  }
+  100% {
+    stroke-dashoffset: -1500;
+  }
+}
+
+.animate-glassy-led-chase {
+  animation: glassyLedChase 4.2s linear infinite;
+}
+
+.animate-glassy-led-chase-alt {
+  animation: glassyLedChaseReverse 4.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-glassy-wave-a,
   .animate-glassy-wave-b,
   .animate-glassy-orb,
   .animate-glassy-sheen,
+  .animate-glassy-led-chase,
+  .animate-glassy-led-chase-alt,
   .animate-fruit-drift {
     animation: none !important;
   }

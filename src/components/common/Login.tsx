@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { UserAccount, StaffRecord, Language } from '../../types';
 import {
@@ -71,83 +71,240 @@ const GlassyChamferShell: React.FC<GlassyChamferShellProps> = ({
   contentOpacity = 1,
 }) => {
   const uid = useId().replace(/:/g, '');
-  const topLeftGradId = `prismTopLeft-${uid}`;
-  const bottomRightGradId = `prismBottomRight-${uid}`;
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState({ w: 445, h: 520 });
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setBox({
+          w: Math.round(rect.width),
+          h: Math.round(rect.height),
+        });
+      }
+    };
+    updateSize();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const w = Math.max(280, box.w);
+  const h = Math.max(280, box.h);
+  const c = 64; // 45-degree chamfer cut at Top-Left & Bottom-Right
+  const r = 22; // Smooth corner radius at Top-Right & Bottom-Left
+  const k = 9;  // Smooth transition curve at chamfer vertices
+
+  // Main chamfered perimeter SVG path (1:1 CSS pixels)
+  const cardBorderPath = [
+    `M ${c + k} 1.5`,
+    `L ${w - r} 1.5`,
+    `Q ${w - 1.5} 1.5 ${w - 1.5} ${r}`,
+    `L ${w - 1.5} ${h - c - k}`,
+    `Q ${w - 1.5} ${h - c} ${w - 1.5 - k * 0.72} ${h - c + k * 0.72}`,
+    `L ${w - c + k * 0.72} ${h - 1.5 - k * 0.72}`,
+    `Q ${w - c} ${h - 1.5} ${w - c - k} ${h - 1.5}`,
+    `L ${r} ${h - 1.5}`,
+    `Q 1.5 ${h - 1.5} 1.5 ${h - r}`,
+    `L 1.5 ${c + k}`,
+    `Q 1.5 ${c} ${1.5 + k * 0.72} ${c - k * 0.72}`,
+    `L ${c - k * 0.72} ${1.5 + k * 0.72}`,
+    `Q ${c} 1.5 ${c + k} 1.5`,
+    'Z',
+  ].join(' ');
+
+  // Top-Left floating rounded glass triangle cap (49x49 inside the 64px chamfer gap)
+  const topLeftTriPath = 'M 14 2 L 45 2 Q 52 2 47 7 L 7 47 Q 2 52 2 45 L 2 14 Q 2 2 14 2 Z';
+  // Bottom-Right floating rounded glass triangle cap (mirrored)
+  const bottomRightTriPath = `M ${w - 14} ${h - 2} L ${w - 45} ${h - 2} Q ${w - 52} ${h - 2} ${w - 47} ${h - 7} L ${w - 7} ${h - 47} Q ${w - 2} ${h - 52} ${w - 2} ${h - 45} L ${w - 2} ${h - 14} Q ${w - 2} ${h - 2} ${w - 14} ${h - 2} Z`;
+
+  const ledBeamGradId = `ledBeamGrad-${uid}`;
+  const ledCoreGradId = `ledCoreGrad-${uid}`;
+  const ledGlowFilterId = `ledGlowFilter-${uid}`;
+  const triFillTLId = `triFillTL-${uid}`;
+  const triFillBRId = `triFillBR-${uid}`;
 
   return (
-    <div className="relative w-full drop-shadow-[0_32px_72px_rgba(0,0,0,0.88)]">
-      {/* Ambient Corner Glows at Chamfer Edges */}
+    <div
+      ref={containerRef}
+      className="relative w-full drop-shadow-[0_32px_72px_rgba(0,0,0,0.88)]"
+    >
+      {/* Ambient Cyan Glows behind the Two Chamfered Corners */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-3 -left-3 w-28 h-28 rounded-full bg-cyan-400/20 blur-2xl"
+        className="pointer-events-none absolute -top-4 -left-4 w-32 h-32 rounded-full bg-cyan-400/24 blur-2xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-3 -right-3 w-28 h-28 rounded-full bg-sky-400/20 blur-2xl"
+        className="pointer-events-none absolute -bottom-4 -right-4 w-32 h-32 rounded-full bg-sky-400/24 blur-2xl"
       />
 
-      {/* Specular Chamfered Rim Border */}
-      <div className="glassy-chamfer-clip p-[1.5px] bg-[linear-gradient(135deg,rgba(103,232,249,0.92)_0%,rgba(148,163,184,0.22)_28%,rgba(148,163,184,0.14)_72%,rgba(56,189,248,0.92)_100%)]">
-        {/* Frosted Glass Prism Surface */}
-        <div className="glassy-chamfer-clip relative bg-[#071320]/74 backdrop-blur-2xl px-6 py-7 sm:px-8 sm:py-8 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]">
-          {/* Signature Beveled Corner Prism Triangles (Top-Left & Bottom-Right) */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 36 36"
-            className="pointer-events-none absolute top-2.5 left-2.5 w-7 h-7"
-          >
-            <defs>
-              <linearGradient id={topLeftGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.62" />
-                <stop offset="100%" stopColor="#0284c7" stopOpacity="0.12" />
-              </linearGradient>
-            </defs>
-            <polygon
-              points="0,0 32,0 0,32"
-              fill={`url(#${topLeftGradId})`}
-              stroke="rgba(165,243,252,0.72)"
-              strokeWidth="1.2"
-            />
-          </svg>
+      {/* Frosted Chamfered Glass Card Body clipped cleanly to match SVG border */}
+      <div
+        className="relative bg-[#071320]/74 backdrop-blur-2xl px-7 py-8 sm:px-9 sm:py-8 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
+        style={{
+          clipPath: `polygon(${c}px 1px, calc(100% - ${r}px) 1px, calc(100% - 7px) 4px, calc(100% - 2px) 10px, calc(100% - 1px) ${r}px, calc(100% - 1px) calc(100% - ${c}px), calc(100% - ${c}px) calc(100% - 1px), ${r}px calc(100% - 1px), 7px calc(100% - 4px), 2px calc(100% - 10px), 1px calc(100% - ${r}px), 1px ${c}px)`,
+        }}
+      >
+        {/* Glossy Diagonal Surface Reflection */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgba(255,255,255,0.08)_0%,rgba(56,189,248,0.03)_34%,transparent_62%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-20 w-72 h-56 rounded-full bg-cyan-400/12 blur-2xl"
+        />
 
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 36 36"
-            className="pointer-events-none absolute bottom-2.5 right-2.5 w-7 h-7"
-          >
-            <defs>
-              <linearGradient id={bottomRightGradId} x1="100%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.62" />
-                <stop offset="100%" stopColor="#0284c7" stopOpacity="0.12" />
-              </linearGradient>
-            </defs>
-            <polygon
-              points="36,4 36,36 4,36"
-              fill={`url(#${bottomRightGradId})`}
-              stroke="rgba(165,243,252,0.72)"
-              strokeWidth="1.2"
-            />
-          </svg>
-
-          {/* Glossy Diagonal Surface Reflection */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgba(255,255,255,0.07)_0%,rgba(56,189,248,0.03)_35%,transparent_62%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-20 w-72 h-56 rounded-full bg-cyan-400/12 blur-2xl"
-          />
-
-          <motion.div
-            animate={{ opacity: contentOpacity }}
-            transition={{ duration: 0.22 }}
-            className="relative z-10"
-          >
-            {children}
-          </motion.div>
-        </div>
+        <motion.div
+          animate={{ opacity: contentOpacity }}
+          transition={{ duration: 0.2 }}
+          className="relative z-10"
+        >
+          {children}
+        </motion.div>
       </div>
+
+      {/* Exact 1:1 SVG Overlay: Two Corner Prism Triangles + Dual Chasing LED Perimeter Beams */}
+      <svg
+        aria-hidden="true"
+        viewBox={`0 0 ${w} ${h}`}
+        className="pointer-events-none absolute inset-0 w-full h-full overflow-visible z-20"
+      >
+        <defs>
+          <filter id={ledGlowFilterId} x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="4.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+
+          <linearGradient id={ledBeamGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#0284c7" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#22d3ee" stopOpacity="1" />
+            <stop offset="100%" stopColor="#a5f3fc" stopOpacity="1" />
+          </linearGradient>
+
+          <linearGradient id={ledCoreGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#ecfeff" stopOpacity="1" />
+            <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.95" />
+          </linearGradient>
+
+          <linearGradient id={triFillTLId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.38" />
+            <stop offset="60%" stopColor="#0ea5e9" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#082f49" stopOpacity="0.45" />
+          </linearGradient>
+
+          <linearGradient id={triFillBRId} x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.38" />
+            <stop offset="60%" stopColor="#0ea5e9" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#082f49" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+
+        {/* Base Steel-Cyan Hairline Border around Main Chamfered Card */}
+        <path
+          d={cardBorderPath}
+          fill="none"
+          stroke="rgba(148, 163, 184, 0.28)"
+          strokeWidth="1.4"
+        />
+
+        {/* Running LED Glow Halo (Primary Beam) */}
+        <path
+          d={cardBorderPath}
+          pathLength={1000}
+          fill="none"
+          stroke={`url(#${ledBeamGradId})`}
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          strokeDasharray="210 790"
+          filter={`url(#${ledGlowFilterId})`}
+          className="animate-glassy-led-chase"
+        />
+
+        {/* Running LED Razor Core (Primary Beam) */}
+        <path
+          d={cardBorderPath}
+          pathLength={1000}
+          fill="none"
+          stroke={`url(#${ledCoreGradId})`}
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeDasharray="175 825"
+          className="animate-glassy-led-chase"
+        />
+
+        {/* Opposing Secondary Running LED Beam (180° opposite along perimeter) */}
+        <path
+          d={cardBorderPath}
+          pathLength={1000}
+          fill="none"
+          stroke="#22d3ee"
+          strokeOpacity="0.72"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="135 865"
+          filter={`url(#${ledGlowFilterId})`}
+          className="animate-glassy-led-chase-alt"
+        />
+        <path
+          d={cardBorderPath}
+          pathLength={1000}
+          fill="none"
+          stroke="#cffafe"
+          strokeOpacity="0.88"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeDasharray="110 890"
+          className="animate-glassy-led-chase-alt"
+        />
+
+        {/* Corner Cap 1: Top-Left Glowing Glass Prism Triangle */}
+        <path
+          d={topLeftTriPath}
+          fill={`url(#${triFillTLId})`}
+          stroke="rgba(103, 232, 249, 0.45)"
+          strokeWidth="1.3"
+        />
+        <path
+          d={topLeftTriPath}
+          pathLength={1000}
+          fill="none"
+          stroke="#67e8f9"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeDasharray="340 660"
+          filter={`url(#${ledGlowFilterId})`}
+          className="animate-glassy-led-chase"
+        />
+
+        {/* Corner Cap 2: Bottom-Right Glowing Glass Prism Triangle */}
+        <path
+          d={bottomRightTriPath}
+          fill={`url(#${triFillBRId})`}
+          stroke="rgba(103, 232, 249, 0.45)"
+          strokeWidth="1.3"
+        />
+        <path
+          d={bottomRightTriPath}
+          pathLength={1000}
+          fill="none"
+          stroke="#67e8f9"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeDasharray="340 660"
+          filter={`url(#${ledGlowFilterId})`}
+          className="animate-glassy-led-chase-alt"
+        />
+      </svg>
     </div>
   );
 };
