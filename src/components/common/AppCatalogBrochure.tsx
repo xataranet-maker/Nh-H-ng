@@ -28,7 +28,6 @@ import {
   Volume2,
   UtensilsCrossed,
   BarChart3,
-  Receipt,
   Truck,
 } from 'lucide-react';
 import { getPublicShareOrigin } from '../../lib/staffQr';
@@ -40,7 +39,7 @@ interface AppCatalogBrochureProps {
   onBackToLogin?: () => void;
 }
 
-type CatalogGroupId = 'POS_HOME' | 'MENU_ANALYTICS' | 'PAYMENT' | 'DELIVERY';
+type CatalogGroupId = 'POS_HOME' | 'MENU_ANALYTICS' | 'PAYMENT' | 'DELIVERY' | 'MOBILE_CUSTOMER';
 
 interface CatalogTabItem {
   id: string;
@@ -96,6 +95,14 @@ const CATALOG_GROUPS: CatalogGroupMeta[] = [
     description:
       'Theo dõi tiến độ đơn giao tận nơi, tự động định vị khoảng cách, vẽ lộ trình từ cửa hàng tới khách hàng, chỉ dẫn từng chặng và thu tiền VietQR.',
     accentHex: '#38bdf8',
+  },
+  {
+    id: 'MOBILE_CUSTOMER',
+    code: 'PHẦN V',
+    title: 'Mobile Khách Hàng — Quét QR Chọn Bàn & Tự Chọn Món',
+    description:
+      'Trải nghiệm gọi món trực tiếp trên điện thoại cho khách tại quán: quét mã QR nhận diện bàn và tự động lưu, tự chuyển về Tất cả khi thoát quét, chọn món, gọi nhân viên phụ trách và gửi đơn.',
+    accentHex: '#2dd4bf',
   },
 ];
 
@@ -308,6 +315,50 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
       'Tích hợp sẵn hóa đơn và mã QR thu tiền ngay trong màn hình giao đơn để đối soát thanh toán tại chỗ.',
     ],
   },
+
+  // PHẦN V: MOBILE KHÁCH HÀNG (QUÉT QR CHỌN BÀN & CHỌN MÓN)
+  {
+    id: 'customer_mobile_qr_table',
+    order: '11',
+    groupId: 'MOBILE_CUSTOMER',
+    tabPath: 'MOBILE KHÁCH HÀNG › QUÉT QR CHỌN BÀN',
+    title: 'Quét Mã QR Chọn Bàn & Tự Động Lưu Trên Mobile',
+    subtitle:
+      'Camera quét trực tiếp mã QR dán trên bàn, đổi camera hoặc tải ảnh QR, chọn bàn thủ công và tự chuyển về tab Tất cả khi thoát',
+    accentHex: '#2dd4bf',
+    imageSrc: '/assets/aistudio/Screenshot_2026-12-04-17-14-49-067_com.android.chrome_ebfa0ff2.jpg',
+    isPortrait: true,
+    functions: [
+      'Mở khung camera quét trực tiếp mã QR dán trên mặt bàn, hỗ trợ nút Đổi Camera (trước/sau) và nút Tải ảnh QR có sẵn từ điện thoại.',
+      'Chuyển đổi linh hoạt giữa 2 tab "Camera Quét QR" và "Chọn Bàn Thủ Công", kèm nhãn Tự động lưu để ghi nhớ bàn cho các lần đặt tiếp theo.',
+      'Nếu khách mở mục Quét QR nhưng không quét mà bấm Đóng/thoát, hệ thống tự động chuyển về tab "Tất cả" để tiếp tục xem menu.',
+    ],
+    utilities: [
+      'Khách ngồi tại quán chỉ mất 2 giây quét mã để định danh chính xác số bàn và nhân viên phụ trách mà không cần cài đặt ứng dụng.',
+      'Tránh gián đoạn trải nghiệm trên di động khi khách bấm thoát màn hình quét mã là quay ngay về danh sách món đầy đủ.',
+    ],
+  },
+  {
+    id: 'customer_mobile_menu_order',
+    order: '12',
+    groupId: 'MOBILE_CUSTOMER',
+    tabPath: 'MOBILE KHÁCH HÀNG › MENU CHỌN MÓN & GỌI NV',
+    title: 'Giao Diện Mobile Chọn Món, Gọi NV Bàn & Xem Đơn',
+    subtitle:
+      'Hiển thị số bàn, gọi đích danh nhân viên phục vụ, tìm kiếm nhanh, xem tồn kho & thời gian pha chế và giỏ hàng Xem Đơn',
+    accentHex: '#34d399',
+    imageSrc: '/assets/aistudio/Screenshot_2026-12-04-17-15-04-962_com.android.chrome_c3f50afb.jpg',
+    isPortrait: true,
+    functions: [
+      'Hiển thị bàn đang ngồi (ví dụ Bàn 01), nút "Gọi NV (tên nhân viên phụ trách bàn)", bộ lọc Món Đặc Sắc và thanh tìm kiếm món nhanh.',
+      'Thẻ món trên Mobile hiển thị rõ nhãn SIGNATURE, số phần còn lại (Còn 28, Còn 22...), thời gian dự kiến (4 phút) và nút + Chọn trực tiếp.',
+      'Thanh điều hướng dưới cùng (Quét QR, Tất cả, Cà phê, Trà, Món Âu, Bánh ngọt) cùng nút nổi Gọi NV và giỏ hàng Xem Đơn thao tác một tay.',
+    ],
+    utilities: [
+      'Khách hàng tự chủ động xem món còn sẵn, tùy chọn size/topping và gửi đơn trực tiếp tới Quầy Bar/Bếp không cần chờ ghi order.',
+      'Kết nối tức thì tới đúng nhân viên phục vụ của bàn bằng cảnh báo giọng đọc, nâng cao tốc độ phục vụ giờ cao điểm.',
+    ],
+  },
 ];
 
 export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
@@ -392,7 +443,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
   }, []);
 
   const shareText =
-    'Khám phá Catalog tính năng QUỲNH TEA V2.1 — Quản lý Bàn & Bếp POS/KDS, Cảnh báo giọng đọc, Thực đơn & Kho nguyên liệu, Biểu đồ bán chạy, Hóa đơn VietQR & Giao đơn bản đồ.';
+    'Khám phá Catalog tính năng QUỲNH TEA V2.1 — Quản lý Bàn & Bếp POS/KDS, Cảnh báo giọng đọc, Thực đơn & Kho, Biểu đồ bán chạy, Hóa đơn VietQR, Giao đơn bản đồ & Mobile Khách hàng quét QR chọn bàn.';
 
   const handleCopyPromoLink = async () => {
     try {
@@ -480,7 +531,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
     } catch (err) {
       console.error('Catalog PNG Export Error:', err);
       setExportError(
-        'Không thể tạo ảnh PNG toàn trang quá dài trên thiết bị này. Vui lòng chọn tải theo từng Chương (Chương 1 → 4) hoặc bấm "In Catalog".'
+        `Không thể tạo ảnh PNG toàn trang quá dài trên thiết bị này. Vui lòng chọn tải theo từng Chương (Chương 1 → ${CATALOG_GROUPS.length}) hoặc bấm "In Catalog".`
       );
     } finally {
       setExportingKey(null);
@@ -492,6 +543,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
     MENU_ANALYTICS: 'Catalog-QuynhTea-Chuong-2-Thuc-Don-Kho-Bieu-Do.png',
     PAYMENT: 'Catalog-QuynhTea-Chuong-3-Hoa-Don-Tram-Thanh-Toan.png',
     DELIVERY: 'Catalog-QuynhTea-Chuong-4-Quan-Ly-Giao-Don.png',
+    MOBILE_CUSTOMER: 'Catalog-QuynhTea-Chuong-5-Mobile-Khach-Hang.png',
   };
 
   const handleExportChapter = async (groupId: CatalogGroupId) => {
@@ -629,7 +681,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             padding: item.isPortrait ? '10px' : '4px',
-            height: '275px',
+            height: item.groupId === 'MOBILE_CUSTOMER' ? '360px' : '275px',
             cursor: 'zoom-in',
           }}
         >
@@ -857,7 +909,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
           >
             Tài liệu giới thiệu hệ thống Quản lý Nhà hàng, Trà &amp; Cafe QUỲNH TEA: Sơ đồ bàn phân công nhân viên,
             điều phối Quầy Bar &amp; Bếp (POS/KDS), cảnh báo đơn &amp; gọi phục vụ bằng giọng đọc âm thanh, Thực đơn &amp; Kho nguyên liệu,
-            Biểu đồ bán chạy, Hóa đơn VietQR kèm chi tiết topping và Quản lý giao đơn định tuyến bản đồ.
+            Biểu đồ bán chạy, Hóa đơn VietQR kèm chi tiết topping, Quản lý giao đơn bản đồ và Mobile Khách hàng quét QR chọn bàn, chọn món.
           </p>
         </div>
 
@@ -910,7 +962,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
       </div>
 
       {/* 2. Quick System Highlights Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
         {[
           {
             icon: <ChefHat style={{ width: '16px', height: '16px', color: '#22d3ee' }} />,
@@ -946,6 +998,13 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
             value: 'Lộ Trình Chi Tiết',
             sub: 'Đo km, thời gian & thu QR',
             color: '#38bdf8',
+          },
+          {
+            icon: <Smartphone style={{ width: '16px', height: '16px', color: '#2dd4bf' }} />,
+            label: 'MOBILE KHÁCH HÀNG',
+            value: 'Quét QR & Tự Chọn Món',
+            sub: 'Nhận diện bàn · Gọi NV bàn',
+            color: '#2dd4bf',
           },
         ].map((kpi) => (
           <div
@@ -1230,12 +1289,14 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
             {exportingKey === 'ALL_CHAPTERS' ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Đang tải 4 chương...</span>
+                <span>Đang tải {CATALOG_GROUPS.length} chương...</span>
               </>
             ) : (
               <>
                 <Download className="w-3.5 h-3.5" />
-                <span>Tải Cả 4 Chương (4 PNG)</span>
+                <span>
+                  Tải Cả {CATALOG_GROUPS.length} Chương ({CATALOG_GROUPS.length} PNG)
+                </span>
               </>
             )}
           </button>
