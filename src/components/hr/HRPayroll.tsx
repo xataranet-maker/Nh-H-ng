@@ -17,6 +17,10 @@ import {
   getEmployeeProfileMatrixData,
   MATRIX_UPDATED_EVENT,
 } from '../../lib/matrixTimekeeping';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  normalizeQuynhTeaDepartment,
+} from '../../lib/departments';
 
 interface HRPayrollProps {
   payrollRecords: PayrollRecord[];
@@ -75,7 +79,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
   const departments = useMemo(() => {
     const set = new Set<string>();
     allStaff.forEach((s) => {
-      if (s.department) set.add(s.department.toUpperCase());
+      set.add(normalizeQuynhTeaDepartment(s.department, s.workUnit));
     });
     return Array.from(set);
   }, [allStaff]);
@@ -89,7 +93,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
         s.employeeId.toLowerCase().includes(q);
       const matchDept =
         filterDept === 'ALL' ||
-        (s.department || 'MULTI').toUpperCase() === filterDept.toUpperCase();
+        normalizeQuynhTeaDepartment(s.department, s.workUnit) === filterDept;
       const matchShift = filterShift === 'ALL' || (s.shift || 'DAY') === filterShift;
       return matchSearch && matchDept && matchShift;
     });
@@ -113,7 +117,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
         const daysInMonth = new Date(selectedYear, m, 0).getDate();
         const { days } = getEmployeeProfileMatrixData(
           staff.employeeId,
-          staff.department || 'MULTI',
+          staff.department || DEFAULT_STORE_DEPARTMENT,
           selectedYear,
           m,
           staff
@@ -706,7 +710,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                         {staff.fullName}
                       </button>
                       <div className="text-[10px] text-slate-400 truncate">
-                        {staff.department || 'MULTI'} ·{' '}
+                        {normalizeQuynhTeaDepartment(staff.department, staff.workUnit)} ·{' '}
                         <span className={staff.shift === 'NIGHT' ? 'text-purple-400' : 'text-amber-400'}>
                           {staff.shift === 'NIGHT' ? 'Ca Đêm' : 'Ca Ngày'}
                         </span>

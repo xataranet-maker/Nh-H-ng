@@ -296,14 +296,14 @@ export const QrcodeStationLoginGate: React.FC<QrcodeStationLoginGateProps> = ({
 
         <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Bảo mật: Chỉ mở quyền Trạm Chấm Công QRCODE, an toàn cho thiết bị đặt tại xưởng.</span>
+          <span>Bảo mật: Chỉ mở quyền Trạm Chấm Công QRCODE, an toàn cho thiết bị đặt tại cửa hàng.</span>
         </div>
       </div>
 
       {/* Footer */}
       <AdminContactFooter
         variant="centered"
-        systemLabel="NEWPROTEC VINA · DEDICATED QRCODE ATTENDANCE GATE"
+        systemLabel="QUỲNH TEA · DEDICATED QRCODE ATTENDANCE GATE"
       />
     </div>
   );

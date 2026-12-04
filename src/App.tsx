@@ -85,8 +85,14 @@ import {
   verifyCustomerPassword,
 } from './lib/storeLocation';
 
-// --- MULTI AUTO (NHÂN VIÊN & BẢNG CHẤM CÔNG - LEGACY ROUTE COMPATIBILITY) ---
-import { MultiAutoStaff } from './components/multiauto/MultiAutoStaff';
+// --- QUỲNH TEA (NHÂN VIÊN & BẢNG CHẤM CÔNG CỬA HÀNG) ---
+import { QuynhTeaStaff } from './components/fnb/QuynhTeaStaff';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  STORE_MATRIX_BUCKET,
+  isHrDepartment,
+  isQuynhTeaStoreDepartment,
+} from './lib/departments';
 
 // --- HC & NHÂN SỰ ---
 import { HRAnnouncements } from './components/hr/HRAnnouncements';
@@ -108,7 +114,7 @@ import {
   LeaveRegistrationWorkbench,
   LEAVE_REGISTRATIONS_STORAGE_KEY,
   migrateLegacyEmployeeLeaves,
-} from './components/hr/LeaveFormNPTFM007';
+} from './components/hr/LeaveFormQTFM007';
 
 // --- ADMIN ---
 import { AdminUserManagement } from './components/admin/AdminUserManagement';
@@ -381,12 +387,12 @@ export default function App() {
   const [language, setLanguage] = useState<Language>(() => loadFromStorage('app_lang', 'vi'));
   const [verifiedQrPins, setVerifiedQrPins] = useState<Record<string, boolean>>({});
 
-  // --- PERSISTENT STATES (HOME, MULTI AUTO STAFF/TIMEKEEPING, HC & NS, ADMIN) ---
+  // --- PERSISTENT STATES (HOME, QUỲNH TEA STAFF/TIMEKEEPING, HC & NS, ADMIN) ---
   const [staffRecords, setStaffRecords] = useState<StaffRecord[]>(() =>
-    loadFromStorage('app_staff_records', INITIAL_STAFF.filter((s) => s.department === 'MULTI'))
+    loadFromStorage('app_staff_records', INITIAL_STAFF.filter((s) => isQuynhTeaStoreDepartment(s.department)))
   );
   const [hrStaff, setHrStaff] = useState<StaffRecord[]>(() =>
-    loadFromStorage('app_hr_staff', INITIAL_STAFF.filter((s) => s.department === 'HR'))
+    loadFromStorage('app_hr_staff', INITIAL_STAFF.filter((s) => isHrDepartment(s.department)))
   );
   const [attendanceHistory, setAttendanceHistory] = useState<AttendanceRecord[]>(() =>
     loadFromStorage('app_attendance_history', [])
@@ -431,17 +437,17 @@ export default function App() {
   );
   const [leaveRecords, setLeaveRecords] = useState<LeaveRegistrationRecord[]>(() => {
     const existing = loadFromStorage(LEAVE_REGISTRATIONS_STORAGE_KEY, []) as LeaveRegistrationRecord[];
-    const initialMulti = loadFromStorage(
+    const initialStore = loadFromStorage(
       'app_staff_records',
-      INITIAL_STAFF.filter((s) => s.department === 'MULTI')
+      INITIAL_STAFF.filter((s) => isQuynhTeaStoreDepartment(s.department))
     ) as StaffRecord[];
     const initialHr = loadFromStorage(
       'app_hr_staff',
-      INITIAL_STAFF.filter((s) => s.department === 'HR')
+      INITIAL_STAFF.filter((s) => isHrDepartment(s.department))
     ) as StaffRecord[];
     return migrateLegacyEmployeeLeaves(
       Array.isArray(existing) ? existing : [],
-      [...initialMulti, ...initialHr]
+      [...initialStore, ...initialHr]
     );
   });
   const [securityLogs, setSecurityLogs] = useState<SecurityGateLogRecord[]>(() =>
@@ -690,7 +696,7 @@ export default function App() {
         name: resolvedStaff
           ? `Bàn ${String(idx + 1).padStart(2, '0')} · ${resolvedStaff.fullName}`
           : `Bàn ${String(idx + 1).padStart(2, '0')}`,
-        zone: staff.department === 'HR' ? 'MÁY LẠNH' : 'SÂN VƯỜN',
+        zone: isHrDepartment(staff.department) ? 'MÁY LẠNH' : 'SÂN VƯỜN',
         seats: 4,
         assignedStaffId: resolvedStaff?.employeeId,
         assignedStaffName: resolvedStaff?.fullName,
@@ -1148,7 +1154,7 @@ export default function App() {
           if (resolvedProvider === 'turso') {
             setSyncStatus('turso');
             setSyncDetail(
-              `Đã kết nối Vercel Turso (database-newprotec${resolvedHost ? ` · ${resolvedHost}` : ''})`
+              `Đã kết nối Vercel Turso (database-quynhtea${resolvedHost ? ` · ${resolvedHost}` : ''})`
             );
           } else {
             setSyncStatus('local');
@@ -1310,7 +1316,7 @@ export default function App() {
         id: Date.now(),
         employeeId: staff.employeeId,
         fullName: staff.fullName,
-        department: staff.department || 'MULTI',
+        department: staff.department || DEFAULT_STORE_DEPARTMENT,
         position: staff.position || 'Nhân viên',
         direction,
         timestamp: now.toISOString(),
@@ -2366,7 +2372,7 @@ export default function App() {
       setActiveTab('home');
       setActiveItem('personal_profile');
     } else if (user.role === 'guest' || user.role === 'customer') {
-      setActiveTab('Multi');
+      setActiveTab('fnb_menu');
       setActiveItem('customer_menu');
       if (user.role === 'customer') {
         setSelectedMenuTableId('DELIVERY');
@@ -2565,7 +2571,7 @@ export default function App() {
           fullName: matchedQrStaff.fullName,
           role: 'staff',
           employeeId: matchedQrStaff.employeeId,
-          department: matchedQrStaff.department || 'MULTI',
+          department: matchedQrStaff.department || DEFAULT_STORE_DEPARTMENT,
         };
 
         return (
@@ -2578,7 +2584,7 @@ export default function App() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-white tracking-wider uppercase truncate">
-                    NEWPROTEC V2.0 · TRUY CẬP NHANH HỒ SƠ QR
+                    QUỲNH TEA · TRUY CẬP NHANH HỒ SƠ QR
                   </div>
                   <div className="text-[11px] text-cyan-400 font-mono truncate">
                     {matchedQrStaff.fullName} · {matchedQrStaff.employeeId}
@@ -3084,7 +3090,7 @@ export default function App() {
       case 'dashboard_home':
         return (
           <Dashboard
-            multiStaff={staffRecords}
+            storeStaff={staffRecords}
             hrStaff={hrStaff}
             allStaffData={allStaff}
             attendanceHistory={attendanceHistory}
@@ -3152,7 +3158,7 @@ export default function App() {
             canManualAttendance={
               currentUser.role === 'admin' ||
               currentUser.role === 'hr' ||
-              currentUser.role === 'multiauto'
+              currentUser.role === 'store_manager'
             }
           />
         );
@@ -3287,7 +3293,7 @@ export default function App() {
             isAdmin={currentUser.role === 'admin'}
             canManageDelivery={
               currentUser.role === 'admin' ||
-              currentUser.role === 'multiauto' ||
+              currentUser.role === 'store_manager' ||
               currentUser.role === 'hr'
             }
             onUpdateStoreLocation={setFnbStoreLocation}
@@ -3301,10 +3307,10 @@ export default function App() {
           />
         );
 
-      // --- LEGACY MULTI AUTO ROUTES (COMPATIBILITY) ---
-      case 'multi_staff':
+      // --- QUỲNH TEA STAFF & TIMEKEEPING ROUTES ---
+      case 'quynhtea_staff':
         return (
-          <MultiAutoStaff
+          <QuynhTeaStaff
             data={staffRecords}
             onUpdate={setStaffRecords}
             attendanceHistory={attendanceHistory}
@@ -3314,10 +3320,10 @@ export default function App() {
             onViewProfile={setViewingProfileStaff}
           />
         );
-      case 'multi_matrix_timekeeping':
+      case 'quynhtea_matrix_timekeeping':
         return (
           <DepartmentTimekeepingMatrix
-            department="MULTI"
+            department={STORE_MATRIX_BUCKET}
             departmentTitle="Bếp, Quầy Bar & Phục Vụ"
             staffList={staffRecords}
             allStaff={allStaff}
@@ -3333,8 +3339,8 @@ export default function App() {
       case 'staff_list':
         return (
           <HRStaffManagement
-            multiStaff={staffRecords}
-            setMultiStaff={setStaffRecords}
+            storeStaff={staffRecords}
+            setStoreStaff={setStaffRecords}
             hrStaff={hrStaff}
             setHrStaff={setHrStaff}
             attendanceHistory={attendanceHistory}
@@ -3358,8 +3364,8 @@ export default function App() {
       case 'hr_add_staff':
         return (
           <HRAddStaff
-            multiStaff={staffRecords}
-            setMultiStaff={setStaffRecords}
+            storeStaff={staffRecords}
+            setStoreStaff={setStaffRecords}
             hrStaff={hrStaff}
             setHrStaff={setHrStaff}
           />
@@ -3486,8 +3492,8 @@ export default function App() {
             language={language}
             staffRecords={staffRecords}
             hrStaff={hrStaff}
-            onRestoreStaff={(multi, hr) => {
-              setStaffRecords(multi);
+            onRestoreStaff={(storeStaffList, hr) => {
+              setStaffRecords(storeStaffList);
               setHrStaff(hr);
             }}
             attendanceHistory={attendanceHistory}
@@ -3507,7 +3513,7 @@ export default function App() {
               HR_TRAINING: { data: trainingRecords, setter: setTrainingRecords },
               HR_DOCS: { data: documentRecords, setter: setDocumentRecords },
               HR_ATT_REQ: { data: attendanceRequests, setter: setAttendanceRequests },
-              MULTI_STAFF: { data: staffRecords, setter: setStaffRecords },
+              QUYNH_TEA_STAFF: { data: staffRecords, setter: setStaffRecords },
               HR_STAFF: { data: hrStaff, setter: setHrStaff },
             }}
           />
@@ -3670,7 +3676,7 @@ export default function App() {
               fullName: resolvedStaff.fullName,
               role: 'staff',
               employeeId: resolvedStaff.employeeId,
-              department: resolvedStaff.department || 'MULTI',
+              department: resolvedStaff.department || DEFAULT_STORE_DEPARTMENT,
             }}
             staffInfo={resolvedStaff}
             allStaff={allStaff}
@@ -3702,7 +3708,7 @@ export default function App() {
             canManualAttendance={
               currentUser.role === 'admin' ||
               currentUser.role === 'hr' ||
-              currentUser.role === 'multiauto'
+              currentUser.role === 'store_manager'
             }
           />
         );

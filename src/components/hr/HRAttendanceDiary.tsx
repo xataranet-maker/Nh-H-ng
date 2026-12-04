@@ -4,6 +4,11 @@ import {
   StickyNote, Calendar, Clock, AlertTriangle, CheckCircle2, 
   Search, Users, Filter, Check, Save
 } from 'lucide-react';
+import {
+  QUYNH_TEA_DEPARTMENTS,
+  formatQuynhTeaDeptLabel,
+  normalizeQuynhTeaDepartment,
+} from '../../lib/departments';
 
 export const HRAttendanceDiary: React.FC<{
   allStaff: StaffRecord[];
@@ -40,7 +45,9 @@ export const HRAttendanceDiary: React.FC<{
   });
 
   const filteredStaff = allStaff.filter(s => {
-    const matchDept = filterDept === 'ALL' || s.department === filterDept;
+    const matchDept =
+      filterDept === 'ALL' ||
+      normalizeQuynhTeaDepartment(s.department, s.workUnit) === filterDept;
     const matchSearch = s.fullName.toLowerCase().includes(searchTerm.toLowerCase()) || 
       s.employeeId.toLowerCase().includes(searchTerm.toLowerCase());
     return matchDept && matchSearch;
@@ -151,8 +158,11 @@ export const HRAttendanceDiary: React.FC<{
               className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 shrink-0"
             >
               <option value="ALL">Tất cả bộ phận</option>
-              <option value="MULTI">Bếp, Bar &amp; Phục Vụ</option>
-              <option value="HR">HC &amp; NS</option>
+              {QUYNH_TEA_DEPARTMENTS.map((deptOption) => (
+                <option key={deptOption} value={deptOption}>
+                  {deptOption}
+                </option>
+              ))}
             </select>
 
             <div className="relative min-w-0">
@@ -256,7 +266,7 @@ export const HRAttendanceDiary: React.FC<{
                     <td className="py-2.5 px-3 font-bold text-white">{staff.fullName}</td>
                     <td className="py-2.5 px-3">
                       <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300">
-                        {staff.department || 'MULTI'}
+                        {formatQuynhTeaDeptLabel(staff.department, staff.workUnit)}
                       </span>
                     </td>
                     <td className="py-2.5 px-3 text-slate-300">{staff.position}</td>

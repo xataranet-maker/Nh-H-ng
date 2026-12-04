@@ -5,6 +5,10 @@ import {
   StaffRecord,
 } from '../../types';
 import {
+  DEFAULT_STORE_DEPARTMENT,
+  formatQuynhTeaDeptLabel,
+} from '../../lib/departments';
+import {
   AlertTriangle,
   Calendar,
   Check,
@@ -22,7 +26,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
-export interface NPTFM008FormData {
+export interface QTFM008FormData {
   employeeId: string;
   fullName: string;
   department?: string;
@@ -84,7 +88,7 @@ function escapeHtml(val?: string | number): string {
     .replace(/"/g, '&quot;');
 }
 
-export function downloadPrintableHtmlNPTFM008(data: NPTFM008FormData): void {
+export function downloadPrintableHtmlQTFM008(data: QTFM008FormData): void {
   const displayDate = formatDateDisplayVN(data.dateStr);
   const inChecked = data.checkInChecked ? '✓' : '';
   const outChecked = data.checkOutChecked ? '✓' : '';
@@ -96,7 +100,7 @@ export function downloadPrintableHtmlNPTFM008(data: NPTFM008FormData): void {
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>Phiếu Xác Nhận Chấm Công Bất Thường - ${escapeHtml(data.fullName || data.employeeId || 'NPT-FM-008')}</title>
+  <title>Phiếu Xác Nhận Chấm Công Bất Thường - ${escapeHtml(data.fullName || data.employeeId || 'QT-FM-008')}</title>
   <style>
     @page { size: A4 portrait; margin: 12mm; }
     * { box-sizing: border-box; }
@@ -156,9 +160,9 @@ export function downloadPrintableHtmlNPTFM008(data: NPTFM008FormData): void {
         <tr>
           <td rowspan="3" class="center">
             <svg width="80" height="44" viewBox="0 0 100 52" xmlns="http://www.w3.org/2000/svg">
-              <polygon points="50,3 5,26 50,49" fill="#24338f" />
-              <polygon points="50,3 95,26 50,49" fill="#ff6600" />
-              <text x="37" y="33" text-anchor="middle" fill="#fff" font-size="22" font-family="Times New Roman, serif" font-weight="bold">P</text>
+              <polygon points="50,3 5,26 50,49" fill="#0f766e" />
+              <polygon points="50,3 95,26 50,49" fill="#d97706" />
+              <text x="37" y="33" text-anchor="middle" fill="#fff" font-size="22" font-family="Times New Roman, serif" font-weight="bold">Q</text>
               <text x="63" y="33" text-anchor="middle" fill="#fff" font-size="22" font-family="Times New Roman, serif" font-weight="bold">T</text>
             </svg>
           </td>
@@ -167,7 +171,7 @@ export function downloadPrintableHtmlNPTFM008(data: NPTFM008FormData): void {
             <div>근태 오류 확인 신청서</div>
           </td>
           <td class="bold" style="font-size:11px;">Form No.</td>
-          <td class="center" style="font-size:11px;">NPT-FM-008</td>
+          <td class="center" style="font-size:11px;">QT-FM-008</td>
         </tr>
         <tr>
           <td class="bold" style="font-size:11px;">Dated</td>
@@ -294,17 +298,17 @@ export function downloadPrintableHtmlNPTFM008(data: NPTFM008FormData): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `PhieuXacNhanCongBatThuong_NPT-FM-008_${(data.employeeId || 'NV').replace(/[^a-zA-Z0-9_-]/g, '')}.html`;
+  a.download = `PhieuXacNhanCongBatThuong_QT-FM-008_${(data.employeeId || 'NV').replace(/[^a-zA-Z0-9_-]/g, '')}.html`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function requestToNPTFM008Data(
+export function requestToQTFM008Data(
   req: AttendanceCorrectionRequest,
   allRequests: AttendanceCorrectionRequest[] = []
-): NPTFM008FormData {
+): QTFM008FormData {
   const monthKey = getMonthKeyFromDate(req.date);
   const countInMonth = allRequests.filter(
     (r) =>
@@ -315,7 +319,7 @@ export function requestToNPTFM008Data(
   return {
     employeeId: req.employeeId,
     fullName: req.fullName,
-    department: req.department || 'MULTI',
+    department: req.department || DEFAULT_STORE_DEPARTMENT,
     dateStr: req.date,
     checkInChecked:
       req.checkInChecked !== undefined ? req.checkInChecked : Boolean(req.inTime),
@@ -329,7 +333,7 @@ export function requestToNPTFM008Data(
   };
 }
 
-export const NPTFM008Sheet: React.FC<{ data: NPTFM008FormData; isPrintMode?: boolean }> = ({
+export const QTFM008Sheet: React.FC<{ data: QTFM008FormData; isPrintMode?: boolean }> = ({
   data,
   isPrintMode = false,
 }) => {
@@ -362,10 +366,10 @@ export const NPTFM008Sheet: React.FC<{ data: NPTFM008FormData; isPrintMode?: boo
                   height="40"
                   viewBox="0 0 100 52"
                   xmlns="http://www.w3.org/2000/svg"
-                  aria-label="PT Logo"
+                  aria-label="QT Logo"
                 >
-                  <polygon points="50,3 5,26 50,49" fill="#24338f" />
-                  <polygon points="50,3 95,26 50,49" fill="#ff6600" />
+                  <polygon points="50,3 5,26 50,49" fill="#0f766e" />
+                  <polygon points="50,3 95,26 50,49" fill="#d97706" />
                   <text
                     x="37"
                     y="33"
@@ -375,7 +379,7 @@ export const NPTFM008Sheet: React.FC<{ data: NPTFM008FormData; isPrintMode?: boo
                     fontFamily="Times New Roman, serif"
                     fontWeight="bold"
                   >
-                    P
+                    Q
                   </text>
                   <text
                     x="63"
@@ -402,7 +406,7 @@ export const NPTFM008Sheet: React.FC<{ data: NPTFM008FormData; isPrintMode?: boo
               <div className="text-[13px] sm:text-[15px] mt-0.5">근태 오류 확인 신청서</div>
             </td>
             <td className="border border-black px-2 py-1 font-bold text-[11px]">Form No.</td>
-            <td className="border border-black px-2 py-1 text-center text-[11px]">NPT-FM-008</td>
+            <td className="border border-black px-2 py-1 text-center text-[11px]">QT-FM-008</td>
           </tr>
           <tr>
             <td className="border border-black px-2 py-1 font-bold text-[11px]">Dated</td>
@@ -638,9 +642,9 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
   const isViewOnly = mode === 'view';
 
   // Derive defaults from attendance source context (or existing request)
-  const initialData = useMemo((): NPTFM008FormData => {
+  const initialData = useMemo((): QTFM008FormData => {
     if (existingRequest) {
-      return requestToNPTFM008Data(existingRequest, existingRequests);
+      return requestToQTFM008Data(existingRequest, existingRequests);
     }
 
     if (sourceContext) {
@@ -684,7 +688,7 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
       return {
         employeeId: sourceContext.staff.employeeId,
         fullName: sourceContext.staff.fullName,
-        department: sourceContext.staff.department || 'MULTI',
+        department: sourceContext.staff.department || DEFAULT_STORE_DEPARTMENT,
         dateStr: sourceContext.dateStr,
         checkInChecked: needIn,
         inTime: resolvedIn,
@@ -699,7 +703,7 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
     return {
       employeeId: '',
       fullName: '',
-      department: 'MULTI',
+      department: DEFAULT_STORE_DEPARTMENT,
       dateStr: new Date().toLocaleDateString('vi-VN'),
       checkInChecked: true,
       inTime: '08:00',
@@ -727,7 +731,7 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
 
   // Print portal state
   const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
-  const [printData, setPrintData] = useState<NPTFM008FormData | null>(null);
+  const [printData, setPrintData] = useState<QTFM008FormData | null>(null);
 
   useEffect(() => {
     setCheckInChecked(initialData.checkInChecked);
@@ -741,24 +745,24 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    let el = document.getElementById('npt-fm008-print-root') as HTMLDivElement | null;
+    let el = document.getElementById('qt-fm008-print-root') as HTMLDivElement | null;
     let created = false;
     if (!el) {
       el = document.createElement('div');
-      el.id = 'npt-fm008-print-root';
+      el.id = 'qt-fm008-print-root';
       document.body.appendChild(el);
       created = true;
     }
     setPortalEl(el);
     return () => {
-      document.body.classList.remove('printing-npt-fm008');
+      document.body.classList.remove('printing-qt-fm008');
       if (created && el && el.parentNode) {
         el.parentNode.removeChild(el);
       }
     };
   }, []);
 
-  const currentFormData: NPTFM008FormData = useMemo(
+  const currentFormData: QTFM008FormData = useMemo(
     () => ({
       employeeId: initialData.employeeId,
       fullName: initialData.fullName,
@@ -788,21 +792,21 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
   );
 
   const triggerPrint = useCallback(
-    (sheet: NPTFM008FormData) => {
+    (sheet: QTFM008FormData) => {
       if (!isViewOnly) {
         setHasPrintedInSession(true);
       }
       flushSync(() => {
         setPrintData(sheet);
       });
-      document.body.classList.add('printing-npt-fm008');
+      document.body.classList.add('printing-qt-fm008');
 
       let beforePrintFired = false;
       const onBeforePrint = () => {
         beforePrintFired = true;
       };
       const cleanup = () => {
-        document.body.classList.remove('printing-npt-fm008');
+        document.body.classList.remove('printing-qt-fm008');
         setPrintData(null);
         window.removeEventListener('beforeprint', onBeforePrint);
         window.removeEventListener('afterprint', cleanup);
@@ -823,7 +827,7 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
         window.setTimeout(cleanup, 1200);
       } else {
         cleanup();
-        downloadPrintableHtmlNPTFM008(sheet);
+        downloadPrintableHtmlQTFM008(sheet);
         setNoticeMsg(
           'Trình duyệt nhúng chặn in trực tiếp — đã tự động tải xuống bản in A4 (.html). Mở file và nhấn Ctrl+P để in!'
         );
@@ -876,7 +880,7 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
       printedAt: printedFlag ? nowDisplay : undefined,
       confirmedAt: applyFixToMachine ? nowDisplay : undefined,
       adminResponse: applyFixToMachine
-        ? 'Đã xác nhận theo phiếu NPT-FM-008 & cập nhật giờ máy chấm công'
+        ? 'Đã xác nhận theo phiếu QT-FM-008 & cập nhật giờ máy chấm công'
         : undefined,
     };
 
@@ -917,8 +921,8 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
             <div>
               <h3 className="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wide">
                 {isViewOnly
-                  ? 'Xem & In Phiếu Xác Nhận Chấm Công Bất Thường (NPT-FM-008)'
-                  : 'Giải Trình & Phiếu Xác Nhận Chấm Công Bất Thường (NPT-FM-008)'}
+                  ? 'Xem & In Phiếu Xác Nhận Chấm Công Bất Thường (QT-FM-008)'
+                  : 'Giải Trình & Phiếu Xác Nhận Chấm Công Bất Thường (QT-FM-008)'}
               </h3>
               <p className="text-[11px] text-slate-400">
                 {currentFormData.fullName} ({currentFormData.employeeId}) · Ngày{' '}
@@ -935,7 +939,7 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
               type="button"
               onClick={() => {
                 if (!isViewOnly) setHasPrintedInSession(true);
-                downloadPrintableHtmlNPTFM008(currentFormData);
+                downloadPrintableHtmlQTFM008(currentFormData);
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
             >
@@ -1252,11 +1256,11 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
               </div>
             )}
 
-            {/* RIGHT PANEL: LIVE NPT-FM-008 SHEET PREVIEW */}
+            {/* RIGHT PANEL: LIVE QT-FM-008 SHEET PREVIEW */}
             <div className={isViewOnly ? 'w-full' : 'lg:col-span-7'}>
               <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-2 sm:p-4 overflow-x-auto custom-scrollbar">
                 <div className="min-w-[620px] max-w-[760px] mx-auto">
-                  <NPTFM008Sheet data={currentFormData} />
+                  <QTFM008Sheet data={currentFormData} />
                 </div>
               </div>
             </div>
@@ -1267,7 +1271,7 @@ export const AbnormalAttendanceModal: React.FC<AbnormalAttendanceModalProps> = (
       {/* HIDDEN PORTAL FOR CLEAN A4 PRINTING */}
       {portalEl &&
         printData &&
-        createPortal(<NPTFM008Sheet data={printData} isPrintMode />, portalEl)}
+        createPortal(<QTFM008Sheet data={printData} isPrintMode />, portalEl)}
     </div>
   );
 };
@@ -1293,21 +1297,21 @@ export const AbnormalAttendanceHistorySection: React.FC<
   const [printNotice, setPrintNotice] = useState<string | null>(null);
 
   const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
-  const [printData, setPrintData] = useState<NPTFM008FormData | null>(null);
+  const [printData, setPrintData] = useState<QTFM008FormData | null>(null);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    let el = document.getElementById('npt-fm008-print-root') as HTMLDivElement | null;
+    let el = document.getElementById('qt-fm008-print-root') as HTMLDivElement | null;
     let created = false;
     if (!el) {
       el = document.createElement('div');
-      el.id = 'npt-fm008-print-root';
+      el.id = 'qt-fm008-print-root';
       document.body.appendChild(el);
       created = true;
     }
     setPortalEl(el);
     return () => {
-      document.body.classList.remove('printing-npt-fm008');
+      document.body.classList.remove('printing-qt-fm008');
       if (created && el && el.parentNode && el.childElementCount === 0) {
         el.parentNode.removeChild(el);
       }
@@ -1316,18 +1320,18 @@ export const AbnormalAttendanceHistorySection: React.FC<
 
   const triggerDirectReprint = useCallback(
     (req: AttendanceCorrectionRequest) => {
-      const sheet = requestToNPTFM008Data(req, attendanceRequests);
+      const sheet = requestToQTFM008Data(req, attendanceRequests);
       flushSync(() => {
         setPrintData(sheet);
       });
-      document.body.classList.add('printing-npt-fm008');
+      document.body.classList.add('printing-qt-fm008');
 
       let beforePrintFired = false;
       const onBeforePrint = () => {
         beforePrintFired = true;
       };
       const cleanup = () => {
-        document.body.classList.remove('printing-npt-fm008');
+        document.body.classList.remove('printing-qt-fm008');
         setPrintData(null);
         window.removeEventListener('beforeprint', onBeforePrint);
         window.removeEventListener('afterprint', cleanup);
@@ -1348,7 +1352,7 @@ export const AbnormalAttendanceHistorySection: React.FC<
         window.setTimeout(cleanup, 1200);
       } else {
         cleanup();
-        downloadPrintableHtmlNPTFM008(sheet);
+        downloadPrintableHtmlQTFM008(sheet);
         setPrintNotice(
           `Trình duyệt nhúng chặn in trực tiếp — đã tự động tải bản in A4 (.html) của ${req.fullName} (ngày ${req.date}).`
         );
@@ -1405,7 +1409,7 @@ export const AbnormalAttendanceHistorySection: React.FC<
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-extrabold text-white uppercase tracking-wide">
-                Lịch Sử Nhân Viên Đã Xác Nhận Giải Trình Công &amp; Đã In (NPT-FM-008)
+                Lịch Sử Nhân Viên Đã Xác Nhận Giải Trình Công &amp; Đã In (QT-FM-008)
               </h3>
               <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-mono font-bold">
                 {confirmedOrPrintedCount} phiếu đã xác nhận
@@ -1527,7 +1531,7 @@ export const AbnormalAttendanceHistorySection: React.FC<
                         {req.employeeId}
                         {req.department ? (
                           <span className="text-slate-500 font-sans ml-1.5">
-                            · {req.department}
+                            · {formatQuynhTeaDeptLabel(req.department)}
                           </span>
                         ) : null}
                       </div>
@@ -1597,7 +1601,7 @@ export const AbnormalAttendanceHistorySection: React.FC<
                         {req.isPrinted ? (
                           <span
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-950/70 border border-cyan-600/40 text-cyan-300"
-                            title={req.printedAt ? `In lúc: ${req.printedAt}` : 'Đã in phiếu NPT-FM-008'}
+                            title={req.printedAt ? `In lúc: ${req.printedAt}` : 'Đã in phiếu QT-FM-008'}
                           >
                             <Printer className="w-2.5 h-2.5" />
                             <span>Đã in{req.printedAt ? ` · ${req.printedAt}` : ''}</span>
@@ -1616,7 +1620,7 @@ export const AbnormalAttendanceHistorySection: React.FC<
                           type="button"
                           onClick={() => setViewingRequest(req)}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px] font-semibold cursor-pointer transition-colors"
-                          title="Xem lại phiếu NPT-FM-008 (chỉ đọc)"
+                          title="Xem lại phiếu QT-FM-008 (chỉ đọc)"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Xem</span>
@@ -1626,7 +1630,7 @@ export const AbnormalAttendanceHistorySection: React.FC<
                           type="button"
                           onClick={() => triggerDirectReprint(req)}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-950/90 hover:bg-teal-900 border border-teal-500/40 text-teal-200 text-[11px] font-bold cursor-pointer transition-colors"
-                          title="In lại phiếu NPT-FM-008 (không lưu thêm vào lịch sử)"
+                          title="In lại phiếu QT-FM-008 (không lưu thêm vào lịch sử)"
                         >
                           <Printer className="w-3.5 h-3.5" />
                           <span>In lại</span>
@@ -1654,7 +1658,7 @@ export const AbnormalAttendanceHistorySection: React.FC<
       {/* Isolated A4 Print Portal for Direct Row Reprint */}
       {portalEl &&
         printData &&
-        createPortal(<NPTFM008Sheet data={printData} isPrintMode />, portalEl)}
+        createPortal(<QTFM008Sheet data={printData} isPrintMode />, portalEl)}
     </div>
   );
 };

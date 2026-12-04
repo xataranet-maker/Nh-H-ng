@@ -5,12 +5,13 @@ import {
   StaffRecord,
   UserAccount,
 } from '../types';
+import { formatQuynhTeaDeptLabel } from './departments';
 
 export const SALARY_SECURITY_STORAGE_KEY = 'app_salary_security_config';
 
 export const DEFAULT_SALARY_SECURITY_CONFIG: SalarySecurityConfig = {
   enabled: true,
-  allowedUsernames: ['Newprotec', 'hr'],
+  allowedUsernames: ['quynhtea', 'admin', 'hr'],
   allowedRoles: [],
   requirePasscode: false,
   passcode: '',
@@ -24,8 +25,8 @@ export const normalizeSalarySecurityConfig = (
     ? Array.from(new Set(raw.allowedUsernames.map((u) => String(u).trim()).filter(Boolean)))
     : [...DEFAULT_SALARY_SECURITY_CONFIG.allowedUsernames];
 
-  if (!allowedUsernames.some((u) => u.toLowerCase() === 'newprotec')) {
-    allowedUsernames.unshift('Newprotec');
+  if (!allowedUsernames.some((u) => u.toLowerCase() === 'quynhtea')) {
+    allowedUsernames.unshift('quynhtea');
   }
 
   return {
@@ -49,7 +50,7 @@ export const canUserAccessSalarySlip = (
   if (!normalized.enabled) return true;
 
   const uLower = user.username.trim().toLowerCase();
-  if (uLower === 'newprotec') return true;
+  if (uLower === 'quynhtea' || uLower === 'admin') return true;
 
   if (normalized.allowedUsernames.some((u) => u.trim().toLowerCase() === uLower)) {
     return true;
@@ -682,15 +683,15 @@ export const computeMonthlySalarySlipDetails = ({
   const nextYear = month === 12 ? year + 1 : year;
   const deadlineDateText = `10/${String(nextMonth).padStart(2, '0')}/${nextYear}`;
 
-  const dept = (staff.department || 'MULTI').toUpperCase();
-  const shiftLabel = staff.shift === 'NIGHT' ? `${dept} - Ca Đêm` : `${dept} - HC`;
+  const dept = formatQuynhTeaDeptLabel(staff.department);
+  const shiftLabel = staff.shift === 'NIGHT' ? `${dept} - Ca Đêm` : `${dept} - Ca Ngày`;
 
   return {
     month,
     year,
     fullName: staff.fullName,
     employeeId: staff.employeeId,
-    departmentLabel: `Sản xuất - ${dept}`,
+    departmentLabel: `Bộ phận - ${dept}`,
     shiftLabel,
     totalSalary,
     ovtInsuranceBase,

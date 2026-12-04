@@ -100,9 +100,9 @@ export function buildGithubReleaseShortcutUrls(repoInput: string): InstallerDown
 
   const base = `https://github.com/${ownerRepo}/releases/latest/download`;
   return {
-    windowsUrl: `${base}/Newprotec-Vina-HRM-Windows-Installer.zip`,
-    androidUrl: `${base}/Newprotec-Vina-HRM-Android-APK.zip`,
-    macosUrl: `${base}/Newprotec-Vina-HRM-macOS-Installer.zip`,
-    iosUrl: `${base}/Newprotec-Vina-HRM-iOS-Package.zip`,
+    windowsUrl: `${base}/Quynh-Tea-Windows-Installer.zip`,
+    androidUrl: `${base}/Quynh-Tea-Android-APK.zip`,
+    macosUrl: `${base}/Quynh-Tea-macOS-Installer.zip`,
+    iosUrl: `${base}/Quynh-Tea-iOS-Package.zip`,
   };
 }

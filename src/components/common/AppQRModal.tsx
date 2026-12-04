@@ -12,7 +12,7 @@ import {
   Link2,
 } from 'lucide-react';
 
-export type QRTheme = 'newprotec' | 'classic' | 'industrial';
+export type QRTheme = 'quynhtea' | 'classic' | 'industrial';
 
 interface AppQRCodeSvgProps {
   value: string;
@@ -27,7 +27,7 @@ const SHARED_APP_URL =
 export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
   value,
   size = 280,
-  theme = 'newprotec',
+  theme = 'quynhtea',
   svgRef,
 }) => {
   const qrMatrix = useMemo(() => {
@@ -56,13 +56,13 @@ export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
   const isInsideLogoCutout = (r: number, c: number) => {
     const cx = c + quietZone + 0.5;
     const cy = r + quietZone + 0.5;
-    // Rounded-square cutout matching Newprotec icon silhouette
+    // Rounded-square cutout matching QUỲNH TEA icon silhouette
     const dx = Math.abs(cx - centerUnit);
     const dy = Math.abs(cy - centerUnit);
     return dx < logoRadiusUnits && dy < logoRadiusUnits;
   };
 
-  // Alignment pattern helper for subtle distinct accent in Newprotec theme
+  // Alignment pattern helper for subtle distinct accent in QUỲNH TEA theme
   const isTimingPattern = (r: number, c: number) => {
     return (r === 6 && c >= 8 && c <= moduleCount - 9) || (c === 6 && r >= 8 && r <= moduleCount - 9);
   };
@@ -94,7 +94,7 @@ export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
         logoDot: '#22d3ee',
       };
     }
-    // Default: 'newprotec' signature
+    // Default: 'quynhtea' signature
     return {
       bg: '#ffffff',
       dot: '#020617',
@@ -103,7 +103,7 @@ export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
       finderInner: '#0891b2',
       badgeBg: '#020617',
       badgeBorder: '#06b6d4',
-      logoStroke: 'url(#npQrLogoGrad)',
+      logoStroke: 'url(#qtQrLogoGrad)',
       logoDot: '#06b6d4',
     };
   }, [theme]);
@@ -120,7 +120,7 @@ export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
       const isTiming = isTimingPattern(r, c);
       const fill = isTiming && theme !== 'classic' ? palette.dotAlt : palette.dot;
       // Distinct circular dot modules (like reference Chrome QR) with slight crisp radius
-      const radius = isTiming && theme === 'newprotec' ? 0.38 : 0.42;
+      const radius = isTiming && theme === 'quynhtea' ? 0.38 : 0.42;
 
       dots.push(
         <circle
@@ -180,10 +180,10 @@ export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
       height={size}
       className="block select-none"
       role="img"
-      aria-label={`Mã QR ứng dụng Newprotec Vina cho ${value}`}
+      aria-label={`Mã QR ứng dụng QUỲNH TEA cho ${value}`}
     >
       <defs>
-        <linearGradient id="npQrLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="qtQrLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#06b6d4" />
           <stop offset="100%" stopColor="#3b82f6" />
         </linearGradient>
@@ -210,7 +210,7 @@ export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
         fill={palette.bg}
       />
 
-      {/* Center Newprotec Vina App Logo (replaces center animal) */}
+      {/* Center QUỲNH TEA App Logo */}
       <g transform={`translate(${badgeX}, ${badgeY}) scale(${badgeSize / 512})`}>
         <rect width="512" height="512" rx="112" fill={palette.badgeBg} />
         {theme !== 'classic' && (
@@ -227,14 +227,21 @@ export const AppQRCodeSvg: React.FC<AppQRCodeSvgProps> = ({
             strokeOpacity="0.85"
           />
         )}
-        {/* Newprotec Vina Letter N Logo */}
-        <path
-          d="M156 370 V142 L356 370 V142"
+        {/* QUỲNH TEA Monogram Q & Leaf */}
+        <circle
+          cx="248"
+          cy="248"
+          r="116"
           fill="none"
           stroke={palette.logoStroke}
-          strokeWidth="56"
+          strokeWidth="48"
+        />
+        <path
+          d="M282 282 L364 364"
+          fill="none"
+          stroke={palette.logoStroke}
+          strokeWidth="48"
           strokeLinecap="round"
-          strokeLinejoin="round"
         />
       </g>
     </svg>
@@ -255,7 +262,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
       : SHARED_APP_URL;
 
   const [qrUrl, setQrUrl] = useState<string>(defaultOrigin);
-  const [theme, setTheme] = useState<QRTheme>('newprotec');
+  const [theme, setTheme] = useState<QRTheme>('quynhtea');
   const [copied, setCopied] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -282,7 +289,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `newprotec-vina-qr-${theme}.svg`;
+    a.download = `quynh-tea-qr-${theme}.svg`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -355,8 +362,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
       const a = document.createElement('a');
       a.href = pngUrl;
       a.download = withCardFrame
-        ? `newprotec-vina-poster-qr-${theme}.png`
-        : `newprotec-vina-qr-${theme}.png`;
+        ? `quynh-tea-poster-qr-${theme}.png`
+        : `quynh-tea-qr-${theme}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -426,9 +433,9 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
           <div className="grid grid-cols-3 gap-2 text-xs">
             <button
               type="button"
-              onClick={() => setTheme('newprotec')}
+              onClick={() => setTheme('quynhtea')}
               className={`p-2 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
-                theme === 'newprotec'
+                theme === 'quynhtea'
                   ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-sm'
                   : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
               }`}

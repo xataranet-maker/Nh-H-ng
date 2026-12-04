@@ -15,7 +15,7 @@ interface AppUpdateNotifierProps {
   installerLinks?: InstallerDownloadLinks | null;
 }
 
-const DISMISSED_KEY = 'newprotec_dismissed_update_id';
+const DISMISSED_KEY = 'quynhtea_dismissed_update_id';
 const POLL_INTERVAL_MS = 3 * 60 * 1000; // 3 minutes
 
 function parseSemverParts(raw: string): number[] {

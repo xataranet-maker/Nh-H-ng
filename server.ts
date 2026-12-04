@@ -319,7 +319,7 @@ async function startServer() {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Newprotec Vina V2.0 server listening on http://0.0.0.0:${PORT}`);
+    console.log(`QUỲNH TEA V2.0 server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

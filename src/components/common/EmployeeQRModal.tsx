@@ -9,6 +9,7 @@ import {
   SHARED_APP_BASE_URL,
 } from '../../lib/staffQr';
 import { QRTheme } from './AppQRModal';
+import { formatQuynhTeaDeptLabel } from '../../lib/departments';
 import {
   QrCode,
   X,
@@ -56,7 +57,7 @@ export const EmployeeQRCodeSvg: React.FC<EmployeeQRCodeSvgProps> = ({
   staff,
   value,
   size = 260,
-  theme = 'newprotec',
+  theme = 'quynhtea',
   svgRef,
 }) => {
   const qrMatrix = useMemo(() => {
@@ -148,7 +149,7 @@ export const EmployeeQRCodeSvg: React.FC<EmployeeQRCodeSvgProps> = ({
       const cy = r + quietZone + 0.5;
       const isTiming = isTimingPattern(r, c);
       const fill = isTiming && theme !== 'classic' ? palette.dotAlt : palette.dot;
-      const radius = isTiming && theme === 'newprotec' ? 0.38 : 0.42;
+      const radius = isTiming && theme === 'quynhtea' ? 0.38 : 0.42;
 
       dots.push(<circle key={`d-${r}-${c}`} cx={cx} cy={cy} r={radius} fill={fill} />);
     }
@@ -294,7 +295,7 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
   onToggleQrAccess,
   onRegenerateQrToken,
 }) => {
-  const [theme, setTheme] = useState<QRTheme>('newprotec');
+  const [theme, setTheme] = useState<QRTheme>('quynhtea');
   const [baseMode, setBaseMode] = useState<'AUTO' | 'SHARED'>('AUTO');
   const [copied, setCopied] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -361,7 +362,7 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
         ctx.fillStyle = '#22d3ee';
         ctx.font = 'bold 26px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('NEWPROTEC VINA · THẺ HỒ SƠ QR', canvas.width / 2, 95);
+        ctx.fillText('QUỲNH TEA · THẺ HỒ SƠ QR', canvas.width / 2, 95);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 48px sans-serif';
@@ -369,7 +370,7 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 26px monospace';
-        const deptLabel = staff.department === 'HR' ? 'HC & NS' : staff.department || 'MULTI AUTO';
+        const deptLabel = formatQuynhTeaDeptLabel(staff.department);
         ctx.fillText(
           `MÃ NV: ${staff.employeeId}  ·  ${deptLabel}  ·  ${staff.shift === 'NIGHT' ? 'CA ĐÊM' : 'CA NGÀY'}`,
           canvas.width / 2,
@@ -524,9 +525,9 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
           <div className="grid grid-cols-3 gap-2 text-xs">
             <button
               type="button"
-              onClick={() => setTheme('newprotec')}
+              onClick={() => setTheme('quynhtea')}
               className={`p-2 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
-                theme === 'newprotec'
+                theme === 'quynhtea'
                   ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
                   : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
               }`}

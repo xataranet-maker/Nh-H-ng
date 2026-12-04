@@ -6,6 +6,10 @@ import {
   StaffRecord,
 } from '../../types';
 import {
+  DEFAULT_STORE_DEPARTMENT,
+  formatQuynhTeaDeptLabel,
+} from '../../lib/departments';
+import {
   FileText,
   Printer,
   RotateCcw,
@@ -159,7 +163,7 @@ export function migrateLegacyEmployeeLeaves(
           id: recId,
           employeeId: empId,
           fullName: staff?.fullName || empId,
-          department: staff?.department || 'MULTI',
+          department: staff?.department || DEFAULT_STORE_DEPARTMENT,
           position: staff?.position || 'Nhân viên',
           leaveType,
           fromDate: startDate,
@@ -241,7 +245,7 @@ function escapeHtml(val?: string | number): string {
     .replace(/"/g, '&quot;');
 }
 
-function downloadPrintableHtmlNPTFM007(data: NPTFM007PreviewData): void {
+function downloadPrintableHtmlQTFM007(data: QTFM007PreviewData): void {
   const fromD = parseDateParts(data.fromDate);
   const toD = parseDateParts(data.toDate || data.fromDate);
   const fromT = parseTimeParts(data.fromTime);
@@ -252,7 +256,7 @@ function downloadPrintableHtmlNPTFM007(data: NPTFM007PreviewData): void {
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>Đơn Xin Phép - ${escapeHtml(data.fullName || data.employeeId || 'NPT-FM-007')}</title>
+  <title>Đơn Xin Phép - ${escapeHtml(data.fullName || data.employeeId || 'QT-FM-007')}</title>
   <style>
     @page { size: A4 portrait; margin: 14mm; }
     * { box-sizing: border-box; }
@@ -291,15 +295,15 @@ function downloadPrintableHtmlNPTFM007(data: NPTFM007PreviewData): void {
       <tr>
         <td rowspan="3" class="center">
           <svg width="64" height="34" viewBox="0 0 100 52" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="50,3 5,26 50,49" fill="#24338f" />
-            <polygon points="50,3 95,26 50,49" fill="#ff6600" />
-            <text x="37" y="33" text-anchor="middle" fill="#fff" font-size="22" font-family="Times New Roman, serif" font-weight="bold">P</text>
+            <polygon points="50,3 5,26 50,49" fill="#0f766e" />
+            <polygon points="50,3 95,26 50,49" fill="#d97706" />
+            <text x="37" y="33" text-anchor="middle" fill="#fff" font-size="22" font-family="Times New Roman, serif" font-weight="bold">Q</text>
             <text x="63" y="33" text-anchor="middle" fill="#fff" font-size="22" font-family="Times New Roman, serif" font-weight="bold">T</text>
           </svg>
-          <div class="bold" style="font-size:12px;margin-top:4px;">CÔNG TY TNHH NEWPROTECVINA</div>
+          <div class="bold" style="font-size:12px;margin-top:4px;">QUỲNH TEA · BISTRO, TEA &amp; CAFE</div>
         </td>
         <td class="center bold">Form No.</td>
-        <td class="center">NPT-FM-007</td>
+        <td class="center">QT-FM-007</td>
       </tr>
       <tr>
         <td class="center bold">Date issued form</td>
@@ -339,7 +343,7 @@ function downloadPrintableHtmlNPTFM007(data: NPTFM007PreviewData): void {
 
     <div class="info">
       <div class="row-grid">
-        <div class="field"><span class="bold">Bộ phận 부서 :</span><span class="dots">${escapeHtml(data.department)}</span></div>
+        <div class="field"><span class="bold">Bộ phận 부서 :</span><span class="dots">${escapeHtml(data.department ? formatQuynhTeaDeptLabel(data.department) : '')}</span></div>
         <div class="field"><span class="bold">Chức vụ 직위 :</span><span class="dots">${escapeHtml(data.position)}</span></div>
         <div class="field"><span class="bold">Mã NV :</span><span class="dots">${escapeHtml(data.employeeId)}</span></div>
       </div>
@@ -407,14 +411,14 @@ function downloadPrintableHtmlNPTFM007(data: NPTFM007PreviewData): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `DonXinPhep_NPT-FM-007_${(data.employeeId || 'NV').replace(/[^a-zA-Z0-9_-]/g, '')}.html`;
+  a.download = `DonXinPhep_QT-FM-007_${(data.employeeId || 'NV').replace(/[^a-zA-Z0-9_-]/g, '')}.html`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export interface NPTFM007PreviewData {
+export interface QTFM007PreviewData {
   employeeId: string;
   fullName: string;
   department: string;
@@ -428,7 +432,7 @@ export interface NPTFM007PreviewData {
   reason: string;
 }
 
-export const NPTFM007Sheet: React.FC<{ data: NPTFM007PreviewData; isPrintMode?: boolean }> = ({
+export const QTFM007Sheet: React.FC<{ data: QTFM007PreviewData; isPrintMode?: boolean }> = ({
   data,
   isPrintMode = false,
 }) => {
@@ -460,16 +464,16 @@ export const NPTFM007Sheet: React.FC<{ data: NPTFM007PreviewData; isPrintMode?: 
               className="border border-black px-3 py-2 text-center align-middle"
             >
               <div className="flex flex-col items-center justify-center gap-1">
-                {/* Newprotec PT Diamond Logo matching NPT-FM-007 */}
+                {/* Quynh Tea QT Emblem matching QT-FM-007 */}
                 <svg
                   width="64"
                   height="34"
                   viewBox="0 0 100 52"
                   xmlns="http://www.w3.org/2000/svg"
-                  aria-label="PT Logo"
+                  aria-label="QT Logo"
                 >
-                  <polygon points="50,3 5,26 50,49" fill="#24338f" />
-                  <polygon points="50,3 95,26 50,49" fill="#ff6600" />
+                  <polygon points="50,3 5,26 50,49" fill="#0f766e" />
+                  <polygon points="50,3 95,26 50,49" fill="#d97706" />
                   <text
                     x="37"
                     y="33"
@@ -479,7 +483,7 @@ export const NPTFM007Sheet: React.FC<{ data: NPTFM007PreviewData; isPrintMode?: 
                     fontFamily="Times New Roman, serif"
                     fontWeight="bold"
                   >
-                    P
+                    Q
                   </text>
                   <text
                     x="63"
@@ -494,7 +498,7 @@ export const NPTFM007Sheet: React.FC<{ data: NPTFM007PreviewData; isPrintMode?: 
                   </text>
                 </svg>
                 <div className="text-[11px] sm:text-[12px] font-bold tracking-tight uppercase leading-tight text-black">
-                  CÔNG TY TNHH NEWPROTECVINA
+                  QUỲNH TEA · BISTRO, TEA &amp; CAFE
                 </div>
               </div>
             </td>
@@ -502,7 +506,7 @@ export const NPTFM007Sheet: React.FC<{ data: NPTFM007PreviewData; isPrintMode?: 
               Form No.
             </td>
             <td className="border border-black px-2 py-1 text-center text-[11px] sm:text-[12px]">
-              NPT-FM-007
+              QT-FM-007
             </td>
           </tr>
           <tr>
@@ -593,7 +597,7 @@ export const NPTFM007Sheet: React.FC<{ data: NPTFM007PreviewData; isPrintMode?: 
           <div className="col-span-4 flex items-baseline gap-1 min-w-0">
             <span className="shrink-0 font-bold">Bộ phận 부서 :</span>
             <span className="flex-1 border-b border-dotted border-black px-1 font-bold truncate">
-              {data.department || ''}
+              {data.department ? formatQuynhTeaDeptLabel(data.department) : ''}
             </span>
           </div>
           <div className="col-span-4 flex items-baseline gap-1 min-w-0">
@@ -811,7 +815,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
     useState<LeaveRegistrationRecord | null>(null);
 
   // Print portal state
-  const [printTarget, setPrintTarget] = useState<NPTFM007PreviewData | null>(null);
+  const [printTarget, setPrintTarget] = useState<QTFM007PreviewData | null>(null);
   const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
 
   // Feedback & validation banners
@@ -836,17 +840,17 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
   // Setup isolated print portal container once
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    let el = document.getElementById('npt-fm007-print-root') as HTMLDivElement | null;
+    let el = document.getElementById('qt-fm007-print-root') as HTMLDivElement | null;
     let created = false;
     if (!el) {
       el = document.createElement('div');
-      el.id = 'npt-fm007-print-root';
+      el.id = 'qt-fm007-print-root';
       document.body.appendChild(el);
       created = true;
     }
     setPortalEl(el);
     return () => {
-      document.body.classList.remove('printing-npt-fm007');
+      document.body.classList.remove('printing-qt-fm007');
       if (created && el && el.parentNode) {
         el.parentNode.removeChild(el);
       }
@@ -861,19 +865,19 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
   }, []);
 
   const triggerPrintSheet = useCallback(
-    (sheetData: NPTFM007PreviewData) => {
+    (sheetData: QTFM007PreviewData) => {
       // Commit printable portal DOM synchronously to preserve browser user-activation gesture
       flushSync(() => {
         setPrintTarget(sheetData);
       });
-      document.body.classList.add('printing-npt-fm007');
+      document.body.classList.add('printing-qt-fm007');
 
       let beforePrintFired = false;
       const onBeforePrint = () => {
         beforePrintFired = true;
       };
       const cleanup = () => {
-        document.body.classList.remove('printing-npt-fm007');
+        document.body.classList.remove('printing-qt-fm007');
         window.removeEventListener('beforeprint', onBeforePrint);
         window.removeEventListener('afterprint', cleanup);
       };
@@ -893,7 +897,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
         window.setTimeout(cleanup, 1200);
       } else {
         cleanup();
-        downloadPrintableHtmlNPTFM007(sheetData);
+        downloadPrintableHtmlQTFM007(sheetData);
         showFeedback(
           'success',
           'Trình duyệt nhúng chặn hộp thoại in trực tiếp — đã tự động tải xuống bản in A4 (.html). Bạn hãy mở file vừa tải và nhấn Ctrl+P để in!'
@@ -1034,7 +1038,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
   };
 
   // Current draft data displayed in A4 preview when NOT viewing history
-  const draftPreviewData: NPTFM007PreviewData = useMemo(
+  const draftPreviewData: QTFM007PreviewData = useMemo(
     () => ({
       employeeId: activeEmployee?.employeeId || '',
       fullName: activeEmployee?.fullName || '',
@@ -1052,7 +1056,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
   );
 
   // Active preview data: either read-only history record OR live form draft
-  const activePreviewData: NPTFM007PreviewData = viewingHistoryRecord
+  const activePreviewData: QTFM007PreviewData = viewingHistoryRecord
     ? {
         employeeId: viewingHistoryRecord.employeeId,
         fullName: viewingHistoryRecord.fullName,
@@ -1096,7 +1100,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
       id: Date.now(),
       employeeId: activeEmployee.employeeId,
       fullName: activeEmployee.fullName,
-      department: activeEmployee.department || 'MULTI',
+      department: activeEmployee.department || DEFAULT_STORE_DEPARTMENT,
       position: activeEmployee.position || 'Nhân viên',
       leaveType,
       fromDate,
@@ -1114,7 +1118,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
     setViewingHistoryRecord(null);
     showFeedback(
       'success',
-      `Đã lưu đơn xin phép (${newRecord.leaveType}) của ${newRecord.fullName} vào lịch sử và mở bản in NPT-FM-007.`
+      `Đã lưu đơn xin phép (${newRecord.leaveType}) của ${newRecord.fullName} vào lịch sử và mở bản in QT-FM-007.`
     );
     triggerPrintSheet(newRecord);
     setReason('');
@@ -1205,7 +1209,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
               <span>THÔNG TIN ĐĂNG KÝ NGHỈ</span>
             </div>
             <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-[11px] font-mono text-slate-300">
-              Form NPT-FM-007
+              Form QT-FM-007
             </span>
           </div>
 
@@ -1233,7 +1237,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                   </span>
                 </div>
                 <span className="text-[11px] text-slate-400">
-                  {lockedEmployee.department || 'MULTI'} · {lockedEmployee.position || 'Nhân viên'}
+                  {formatQuynhTeaDeptLabel(lockedEmployee.department)} · {lockedEmployee.position || 'Nhân viên'}
                 </span>
               </div>
             ) : (
@@ -1245,7 +1249,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                 <option value="">-- Vui lòng chọn nhân viên --</option>
                 {sortedStaff.map((s) => (
                   <option key={s.id} value={s.employeeId}>
-                    {s.fullName} ({s.employeeId}) — {s.department || 'MULTI'} / {s.position || 'Nhân viên'}
+                    {s.fullName} ({s.employeeId}) — {formatQuynhTeaDeptLabel(s.department)} / {s.position || 'Nhân viên'}
                   </option>
                 ))}
               </select>
@@ -1505,7 +1509,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
               )}
               <button
                 type="button"
-                onClick={() => downloadPrintableHtmlNPTFM007(activePreviewData)}
+                onClick={() => downloadPrintableHtmlQTFM007(activePreviewData)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
                 title="Tải file bản in A4 (.html) để mở & in trên trình duyệt ngoài"
               >
@@ -1526,7 +1530,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
           {/* Paper Container */}
           <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-2 sm:p-4 overflow-x-auto custom-scrollbar">
             <div className="min-w-[600px] max-w-[780px] mx-auto">
-              <NPTFM007Sheet data={activePreviewData} />
+              <QTFM007Sheet data={activePreviewData} />
             </div>
           </div>
         </div>
@@ -1654,7 +1658,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
 
                       {!lockedEmployee && (
                         <td className="py-2.5 px-3 text-slate-300">
-                          <div>{rec.department || '-'}</div>
+                          <div>{rec.department ? formatQuynhTeaDeptLabel(rec.department) : '-'}</div>
                           <div className="text-[11px] text-slate-400">
                             {rec.position || '-'}
                           </div>
@@ -1710,7 +1714,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                                 ? 'bg-cyan-600 border-cyan-400 text-white'
                                 : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-cyan-300'
                             }`}
-                            title="Xem lại mẫu đơn NPT-FM-007 (không lưu thêm)"
+                            title="Xem lại mẫu đơn QT-FM-007 (không lưu thêm)"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Xem</span>
@@ -1775,7 +1779,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
       {/* HIDDEN PORTAL FOR CLEAN A4 PORTRAIT PRINTING (NO window.open) */}
       {portalEl &&
         printTarget &&
-        createPortal(<NPTFM007Sheet data={printTarget} isPrintMode />, portalEl)}
+        createPortal(<QTFM007Sheet data={printTarget} isPrintMode />, portalEl)}
     </div>
   );
 };

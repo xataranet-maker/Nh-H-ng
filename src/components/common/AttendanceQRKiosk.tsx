@@ -626,8 +626,8 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
             <div>
               <div className="text-xs sm:text-sm font-extrabold text-white tracking-wider uppercase">
                 {kioskMode === 'FACE'
-                  ? 'NEWPROTEC VINA · CHẤM CÔNG KHUÔN MẶT'
-                  : 'NEWPROTEC VINA · TRẠM QR CHẤM CÔNG'}
+                  ? 'QUỲNH TEA · CHẤM CÔNG KHUÔN MẶT'
+                  : 'QUỲNH TEA · TRẠM QR CHẤM CÔNG'}
               </div>
               <div className="text-[11px] text-emerald-400 font-mono flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -1123,7 +1123,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                     </option>
                     {allStaff.map((st) => (
                       <option key={st.employeeId} value={st.employeeId}>
-                        {st.fullName} ({st.employeeId}) - {st.department || 'MULTI'}
+                        {st.fullName} ({st.employeeId}) - {st.department || 'Quầy Bar & Pha Chế'}
                       </option>
                     ))}
                   </select>

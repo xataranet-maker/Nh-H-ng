@@ -57,6 +57,7 @@ import {
   calculateMatrixDayHoursFromTimes,
   normalizeMatrixWorkingStatus,
 } from '../../lib/matrixTimekeeping';
+import { DEFAULT_STAFF_POSITION, isStoreMatrixBucketKey } from '../../lib/departments';
 import { loadQrPunchMap, loadFacePunchMap } from '../../lib/attendanceQr';
 import {
   getMachineSwipeStorageKey,
@@ -333,7 +334,8 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
         detail.month === selectedMonth &&
         (!evDept ||
           evDept === selfDept ||
-          ((selfDept === 'multi' || selfDept === 'all') && (evDept === 'multi' || evDept === 'all')))
+          ((isStoreMatrixBucketKey(selfDept) || selfDept === 'all') &&
+            (isStoreMatrixBucketKey(evDept) || evDept === 'all')))
       ) {
         const { matrix, holidays } = loadOrInitDepartmentMatrix(
           department,
@@ -390,7 +392,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
         employeeId: staff.employeeId,
         fullName: staff.fullName,
         department: staff.department || department,
-        position: staff.position || 'Công nhân vận hành',
+        position: staff.position || DEFAULT_STAFF_POSITION,
         shift: staff.shift,
         isLocked: false,
         days: {},

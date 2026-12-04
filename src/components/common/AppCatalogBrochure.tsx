@@ -83,7 +83,7 @@ const CATALOG_GROUPS: CatalogGroupMeta[] = [
     code: 'PHẦN III',
     title: 'Cổng Thông Tin Nhân Viên & Giao Diện Mobile',
     description:
-      'Không gian cá nhân minh bạch cho từng công nhân viên tra cứu công, tự xác nhận công, giải trình bất thường và xem phiếu lương.',
+      'Không gian cá nhân minh bạch cho từng nhân viên tra cứu công, tự xác nhận công, giải trình bất thường và xem phiếu lương.',
     accentHex: '#a78bfa',
   },
   {
@@ -210,7 +210,7 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
       'Bộ chuyển đổi 3 nguồn ngay trên tiêu đề bảng: Máy quẹt thẻ | Chấm công QR | Khuôn mặt để đối chiếu với Bảng công (BC).',
     ],
     utilities: [
-      'Click trực tiếp vào ô QR hoặc Khuôn mặt để chỉnh sửa nhanh hoặc đồng bộ tạo phiếu giải trình bất thường NPT-FM-008.',
+      'Click trực tiếp vào ô QR hoặc Khuôn mặt để chỉnh sửa nhanh hoặc đồng bộ tạo phiếu giải trình bất thường QT-FM-008.',
       'Thống kê tức thời tỷ lệ khớp (%) và tổng số lượt thiếu giờ vào/ra toàn xưởng, hỗ trợ xuất báo cáo Excel.',
     ],
   },
@@ -258,7 +258,7 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
     groupId: 'HR',
     tabPath: 'HC & NS › ĐĂNG KÝ PHÉP',
     title: 'Đăng Ký Nghỉ Phép & Mẫu Đơn Song Ngữ Việt - Hàn',
-    subtitle: 'Tự động điền biểu mẫu NPT-FM-007 (휴가신청서) chuẩn A4 sẵn sàng in ấn',
+    subtitle: 'Tự động điền biểu mẫu QT-FM-007 (휴가신청서) chuẩn A4 sẵn sàng in ấn',
     accentHex: '#38bdf8',
     imageSrc: '/assets/aistudio/__ng_K__ph_p_94cb162e.png',
     functions: [
@@ -387,17 +387,17 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
     groupId: 'EMPLOYEE',
     tabPath: 'HỒ SƠ NV › XÁC NHẬN CÔNG',
     title: 'Xác Nhận Công & Đối Soát Ngày Bất Thường',
-    subtitle: 'Tự kiểm tra ngày thiếu giờ vào/ra và gửi đơn giải trình mẫu NPT-FM-008',
+    subtitle: 'Tự kiểm tra ngày thiếu giờ vào/ra và gửi đơn giải trình mẫu QT-FM-008',
     accentHex: '#f59e0b',
     imageSrc: '/assets/aistudio/NV_X_c_Nh_n_c_ng_8ab9c701.png',
     functions: [
       'Lọc riêng những ngày phát sinh thiếu giờ hoặc sai lệch giữa Bảng chấm công (BC) và 3 nguồn (Quẹt thẻ | QR | Khuôn mặt).',
       'Nút "Xác Nhận Đủ Công Tháng" gửi trạng thái xác nhận trực tiếp về phân hệ tổng hợp của HC&NS.',
-      'Cho phép lập trực tiếp Đơn Giải Trình Chấm Công Bất Thường (Mẫu NPT-FM-008) và lưu lịch sử in ấn.',
+      'Cho phép lập trực tiếp Đơn Giải Trình Chấm Công Bất Thường (Mẫu QT-FM-008) và lưu lịch sử in ấn.',
     ],
     utilities: [
       'Phát hiện sớm các ngày quên chấm công trước khi chốt bảng công cuối tháng.',
-      'Loại bỏ quy trình rà soát thủ công giữa quản lý xưởng và công nhân.',
+      'Loại bỏ quy trình rà soát thủ công giữa quản lý cửa hàng và nhân viên.',
     ],
   },
   {
@@ -423,7 +423,7 @@ const CATALOG_ITEMS: CatalogTabItem[] = [
     order: '18',
     groupId: 'EMPLOYEE',
     tabPath: 'MOBILE APP › NHÂN VIÊN',
-    title: 'Giao Diện Di Động Tối Ưu Cho Công Nhân Viên',
+    title: 'Giao Diện Di Động Tối Ưu Cho Nhân Viên',
     subtitle: 'Trải nghiệm mượt mà như ứng dụng di động thực thụ trên mọi smartphone',
     accentHex: '#22d3ee',
     imageSrc: '/assets/aistudio/App_NV_3a26e3b2.jpg',

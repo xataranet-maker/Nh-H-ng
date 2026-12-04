@@ -13,12 +13,12 @@ export const QR_TOKEN_PARAM = 'qr_token';
 export function createDefaultStaffQrToken(employeeId: string): string {
   const cleanId = employeeId.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'EMP';
   let hash = 5381;
-  const seed = `NEWPROTEC_QR_${cleanId}_V2`;
+  const seed = `QUYNHTEA_QR_${cleanId}_V2`;
   for (let i = 0; i < seed.length; i++) {
     hash = ((hash << 5) + hash + seed.charCodeAt(i)) >>> 0;
   }
   const suffix = hash.toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-  return `NP-${cleanId}-${suffix}`;
+  return `QT-${cleanId}-${suffix}`;
 }
 
 /**
@@ -28,7 +28,7 @@ export function generateStaffQrToken(employeeId: string): string {
   const cleanId = employeeId.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'EMP';
   const randA = Math.floor(100000 + Math.random() * 899999).toString(36).toUpperCase();
   const randB = (Date.now() % 1679616).toString(36).toUpperCase().padStart(4, '0');
-  return `NP-${cleanId}-${randA}${randB}`.slice(0, 32);
+  return `QT-${cleanId}-${randA}${randB}`.slice(0, 32);
 }
 
 export function getStaffQrToken(staff: StaffRecord): string {

@@ -614,7 +614,7 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
               </div>
               <p className="text-xs text-slate-400 truncate">
                 {staff.fullName} · <span className="font-mono text-cyan-300">{staff.employeeId}</span> ·{' '}
-                {staff.department || 'MULTI'}
+                {staff.department || 'Quầy Bar & Pha Chế'}
               </p>
             </div>
           </div>

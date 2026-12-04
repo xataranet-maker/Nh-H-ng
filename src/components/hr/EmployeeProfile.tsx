@@ -46,11 +46,16 @@ import { SalarySlipModal } from './SalarySlipModal';
 import {
   LeaveRegistrationWorkbench,
   computeAnnualLeaveUsed,
-} from './LeaveFormNPTFM007';
+} from './LeaveFormQTFM007';
 import {
   AbnormalAttendanceModal,
   getMonthKeyFromDate,
-} from './AbnormalAttendanceFormNPTFM008';
+} from './AbnormalAttendanceFormQTFM008';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  formatQuynhTeaDeptLabel,
+  isStoreMatrixBucketKey,
+} from '../../lib/departments';
 import {
   getMachineSwipeStorageKey,
   calculateMachineTimes,
@@ -182,7 +187,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
   const [editForm, setEditForm] = useState({
     fullName: staffInfo?.fullName || currentUser.fullName || '',
     position: staffInfo?.position || 'Nhân viên',
-    department: staffInfo?.department || currentUser.department || 'MULTI',
+    department: staffInfo?.department || currentUser.department || DEFAULT_STORE_DEPARTMENT,
     phone: staffInfo?.phone || '',
     hometown: staffInfo?.hometown || '',
     dateJoined: staffInfo?.dateJoined || '',
@@ -192,7 +197,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
 
   const syncedFullName = staffInfo?.fullName || currentUser.fullName || '';
   const syncedPosition = staffInfo?.position || 'Nhân viên';
-  const syncedDepartment = staffInfo?.department || currentUser.department || 'MULTI';
+  const syncedDepartment = staffInfo?.department || currentUser.department || DEFAULT_STORE_DEPARTMENT;
   const syncedPhone = staffInfo?.phone || '';
   const syncedHometown = staffInfo?.hometown || '';
   const syncedDateJoined = staffInfo?.dateJoined || '';
@@ -248,7 +253,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
   // Employee identity resolved for synchronized leave & attendance tabs
   const empId = staffInfo?.employeeId || currentUser.employeeId || currentUser.username || 'NV001';
   const empName = staffInfo?.fullName || currentUser.fullName || empId;
-  const empDept = staffInfo?.department || currentUser.department || 'MULTI';
+  const empDept = staffInfo?.department || currentUser.department || DEFAULT_STORE_DEPARTMENT;
   const empPosition = staffInfo?.position || 'Nhân viên';
 
   const resolvedEmployeeForLeave: StaffRecord = useMemo(
@@ -290,7 +295,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
       (!isQrDirectAccess &&
         (currentUser.role === 'admin' ||
           currentUser.role === 'hr' ||
-          currentUser.role === 'multiauto'))
+          currentUser.role === 'store_manager'))
   );
   const showEmployeeMobileMenu = !isModal && (currentUser.role === 'staff' || isQrDirectAccess);
   const rightPanelRef = useRef<HTMLDivElement | null>(null);
@@ -321,7 +326,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
       (!isQrDirectAccess &&
         (currentUser.role === 'admin' ||
           currentUser.role === 'hr' ||
-          currentUser.role === 'multiauto'))
+          currentUser.role === 'store_manager'))
   );
 
   const handleToggleBadgeIssued = (st: StaffRecord) => {
@@ -377,7 +382,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
     }
   };
 
-  // Live refresh tick when MultiAuto Timekeeping Matrix changes
+  // Live refresh tick when Quynh Tea Timekeeping Matrix changes
   const [matrixRefreshTick, setMatrixRefreshTick] = useState(0);
 
   useEffect(() => {
@@ -390,7 +395,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
     };
   }, []);
 
-  // Read matrix timekeeping & holiday configuration for the selected month (synced with MultiAuto Timekeeping tab)
+  // Read matrix timekeeping & holiday configuration for the selected month (synced with Quynh Tea Timekeeping tab)
   const { empMatrixDays, holidayMap, sourceDepartment } = useMemo(() => {
     const result = getEmployeeProfileMatrixData(
       empId,
@@ -677,7 +682,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
     const slipMonth = Number(mStr) || selectedMonth;
     const { days } = getEmployeeProfileMatrixData(
       empId,
-      empDept || 'MULTI',
+      empDept || DEFAULT_STORE_DEPARTMENT,
       slipYear,
       slipMonth,
       staffInfo
@@ -837,7 +842,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
   const [editBcOtHours, setEditBcOtHours] = useState<number>(0);
   const [editBcStatus, setEditBcStatus] = useState<AttendanceStatus>('Đúng giờ');
 
-  // State: Explain modal (Phiếu NPT-FM-008)
+  // State: Explain modal (Phiếu QT-FM-008)
   const [explainingRow, setExplainingRow] = useState<ComparisonRow | null>(null);
   const [showManualRequestForm, setShowManualRequestForm] = useState(false);
 
@@ -1098,7 +1103,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
     });
 
     setReason('');
-    showToast('Đã gửi phiếu xác nhận chấm công bất thường (NPT-FM-008) tới HC & NS!');
+    showToast('Đã gửi phiếu xác nhận chấm công bất thường (QT-FM-008) tới HC & NS!');
   };
 
   const handleProfileAddLeave = (rec: LeaveRegistrationRecord) => {
@@ -1137,7 +1142,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
         isModal ? 'h-full overflow-y-auto overflow-x-hidden lg:overflow-hidden custom-scrollbar' : 'lg:overflow-hidden'
       }`}
     >
-      {/* LEFT SIDEBAR: NEWPROTEC IDENTITY CARD (Visible on overview tab on mobile, always visible on desktop) */}
+      {/* LEFT SIDEBAR: QUỲNH TEA IDENTITY CARD (Visible on overview tab on mobile, always visible on desktop) */}
       <aside
         className={`w-full lg:w-[290px] shrink-0 bg-[#080f1e] border-b lg:border-b-0 lg:border-r border-slate-800/80 p-4 sm:p-5 ${
           activeTab === 'overview' ? 'flex' : 'hidden lg:flex'
@@ -1284,7 +1289,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
             <span className="w-2.5 h-1 rounded-full bg-emerald-400" />
           </div>
           <span className="text-[9px] font-mono tracking-[0.2em] text-slate-500 uppercase">
-            NEWPROTEC IDENTITY CARD
+            QUỲNH TEA STAFF CARD
           </span>
         </div>
       </aside>
@@ -1434,7 +1439,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                       CHI TIẾT CHẤM CÔNG THÁNG {String(selectedMonth).padStart(2, '0')}/{selectedYear} (VÀO - RA &amp; TĂNG CA)
                     </span>
                     <span className="px-2 py-0.5 rounded bg-cyan-950/70 border border-cyan-500/30 text-[9px] text-cyan-300 font-mono">
-                      ĐỒNG BỘ {sourceDepartment === 'MULTI' ? 'MULTI AUTO' : sourceDepartment}
+                      ĐỒNG BỘ {isStoreMatrixBucketKey(sourceDepartment) ? 'QUỲNH TEA' : formatQuynhTeaDeptLabel(sourceDepartment)}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-xs font-mono font-bold shrink-0">
@@ -2075,7 +2080,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                                     </button>
                                   )}
 
-                                  {/* Giải trình NPT-FM-008 hoặc Xem lại */}
+                                  {/* Giải trình QT-FM-008 hoặc Xem lại */}
                                   {existingReq ? (
                                     <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
                                       <span
@@ -2091,7 +2096,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                                         type="button"
                                         onClick={() => setViewingAbnormalReq(existingReq)}
                                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-950/70 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
-                                        title="Xem & in lại phiếu NPT-FM-008"
+                                        title="Xem & in lại phiếu QT-FM-008"
                                       >
                                         <Printer className="w-3 h-3 shrink-0" />
                                         <span>Xem / In lại</span>
@@ -2102,7 +2107,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                                       type="button"
                                       onClick={() => setExplainingRow(row)}
                                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600/90 hover:bg-amber-500 border border-amber-400 text-white text-[11px] font-bold cursor-pointer transition-colors shadow-sm whitespace-nowrap"
-                                      title="Lập phiếu xác nhận công bất thường NPT-FM-008"
+                                      title="Lập phiếu xác nhận công bất thường QT-FM-008"
                                     >
                                       <FileText className="w-3 h-3 shrink-0" />
                                       <span>Giải trình</span>
@@ -2119,13 +2124,13 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                 )}
               </div>
 
-              {/* LỊCH SỬ PHIẾU GIẢI TRÌNH CÔNG BẤT THƯỜNG (MẪU NPT-FM-008) */}
+              {/* LỊCH SỬ PHIẾU GIẢI TRÌNH CÔNG BẤT THƯỜNG (MẪU QT-FM-008) */}
               <div className="bg-[#0a1222] border border-slate-800 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-cyan-400" />
                     <h3 className="font-bold text-sm text-white">
-                      Lịch Sử Giải Trình Chấm Công Bất Thường (Mẫu NPT-FM-008)
+                      Lịch Sử Giải Trình Chấm Công Bất Thường (Mẫu QT-FM-008)
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-mono">
                       {myRequests.length} phiếu
@@ -2278,7 +2283,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-600/40 text-cyan-300 text-xs font-semibold cursor-pointer transition-colors"
                           >
                             <Printer className="w-3.5 h-3.5" />
-                            <span>Xem / In lại Phiếu NPT-FM-008</span>
+                            <span>Xem / In lại Phiếu QT-FM-008</span>
                           </button>
                         </div>
                       </div>
@@ -2499,7 +2504,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                 </div>
               )}
 
-              {/* MODAL GIẢI TRÌNH CHẤM CÔNG BẤT THƯỜNG (NPT-FM-008) CHO HÀNG PHÁT SINH */}
+              {/* MODAL GIẢI TRÌNH CHẤM CÔNG BẤT THƯỜNG (QT-FM-008) CHO HÀNG PHÁT SINH */}
               {explainingRow && (
                 <AbnormalAttendanceModal
                   mode="explain"
@@ -2555,11 +2560,11 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                           id: key,
                           employeeId: resolvedStaff.employeeId,
                           fullName: resolvedStaff.fullName,
-                          department: resolvedStaff.department || 'MULTI',
+                          department: resolvedStaff.department || DEFAULT_STORE_DEPARTMENT,
                           date: explainingRow.dateStr,
                           rawInTime: nextIn,
                           rawOutTime: nextOut,
-                          note: `Xác nhận NPT-FM-008 (${comparisonSource}): ${request.reason}`,
+                          note: `Xác nhận QT-FM-008 (${comparisonSource}): ${request.reason}`,
                         },
                       };
                       if (comparisonSource === 'QR') {
@@ -2578,7 +2583,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
                 />
               )}
 
-              {/* MODAL XEM / IN LẠI PHIẾU NPT-FM-008 */}
+              {/* MODAL XEM / IN LẠI PHIẾU QT-FM-008 */}
               {viewingAbnormalReq && (
                 <AbnormalAttendanceModal
                   mode="view"
@@ -2590,7 +2595,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
             </div>
           )}
 
-          {/* TAB 3: ĐĂNG KÝ PHÉP (ĐỒNG BỘ VỚI HC & NS - MẪU NPT-FM-007) */}
+          {/* TAB 3: ĐĂNG KÝ PHÉP (ĐỒNG BỘ VỚI HC & NS - MẪU QT-FM-007) */}
           {activeTab === 'leave' && (
             <LeaveRegistrationWorkbench
               allStaff={[resolvedEmployeeForLeave]}

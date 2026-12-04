@@ -58,7 +58,13 @@ import {
 import {
   AbnormalAttendanceHistorySection,
   AbnormalAttendanceModal,
-} from './AbnormalAttendanceFormNPTFM008';
+} from './AbnormalAttendanceFormQTFM008';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  STORE_MATRIX_BUCKET,
+  formatQuynhTeaDeptLabel,
+  normalizeQuynhTeaDepartment,
+} from '../../lib/departments';
 
 interface HRTimekeepingProps {
   data: TimekeepingRecord[];
@@ -774,7 +780,7 @@ export function importMachineSwipesFromArrayBuffer(
   allStaff: StaffRecord[],
   selectedYear: number,
   selectedMonth: number,
-  departmentHint = 'MULTI'
+  departmentHint = STORE_MATRIX_BUCKET
 ): SwipeExcelImportResult {
   const wb = XLSX.read(buffer, { type: 'array', cellDates: false });
   const wsName = wb.SheetNames[0];
@@ -947,7 +953,7 @@ export function importMachineSwipesFromArrayBuffer(
     if (!dayShifts) {
       const matrixData = getEmployeeProfileMatrixData(
         staff.employeeId,
-        staff.department || departmentHint || 'MULTI',
+        staff.department || departmentHint || STORE_MATRIX_BUCKET,
         year,
         month,
         staff
@@ -1094,7 +1100,7 @@ export function importMachineSwipesFromArrayBuffer(
                   id: prevKey,
                   employeeId: staff.employeeId,
                   fullName: staff.fullName,
-                  department: staff.department || departmentHint || 'MULTI',
+                  department: staff.department || DEFAULT_STORE_DEPARTMENT,
                   date: `${String(prevD).padStart(2, '0')}/${String(prevM).padStart(2, '0')}/${prevY}`,
                   rawInTime: existingPrev?.rawInTime || '',
                   rawOutTime: lastMorning.parsed.timeStr,
@@ -1156,7 +1162,7 @@ export function importMachineSwipesFromArrayBuffer(
           id: swipeKey,
           employeeId: staff.employeeId,
           fullName: staff.fullName,
-          department: staff.department || departmentHint || 'MULTI',
+          department: staff.department || DEFAULT_STORE_DEPARTMENT,
           date: dateStr,
           rawInTime,
           rawOutTime,
@@ -1211,7 +1217,7 @@ export function importMachineSwipesFromArrayBuffer(
         id: key,
         employeeId: empId,
         fullName: matchedStaff?.fullName || rawName || empId,
-        department: matchedStaff?.department || rawDept || departmentHint || 'MULTI',
+        department: matchedStaff?.department || rawDept || DEFAULT_STORE_DEPARTMENT,
         date: `${String(parsedDate.day).padStart(2, '0')}/${String(parsedDate.month).padStart(2, '0')}/${parsedDate.year}`,
         rawInTime: normalizedIn,
         rawOutTime: normalizedOut,
@@ -1228,9 +1234,9 @@ export function importMachineSwipesFromArrayBuffer(
     const m = Number(mStr);
     try {
       localStorage.setItem(getMachineSwipeStorageKey(y, m), JSON.stringify(bucket));
-      dispatchMatrixUpdatedEvent(departmentHint || 'MULTI', y, m);
+      dispatchMatrixUpdatedEvent(departmentHint || STORE_MATRIX_BUCKET, y, m);
     } catch (err) {
-      console.error('Save multi-month swipes error', err);
+      console.error('Save monthly swipes error', err);
     }
     const count = Object.keys(bucket).length;
     monthCounts.push({ year: y, month: m, count });
@@ -1319,7 +1325,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
   const [bcEditOtHours, setBcEditOtHours] = useState<number>(0);
   const [bcEditStatus, setBcEditStatus] = useState<AttendanceStatus>('Đúng giờ');
 
-  // Modal explanation request (Phiếu xác nhận công bất thường NPT-FM-008)
+  // Modal explanation request (Phiếu xác nhận công bất thường QT-FM-008)
   const [requestModalRow, setRequestModalRow] = useState<ComparisonRow | null>(null);
   const [viewingAbnormalRequest, setViewingAbnormalRequest] =
     useState<AttendanceCorrectionRequest | null>(null);
@@ -1365,7 +1371,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
     setSwipeRecords(next);
     try {
       localStorage.setItem(swipeStorageKey, JSON.stringify(next));
-      dispatchMatrixUpdatedEvent('MULTI', selectedYear, selectedMonth);
+      dispatchMatrixUpdatedEvent(STORE_MATRIX_BUCKET, selectedYear, selectedMonth);
     } catch (e) {
       console.error('Save swipes error', e);
     }
@@ -1374,13 +1380,13 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
   // Persist QR punch records
   const saveQrPunches = (next: Record<string, MachineSwipeRecord>) => {
     setQrPunchRecords(next);
-    saveQrPunchMap(selectedYear, selectedMonth, next, 'MULTI');
+    saveQrPunchMap(selectedYear, selectedMonth, next, STORE_MATRIX_BUCKET);
   };
 
   // Persist Face punch records
   const saveFacePunches = (next: Record<string, MachineSwipeRecord>) => {
     setFacePunchRecords(next);
-    saveFacePunchMap(selectedYear, selectedMonth, next, 'MULTI');
+    saveFacePunchMap(selectedYear, selectedMonth, next, STORE_MATRIX_BUCKET);
   };
 
   // Days in month
@@ -1393,7 +1399,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
   const departments = useMemo(() => {
     const set = new Set<string>();
     allStaff.forEach((s) => {
-      if (s.department) set.add(s.department.toUpperCase());
+      set.add(normalizeQuynhTeaDepartment(s.department, s.workUnit));
     });
     return Array.from(set);
   }, [allStaff]);
@@ -1445,7 +1451,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
       // Get Matrix Timekeeping Data for this employee for selectedMonth/Year
       const matrixData = getEmployeeProfileMatrixData(
         staff.employeeId,
-        staff.department || 'MULTI',
+        staff.department || STORE_MATRIX_BUCKET,
         selectedYear,
         selectedMonth,
         staff
@@ -1512,7 +1518,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         return false;
       }
       // 3. Dept Filter
-      if (filterDept !== 'ALL' && (r.staff.department || '').toUpperCase() !== filterDept) {
+      if (filterDept !== 'ALL' && normalizeQuynhTeaDepartment(r.staff.department, r.staff.workUnit) !== filterDept) {
         return false;
       }
       // 4. Shift Filter
@@ -1615,7 +1621,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           allStaff,
           selectedYear,
           selectedMonth,
-          'MULTI'
+          STORE_MATRIX_BUCKET
         );
 
         if (result.errorMsg) {
@@ -1696,7 +1702,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
       const shift = staff.shift || 'DAY';
       const matrixData = getEmployeeProfileMatrixData(
         staff.employeeId,
-        staff.department || 'MULTI',
+        staff.department || STORE_MATRIX_BUCKET,
         selectedYear,
         selectedMonth,
         staff
@@ -1779,7 +1785,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           id: key,
           employeeId: staff.employeeId,
           fullName: staff.fullName,
-          department: staff.department || 'MULTI',
+          department: staff.department || DEFAULT_STORE_DEPARTMENT,
           date: `${String(day).padStart(2, '0')}/${String(selectedMonth).padStart(2, '0')}/${selectedYear}`,
           rawInTime: rawIn,
           rawOutTime: rawOut,
@@ -1816,7 +1822,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
     const sampleData = allStaff.slice(0, 5).map((s, idx) => [
       s.employeeId,
       s.fullName,
-      s.department || 'MULTI',
+      formatQuynhTeaDeptLabel(s.department, s.workUnit),
       `${String(idx + 1).padStart(2, '0')}/${String(selectedMonth).padStart(2, '0')}/${selectedYear}`,
       s.shift === 'NIGHT' ? '19:45' : '07:45',
       s.shift === 'NIGHT' ? '08:15' : '20:15',
@@ -1873,7 +1879,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
       r.staff.fullName,
       r.staff.employeeId,
       r.staff.position,
-      r.staff.department || 'MULTI',
+      formatQuynhTeaDeptLabel(r.staff.department, r.staff.workUnit),
       r.shift === 'NIGHT' ? 'Ca Đêm' : 'Ca Ngày',
       r.dateStr,
       r.dayOfWeek,
@@ -2061,7 +2067,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
     );
   };
 
-  // --- ACTIONS: CREATE / CONFIRM ABNORMAL ATTENDANCE (NPT-FM-008) ---
+  // --- ACTIONS: CREATE / CONFIRM ABNORMAL ATTENDANCE (QT-FM-008) ---
   const handleSubmitAbnormalExplanation = ({
     request,
     applyFixToMachine,
@@ -2109,7 +2115,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         date: requestModalRow.dateStr,
         rawInTime: nextIn,
         rawOutTime: nextOut,
-        note: `Xác nhận NPT-FM-008: ${request.reason}`,
+        note: `Xác nhận QT-FM-008: ${request.reason}`,
       };
       if (isFace) {
         saveFacePunches({ ...facePunchRecords, [key]: updatedRec });
@@ -2119,10 +2125,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         saveSwipes({ ...swipeRecords, [key]: updatedRec });
       }
       showToast(
-        `Đã lưu phiếu NPT-FM-008 & cập nhật giờ (${nextIn || '--:--'} - ${nextOut || '--:--'}) cho ${requestModalRow.staff.fullName}!`
+        `Đã lưu phiếu QT-FM-008 & cập nhật giờ (${nextIn || '--:--'} - ${nextOut || '--:--'}) cho ${requestModalRow.staff.fullName}!`
       );
     } else {
-      showToast(`Đã tạo phiếu giải trình NPT-FM-008 cho ${requestModalRow.staff.fullName}!`);
+      showToast(`Đã tạo phiếu giải trình QT-FM-008 cho ${requestModalRow.staff.fullName}!`);
     }
 
     setRequestModalRow(null);
@@ -2257,10 +2263,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
               type="button"
               onClick={() => setShowRequestsHistoryModal(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900/90 text-rose-200 border border-rose-700/60 text-xs font-bold cursor-pointer transition-colors"
-              title="Xem & in lại danh sách Phiếu xác nhận chấm công bất thường (NPT-FM-008)"
+              title="Xem & in lại danh sách Phiếu xác nhận chấm công bất thường (QT-FM-008)"
             >
               <FileText className="w-3.5 h-3.5 text-rose-400" />
-              <span>Phiếu NPT-FM-008 ({attendanceRequests.length})</span>
+              <span>Phiếu QT-FM-008 ({attendanceRequests.length})</span>
             </button>
 
             {Object.keys(swipeRecords).length > 0 && (
@@ -2643,7 +2649,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
       <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
         <div className="w-full overflow-x-auto overflow-y-auto custom-scrollbar max-h-[72vh]">
           <table className="w-full min-w-[1800px] text-left text-xs border-collapse whitespace-nowrap">
-            {/* Multi-level Table Header */}
+            {/* Grouped Table Header */}
             <thead className="bg-slate-950 text-slate-300 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-md whitespace-nowrap">
               <tr className="border-b border-slate-800">
                 <th
@@ -2909,7 +2915,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                           {row.staff.position}
                         </div>
                         <span className="text-[10px] text-slate-400 block font-mono">
-                          {row.staff.department || 'MULTI'}
+                          {formatQuynhTeaDeptLabel(row.staff.department, row.staff.workUnit)}
                         </span>
                       </td>
 
@@ -3239,7 +3245,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                               type="button"
                               onClick={() => setRequestModalRow(row)}
                               className="px-1.5 py-1 rounded bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-700/60 text-[10px] font-semibold cursor-pointer transition-colors"
-                              title="Mở phiếu xác nhận chấm công bất thường (NPT-FM-008) & sửa giờ công"
+                              title="Mở phiếu xác nhận chấm công bất thường (QT-FM-008) & sửa giờ công"
                             >
                               Giải trình
                             </button>
@@ -3381,7 +3387,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         );
       })()}
 
-      {/* MODAL 2: PHIẾU XÁC NHẬN CHẤM CÔNG BẤT THƯỜNG (NPT-FM-008) GỘP TRONG NÚT GIẢI TRÌNH */}
+      {/* MODAL 2: PHIẾU XÁC NHẬN CHẤM CÔNG BẤT THƯỜNG (QT-FM-008) GỘP TRONG NÚT GIẢI TRÌNH */}
       {requestModalRow && (
         <AbnormalAttendanceModal
           mode="explain"
@@ -3408,7 +3414,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         />
       )}
 
-      {/* MODAL XEM / IN LẠI PHIẾU NPT-FM-008 TỪ LỊCH SỬ */}
+      {/* MODAL XEM / IN LẠI PHIẾU QT-FM-008 TỪ LỊCH SỬ */}
       {viewingAbnormalRequest && (
         <AbnormalAttendanceModal
           mode="view"
@@ -3418,7 +3424,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         />
       )}
 
-      {/* MODAL DANH SÁCH LỊCH SỬ PHIẾU NPT-FM-008 */}
+      {/* MODAL DANH SÁCH LỊCH SỬ PHIẾU QT-FM-008 */}
       {showRequestsHistoryModal && (
         <div
           className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
@@ -3431,7 +3437,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             <div className="flex items-center justify-between px-5 py-3.5 bg-[#050b16] border-b border-slate-800">
               <div className="flex items-center gap-2 text-sm font-bold text-white uppercase">
                 <FileText className="w-4 h-4 text-rose-400" />
-                <span>Lịch Sử Phiếu Xác Nhận Chấm Công Bất Thường (NPT-FM-008)</span>
+                <span>Lịch Sử Phiếu Xác Nhận Chấm Công Bất Thường (QT-FM-008)</span>
               </div>
               <button
                 type="button"
@@ -3487,7 +3493,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <Printer className="w-3.5 h-3.5" />
-                          <span>Xem / In NPT-FM-008</span>
+                          <span>Xem / In QT-FM-008</span>
                         </button>
                       </div>
                     </div>

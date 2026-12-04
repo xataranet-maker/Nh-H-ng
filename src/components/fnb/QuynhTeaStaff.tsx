@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { StaffRecord, AttendanceRecord, OvertimeRecord, AttendanceStatus, StaffLockType } from '../../types';
 import { 
-  Users, Plus, Search, CheckCircle2, Clock, Phone, 
-  AlertTriangle, ArrowRight, LayoutGrid, Table, Calendar, Check, X,
+  Users, Plus, Search, CheckCircle2, Clock,
+  AlertTriangle, LayoutGrid, Table, X,
   QrCode, ShieldCheck, ShieldOff, Lock, Unlock, CreditCard, Printer, ScanFace
 } from 'lucide-react';
 import { formatDateDDMMYYYY, resolveStaffLockType, syncStaffLockToMatrices } from '../../lib/matrixTimekeeping';
+import { DEFAULT_STAFF_POSITION, DEFAULT_STORE_DEPARTMENT, QUYNH_TEA_DEPARTMENTS } from '../../lib/departments';
 import { isStaffQrEnabled, generateStaffQrToken, getStaffQrToken } from '../../lib/staffQr';
 import { isStaffFaceEnrolled, isStaffFaceEnabled } from '../../lib/faceRecognition';
 import { EmployeeQRModal } from '../common/EmployeeQRModal';
@@ -19,7 +20,7 @@ const getTodayIso = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 };
 
-interface MultiAutoStaffProps {
+interface QuynhTeaStaffProps {
   data: StaffRecord[];
   onUpdate: (staff: StaffRecord[]) => void;
   attendanceHistory?: AttendanceRecord[];
@@ -29,7 +30,7 @@ interface MultiAutoStaffProps {
   onViewProfile?: (staff: StaffRecord) => void;
 }
 
-export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
+export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
   data,
   onUpdate,
   overtimeRecords = [],
@@ -55,7 +56,8 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
   // Form State for Add Staff
   const [fullName, setFullName] = useState('');
   const [employeeId, setEmployeeId] = useState('');
-  const [position, setPosition] = useState('Barista / Phục vụ / Bếp');
+  const [department, setDepartment] = useState<string>(DEFAULT_STORE_DEPARTMENT);
+  const [position, setPosition] = useState<string>(DEFAULT_STAFF_POSITION);
   const [phone, setPhone] = useState('');
   const [shift, setShift] = useState<'DAY' | 'NIGHT'>('DAY');
   const [joinDateIso, setJoinDateIso] = useState<string>(getTodayIso);
@@ -113,7 +115,8 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
       dateJoined: formattedJoin,
       dob: '01/01/1998',
       hometown: 'Việt Nam',
-      department: 'MULTI',
+      department: department || DEFAULT_STORE_DEPARTMENT,
+      workUnit: department || DEFAULT_STORE_DEPARTMENT,
       qrAccessEnabled: newQrEnabled,
       qrAccessToken: generateStaffQrToken(cleanId),
     };
@@ -122,6 +125,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
     setShowAddModal(false);
     setFullName('');
     setEmployeeId('');
+    setDepartment(DEFAULT_STORE_DEPARTMENT);
     setJoinDateIso(getTodayIso());
     setNewAttendance('Đúng giờ');
     setNewQrEnabled(true);
@@ -246,7 +250,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
       staffId: selectedStaff.id,
       staffName: selectedStaff.fullName,
       employeeId: selectedStaff.employeeId,
-      department: 'MULTI',
+      department: selectedStaff.department || DEFAULT_STORE_DEPARTMENT,
       date: new Date().toLocaleDateString('vi-VN'),
       hours: otHours,
       shift: selectedStaff.shift,
@@ -265,10 +269,10 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
         <div className="w-full lg:w-auto px-7 sm:px-4 lg:px-0 text-center lg:text-left">
           <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
             <Users className="w-5 h-5 text-cyan-400 shrink-0" />
-            <span>Quản Lý Nhân Viên &amp; Điểm Danh (Bếp, Bar &amp; Phục Vụ)</span>
+            <span>Quản Lý Nhân Viên &amp; Điểm Danh (QUỲNH TEA)</span>
           </h2>
           <p className="text-xs text-slate-400 mt-1 text-center lg:text-left">
-            Theo dõi trạng thái có mặt, ghi nhận thời gian đi muộn / về sớm và đăng ký tăng ca cho nhân viên Bếp, Bar &amp; Phục Vụ.
+            Theo dõi trạng thái có mặt, ghi nhận thời gian đi muộn / về sớm và đăng ký tăng ca cho nhân viên các bộ phận QUỲNH TEA.
           </p>
         </div>
 
@@ -360,7 +364,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
         <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
           <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Tổng Quân Số</div>
           <div className="text-xl font-bold font-mono text-white mt-1">{totalStaff}</div>
-          <div className="text-[10px] text-slate-400 mt-0.5">Phân xưởng Multi</div>
+          <div className="text-[10px] text-slate-400 mt-0.5">Bộ phận QUỲNH TEA</div>
         </div>
 
         <div className="bg-emerald-950/30 border border-emerald-800/40 p-3 rounded-xl">
@@ -429,7 +433,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                     <StaffAvatarBadge staff={staff} sizeClass="w-9 h-9 rounded-xl" />
                     <div>
                       <div className="font-bold text-white text-sm hover:text-cyan-300 transition-colors">{staff.fullName}</div>
-                      <div className="text-[10px] text-cyan-400 font-mono">Mã: {staff.employeeId}</div>
+                      <div className="text-[10px] text-cyan-400 font-mono">Mã: {staff.employeeId} · {staff.department || DEFAULT_STORE_DEPARTMENT}</div>
                     </div>
                   </div>
 
@@ -443,8 +447,8 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                 {/* Info Box */}
                 <div className="space-y-1.5 text-slate-300 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Vị trí:</span>
-                    <span className="font-medium text-slate-200">{staff.position}</span>
+                    <span className="text-slate-500">Bộ phận / Vị trí:</span>
+                    <span className="font-medium text-slate-200">{staff.department || DEFAULT_STORE_DEPARTMENT} · {staff.position}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Số ĐT:</span>
@@ -488,7 +492,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                     </select>
                   </div>
 
-                  {/* CONDITIONAL: NẾU CHỌN ĐI MUỘN -> XUẤT HIỆN THỜI GIAN ĐI MUỘN */}
                   {isLate && (
                     <div
                       onClick={e => e.stopPropagation()}
@@ -529,7 +532,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                         </div>
                       </div>
 
-                      {/* Quick Preset Buttons */}
                       <div className="flex items-center gap-1 pt-0.5">
                         <span className="text-[9px] text-slate-400">Chọn nhanh:</span>
                         {[15, 30, 45, 60, 90].map(mins => (
@@ -538,7 +540,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                             type="button"
                             onClick={() => {
                               handleUpdateLateEarly(staff.id, 'lateMinutes', mins);
-                              // Auto set approximate check-in time for 08:00 start
                               const h = Math.floor((480 + mins) / 60);
                               const m = (480 + mins) % 60;
                               handleUpdateLateEarly(staff.id, 'lateIn', `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
@@ -556,7 +557,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                     </div>
                   )}
 
-                  {/* CONDITIONAL: NẾU CHỌN VỀ SỚM -> XUẤT HIỆN THỜI GIAN VỀ SỚM */}
                   {isEarly && (
                     <div
                       onClick={e => e.stopPropagation()}
@@ -597,7 +597,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                         </div>
                       </div>
 
-                      {/* Quick Preset Buttons */}
                       <div className="flex items-center gap-1 pt-0.5">
                         <span className="text-[9px] text-slate-400">Chọn nhanh:</span>
                         {[15, 30, 45, 60, 120].map(mins => (
@@ -606,7 +605,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                             type="button"
                             onClick={() => {
                               handleUpdateLateEarly(staff.id, 'earlyMinutes', mins);
-                              // Auto set leave time for 20:00 shift end
                               const totalMins = 1200 - mins;
                               const h = Math.floor(totalMins / 60);
                               const m = totalMins % 60;
@@ -743,7 +741,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                 <tr>
                   <th className="py-2.5 px-3">Mã NV</th>
                   <th className="py-2.5 px-3">Họ và Tên</th>
-                  <th className="py-2.5 px-3">Vị Trí</th>
+                  <th className="py-2.5 px-3">Bộ Phận &amp; Vị Trí</th>
                   <th className="py-2.5 px-3">Ca Làm Việc</th>
                   <th className="py-2.5 px-3">Điểm Danh</th>
                   <th className="py-2.5 px-3">Thời Gian Đi Muộn</th>
@@ -770,7 +768,10 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                           <span>{staff.fullName}</span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-300">{staff.position}</td>
+                      <td className="py-2.5 px-3 text-slate-300">
+                        <div>{staff.department || DEFAULT_STORE_DEPARTMENT}</div>
+                        <div className="text-[10px] text-slate-400">{staff.position}</div>
+                      </td>
                       <td className="py-2.5 px-3">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${staff.shift === 'DAY' ? 'bg-amber-950/60 text-amber-300' : 'bg-indigo-950/60 text-indigo-300'}`}>
                           {staff.shift === 'DAY' ? 'Ca Ngày' : 'Ca Đêm'}
@@ -966,7 +967,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Users className="w-4 h-4 text-cyan-400" />
-                <span>Thêm Nhân Viên Bếp, Bar &amp; Phục Vụ Mới</span>
+                <span>Thêm Nhân Viên QUỲNH TEA Mới</span>
               </h3>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white">
                 <X className="w-4 h-4" />
@@ -1010,6 +1011,21 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                 </div>
               </div>
 
+              <div>
+                <label className="block text-slate-300 font-medium mb-1">Bộ Phận QUỲNH TEA</label>
+                <select
+                  value={department}
+                  onChange={e => setDepartment(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                >
+                  {QUYNH_TEA_DEPARTMENTS.map((deptOption) => (
+                    <option key={deptOption} value={deptOption}>
+                      {deptOption}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 font-medium mb-1">Vị Trí Công Việc</label>
@@ -1045,7 +1061,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                 />
               </div>
 
-              {/* Attendance Selection in Modal */}
               <div className="pt-2 border-t border-slate-800">
                 <label className="block text-slate-300 font-medium mb-1">Trạng Thái Điểm Danh Ban Đầu</label>
                 <select
@@ -1063,7 +1078,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                 </select>
               </div>
 
-              {/* CONDITIONAL: NẾU CHỌN ĐI MUỘN TRONG MODAL */}
               {newAttendance === 'Đi muộn' && (
                 <div className="bg-amber-950/40 border border-amber-800/60 p-3 rounded-lg space-y-2 animate-in fade-in">
                   <div className="flex items-center gap-1.5 text-amber-300 font-semibold text-xs">
@@ -1095,7 +1109,6 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
                 </div>
               )}
 
-              {/* CONDITIONAL: NẾU CHỌN VỀ SỚM TRONG MODAL */}
               {newAttendance === 'Về sớm' && (
                 <div className="bg-orange-950/40 border border-orange-800/60 p-3 rounded-lg space-y-2 animate-in fade-in">
                   <div className="flex items-center gap-1.5 text-orange-300 font-semibold text-xs">
@@ -1263,7 +1276,7 @@ export const MultiAutoStaff: React.FC<MultiAutoStaffProps> = ({
             selectedMonth={month}
             selectedYear={year}
             daysInMonth={daysInCurrentMonth}
-            departmentTitle="Bếp, Bar & Phục Vụ"
+            departmentTitle="QUỲNH TEA"
             onClose={() => setLockModalStaff(null)}
             onConfirm={(shouldLock, chosenType, chosenDay) => {
               if (lockModalStaff) {

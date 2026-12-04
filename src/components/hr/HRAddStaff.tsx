@@ -4,10 +4,16 @@ import { UserPlus, CheckCircle, QrCode, ShieldCheck, ShieldOff } from 'lucide-re
 import { formatDateDDMMYYYY } from '../../lib/matrixTimekeeping';
 import { buildStaffQrUrl, generateStaffQrToken } from '../../lib/staffQr';
 import { EmployeeQRCodeSvg, EmployeeQRModal } from '../common/EmployeeQRModal';
+import {
+  DEFAULT_STAFF_POSITION,
+  DEFAULT_STORE_DEPARTMENT,
+  QUYNH_TEA_DEPARTMENTS,
+  isHrDepartment,
+} from '../../lib/departments';
 
 interface HRAddStaffProps {
-  multiStaff: StaffRecord[];
-  setMultiStaff: (s: StaffRecord[]) => void;
+  storeStaff: StaffRecord[];
+  setStoreStaff: (s: StaffRecord[]) => void;
   hrStaff: StaffRecord[];
   setHrStaff: (s: StaffRecord[]) => void;
 }
@@ -18,15 +24,15 @@ const getTodayIso = () => {
 };
 
 export const HRAddStaff: React.FC<HRAddStaffProps> = ({
-  multiStaff,
-  setMultiStaff,
+  storeStaff,
+  setStoreStaff,
   hrStaff,
   setHrStaff,
 }) => {
   const [fullName, setFullName] = useState('');
   const [employeeId, setEmployeeId] = useState('');
-  const [department, setDepartment] = useState('MULTI');
-  const [position, setPosition] = useState('Công nhân vận hành');
+  const [department, setDepartment] = useState<string>(DEFAULT_STORE_DEPARTMENT);
+  const [position, setPosition] = useState<string>(DEFAULT_STAFF_POSITION);
   const [phone, setPhone] = useState('');
   const [shift, setShift] = useState<'DAY' | 'NIGHT'>('DAY');
   const [joinDateIso, setJoinDateIso] = useState<string>(getTodayIso);
@@ -68,8 +74,8 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
       pinUpdatedBy: 'Khởi tạo hồ sơ (HC & NS)',
     };
 
-    if (department === 'MULTI') setMultiStaff([...multiStaff, newStaff]);
-    else if (department === 'HR') setHrStaff([...hrStaff, newStaff]);
+    if (isHrDepartment(department)) setHrStaff([...hrStaff, newStaff]);
+    else setStoreStaff([...storeStaff, newStaff]);
 
     setCreatedStaff(newStaff);
     setSuccess(true);
@@ -83,20 +89,20 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
   const handleToggleCreatedQr = (target: StaffRecord, enabled: boolean) => {
     const updated = { ...target, qrAccessEnabled: enabled };
     setCreatedStaff(updated);
-    if (target.department === 'MULTI') {
-      setMultiStaff(multiStaff.map((s) => (s.employeeId === target.employeeId ? updated : s)));
-    } else if (target.department === 'HR') {
+    if (isHrDepartment(target.department)) {
       setHrStaff(hrStaff.map((s) => (s.employeeId === target.employeeId ? updated : s)));
+    } else {
+      setStoreStaff(storeStaff.map((s) => (s.employeeId === target.employeeId ? updated : s)));
     }
   };
 
   const handleRegenerateCreatedQr = (target: StaffRecord) => {
     const updated = { ...target, qrAccessToken: generateStaffQrToken(target.employeeId) };
     setCreatedStaff(updated);
-    if (target.department === 'MULTI') {
-      setMultiStaff(multiStaff.map((s) => (s.employeeId === target.employeeId ? updated : s)));
-    } else if (target.department === 'HR') {
+    if (isHrDepartment(target.department)) {
       setHrStaff(hrStaff.map((s) => (s.employeeId === target.employeeId ? updated : s)));
+    } else {
+      setStoreStaff(storeStaff.map((s) => (s.employeeId === target.employeeId ? updated : s)));
     }
   };
 
@@ -105,10 +111,10 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
       <div className="pb-4 border-b border-slate-800 px-7 sm:px-0 text-center sm:text-left">
         <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <UserPlus className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span>Thêm Nhân Viên Mới Vào Nhà Máy</span>
+          <span>Thêm Nhân Viên Mới Vào Quỳnh Tea</span>
         </h2>
         <p className="text-xs text-slate-400 mt-1">
-          Tạo hồ sơ, gán phân xưởng và hệ thống tự động sinh Mã QR truy cập nhanh hồ sơ nhân viên.
+          Tạo hồ sơ, gán bộ phận Quỳnh Tea và hệ thống tự động sinh Mã QR truy cập nhanh hồ sơ nhân viên.
         </p>
       </div>
 
@@ -194,14 +200,17 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
 
       <form onSubmit={handleSubmit} className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 text-xs">
         <div>
-          <label className="block text-slate-300 mb-1">Phòng Ban / Phân Xưởng</label>
+          <label className="block text-slate-300 mb-1">Bộ Phận (Quỳnh Tea)</label>
           <select
             value={department}
             onChange={e => setDepartment(e.target.value)}
             className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
           >
-            <option value="MULTI">Multi Auto</option>
-            <option value="HR">HC &amp; NS</option>
+            {QUYNH_TEA_DEPARTMENTS.map((deptOption) => (
+              <option key={deptOption} value={deptOption}>
+                {deptOption}
+              </option>
+            ))}
           </select>
         </div>
 

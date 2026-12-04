@@ -7,6 +7,15 @@ import {
   StaffLockType,
   StaffRecord,
 } from '../types';
+import {
+  DEFAULT_STAFF_POSITION,
+  DEFAULT_STORE_DEPARTMENT,
+  STORE_MATRIX_BUCKET,
+  isHrDepartment,
+  isQuynhTeaStoreDepartment,
+  isStoreMatrixBucketKey,
+  resolveStaffMatrixBucket,
+} from './departments';
 
 export const MATRIX_UPDATED_EVENT = 'matrix-timekeeping-updated';
 const LEAVE_REGISTRATIONS_STORAGE_KEY_NAME = 'app_leave_registrations';
@@ -851,23 +860,22 @@ export function saveDepartmentMatrix(
     localStorage.setItem(getHolidayStorageKey(deptUpper, year, month), JSON.stringify(holidays));
     localStorage.setItem(getMatrixMetaStorageKey(deptUpper, year, month), ts);
 
-    // Keep MULTI and ALL (HC & NS) matrices 100% synchronized
-    if (syncSibling && (deptUpper === 'MULTI' || deptUpper === 'ALL')) {
-      const siblingDept = deptUpper === 'MULTI' ? 'ALL' : 'MULTI';
+    // Keep QUYNH_TEA and ALL (HC & NS) matrices 100% synchronized
+    if (syncSibling && (deptUpper === STORE_MATRIX_BUCKET || deptUpper === 'ALL')) {
+      const siblingDept = deptUpper === STORE_MATRIX_BUCKET ? 'ALL' : STORE_MATRIX_BUCKET;
       const existingSibling = readRawMatrixJson(siblingDept, year, month) || {};
       const nextSibling: Record<string, MatrixEmployeeTimekeeping> = { ...existingSibling };
 
-      if (deptUpper === 'MULTI') {
+      if (deptUpper === STORE_MATRIX_BUCKET) {
         Object.entries(matrix).forEach(([empKey, rec]) => {
           const matchedSiblingKey = findEmployeeKey(nextSibling, empKey) || empKey;
           nextSibling[matchedSiblingKey] = rec;
         });
       } else {
         Object.entries(matrix).forEach(([empKey, rec]) => {
-          const recDept = (rec.department || 'MULTI').trim().toUpperCase();
-          const matchedMultiKey = findEmployeeKey(nextSibling, empKey);
-          if (matchedMultiKey || recDept === 'MULTI') {
-            nextSibling[matchedMultiKey || empKey] = rec;
+          const matchedStoreKey = findEmployeeKey(nextSibling, empKey);
+          if (matchedStoreKey || isQuynhTeaStoreDepartment(rec.department)) {
+            nextSibling[matchedStoreKey || empKey] = rec;
           }
         });
       }
@@ -902,8 +910,15 @@ export function loadOrInitDepartmentMatrix(
   matrix: Record<string, MatrixEmployeeTimekeeping>;
   holidays: Record<number, boolean>;
 } {
-  const deptUpper = department.trim().toUpperCase();
-  const siblingDept = deptUpper === 'ALL' ? 'MULTI' : deptUpper === 'MULTI' ? 'ALL' : null;
+  const deptUpper = isStoreMatrixBucketKey(department)
+    ? STORE_MATRIX_BUCKET
+    : department.trim().toUpperCase();
+  const siblingDept =
+    deptUpper === 'ALL'
+      ? STORE_MATRIX_BUCKET
+      : deptUpper === STORE_MATRIX_BUCKET
+      ? 'ALL'
+      : null;
 
   let holidays = readRawHolidaysJson(deptUpper, year, month);
   let parsedSaved = readRawMatrixJson(deptUpper, year, month);
@@ -917,7 +932,11 @@ export function loadOrInitDepartmentMatrix(
 
   if (Object.keys(holidays).length === 0 && Object.keys(siblingHolidays).length > 0) {
     holidays = { ...siblingHolidays };
-  } else if (siblingDept === 'MULTI' && siblingMeta >= selfMeta && Object.keys(siblingHolidays).length > 0) {
+  } else if (
+    siblingDept === STORE_MATRIX_BUCKET &&
+    siblingMeta >= selfMeta &&
+    Object.keys(siblingHolidays).length > 0
+  ) {
     holidays = { ...siblingHolidays };
   }
 
@@ -932,7 +951,7 @@ export function loadOrInitDepartmentMatrix(
       const matchedStaff = staffById.get(empId.trim().toLowerCase());
       let sourceRec = rec;
 
-      // Reconcile MULTI <-> ALL so HC & NS and Multi Auto never diverge
+      // Reconcile QUYNH_TEA <-> ALL so HC & NS and store staff matrices never diverge
       if (siblingParsed && siblingDept) {
         const sibKey = findEmployeeKey(siblingParsed, empId);
         const sibRec = sibKey ? siblingParsed[sibKey] : undefined;
@@ -942,7 +961,7 @@ export function loadOrInitDepartmentMatrix(
           const selfReal = countNonAutoDefaultRealDays(rec);
           const sibReal = countNonAutoDefaultRealDays(sibRec);
 
-          if (siblingDept === 'MULTI') {
+          if (siblingDept === STORE_MATRIX_BUCKET) {
             if (
               siblingMeta >= selfMeta ||
               (selfHasStaleFuture && !sibHasStaleFuture) ||
@@ -1037,8 +1056,8 @@ export function loadOrInitDepartmentMatrix(
       normalized[staff.employeeId] = {
         employeeId: staff.employeeId,
         fullName: staff.fullName,
-        department: staff.department || department,
-        position: staff.position || 'Công nhân vận hành',
+        department: staff.department || DEFAULT_STORE_DEPARTMENT,
+        position: staff.position || DEFAULT_STAFF_POSITION,
         shift: staff.shift,
         isLocked: initLocked,
         lockType: initLockType,
@@ -1114,13 +1133,13 @@ export function getEmployeeProfileMatrixData(
   holidays: Record<number, boolean>;
   sourceDepartment: string;
 } {
-  const normalizedDept = (empDept || 'MULTI').trim().toLowerCase();
-  // Always prioritize Multi Auto matrix ('multi') for Multi Auto employees,
-  // or check multi first when present so updates from tab Chấm công Multi Auto sync cleanly.
-  const deptCandidates =
-    normalizedDept === 'multi'
-      ? ['multi', 'all', 'hr']
-      : Array.from(new Set(['multi', normalizedDept, 'all', 'hr']));
+  const storeBucketLower = STORE_MATRIX_BUCKET.toLowerCase();
+  const isStoreStaff = isQuynhTeaStoreDepartment(empDept);
+  const normalizedDept = (empDept || DEFAULT_STORE_DEPARTMENT).trim().toLowerCase();
+  // Always prioritize QUỲNH TEA store matrix ('quynh_tea') for store employees
+  const deptCandidates = isStoreStaff
+    ? [storeBucketLower, 'all', 'hr']
+    : Array.from(new Set([storeBucketLower, normalizedDept, 'all', 'hr']));
 
   let bestMatch: {
     days: Record<number, MatrixDayTimeEntry>;
@@ -1145,8 +1164,8 @@ export function getEmployeeProfileMatrixData(
         }
         const metaTs = Number(localStorage.getItem(getMatrixMetaStorageKey(deptKey, year, month)) || '0') || 0;
 
-        // If employee belongs to MULTI, prefer 'multi' immediately when found.
-        if (normalizedDept === 'multi' && deptKey === 'multi') {
+        // If employee belongs to QUỲNH TEA store, prefer 'quynh_tea' immediately when found.
+        if (isStoreStaff && deptKey === storeBucketLower) {
           const baseDays = parsed[matchedKey].days;
           const syncedDays = staffInfo
             ? applyJoinDateAndLockRules(
@@ -1221,7 +1240,7 @@ export function getEmployeeProfileMatrixData(
     }
   }
 
-  // If no saved matrix exists in localStorage yet for this month, generate matching MultiAuto default schedule
+  // If no saved matrix exists in localStorage yet for this month, generate matching QUỲNH TEA default schedule
   if (staffInfo) {
     const locked = isStaffLockedFromMatrix(staffInfo);
     const rawDays = buildDefaultEmployeeMonthDays(staffInfo, year, month, fallbackHolidays, locked);
@@ -1238,14 +1257,14 @@ export function getEmployeeProfileMatrixData(
         resolveStaffLockType(staffInfo)
       ),
       holidays: fallbackHolidays,
-      sourceDepartment: 'MULTI',
+      sourceDepartment: STORE_MATRIX_BUCKET,
     };
   }
 
   return {
     days: {},
     holidays: fallbackHolidays,
-    sourceDepartment: 'MULTI',
+    sourceDepartment: STORE_MATRIX_BUCKET,
   };
 }
 
@@ -1279,13 +1298,12 @@ export function syncLeaveRegistrationToMatrices(
     guard += 1;
   }
 
-  const primaryDept =
-    (staff.department || 'MULTI').trim().toUpperCase() === 'MULTI' ? 'MULTI' : 'ALL';
+  const primaryDept = resolveStaffMatrixBucket(staff.department);
 
   monthPairs.forEach(({ year, month }) => {
     const deptStaff =
-      primaryDept === 'MULTI'
-        ? allStaff.filter((s) => (s.department || 'MULTI').trim().toUpperCase() === 'MULTI')
+      primaryDept === STORE_MATRIX_BUCKET
+        ? allStaff.filter((s) => isQuynhTeaStoreDepartment(s.department))
         : allStaff;
 
     const { matrix, holidays } = loadOrInitDepartmentMatrix(
@@ -1524,11 +1542,12 @@ export function updateEmployeeMatrixDayEntry(params: {
 }): { ok: boolean; error?: string; sourceDepartment?: string } {
   const { staff, allStaff, year, month, day, entryPatch } = params;
 
-  const normalizedDept = (staff.department || 'MULTI').trim().toLowerCase();
-  const deptCandidates =
-    normalizedDept === 'multi'
-      ? ['multi', 'all', 'hr']
-      : Array.from(new Set(['multi', normalizedDept, 'all', 'hr']));
+  const storeBucketLower = STORE_MATRIX_BUCKET.toLowerCase();
+  const isStoreStaff = isQuynhTeaStoreDepartment(staff.department);
+  const normalizedDept = (staff.department || DEFAULT_STORE_DEPARTMENT).trim().toLowerCase();
+  const deptCandidates = isStoreStaff
+    ? [storeBucketLower, 'all', 'hr']
+    : Array.from(new Set([storeBucketLower, normalizedDept, 'all', 'hr']));
 
   const existingDepts: string[] = [];
   for (const deptKey of deptCandidates) {
@@ -1544,12 +1563,12 @@ export function updateEmployeeMatrixDayEntry(params: {
     }
   }
 
-  const primaryDeptKey = normalizedDept === 'multi' ? 'multi' : 'all';
+  const primaryDeptKey = isStoreStaff ? storeBucketLower : 'all';
   const targetDepts = Array.from(
     new Set([
       ...existingDepts,
       primaryDeptKey,
-      ...(normalizedDept && normalizedDept !== 'multi' && normalizedDept !== 'all'
+      ...(!isStoreStaff && normalizedDept && normalizedDept !== storeBucketLower && normalizedDept !== 'all'
         ? [normalizedDept]
         : []),
     ])
@@ -1562,9 +1581,9 @@ export function updateEmployeeMatrixDayEntry(params: {
   targetDepts.forEach((deptKey) => {
     const deptUpper = deptKey.toUpperCase();
     const targetDeptStaff =
-      deptUpper === 'MULTI'
-        ? allStaff.filter((s) => (s.department || 'MULTI').trim().toUpperCase() === 'MULTI')
-        : deptUpper === 'ALL' || deptUpper === 'HR'
+      deptUpper === STORE_MATRIX_BUCKET || isStoreMatrixBucketKey(deptUpper)
+        ? allStaff.filter((s) => isQuynhTeaStoreDepartment(s.department))
+        : deptUpper === 'ALL' || isHrDepartment(deptUpper)
         ? allStaff
         : allStaff.filter((s) => (s.department || '').trim().toUpperCase() === deptUpper);
 
@@ -1830,9 +1849,13 @@ export function migrateLegacyQrPunchesFromMatrices(notify = false): boolean {
           getQrPunchStorageKey(bucket.year, bucket.month),
           JSON.stringify(bucket.map)
         );
-        const evKey = `MULTI_${bucket.year}_${bucket.month}`;
+        const evKey = `${STORE_MATRIX_BUCKET}_${bucket.year}_${bucket.month}`;
         if (!touchedEvents.has(evKey)) {
-          touchedEvents.set(evKey, { dept: 'MULTI', year: bucket.year, month: bucket.month });
+          touchedEvents.set(evKey, {
+            dept: STORE_MATRIX_BUCKET,
+            year: bucket.year,
+            month: bucket.month,
+          });
         }
       }
     });
@@ -1868,7 +1891,7 @@ export function restoreStoredMatrixSnapshots(snapshots: Record<string, string> |
     migrateLegacyQrPunchesFromMatrices(false);
     if (typeof window !== 'undefined') {
       const now = new Date();
-      dispatchMatrixUpdatedEvent('multi', now.getFullYear(), now.getMonth() + 1);
+      dispatchMatrixUpdatedEvent(STORE_MATRIX_BUCKET.toLowerCase(), now.getFullYear(), now.getMonth() + 1);
     }
   } catch (e) {
     console.error('Error restoring matrix snapshots', e);
@@ -1961,7 +1984,7 @@ export function deleteEmployeeFromAllMatrixStorage(employeeId: string) {
         });
       } else {
         const now = new Date();
-        dispatchMatrixUpdatedEvent('multi', now.getFullYear(), now.getMonth() + 1);
+        dispatchMatrixUpdatedEvent(STORE_MATRIX_BUCKET.toLowerCase(), now.getFullYear(), now.getMonth() + 1);
       }
     }
   } catch (e) {
@@ -2088,7 +2111,7 @@ export function exportFlatAttendanceBackupRows(
     });
   });
 
-  // 2. Scan all stored matrix months (prefer 'multi', then 'all', then others)
+  // 2. Scan all stored matrix months (prefer store bucket, then 'all', then others)
   const matrixKeys: Array<{ key: string; dept: string; year: number; month: number }> = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
@@ -2108,9 +2131,10 @@ export function exportFlatAttendanceBackupRows(
     console.error('Scan matrix keys error', e);
   }
 
-  // Sort so non-multi load first and multi overwrites with highest authority
+  // Sort so general matrices load first and store bucket overwrites with highest authority
+  const storeBucketLower = STORE_MATRIX_BUCKET.toLowerCase();
   matrixKeys.sort((a, b) => {
-    const rank = (d: string) => (d === 'multi' ? 3 : d === 'all' ? 2 : 1);
+    const rank = (d: string) => (d === storeBucketLower ? 3 : d === 'all' ? 2 : 1);
     return rank(a.dept) - rank(b.dept);
   });
 
@@ -2355,10 +2379,10 @@ export function restoreFlatAttendanceBackupRows(
     });
   });
 
-  // Apply restored days into MULTI and ALL matrices
+  // Apply restored days into QUYNH_TEA and ALL matrices
   const restoredMonths: string[] = [];
   byMonth.forEach(({ year, month, empDays }) => {
-    ['MULTI', 'ALL'].forEach((dept) => {
+    [STORE_MATRIX_BUCKET, 'ALL'].forEach((dept) => {
       const { matrix, holidays } = loadOrInitDepartmentMatrix(dept, year, month, staffList, false);
       const nextMatrix: Record<string, MatrixEmployeeTimekeeping> = { ...matrix };
 
@@ -2432,8 +2456,7 @@ export function syncStaffLockToMatrices(
   const effectiveDay = shouldLock
     ? Math.min(daysInMonth, Math.max(1, lockedDay || now.getDate()))
     : undefined;
-  const primaryDept =
-    (staff.department || 'MULTI').trim().toUpperCase() === 'MULTI' ? 'MULTI' : 'ALL';
+  const primaryDept = resolveStaffMatrixBucket(staff.department);
 
   const updatedStaff: StaffRecord = {
     ...staff,

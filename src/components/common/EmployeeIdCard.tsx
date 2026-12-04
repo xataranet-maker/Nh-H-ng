@@ -7,6 +7,7 @@ import {
 } from '../../lib/staffQr';
 import { compressAvatarImageFile } from '../../lib/avatarUtils';
 import { DEFAULT_STAFF_PIN, validateNewStaffPin } from '../../lib/staffPin';
+import { formatQuynhTeaDeptLabel } from '../../lib/departments';
 import { EmployeeQRCodeSvg } from './EmployeeQRModal';
 import {
   Camera,
@@ -21,10 +22,7 @@ import {
 } from 'lucide-react';
 
 export function formatStaffDeptLabel(dept?: string): string {
-  const clean = (dept || 'MULTI').trim().toUpperCase();
-  if (clean === 'MULTI' || clean === 'MULTI AUTO') return 'MULTI AUTO';
-  if (clean === 'HR' || clean === 'HC & NS' || clean === 'HC-NS') return 'HC & NS';
-  return clean;
+  return formatQuynhTeaDeptLabel(dept).toUpperCase();
 }
 
 function escapeHtml(raw: string): string {
@@ -48,8 +46,8 @@ function buildInitialsAvatarDataUrl(fullName: string): string {
 
 const COMPANY_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="22" height="22">
   <rect width="64" height="64" rx="14" fill="#020617" stroke="#0891b2" stroke-width="3"/>
-  <path d="M18 46 V18 L46 46 V18" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="48" cy="46" r="3.5" fill="#22d3ee"/>
+  <circle cx="30" cy="30" r="14" fill="none" stroke="#22d3ee" stroke-width="6"/>
+  <path d="M35 35 L46 46" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
 </svg>`;
 
 export async function printEmployeeIdCard(staff: StaffRecord): Promise<void> {
@@ -115,7 +113,7 @@ export async function printEmployeeIdCard(staff: StaffRecord): Promise<void> {
           </div>
           <div style="min-width:0; flex:1;">
             <div style="font-size:5.8pt; font-weight:800; letter-spacing:0.03em; text-transform:uppercase; color:#f8fafc; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-              CÔNG TY TNHH NEWPROTEC VINA
+              QUỲNH TEA · BISTRO, TEA &amp; CAFE
             </div>
             <div style="font-size:4.7pt; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:#22d3ee; margin-top:0.4mm; white-space:nowrap;">
               THẺ NHÂN VIÊN · EMPLOYEE ID CARD
@@ -217,7 +215,7 @@ export async function downloadEmployeeIdCardPng(staff: StaffRecord): Promise<voi
   ctx.roundRect(canvas.width / 2 - 48, 30, 96, 14, 7);
   ctx.fill();
 
-  // Small NP Logo
+  // Small QT Logo
   ctx.fillStyle = '#0891b2';
   ctx.beginPath();
   ctx.roundRect(36, 62, 52, 52, 12);
@@ -225,13 +223,13 @@ export async function downloadEmployeeIdCardPng(staff: StaffRecord): Promise<voi
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 24px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('NP', 62, 97);
+  ctx.fillText('QT', 62, 97);
 
   // Company Title (small clean typography)
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 20px sans-serif';
-  ctx.fillText('CÔNG TY TNHH NEWPROTEC VINA', 102, 86);
+  ctx.fillText('QUỲNH TEA · BISTRO, TEA & CAFE', 102, 86);
   ctx.fillStyle = '#22d3ee';
   ctx.font = 'bold 14px monospace';
   ctx.fillText('THẺ NHÂN VIÊN · EMPLOYEE CARD', 102, 113);
@@ -346,7 +344,7 @@ export async function downloadEmployeeIdCardPng(staff: StaffRecord): Promise<voi
   ctx.fillText(
     staff.badgeIssued
       ? `ĐÃ CẤP THẺ ĐEO${staff.badgeIssuedAt ? ` (${staff.badgeIssuedAt})` : ''}`
-      : 'THẺ NHÂN VIÊN NEWPROTEC VINA',
+      : 'THẺ NHÂN VIÊN QUỲNH TEA',
     canvas.width / 2,
     958
   );
@@ -509,7 +507,7 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
                   staff={staff}
                   value={qrUrl}
                   size={compact ? 92 : 104}
-                  theme="newprotec"
+                  theme="quynhtea"
                 />
               </div>
               <span className="text-[8px] font-mono font-bold text-slate-700 uppercase tracking-wider flex items-center gap-0.5">
@@ -528,7 +526,7 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
                   staff={staff}
                   value={qrUrl}
                   size={compact ? 92 : 104}
-                  theme="newprotec"
+                  theme="quynhtea"
                 />
               </div>
               <span className="text-[8px] font-mono font-bold text-slate-700 uppercase tracking-wider flex items-center gap-0.5">

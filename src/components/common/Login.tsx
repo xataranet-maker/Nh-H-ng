@@ -29,8 +29,9 @@ import { isPackagedAppShell } from '../../lib/apiBase';
 import { normalizePhoneUsername, verifyCustomerPassword } from '../../lib/storeLocation';
 import { FruitSplashLoginBackdrop } from './FruitSplashLoginBackdrop';
 import { BrandLogoBadge } from './BrandLogoBadge';
+import { DEFAULT_STORE_DEPARTMENT } from '../../lib/departments';
 
-const REMEMBER_USER_KEY = 'newprotec_remember_login_id';
+const REMEMBER_USER_KEY = 'quynhtea_remember_login_id';
 
 interface LoginProps {
   users: UserAccount[];
@@ -145,11 +146,11 @@ export const Login: React.FC<LoginProps> = ({
       }
 
       const storedPass = (foundManager.password || '').trim();
-      const isRootNewprotec = (foundManager.username || '').trim().toLowerCase() === 'newprotec';
+      const isRootManager = (foundManager.username || '').trim().toLowerCase() === 'quynhtea';
       const isMatch =
         !storedPass ||
         storedPass === trimmedPass ||
-        (isRootNewprotec &&
+        (isRootManager &&
           storedPass === 'New123@' &&
           (trimmedPass === '123' || trimmedPass.toLowerCase() === 'new123@'));
 
@@ -177,7 +178,7 @@ export const Login: React.FC<LoginProps> = ({
           fullName: foundStaff.fullName,
           role: 'staff',
           employeeId: foundStaff.employeeId,
-          department: foundStaff.department || 'MULTI',
+          department: foundStaff.department || DEFAULT_STORE_DEPARTMENT,
         });
         return;
       }
@@ -200,16 +201,16 @@ export const Login: React.FC<LoginProps> = ({
       }
     }
 
-    // 4. Fallback for demo ease if matching admin or newprotec
+    // 4. Fallback for demo ease if matching admin or quynhtea
     if (
-      trimmedUser.toLowerCase() === 'newprotec' &&
+      trimmedUser.toLowerCase() === 'quynhtea' &&
       (trimmedPass === 'New123@' || trimmedPass.toLowerCase() === 'new123@' || trimmedPass === '123')
     ) {
       onLogin({
-        username: 'Newprotec',
-        fullName: 'Ban Giám Đốc Newprotec',
+        username: 'quynhtea',
+        fullName: 'Ban Quản Lý QUỲNH TEA',
         role: 'admin',
-        employeeId: 'NP001',
+        employeeId: 'QT001',
         department: 'ADMIN',
       });
       return;
@@ -819,7 +820,7 @@ export const Login: React.FC<LoginProps> = ({
               fullName: staff.fullName,
               role: 'staff',
               employeeId: staff.employeeId,
-              department: staff.department || 'MULTI',
+              department: staff.department || DEFAULT_STORE_DEPARTMENT,
             });
           }
         }}

@@ -1,5 +1,9 @@
 import { AttendanceStatus, MachineSwipeRecord, StaffRecord } from '../types';
 import {
+  DEFAULT_STORE_DEPARTMENT,
+  STORE_MATRIX_BUCKET,
+} from './departments';
+import {
   calculateMatrixDayHoursFromTimes,
   dispatchMatrixUpdatedEvent,
   getEmployeeProfileMatrixData,
@@ -8,8 +12,8 @@ import {
 } from './matrixTimekeeping';
 import { parseStaffQrPayload } from './staffQr';
 
-export const ATTENDANCE_QR_TYPE = 'NP_ATTENDANCE_KIOSK';
-export const ATTENDANCE_QR_STATION = 'NEWPROTEC_MAIN';
+export const ATTENDANCE_QR_TYPE = 'QT_ATTENDANCE_KIOSK';
+export const ATTENDANCE_QR_STATION = 'QUYNHTEA_MAIN';
 
 export const ATTENDANCE_QR_PAYLOAD = JSON.stringify({
   type: ATTENDANCE_QR_TYPE,
@@ -29,7 +33,7 @@ export function parseAttendanceQrPayload(rawText: string): ParsedAttendanceQrRes
 
   if (
     trimmed === ATTENDANCE_QR_TYPE ||
-    trimmed.startsWith('NEWPROTEC_ATTENDANCE_QR')
+    trimmed.startsWith('QUYNHTEA_ATTENDANCE_QR')
   ) {
     return { type: 'ATTENDANCE_QR', station: ATTENDANCE_QR_STATION };
   }
@@ -106,11 +110,11 @@ export function saveQrPunchMap(
   year: number,
   month: number,
   nextMap: Record<string, MachineSwipeRecord>,
-  department = 'MULTI'
+  department = STORE_MATRIX_BUCKET
 ): void {
   try {
     localStorage.setItem(getQrPunchStorageKey(year, month), JSON.stringify(nextMap));
-    dispatchMatrixUpdatedEvent(department || 'MULTI', year, month);
+    dispatchMatrixUpdatedEvent(department || STORE_MATRIX_BUCKET, year, month);
   } catch (e) {
     console.error('Save QR punch map error', e);
   }
@@ -138,11 +142,11 @@ export function saveFacePunchMap(
   year: number,
   month: number,
   nextMap: Record<string, MachineSwipeRecord>,
-  department = 'MULTI'
+  department = STORE_MATRIX_BUCKET
 ): void {
   try {
     localStorage.setItem(getFacePunchStorageKey(year, month), JSON.stringify(nextMap));
-    dispatchMatrixUpdatedEvent(department || 'MULTI', year, month);
+    dispatchMatrixUpdatedEvent(department || STORE_MATRIX_BUCKET, year, month);
   } catch (e) {
     console.error('Save Face punch map error', e);
   }
@@ -182,7 +186,7 @@ export function getDateMatrixPunchState(
 ): DayPunchState {
   const { days, holidays, sourceDepartment } = getEmployeeProfileMatrixData(
     staff.employeeId,
-    staff.department || 'MULTI',
+    staff.department || DEFAULT_STORE_DEPARTMENT,
     year,
     month,
     staff
@@ -214,7 +218,7 @@ export function getDateMatrixPunchState(
     suggestedMode,
     isHoliday,
     isSunday,
-    sourceDepartment: staff.department?.trim().toUpperCase() || sourceDepartment || 'MULTI',
+    sourceDepartment: staff.department?.trim() || sourceDepartment || DEFAULT_STORE_DEPARTMENT,
   };
 }
 
@@ -334,7 +338,7 @@ export function recordEmployeeAttendancePunch(params: {
     }
   }
 
-  const deptDisplay = staff.department?.trim().toUpperCase() || state.sourceDepartment || 'MULTI';
+  const deptDisplay = staff.department?.trim() || state.sourceDepartment || DEFAULT_STORE_DEPARTMENT;
   const punchKey = `${staff.employeeId.trim().toLowerCase()}_${day}`;
   const isFace = method === 'FACE';
   const existingMap = isFace ? loadFacePunchMap(year, month) : loadQrPunchMap(year, month);

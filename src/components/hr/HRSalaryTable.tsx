@@ -39,6 +39,10 @@ import {
   loadOvtFormulaFields,
   recomputeSalaryConfig,
 } from '../../lib/salaryConfig';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  normalizeQuynhTeaDepartment,
+} from '../../lib/departments';
 import { SalarySlipModal } from './SalarySlipModal';
 
 interface HRSalaryTableProps {
@@ -261,7 +265,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
   const departments = useMemo(() => {
     const set = new Set<string>();
     allStaff.forEach((s) => {
-      if (s.department) set.add(s.department.toUpperCase());
+      set.add(normalizeQuynhTeaDepartment(s.department, s.workUnit));
     });
     return Array.from(set);
   }, [allStaff]);
@@ -293,7 +297,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
         (s.position || '').toLowerCase().includes(q);
       const matchDept =
         filterDept === 'ALL' ||
-        (s.department || 'MULTI').toUpperCase() === filterDept.toUpperCase();
+        normalizeQuynhTeaDepartment(s.department, s.workUnit) === filterDept;
       const matchShift = filterShift === 'ALL' || (s.shift || 'DAY') === filterShift;
       return matchSearch && matchDept && matchShift;
     });
@@ -325,7 +329,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
 
     const { days } = getEmployeeProfileMatrixData(
       staff.employeeId,
-      staff.department || 'MULTI',
+      staff.department || DEFAULT_STORE_DEPARTMENT,
       year,
       month,
       staff
@@ -1285,7 +1289,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                           {staff.fullName}
                         </button>
                         <div className="text-[10px] text-slate-400 truncate">
-                          {staff.department || 'MULTI'} ·{' '}
+                          {normalizeQuynhTeaDepartment(staff.department, staff.workUnit)} ·{' '}
                           <span
                             className={
                               staff.shift === 'NIGHT'
@@ -1560,7 +1564,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                               {staff.fullName}
                             </button>
                             <div className="text-[10px] text-slate-400 truncate flex items-center gap-1 mt-0.5">
-                              <span>{staff.department || 'MULTI'}</span>
+                              <span>{normalizeQuynhTeaDepartment(staff.department, staff.workUnit)}</span>
                               {isIssued && (
                                 <span className="px-1 rounded bg-emerald-500/15 text-emerald-300 text-[9px]">
                                   Đã phát

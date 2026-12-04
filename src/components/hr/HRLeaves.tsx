@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LeaveRegistrationRecord, StaffRecord } from '../../types';
-import { computeAnnualLeaveUsed } from './LeaveFormNPTFM007';
+import { computeAnnualLeaveUsed } from './LeaveFormQTFM007';
+import { formatQuynhTeaDeptLabel } from '../../lib/departments';
 import { CalendarPlus, Plane, Edit3, Save, X } from 'lucide-react';
 
 interface HRLeavesProps {
@@ -60,7 +61,7 @@ export const HRLeaves: React.FC<HRLeavesProps> = ({
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold cursor-pointer transition-colors"
           >
             <CalendarPlus className="w-4 h-4" />
-            <span>Mở Tab Đăng Ký Phép (NPT-FM-007)</span>
+            <span>Mở Tab Đăng Ký Phép (QT-FM-007)</span>
           </button>
         )}
       </div>
@@ -73,7 +74,7 @@ export const HRLeaves: React.FC<HRLeavesProps> = ({
 
       <div className="bg-[#0a1222] border border-slate-800 rounded-xl p-4 space-y-3">
         <p className="text-slate-400 text-xs">
-          Danh sách nhân sự toàn công ty. Bạn có thể bấm nút <strong className="text-cyan-300">Sửa Phép</strong> để điều chỉnh tổng quỹ phép năm (mặc định 12 ngày) hoặc số ngày phép còn tồn cho từng nhân viên.
+          Danh sách nhân sự toàn hệ thống Quỳnh Tea. Bạn có thể bấm nút <strong className="text-cyan-300">Sửa Phép</strong> để điều chỉnh tổng quỹ phép năm (mặc định 12 ngày) hoặc số ngày phép còn tồn cho từng nhân viên.
         </p>
 
         <div className="divide-y divide-slate-800/80">
@@ -98,7 +99,7 @@ export const HRLeaves: React.FC<HRLeavesProps> = ({
                     <span className="font-mono text-cyan-400 font-normal">({s.employeeId})</span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-0.5">
-                    {s.department || 'MULTI'} · {s.position || 'Nhân viên'}
+                    {formatQuynhTeaDeptLabel(s.department, s.workUnit)} · {s.position || 'Nhân viên'}
                   </div>
                 </div>
 

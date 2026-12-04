@@ -33,6 +33,11 @@ import {
   loadOvtFormulaFields,
   recomputeSalaryConfig,
 } from '../../lib/salaryConfig';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  formatQuynhTeaDeptLabel,
+  normalizeQuynhTeaDepartment,
+} from '../../lib/departments';
 
 interface HRAttendanceConfirmationProps {
   allStaff: StaffRecord[];
@@ -91,7 +96,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
     }, 3200);
   };
 
-  // Listen for live updates from MultiAuto / HC&NS Timekeeping Matrix
+  // Listen for live updates from Quỳnh Tea & HC&NS Timekeeping Matrix
   useEffect(() => {
     const onMatrixUpdated = () => setMatrixTick((v) => v + 1);
     const onStorage = (e: StorageEvent) => {
@@ -121,7 +126,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
   const departments = useMemo(() => {
     const set = new Set<string>();
     allStaff.forEach((s) => {
-      if (s.department) set.add(s.department.toUpperCase());
+      set.add(normalizeQuynhTeaDepartment(s.department, s.workUnit));
     });
     return Array.from(set);
   }, [allStaff]);
@@ -149,7 +154,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
     return allStaff.map((staff) => {
       const { days } = getEmployeeProfileMatrixData(
         staff.employeeId,
-        staff.department || 'MULTI',
+        staff.department || DEFAULT_STORE_DEPARTMENT,
         selectedYear,
         selectedMonth,
         staff
@@ -248,7 +253,8 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
         row.staff.employeeId.toLowerCase().includes(q) ||
         row.staff.position.toLowerCase().includes(q);
       const matchDept =
-        filterDept === 'ALL' || (row.staff.department || '').toUpperCase() === filterDept;
+        filterDept === 'ALL' ||
+        normalizeQuynhTeaDepartment(row.staff.department, row.staff.workUnit) === filterDept;
       const matchStatus =
         filterStatus === 'ALL' ||
         (filterStatus === 'CONFIRMED' && row.isConfirmed) ||
@@ -336,7 +342,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
       sharedWith: [row.staff.employeeId],
       attendanceSummary: {
         fullName: row.staff.fullName,
-        department: row.staff.department || 'MULTI',
+        department: formatQuynhTeaDeptLabel(row.staff.department, row.staff.workUnit),
         workDaysCount: row.workDaysCount,
         regularDayHours: row.regularDayHours,
         regularNightHours: row.regularNightHours,
@@ -391,7 +397,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
       idx + 1,
       r.staff.employeeId,
       r.staff.fullName,
-      r.staff.department || 'MULTI',
+      formatQuynhTeaDeptLabel(r.staff.department, r.staff.workUnit),
       r.staff.shift === 'NIGHT' ? 'Ca Đêm' : 'Ca Ngày',
       r.workDaysCount,
       r.regularDayHours,
@@ -428,7 +434,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
     ];
 
     const ws = XLSX.utils.aoa_to_sheet([
-      [`BẢNG TỔNG HỢP XÁC NHẬN CÔNG NHÂN VIÊN - THÁNG ${selectedMonth}/${selectedYear}`],
+      [`BẢNG TỔNG HỢP XÁC NHẬN CÔNG NHÂN SỰ QUỲNH TEA - THÁNG ${selectedMonth}/${selectedYear}`],
       [],
       headers,
       ...data,
@@ -681,7 +687,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
                           <div className="text-[10px] text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
                             <span className="text-slate-300">{row.staff.employeeId}</span>
                             <span>·</span>
-                            <span>{row.staff.department}</span>
+                            <span>{formatQuynhTeaDeptLabel(row.staff.department, row.staff.workUnit)}</span>
                             <span>·</span>
                             <span className={row.staff.shift === 'NIGHT' ? 'text-purple-400' : 'text-amber-400'}>
                               {row.staff.shift === 'NIGHT' ? 'Ca Đêm' : 'Ca Ngày'}

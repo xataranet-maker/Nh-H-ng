@@ -49,7 +49,7 @@ export interface SidebarProps {
 
 const TAB_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   home: Home,
-  Multi: Coffee,
+  fnb_menu: Coffee,
   delivery: Truck,
   hr_admin: Users,
   security: ShieldCheck,
@@ -75,7 +75,6 @@ function formatMenuLabel(raw: string): string {
   if (!trimmed) return '';
   if (trimmed === 'HC & NS') return 'HC & NS';
   if (trimmed === 'MENU CHỌN MÓN') return 'Menu Chọn Món';
-  if (trimmed === 'MULTI AUTO') return 'Menu Chọn Món';
   if (trimmed === 'HR & ADMIN') return 'HR & Admin';
 
   const lettersOnly = trimmed.replace(/[^a-zA-ZÀ-ỹ]/g, '');

@@ -35,7 +35,7 @@ export const ribbonData: RibbonTab[] = [
   {
     id: 'home',
     label: 'HOME',
-    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'user', 'staff', 'view_all', 'qrcode'],
+    allowedRoles: ['admin', 'store_manager', 'hr', 'report_viewer', 'user', 'staff', 'view_all', 'qrcode'],
     groups: [
       {
         id: 'home_overview',
@@ -44,7 +44,7 @@ export const ribbonData: RibbonTab[] = [
           { id: 'dashboard_home', label: 'BÁO CÁO TỔNG HỢP', icon: LayoutDashboard, isLarge: true, color: 'text-amber-400' },
           { id: 'personal_profile', label: 'HỒ SƠ CÁ NHÂN', icon: UserCheck, isLarge: true, color: 'text-cyan-500' },
           { id: 'qr_attendance_kiosk', label: 'MÃ QR CHẤM CÔNG', icon: QrCode, isLarge: true, color: 'text-emerald-400' },
-          { id: 'payment_kiosk', label: 'TRẠM THANH TOÁN', icon: CreditCard, isLarge: true, color: 'text-amber-300', allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'] },
+          { id: 'payment_kiosk', label: 'TRẠM THANH TOÁN', icon: CreditCard, isLarge: true, color: 'text-amber-300', allowedRoles: ['admin', 'store_manager', 'hr', 'report_viewer', 'view_all'] },
           { id: 'admin_qr_login_scanner', label: 'QUÉT ĐĂNG NHẬP', icon: ScanLine, isLarge: true, color: 'text-cyan-400', allowedRoles: ['admin'] },
           { id: 'catalog_brochure', label: 'CATALOG ỨNG DỤNG', icon: FileText, isLarge: true, color: 'text-amber-400' },
           { id: 'home_announcements', label: 'THÔNG BÁO', icon: Megaphone, isLarge: true, color: 'text-red-500' },
@@ -53,9 +53,9 @@ export const ribbonData: RibbonTab[] = [
     ],
   },
   {
-    id: 'Multi',
+    id: 'fnb_menu',
     label: 'MENU CHỌN MÓN',
-    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all', 'user', 'staff', 'guest', 'customer'],
+    allowedRoles: ['admin', 'store_manager', 'hr', 'report_viewer', 'view_all', 'user', 'staff', 'guest', 'customer'],
     groups: [
       {
         id: 'menu_customer_group',
@@ -67,10 +67,10 @@ export const ribbonData: RibbonTab[] = [
       {
         id: 'menu_ops_group',
         label: 'VẬN HÀNH NHÀ HÀNG & QUẦY BAR',
-        allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'],
+        allowedRoles: ['admin', 'store_manager', 'hr', 'report_viewer', 'view_all'],
         items: [
-          { id: 'fnb_tables_orders', label: 'QUẢN LÝ BÀN & BẾP', icon: ChefHat, isLarge: true, color: 'text-emerald-400', allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all'] },
-          { id: 'fnb_menu_inventory', label: 'THỰC ĐƠN & KHO', icon: UtensilsCrossed, isLarge: true, color: 'text-cyan-400', allowedRoles: ['admin', 'multiauto', 'hr', 'view_all'] },
+          { id: 'fnb_tables_orders', label: 'QUẢN LÝ BÀN & BẾP', icon: ChefHat, isLarge: true, color: 'text-emerald-400', allowedRoles: ['admin', 'store_manager', 'hr', 'report_viewer', 'view_all'] },
+          { id: 'fnb_menu_inventory', label: 'THỰC ĐƠN & KHO', icon: UtensilsCrossed, isLarge: true, color: 'text-cyan-400', allowedRoles: ['admin', 'store_manager', 'hr', 'view_all'] },
         ],
       },
     ],
@@ -78,7 +78,7 @@ export const ribbonData: RibbonTab[] = [
   {
     id: 'payment_station',
     label: 'THANH TOÁN',
-    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all', 'payment_kiosk'],
+    allowedRoles: ['admin', 'store_manager', 'hr', 'report_viewer', 'view_all', 'payment_kiosk'],
     groups: [
       {
         id: 'payment_station_group',
@@ -92,7 +92,7 @@ export const ribbonData: RibbonTab[] = [
   {
     id: 'delivery',
     label: 'QUẢN LÝ GIAO ĐƠN',
-    allowedRoles: ['admin', 'multiauto', 'hr', 'report_viewer', 'view_all', 'delivery'],
+    allowedRoles: ['admin', 'store_manager', 'hr', 'report_viewer', 'view_all', 'delivery'],
     groups: [
       {
         id: 'delivery_ops_group',

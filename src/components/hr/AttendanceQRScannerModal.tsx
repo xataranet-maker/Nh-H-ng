@@ -8,6 +8,7 @@ import {
   parseAttendanceQrPayload,
   recordEmployeeAttendancePunch,
 } from '../../lib/attendanceQr';
+import { formatQuynhTeaDeptLabel } from '../../lib/departments';
 import {
   Camera,
   CheckCircle2,
@@ -133,7 +134,7 @@ export const AttendanceQRScannerModal: React.FC<AttendanceQRScannerModalProps> =
           nowTs - lastInvalidScanRef.current.ts > 2000
         ) {
           lastInvalidScanRef.current = { text: rawText, ts: nowTs };
-          setScanError('Mã QR không phải Mã QR Chấm Công của hệ thống Newprotec.');
+          setScanError('Mã QR không phải Mã QR Chấm Công của hệ thống Quỳnh Tea.');
         }
         return;
       }
@@ -309,7 +310,7 @@ export const AttendanceQRScannerModal: React.FC<AttendanceQRScannerModalProps> =
                 Chấm Công Bằng Quét Mã QR
               </h3>
               <p className="text-[11px] text-slate-400 truncate">
-                {staff.fullName} · {staff.employeeId} ({staff.department || 'MULTI'})
+                {staff.fullName} · {staff.employeeId} ({formatQuynhTeaDeptLabel(staff.department, staff.workUnit)})
               </p>
             </div>
           </div>

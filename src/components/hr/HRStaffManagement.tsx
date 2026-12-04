@@ -20,10 +20,17 @@ import { EmployeeIdCardModal, printEmployeeIdCard } from '../common/EmployeeIdCa
 import { EmployeeLockModal } from '../common/EmployeeLockModal';
 import { EmployeeFaceSettingsModal } from '../common/EmployeeFaceSettingsModal';
 import { StaffAvatarBadge } from '../common/StaffAvatarBadge';
+import {
+  HR_DEPARTMENT,
+  QUYNH_TEA_DEPARTMENTS,
+  STORE_MATRIX_BUCKET,
+  isHrDepartment,
+  normalizeQuynhTeaDepartment,
+} from '../../lib/departments';
 
 interface HRStaffManagementProps {
-  multiStaff: StaffRecord[];
-  setMultiStaff: (s: StaffRecord[]) => void;
+  storeStaff: StaffRecord[];
+  setStoreStaff: (s: StaffRecord[]) => void;
   hrStaff: StaffRecord[];
   setHrStaff: (s: StaffRecord[]) => void;
   attendanceHistory?: AttendanceRecord[];
@@ -45,8 +52,8 @@ interface HRStaffManagementProps {
 }
 
 export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
-  multiStaff,
-  setMultiStaff,
+  storeStaff,
+  setStoreStaff,
   hrStaff,
   setHrStaff,
   onViewProfile,
@@ -83,12 +90,21 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
   };
 
   const allStaff = [
-    ...multiStaff.map(s => ({ ...s, dept: 'Bếp, Bar & Phục Vụ', deptKey: 'MULTI' })),
-    ...hrStaff.map(s => ({ ...s, dept: 'HC & NS', deptKey: 'HR' })),
+    ...storeStaff.map(s => ({
+      ...s,
+      dept: normalizeQuynhTeaDepartment(s.department, s.workUnit),
+      deptKey: STORE_MATRIX_BUCKET,
+    })),
+    ...hrStaff.map(s => ({
+      ...s,
+      dept: HR_DEPARTMENT,
+      deptKey: 'HR',
+    })),
   ];
 
   const handleToggleQrAccess = (staff: StaffRecord & { deptKey?: string }, enabled: boolean) => {
-    const resolvedDept = staff.deptKey || (staff.department === 'HR' ? 'HR' : 'MULTI');
+    const resolvedDept =
+      staff.deptKey || (isHrDepartment(staff.department) ? 'HR' : STORE_MATRIX_BUCKET);
     const updater = (prev: StaffRecord[]) =>
       prev.map(item =>
         item.employeeId === staff.employeeId
@@ -100,12 +116,13 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
           : item
       );
 
-    if (resolvedDept === 'MULTI') setMultiStaff(updater(multiStaff));
-    else if (resolvedDept === 'HR') setHrStaff(updater(hrStaff));
+    if (resolvedDept === 'HR') setHrStaff(updater(hrStaff));
+    else setStoreStaff(updater(storeStaff));
   };
 
   const handleRegenerateQrToken = (staff: StaffRecord & { deptKey?: string }) => {
-    const resolvedDept = staff.deptKey || (staff.department === 'HR' ? 'HR' : 'MULTI');
+    const resolvedDept =
+      staff.deptKey || (isHrDepartment(staff.department) ? 'HR' : STORE_MATRIX_BUCKET);
     const newToken = generateStaffQrToken(staff.employeeId);
     const updater = (prev: StaffRecord[]) =>
       prev.map(item =>
@@ -117,8 +134,8 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
           : item
       );
 
-    if (resolvedDept === 'MULTI') setMultiStaff(updater(multiStaff));
-    else if (resolvedDept === 'HR') setHrStaff(updater(hrStaff));
+    if (resolvedDept === 'HR') setHrStaff(updater(hrStaff));
+    else setStoreStaff(updater(storeStaff));
   };
 
   const handleUpdateSingleStaff = (updated: StaffRecord & { deptKey?: string }) => {
@@ -126,7 +143,8 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
       onUpdateStaff(updated);
       return;
     }
-    const resolvedDept = updated.deptKey || (updated.department === 'HR' ? 'HR' : 'MULTI');
+    const resolvedDept =
+      updated.deptKey || (isHrDepartment(updated.department) ? 'HR' : STORE_MATRIX_BUCKET);
     const updater = (prev: StaffRecord[]) =>
       prev.map(item =>
         item.employeeId === updated.employeeId
@@ -136,8 +154,8 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
             }
           : item
       );
-    if (resolvedDept === 'MULTI') setMultiStaff(updater(multiStaff));
-    else if (resolvedDept === 'HR') setHrStaff(updater(hrStaff));
+    if (resolvedDept === 'HR') setHrStaff(updater(hrStaff));
+    else setStoreStaff(updater(storeStaff));
   };
 
   const openPinModal = (staff: StaffRecord & { dept?: string; deptKey?: string }) => {
@@ -203,7 +221,8 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
     lockType: StaffLockType,
     lockedDay: number
   ) => {
-    const resolvedDept = staff.deptKey || (staff.department === 'HR' ? 'HR' : 'MULTI');
+    const resolvedDept =
+      staff.deptKey || (isHrDepartment(staff.department) ? 'HR' : STORE_MATRIX_BUCKET);
     const updater = (prev: StaffRecord[]) =>
       prev.map(item =>
         item.employeeId === staff.employeeId
@@ -225,8 +244,8 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
           : item
       );
 
-    if (resolvedDept === 'MULTI') setMultiStaff(updater(multiStaff));
-    else if (resolvedDept === 'HR') setHrStaff(updater(hrStaff));
+    if (resolvedDept === 'HR') setHrStaff(updater(hrStaff));
+    else setStoreStaff(updater(storeStaff));
 
     const now = new Date();
     syncStaffLockToMatrices(
@@ -276,15 +295,15 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
       return s;
     });
 
-    if (deptKey === 'MULTI') setMultiStaff(updater(multiStaff));
-    else if (deptKey === 'HR') setHrStaff(updater(hrStaff));
+    if (deptKey === 'HR') setHrStaff(updater(hrStaff));
+    else setStoreStaff(updater(storeStaff));
   };
 
   const handleUpdateLateEarly = (employeeId: string, deptKey: string, field: 'lateMinutes' | 'lateIn' | 'earlyMinutes' | 'earlyOut', val: any) => {
     const updater = (prev: StaffRecord[]) => prev.map(s => s.employeeId === employeeId ? { ...s, [field]: val } : s);
 
-    if (deptKey === 'MULTI') setMultiStaff(updater(multiStaff));
-    else if (deptKey === 'HR') setHrStaff(updater(hrStaff));
+    if (deptKey === 'HR') setHrStaff(updater(hrStaff));
+    else setStoreStaff(updater(storeStaff));
   };
 
   const onTimeCount = allStaff.filter(s => s.attendance === 'Đúng giờ' || s.attendance === 'PRESENT' || s.attendance === 'Đủ công').length;
@@ -345,9 +364,12 @@ export const HRStaffManagement: React.FC<HRStaffManagementProps> = ({
               onChange={e => setFilterDept(e.target.value)}
               className="w-full sm:w-auto bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300"
             >
-              <option value="ALL">Tất cả phòng ban</option>
-              <option value="Bếp, Bar & Phục Vụ">Bếp, Bar &amp; Phục Vụ</option>
-              <option value="HC & NS">HC &amp; NS</option>
+              <option value="ALL">Tất cả bộ phận</option>
+              {QUYNH_TEA_DEPARTMENTS.map((deptOption) => (
+                <option key={deptOption} value={deptOption}>
+                  {deptOption}
+                </option>
+              ))}
             </select>
 
             <select

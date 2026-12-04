@@ -3,7 +3,7 @@ import { db, handleFirestoreError, OperationType } from './firebase';
 import { resolveApiUrl } from './apiBase';
 import { UserAccount } from '../types';
 
-export const ADMIN_QR_LOGIN_TYPE = 'NP_ADMIN_QR_LOGIN';
+export const ADMIN_QR_LOGIN_TYPE = 'QT_ADMIN_QR_LOGIN';
 export const QR_LOGIN_COLLECTION = 'qr_login_sessions';
 export const QR_LOGIN_TTL_MS = 180_000; // 3 phút
 
@@ -242,7 +242,7 @@ export function subscribeRemoteQrLoginSession(
   let bc: BroadcastChannel | null = null;
   if (typeof BroadcastChannel !== 'undefined') {
     try {
-      bc = new BroadcastChannel('np_admin_qr_login');
+      bc = new BroadcastChannel('qt_admin_qr_login');
       bc.onmessage = (ev) => {
         const msg = ev.data as QrLoginSessionDoc | undefined;
         if (msg && msg.sessionId === sessionId) {
@@ -381,7 +381,7 @@ export async function approveRemoteQrLoginSession(params: {
   // Channel 3: BroadcastChannel
   if (typeof BroadcastChannel !== 'undefined' && (firestoreSucceeded || apiSucceeded)) {
     try {
-      const bc = new BroadcastChannel('np_admin_qr_login');
+      const bc = new BroadcastChannel('qt_admin_qr_login');
       bc.postMessage(
         resolvedSession || {
           sessionId,

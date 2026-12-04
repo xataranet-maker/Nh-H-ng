@@ -30,6 +30,11 @@ import {
   normalizeInstallerLinks,
   sanitizeDownloadUrl,
 } from '../../lib/installerLinks';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  HR_DEPARTMENT,
+  QUYNH_TEA_DEPARTMENTS,
+} from '../../lib/departments';
 
 interface AdminUserManagementProps {
   users: UserAccount[];
@@ -45,7 +50,7 @@ interface AdminUserManagementProps {
 const ROLE_OPTIONS: { role: UserRole; label: string; desc: string }[] = [
   { role: 'admin', label: 'Quản Trị Viên (Admin)', desc: 'Toàn quyền quản trị hệ thống' },
   { role: 'hr', label: 'HC & Nhân Sự (HR)', desc: 'Bộ phận nhân sự & tiền lương' },
-  { role: 'multiauto', label: 'Quản Lý Bar & Bếp / Phục Vụ', desc: 'Quản lý order bàn, pha chế, bếp & chấm công' },
+  { role: 'store_manager', label: 'Quản Lý Bar & Bếp / Phục Vụ', desc: 'Quản lý order bàn, pha chế, bếp & chấm công' },
   { role: 'report_viewer', label: 'Xem Báo Cáo (Report Viewer)', desc: 'Chỉ xem báo cáo tổng hợp' },
   { role: 'view_all', label: 'Xem Toàn Bộ (View All)', desc: 'Quyền xem đa phân hệ' },
   { role: 'qrcode', label: 'Trạm QR Chấm Công (QRCODE)', desc: 'Hiển thị mã QR chấm công tại trang chủ' },
@@ -69,8 +74,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<UserRole>('multiauto');
-  const [department, setDepartment] = useState('MULTI');
+  const [role, setRole] = useState<UserRole>('store_manager');
+  const [department, setDepartment] = useState<string>(DEFAULT_STORE_DEPARTMENT);
   const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
   const [newPassword, setNewPassword] = useState('');
 
@@ -138,7 +143,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   };
 
   const handleDelete = (uName: string) => {
-    if (uName.toLowerCase() === 'newprotec' || uName.toLowerCase() === 'admin') {
+    const lower = uName.toLowerCase();
+    if (lower === 'quynhtea' || lower === 'admin') {
       alert('Không thể xóa tài khoản Quản trị viên gốc!');
       return;
     }
@@ -184,7 +190,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   };
 
   const toggleAllowedUser = (uName: string) => {
-    if (uName.trim().toLowerCase() === 'newprotec') return;
+    if (uName.trim().toLowerCase() === 'quynhtea') return;
     const exists = draftSecurity.allowedUsernames.some(
       (u) => u.trim().toLowerCase() === uName.trim().toLowerCase()
     );
@@ -236,7 +242,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     const shortcut = buildGithubReleaseShortcutUrls(repoInput);
     if (!shortcut) {
       setLinkError(
-        'Vui lòng nhập đúng định dạng repo GitHub (ví dụ: xataranet-maker/newprotec-hrm hoặc https://github.com/owner/repo).'
+        'Vui lòng nhập đúng định dạng repo GitHub (ví dụ: quynhtea/quynhtea-app hoặc https://github.com/owner/repo).'
       );
       return;
     }
@@ -378,7 +384,9 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       {activeSubTab === 'users' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {users.map((u) => {
-            const isRoot = u.username.trim().toLowerCase() === 'newprotec';
+            const isRoot =
+              u.username.trim().toLowerCase() === 'quynhtea' ||
+              u.username.trim().toLowerCase() === 'admin';
             const canViewSalary = canUserAccessSalarySlip(u, liveSecurity);
             return (
               <div
@@ -470,7 +478,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                     </button>
                   )}
 
-                  {u.username.toLowerCase() !== 'newprotec' &&
+                  {u.username.toLowerCase() !== 'quynhtea' &&
                     u.username.toLowerCase() !== 'admin' && (
                       <button
                         type="button"
@@ -552,7 +560,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
               <div className="space-y-2 max-h-80 overflow-y-auto custom-scrollbar pr-1">
                 {users.map((u) => {
-                  const isRoot = u.username.trim().toLowerCase() === 'newprotec';
+                  const isRoot = u.username.trim().toLowerCase() === 'quynhtea';
                   const isUserChecked =
                     isRoot ||
                     draftSecurity.allowedUsernames.some(
@@ -614,7 +622,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 })}
               </div>
               <p className="text-[11px] text-slate-400">
-                Lưu ý: Tài khoản <span className="font-mono text-cyan-300">@Newprotec</span> là Quản trị viên gốc nên luôn có quyền truy cập để cấu hình bảo mật.
+                Lưu ý: Tài khoản <span className="font-mono text-cyan-300">@quynhtea</span> là Quản trị viên gốc nên luôn có quyền truy cập để cấu hình bảo mật.
               </p>
             </div>
 
@@ -762,7 +770,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   setRepoInput(e.target.value);
                   if (linkError) setLinkError(null);
                 }}
-                placeholder="VD: xataranet-maker/newprotec-hrm hoặc https://github.com/owner/repo"
+                placeholder="VD: quynhtea/quynhtea-app hoặc https://github.com/owner/repo"
                 className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500"
               />
               <button
@@ -812,22 +820,22 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   {
                     key: 'windowsUrl',
                     label: 'Windows (PC / Laptop)',
-                    hint: 'Newprotec-Vina-HRM-Windows-Installer.zip hoặc file .exe',
+                    hint: 'Quynh-Tea-Windows-Installer.zip hoặc file .exe',
                   },
                   {
                     key: 'androidUrl',
                     label: 'Android (Điện thoại / Máy chấm công)',
-                    hint: 'Newprotec-Vina-HRM-Android-APK.zip hoặc file .apk',
+                    hint: 'Quynh-Tea-Android-APK.zip hoặc file .apk',
                   },
                   {
                     key: 'macosUrl',
                     label: 'Apple macOS (MacBook / iMac)',
-                    hint: 'Newprotec-Vina-HRM-macOS-Installer.zip hoặc file .dmg',
+                    hint: 'Quynh-Tea-macOS-Installer.zip hoặc file .dmg',
                   },
                   {
                     key: 'iosUrl',
                     label: 'Apple iOS (iPhone / iPad)',
-                    hint: 'Link TestFlight, OTA hoặc Newprotec-Vina-HRM-iOS-Package.zip',
+                    hint: 'Link TestFlight, OTA hoặc Quynh-Tea-iOS-Package.zip',
                   },
                 ] as const
               ).map((item) => {
@@ -958,28 +966,44 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                     const nextRole = e.target.value as UserRole;
                     setRole(nextRole);
                     setDepartment(
-                      nextRole === 'multiauto'
-                        ? 'MULTI'
+                      nextRole === 'store_manager'
+                        ? DEFAULT_STORE_DEPARTMENT
                         : nextRole === 'hr'
-                        ? 'HR'
+                        ? HR_DEPARTMENT
                         : nextRole === 'admin'
                         ? 'ADMIN'
                         : nextRole === 'security'
-                        ? 'SECURITY'
+                        ? 'An Ninh'
                         : nextRole === 'delivery'
-                        ? 'DELIVERY'
-                        : 'MULTI'
+                        ? 'Giao Đơn'
+                        : DEFAULT_STORE_DEPARTMENT
                     );
                   }}
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
                 >
-                  <option value="multiauto">Quản Lý Bar &amp; Bếp / Phục Vụ</option>
+                  <option value="store_manager">Quản Lý Bar &amp; Bếp / Phục Vụ</option>
                   <option value="hr">HC &amp; NS</option>
                   <option value="admin">Quản Trị Viên (Admin)</option>
-                  <option value="staff">Công Nhân / Nhân Viên</option>
+                  <option value="staff">Nhân Viên QUỲNH TEA</option>
                   <option value="qrcode">Trạm QR Chấm Công (QRCODE)</option>
                   <option value="security">An Ninh / Bảo Vệ (AN NINH)</option>
                   <option value="delivery">Nhân Viên Giao Đơn (GIAO ĐƠN)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-slate-300 mb-1">Bộ phận QUỲNH TEA</label>
+                <select
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                >
+                  {QUYNH_TEA_DEPARTMENTS.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+                  <option value="ADMIN">Ban Quản Trị (ADMIN)</option>
                 </select>
               </div>
 

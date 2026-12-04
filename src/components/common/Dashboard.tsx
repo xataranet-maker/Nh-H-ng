@@ -39,6 +39,7 @@ import {
   MATRIX_UPDATED_EVENT,
   parseBackupDateToIso,
 } from '../../lib/matrixTimekeeping';
+import { DEFAULT_STORE_DEPARTMENT } from '../../lib/departments';
 import {
   buildComparisonRowForEmployeeDay,
   getMachineSwipeStorageKey,
@@ -76,7 +77,7 @@ import {
 } from '../../lib/paymentStation';
 
 interface DashboardProps {
-  multiStaff: StaffRecord[];
+  storeStaff: StaffRecord[];
   hrStaff: StaffRecord[];
   allStaffData: StaffRecord[];
   attendanceHistory: AttendanceRecord[];
@@ -523,7 +524,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       ? todayNow.getDate()
       : daysInMonth;
 
-    // Group abnormal attendance requests (NPT-FM-008) by normalized employeeId & ISO date
+    // Group abnormal attendance requests (QT-FM-008) by normalized employeeId & ISO date
     const requestCoverageByEmp = new Map<
       string,
       Map<string, { inCovered: boolean; outCovered: boolean }>
@@ -571,7 +572,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
     allStaffData.forEach((staff) => {
       const normEmpId = staff.employeeId.trim().toLowerCase();
-      const dept = staff.department || 'MULTI';
+      const dept = staff.department || DEFAULT_STORE_DEPARTMENT;
       const matrixData = getEmployeeProfileMatrixData(
         staff.employeeId,
         dept,
@@ -1719,7 +1720,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             className="p-3 sm:p-3.5 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
           >
             <div className="text-xs font-semibold text-rose-300">Quản Lý Đăng Ký Phép</div>
-            <div className="text-[10px] text-slate-400 mt-1">Đơn xin phép NPT-FM-007</div>
+            <div className="text-[10px] text-slate-400 mt-1">Đơn xin phép QT-FM-007</div>
           </button>
 
           <button
@@ -1737,7 +1738,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             className="p-3 sm:p-3.5 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
           >
             <div className="text-xs font-semibold text-purple-300">Bản Tin &amp; Quy Định</div>
-            <div className="text-[10px] text-slate-400 mt-1">Nội quy &amp; văn bản công ty</div>
+            <div className="text-[10px] text-slate-400 mt-1">Nội quy &amp; văn bản QUỲNH TEA</div>
           </button>
         </div>
       </div>

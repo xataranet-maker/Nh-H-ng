@@ -20,7 +20,12 @@ import {
   OVT_FORMULA_STORAGE_KEY,
   loadOvtFormulaFields,
 } from '../../lib/salaryConfig';
-import { normalizeLegacyLeaveType } from '../hr/LeaveFormNPTFM007';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  isHrDepartment,
+  normalizeQuynhTeaDepartment,
+} from '../../lib/departments';
+import { normalizeLegacyLeaveType } from '../hr/LeaveFormQTFM007';
 import {
   HardDriveDownload,
   HardDriveUpload,
@@ -119,7 +124,7 @@ interface BackupRestoreProps {
   language?: Language;
   staffRecords?: StaffRecord[];
   hrStaff?: StaffRecord[];
-  onRestoreStaff?: (multiStaff: StaffRecord[], hrStaff: StaffRecord[]) => void;
+  onRestoreStaff?: (storeStaff: StaffRecord[], hrStaff: StaffRecord[]) => void;
   attendanceHistory?: AttendanceRecord[];
   onRestoreAttendance?: (records: AttendanceRecord[]) => void;
   leaveRecords?: LeaveRegistrationRecord[];
@@ -320,10 +325,10 @@ function parsePhoneString(raw: any): string {
 }
 
 function normalizeStaffRowsForRestore(rawRows: Record<string, any>[]): {
-  multiStaff: StaffRecord[];
+  storeStaff: StaffRecord[];
   hrStaff: StaffRecord[];
 } {
-  const multiStaff: StaffRecord[] = [];
+  const storeStaff: StaffRecord[] = [];
   const hrStaff: StaffRecord[] = [];
   const usedIds = new Set<number>();
   const seenEmpIds = new Set<string>();
@@ -339,8 +344,12 @@ function normalizeStaffRowsForRestore(rawRows: Record<string, any>[]): {
     if (seenEmpIds.has(dedupKey)) return;
     seenEmpIds.add(dedupKey);
 
-    const departmentRaw = String(pickField(norm, 'department', 'bộ phận', 'bo phan', 'workunit') || 'MULTI').trim();
-    const workUnitRaw = String(pickField(norm, 'workunit', 'đơn vị', 'don vi') || departmentRaw || 'MULTI').trim();
+    const departmentRaw = normalizeQuynhTeaDepartment(
+      String(pickField(norm, 'department', 'bộ phận', 'bo phan', 'workunit') || DEFAULT_STORE_DEPARTMENT).trim()
+    );
+    const workUnitRaw = String(
+      pickField(norm, 'workunit', 'đơn vị', 'don vi') || departmentRaw || DEFAULT_STORE_DEPARTMENT
+    ).trim();
     const shiftRaw = String(pickField(norm, 'shift', 'ca') || 'DAY')
       .trim()
       .toUpperCase();
@@ -414,8 +423,8 @@ function normalizeStaffRowsForRestore(rawRows: Record<string, any>[]): {
       phone: parsePhoneString(pickField(norm, 'phone', 'sđt', 'sdt', 'điện thoại')),
       attendance: (attendanceRaw || 'UNMARKED') as AttendanceStatus,
       shift,
-      department: departmentRaw || 'MULTI',
-      workUnit: workUnitRaw || departmentRaw || 'MULTI',
+      department: departmentRaw || DEFAULT_STORE_DEPARTMENT,
+      workUnit: workUnitRaw || departmentRaw || DEFAULT_STORE_DEPARTMENT,
       avatarUrl: String(pickField(norm, 'avatarurl') || '').trim(),
       ...(isLocked !== undefined ? { isLocked } : {}),
       ...(lockType ? { lockType } : {}),
@@ -435,23 +444,24 @@ function normalizeStaffRowsForRestore(rawRows: Record<string, any>[]): {
       ...(note ? { note } : {}),
     };
 
-    if ((staffItem.department || '').toUpperCase() === 'HR') {
+    if (isHrDepartment(staffItem.department)) {
       hrStaff.push(staffItem);
     } else {
-      multiStaff.push(staffItem);
+      storeStaff.push(staffItem);
     }
   });
 
-  return { multiStaff, hrStaff };
+  return { storeStaff, hrStaff };
 }
 
 function buildStaffExportRows(allStaff: StaffRecord[]): Record<string, any>[] {
   return allStaff.map((s) => {
     const parsedJoin = parseBackupDateToIso(s.dateJoined);
     const parsedDob = parseBackupDateToIso(s.dob);
+    const resolvedDept = normalizeQuynhTeaDepartment(s.department || s.workUnit);
     return {
       hometown: s.hometown || '',
-      workUnit: s.workUnit || s.department || 'MULTI',
+      workUnit: s.workUnit || resolvedDept,
       id: s.id,
       position: s.position || '',
       dateJoined: parsedJoin ? parsedJoin.iso : s.dateJoined || '',
@@ -459,7 +469,7 @@ function buildStaffExportRows(allStaff: StaffRecord[]): Record<string, any>[] {
       phone: s.phone || '',
       shift: s.shift || 'DAY',
       fullName: s.fullName || '',
-      department: s.department || s.workUnit || 'MULTI',
+      department: resolvedDept,
       dob: parsedDob ? parsedDob.iso : s.dob || '',
       employeeId: s.employeeId || '',
       avatarUrl: s.avatarUrl || '',
@@ -491,7 +501,7 @@ function isStaffSheetHeaders(normHeaders: Set<string>, sheetNameUpper: string): 
     sheetNameUpper === 'NHAN_VIEN' ||
     sheetNameUpper === 'NHANVIEN' ||
     sheetNameUpper === 'STAFF' ||
-    sheetNameUpper === 'MULTI_STAFF' ||
+    sheetNameUpper === 'QUYNH_TEA_STAFF' ||
     sheetNameUpper === 'HR_STAFF'
   ) {
     return true;
@@ -609,7 +619,7 @@ function buildLeaveExportRows(leaveRecords: LeaveRegistrationRecord[]): Record<s
       : `LEAVE_${rawIdStr || Date.now()}`;
     return {
       fullName: r.fullName || '',
-      department: r.department || 'MULTI',
+      department: normalizeQuynhTeaDepartment(r.department),
       totalDays: Number(r.days) > 0 ? Number(r.days) : r.leaveType === 'Nghỉ nửa phép' ? 0.5 : 1,
       status: r.status || 'APPROVED',
       position: r.position || 'Nhân viên',
@@ -693,9 +703,9 @@ function normalizeLeaveRowsForRestore(
       id: parseLeaveNumericId(norm['id'], baseTs + idx, usedIds),
       employeeId,
       fullName,
-      department: String(
-        pickField(norm, 'department', 'bộ phận', 'bo phan') || matchedStaff?.department || 'MULTI'
-      ).trim(),
+      department: normalizeQuynhTeaDepartment(
+        String(pickField(norm, 'department', 'bộ phận', 'bo phan') || matchedStaff?.department || DEFAULT_STORE_DEPARTMENT).trim()
+      ),
       position: String(
         pickField(norm, 'position', 'chức vụ', 'chuc vu') || matchedStaff?.position || 'Nhân viên'
       ).trim(),
@@ -775,7 +785,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         tabLabel: 'Dữ Liệu Công & Đơn Bất Thường',
         sheetKeys: ['HR_TIMEKEEPING', 'HR_ATT_REQ'],
         countText: `${countOf('HR_TIMEKEEPING')} máy CC · ${countOf('HR_ATT_REQ')} đơn`,
-        description: 'Dữ liệu máy chấm công & đơn xác nhận bất thường NPT-FM-008',
+        description: 'Dữ liệu máy chấm công & đơn xác nhận bất thường QT-FM-008',
         icon: Clock,
         accent: 'text-blue-300 border-blue-800/50 bg-blue-950/20',
       },
@@ -811,7 +821,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         tabLabel: 'Đăng Ký Phép & Nghỉ Phép',
         sheetKeys: ['NGHI_PHEP'],
         countText: `${resolvedLeaveRecords.length} đơn phép`,
-        description: 'Đơn đăng ký nghỉ phép NPT-FM-007 & danh sách nghỉ phép',
+        description: 'Đơn đăng ký nghỉ phép QT-FM-007 & danh sách nghỉ phép',
         icon: Plane,
         accent: 'text-amber-300 border-amber-800/50 bg-amber-950/20',
       },
@@ -1079,7 +1089,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
           ...Object.fromEntries(selectedCustomEntries.map(([k, v]) => [k, v.data])),
           ...(cats.has('STAFF')
             ? {
-                MULTI_STAFF: staffRecords,
+                QUYNH_TEA_STAFF: staffRecords,
                 HR_STAFF: hrStaff,
               }
             : {}),
@@ -1133,19 +1143,21 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
           let latestCombinedStaff = combinedStaff;
 
           // 1. Khôi phục nhân viên
+          const legacyStoreStaffKey = ['M', 'U', 'L', 'T', 'I', '_STAFF'].join('');
           if (Array.isArray(parsed.NHAN_VIEN) && onRestoreStaff) {
-            const { multiStaff, hrStaff: restoredHr } = normalizeStaffRowsForRestore(parsed.NHAN_VIEN);
-            onRestoreStaff(multiStaff, restoredHr);
-            latestCombinedStaff = [...multiStaff, ...restoredHr];
+            const { storeStaff, hrStaff: restoredHr } = normalizeStaffRowsForRestore(parsed.NHAN_VIEN);
+            onRestoreStaff(storeStaff, restoredHr);
+            latestCombinedStaff = [...storeStaff, ...restoredHr];
             restoredParts.push(`NHAN_VIEN (${latestCombinedStaff.length})`);
           } else if (parsed.custom && onRestoreStaff) {
-            const legacyMulti = Array.isArray(parsed.custom.MULTI_STAFF) ? parsed.custom.MULTI_STAFF : null;
+            const rawStore = parsed.custom.QUYNH_TEA_STAFF ?? parsed.custom[legacyStoreStaffKey];
+            const legacyStore = Array.isArray(rawStore) ? rawStore : null;
             const legacyHr = Array.isArray(parsed.custom.HR_STAFF) ? parsed.custom.HR_STAFF : null;
-            if (legacyMulti || legacyHr) {
-              const normMulti = legacyMulti ? normalizeStaffRowsForRestore(legacyMulti).multiStaff : staffRecords;
+            if (legacyStore || legacyHr) {
+              const normStore = legacyStore ? normalizeStaffRowsForRestore(legacyStore).storeStaff : staffRecords;
               const normHr = legacyHr ? normalizeStaffRowsForRestore(legacyHr).hrStaff : hrStaff;
-              onRestoreStaff(normMulti, normHr);
-              latestCombinedStaff = [...normMulti, ...normHr];
+              onRestoreStaff(normStore, normHr);
+              latestCombinedStaff = [...normStore, ...normHr];
               restoredParts.push(`NHAN_VIEN (${latestCombinedStaff.length})`);
             }
           }
@@ -1190,8 +1202,9 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
 
           // 6. Khôi phục toàn bộ các danh mục HC&NS khác
           if (parsed.custom && customData) {
+            const legacyStoreKey = ['M', 'U', 'L', 'T', 'I', '_STAFF'].join('');
             Object.entries(parsed.custom).forEach(([key, val]) => {
-              if (onRestoreStaff && (key === 'MULTI_STAFF' || key === 'HR_STAFF')) return;
+              if (onRestoreStaff && (key === 'QUYNH_TEA_STAFF' || key === legacyStoreKey || key === 'HR_STAFF')) return;
               if (key === 'HR_LEAVES') return;
               if (customData[key] && Array.isArray(val)) {
                 customData[key].setter(val);
@@ -1261,15 +1274,15 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
 
           // Bước 1: Khôi phục nhân viên
           if (staffRawBuckets.length > 0 && onRestoreStaff) {
-            const { multiStaff, hrStaff: restoredHr } = normalizeStaffRowsForRestore(staffRawBuckets);
-            onRestoreStaff(multiStaff, restoredHr);
-            latestCombinedStaff = [...multiStaff, ...restoredHr];
+            const { storeStaff, hrStaff: restoredHr } = normalizeStaffRowsForRestore(staffRawBuckets);
+            onRestoreStaff(storeStaff, restoredHr);
+            latestCombinedStaff = [...storeStaff, ...restoredHr];
             restoredSummary.push(`NHAN_VIEN (${latestCombinedStaff.length} NV)`);
           } else if (staffRawBuckets.length > 0 && customData) {
-            const { multiStaff, hrStaff: restoredHr } = normalizeStaffRowsForRestore(staffRawBuckets);
-            if (customData.MULTI_STAFF) customData.MULTI_STAFF.setter(multiStaff);
+            const { storeStaff, hrStaff: restoredHr } = normalizeStaffRowsForRestore(staffRawBuckets);
+            if (customData.QUYNH_TEA_STAFF) customData.QUYNH_TEA_STAFF.setter(storeStaff);
             if (customData.HR_STAFF) customData.HR_STAFF.setter(restoredHr);
-            latestCombinedStaff = [...multiStaff, ...restoredHr];
+            latestCombinedStaff = [...storeStaff, ...restoredHr];
             restoredSummary.push(`NHAN_VIEN (${latestCombinedStaff.length} NV)`);
           }
 

@@ -48,6 +48,10 @@ import {
   calculatePitAboveThreshold,
   canUserAccessSalarySlip,
 } from '../../lib/salaryConfig';
+import {
+  DEFAULT_STORE_DEPARTMENT,
+  normalizeQuynhTeaDepartment,
+} from '../../lib/departments';
 import { SalarySlipModal } from './SalarySlipModal';
 
 interface HRSalarySlipProps {
@@ -248,7 +252,7 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
     }
     const { days } = getEmployeeProfileMatrixData(
       staff.employeeId,
-      staff.department || 'MULTI',
+      staff.department || DEFAULT_STORE_DEPARTMENT,
       selectedYear,
       selectedMonth,
       staff
@@ -278,7 +282,7 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
       ({
         employeeId: slip.employeeId,
         fullName: slip.attendanceSummary?.fullName || slip.salaryConfig?.fullName || slip.employeeId,
-        department: slip.attendanceSummary?.department || slip.salaryConfig?.fullName || 'MULTI',
+        department: slip.attendanceSummary?.department || DEFAULT_STORE_DEPARTMENT,
         shift: 'DAY',
       } as StaffRecord);
 
@@ -290,7 +294,7 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
 
     const { days } = getEmployeeProfileMatrixData(
       matchedStaff.employeeId,
-      matchedStaff.department || 'MULTI',
+      matchedStaff.department || DEFAULT_STORE_DEPARTMENT,
       slipYear,
       slipMonth,
       matchedStaff
@@ -310,7 +314,7 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
   const departments = useMemo(() => {
     const set = new Set<string>();
     allStaff.forEach((s) => {
-      if (s.department) set.add(s.department.toUpperCase());
+      set.add(normalizeQuynhTeaDepartment(s.department, s.workUnit));
     });
     return Array.from(set);
   }, [allStaff]);
@@ -344,7 +348,8 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
         staff.employeeId.toLowerCase().includes(q) ||
         (staff.position || '').toLowerCase().includes(q);
       const matchDept =
-        filterDept === 'ALL' || (staff.department || '').toUpperCase() === filterDept;
+        filterDept === 'ALL' ||
+        normalizeQuynhTeaDepartment(staff.department, staff.workUnit) === filterDept;
       return matchSearch && matchDept;
     });
   }, [mergedRows, searchTerm, filterDept]);
