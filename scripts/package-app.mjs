@@ -73,10 +73,10 @@ function prepareElectronAppDir() {
   fs.copyFileSync(path.join(ROOT, 'public', 'pwa-512x512.png'), path.join(ELECTRON_APP_DIR, 'icon.png'));
 
   const appPkg = {
-    name: 'newprotec-vina-hrm',
+    name: 'quynhtea',
     version: getAppVersion(),
-    description: 'Hệ thống quản lý nhân sự & sản xuất Newprotec Vina HRM',
-    author: 'Newprotec Vina',
+    description: 'Hệ thống quản lý nhà hàng, quán trà, cafe QUỲNH TEA',
+    author: 'Quỳnh Tea',
     main: 'main.cjs',
   };
   fs.writeFileSync(path.join(ELECTRON_APP_DIR, 'package.json'), JSON.stringify(appPkg, null, 2), 'utf8');
@@ -282,7 +282,7 @@ function patchIosProject() {
   }
 }
 
-console.log(`\n=== Packaging Newprotec Vina HRM for target: ${target.toUpperCase()} ===`);
+console.log(`\n=== Packaging Quynh Tea for target: ${target.toUpperCase()} ===`);
 ensureDir(RELEASE_DIR);
 
 // 1. Build fresh Web/PWA bundle (works identically on browser + packaged shell)
@@ -302,7 +302,7 @@ if (target === 'win' || target === 'mac') {
     const commonOpts = {
       dir: ELECTRON_APP_DIR,
       out: RELEASE_DIR,
-      name: 'Newprotec Vina HRM',
+      name: 'Quynh Tea',
       appVersion: appPkg.version,
       platform: 'win32',
       arch: 'x64',
@@ -318,9 +318,9 @@ if (target === 'win' || target === 'mac') {
         ...commonOpts,
         icon: fs.existsSync(icoPath) ? icoPath : undefined,
         win32metadata: {
-          CompanyName: 'Newprotec Vina',
-          ProductName: 'Newprotec Vina HRM',
-          FileDescription: 'Newprotec Vina HRM Desktop Application',
+          CompanyName: 'Quynh Tea',
+          ProductName: 'Quynh Tea',
+          FileDescription: 'Quynh Tea Desktop Application',
         },
       });
     } catch (err) {
@@ -334,7 +334,7 @@ if (target === 'win' || target === 'mac') {
     const makensis = findMakensis();
     if (makensis) {
       const nsiFile = path.join(ROOT, 'electron', 'installer.nsi');
-      const setupOut = path.join(RELEASE_DIR, `Newprotec-Vina-HRM-Setup-${appPkg.version}-win-x64.exe`);
+      const setupOut = path.join(RELEASE_DIR, `Quynh-Tea-Setup-${appPkg.version}-win-x64.exe`);
       const iconFlag = fs.existsSync(icoPath) ? `/DICON_FILE="${icoPath}"` : '';
       run(`"${makensis}" /DAPP_VERSION="${appPkg.version}" /DSOURCE_DIR="${winAppDir}" /DOUT_FILE="${setupOut}" ${iconFlag} "${nsiFile}"`);
       console.log('Windows Setup Installer created at:', setupOut);
@@ -346,9 +346,9 @@ if (target === 'win' || target === 'mac') {
     const appPaths = await packager({
       dir: ELECTRON_APP_DIR,
       out: RELEASE_DIR,
-      name: 'Newprotec Vina HRM',
+      name: 'Quynh Tea',
       appVersion: appPkg.version,
-      appBundleId: 'com.newprotecvina.hrm',
+      appBundleId: 'com.quynhtea.app',
       appCategoryType: 'public.app-category.business',
       platform: 'darwin',
       arch: ['arm64', 'x64'],
@@ -372,7 +372,7 @@ if (target === 'win' || target === 'mac') {
           console.warn(`Ad-hoc codesign skipped for ${archLabel}:`, err?.message || err);
         }
 
-        const zipOut = path.join(RELEASE_DIR, `Newprotec-Vina-HRM-${appPkg.version}-mac-${archLabel}.zip`);
+        const zipOut = path.join(RELEASE_DIR, `Quynh-Tea-${appPkg.version}-mac-${archLabel}.zip`);
         if (fs.existsSync(zipOut)) fs.unlinkSync(zipOut);
         run(`ditto -c -k --sequesterRsrc --keepParent "${appBundlePath}" "${zipOut}"`);
 
@@ -382,10 +382,10 @@ if (target === 'win' || target === 'mac') {
         run(`cp -R "${appBundlePath}" "${path.join(dmgStage, appBundles[0])}"`);
         run(`ln -s /Applications "${path.join(dmgStage, 'Applications')}"`);
 
-        const dmgOut = path.join(RELEASE_DIR, `Newprotec-Vina-HRM-${appPkg.version}-mac-${archLabel}.dmg`);
+        const dmgOut = path.join(RELEASE_DIR, `Quynh-Tea-${appPkg.version}-mac-${archLabel}.dmg`);
         if (fs.existsSync(dmgOut)) fs.unlinkSync(dmgOut);
         try {
-          run(`hdiutil create -volname "Newprotec Vina HRM" -srcfolder "${dmgStage}" -ov -format UDZO "${dmgOut}"`);
+          run(`hdiutil create -volname "Quynh Tea" -srcfolder "${dmgStage}" -ov -format UDZO "${dmgOut}"`);
         } catch (err) {
           console.warn(`DMG creation skipped for ${archLabel} (.zip is still available):`, err?.message || err);
         } finally {
@@ -412,7 +412,7 @@ if (target === 'win' || target === 'mac') {
 
   const apkSrc = path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
   if (fs.existsSync(apkSrc)) {
-    const apkOut = path.join(RELEASE_DIR, 'Newprotec-Vina-HRM-Android.apk');
+    const apkOut = path.join(RELEASE_DIR, 'Quynh-Tea-Android.apk');
     fs.copyFileSync(apkSrc, apkOut);
     console.log(`\nDone! Android APK created at: ${apkOut}`);
   } else {
@@ -431,7 +431,7 @@ if (target === 'win' || target === 'mac') {
     console.log('To generate an .ipa, open ./ios/App in macOS Xcode or run the GitHub Actions workflow.');
   } else {
     const iosAppDir = path.join(ROOT, 'ios', 'App');
-    const archivePath = path.join(RELEASE_DIR, 'Newprotec-Vina-HRM-iOS.xcarchive');
+    const archivePath = path.join(RELEASE_DIR, 'Quynh-Tea-iOS.xcarchive');
     if (fs.existsSync(archivePath)) {
       fs.rmSync(archivePath, { recursive: true, force: true });
     }
@@ -451,7 +451,7 @@ if (target === 'win' || target === 'mac') {
       fs.rmSync(payloadTmp, { recursive: true, force: true });
       fs.mkdirSync(payloadDir, { recursive: true });
       run(`cp -R "${appBundle}" "${payloadDir}/App.app"`);
-      const ipaOut = path.join(RELEASE_DIR, 'Newprotec-Vina-HRM-iOS-unsigned.ipa');
+      const ipaOut = path.join(RELEASE_DIR, 'Quynh-Tea-iOS-unsigned.ipa');
       if (fs.existsSync(ipaOut)) fs.unlinkSync(ipaOut);
       run(`zip -r -y "${ipaOut}" Payload`, payloadTmp);
       fs.rmSync(payloadTmp, { recursive: true, force: true });

@@ -58,13 +58,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-zips | Out-Null
-          $portableDir = Join-Path "release" "Newprotec Vina HRM-win32-x64"
+          $portableDir = Join-Path "release" "Quynh Tea-win32-x64"
           if (Test-Path $portableDir) {
-            Compress-Archive -Path $portableDir -DestinationPath "release/Newprotec-Vina-HRM-Portable-2.2.0-win-x64.zip" -Force
+            Compress-Archive -Path $portableDir -DestinationPath "release/Quynh-Tea-Portable-2.2.1-win-x64.zip" -Force
           }
           $files = Get-ChildItem -Path release -File | Where-Object { $_.Extension -in '.exe', '.zip' }
           if ($files.Count -gt 0) {
-            Compress-Archive -Path $files.FullName -DestinationPath "dist-zips/Newprotec-Vina-HRM-Windows-Installer.zip" -Force
+            Compress-Archive -Path $files.FullName -DestinationPath "dist-zips/Quynh-Tea-Windows-Installer.zip" -Force
           } else {
             throw "No Windows installer files found in release/"
           }
@@ -72,8 +72,8 @@ jobs:
       - name: Upload Windows Installer Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Newprotec-Vina-HRM-Windows-Installer
-          path: dist-zips/Newprotec-Vina-HRM-Windows-Installer.zip
+          name: Quynh-Tea-Windows-Installer
+          path: dist-zips/Quynh-Tea-Windows-Installer.zip
           if-no-files-found: error
 
   build-macos:
@@ -109,7 +109,7 @@ jobs:
           shopt -s nullglob
           files=(*.dmg *.zip *.yml)
           if [ ${#files[@]} -gt 0 ]; then
-            zip -r -y ../dist-zips/Newprotec-Vina-HRM-macOS-Installer.zip "${files[@]}"
+            zip -r -y ../dist-zips/Quynh-Tea-macOS-Installer.zip "${files[@]}"
           else
             echo "No macOS installer files found in release/"
             exit 1
@@ -118,8 +118,8 @@ jobs:
       - name: Upload macOS Installer Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Newprotec-Vina-HRM-macOS-Installer
-          path: dist-zips/Newprotec-Vina-HRM-macOS-Installer.zip
+          name: Quynh-Tea-macOS-Installer
+          path: dist-zips/Quynh-Tea-macOS-Installer.zip
           if-no-files-found: error
 
   build-android:
@@ -166,13 +166,13 @@ jobs:
       - name: Compress Android APK
         run: |
           mkdir -p dist-zips
-          zip -j dist-zips/Newprotec-Vina-HRM-Android-APK.zip release/Newprotec-Vina-HRM-Android.apk
+          zip -j dist-zips/Quynh-Tea-Android-APK.zip release/Quynh-Tea-Android.apk
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Newprotec-Vina-HRM-Android-APK
-          path: dist-zips/Newprotec-Vina-HRM-Android-APK.zip
+          name: Quynh-Tea-Android-APK
+          path: dist-zips/Quynh-Tea-Android-APK.zip
           if-no-files-found: error
 
   build-ios:
@@ -204,13 +204,13 @@ jobs:
         run: |
           mkdir -p dist-zips
           cd release
-          zip -r -y ../dist-zips/Newprotec-Vina-HRM-iOS-Package.zip Newprotec-Vina-HRM-iOS-unsigned.ipa Newprotec-Vina-HRM-iOS.xcarchive
+          zip -r -y ../dist-zips/Quynh-Tea-iOS-Package.zip Quynh-Tea-iOS-unsigned.ipa Quynh-Tea-iOS.xcarchive
 
       - name: Upload iOS Package Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Newprotec-Vina-HRM-iOS-Package
-          path: dist-zips/Newprotec-Vina-HRM-iOS-Package.zip
+          name: Quynh-Tea-iOS-Package
+          path: dist-zips/Quynh-Tea-iOS-Package.zip
           if-no-files-found: error
 
   publish-release:

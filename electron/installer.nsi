@@ -2,22 +2,22 @@ Unicode true
 !include "MUI2.nsh"
 
 !ifndef APP_VERSION
-  !define APP_VERSION "2.1.0"
+  !define APP_VERSION "2.2.1"
 !endif
 !ifndef SOURCE_DIR
-  !define SOURCE_DIR "..\release\Newprotec Vina HRM-win32-x64"
+  !define SOURCE_DIR "..\release\Quynh Tea-win32-x64"
 !endif
 !ifndef OUT_FILE
-  !define OUT_FILE "..\release\Newprotec-Vina-HRM-Setup-${APP_VERSION}-win-x64.exe"
+  !define OUT_FILE "..\release\Quynh-Tea-Setup-${APP_VERSION}-win-x64.exe"
 !endif
 !ifndef ICON_FILE
   !define ICON_FILE "..\dist-electron-app\icon.ico"
 !endif
 
-Name "Newprotec Vina HRM"
+Name "Quynh Tea"
 OutFile "${OUT_FILE}"
-InstallDir "$LOCALAPPDATA\Programs\Newprotec Vina HRM"
-InstallDirRegKey HKCU "Software\NewprotecVinaHRM" "Install_Dir"
+InstallDir "$LOCALAPPDATA\Programs\Quynh Tea"
+InstallDirRegKey HKCU "Software\QuynhTea" "Install_Dir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
@@ -28,7 +28,7 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Newprotec Vina HRM.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\Quynh Tea.exe"
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -36,27 +36,27 @@ SetCompressor /SOLID lzma
 
 !insertmacro MUI_LANGUAGE "English"
 
-Section "Newprotec Vina HRM" SecMain
+Section "Quynh Tea" SecMain
   SetOutPath "$INSTDIR"
   File /r "${SOURCE_DIR}\*.*"
 
-  WriteRegStr HKCU "Software\NewprotecVinaHRM" "Install_Dir" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NewprotecVinaHRM" "DisplayName" "Newprotec Vina HRM"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NewprotecVinaHRM" "DisplayVersion" "${APP_VERSION}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NewprotecVinaHRM" "Publisher" "Newprotec Vina"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NewprotecVinaHRM" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegStr HKCU "Software\QuynhTea" "Install_Dir" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuynhTea" "DisplayName" "Quynh Tea"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuynhTea" "DisplayVersion" "${APP_VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuynhTea" "Publisher" "Quỳnh Tea"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuynhTea" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  CreateDirectory "$SMPROGRAMS\Newprotec Vina HRM"
-  CreateShortcut "$SMPROGRAMS\Newprotec Vina HRM\Newprotec Vina HRM.lnk" "$INSTDIR\Newprotec Vina HRM.exe"
-  CreateShortcut "$SMPROGRAMS\Newprotec Vina HRM\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$DESKTOP\Newprotec Vina HRM.lnk" "$INSTDIR\Newprotec Vina HRM.exe"
+  CreateDirectory "$SMPROGRAMS\Quynh Tea"
+  CreateShortcut "$SMPROGRAMS\Quynh Tea\Quynh Tea.lnk" "$INSTDIR\Quynh Tea.exe"
+  CreateShortcut "$SMPROGRAMS\Quynh Tea\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
+  CreateShortcut "$DESKTOP\Quynh Tea.lnk" "$INSTDIR\Quynh Tea.exe"
 SectionEnd
 
 Section "Uninstall"
-  Delete "$DESKTOP\Newprotec Vina HRM.lnk"
-  RMDir /r "$SMPROGRAMS\Newprotec Vina HRM"
+  Delete "$DESKTOP\Quynh Tea.lnk"
+  RMDir /r "$SMPROGRAMS\Quynh Tea"
   RMDir /r "$INSTDIR"
-  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NewprotecVinaHRM"
-  DeleteRegKey HKCU "Software\NewprotecVinaHRM"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuynhTea"
+  DeleteRegKey HKCU "Software\QuynhTea"
 SectionEnd
