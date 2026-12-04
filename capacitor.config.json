@@ -1,6 +1,6 @@
 {
-  "appId": "com.newprotecvina.hrm",
-  "appName": "Newprotec Vina HRM",
+  "appId": "com.quynhtea.app",
+  "appName": "Quynh Tea",
   "webDir": "dist",
   "server": {
     "androidScheme": "https",

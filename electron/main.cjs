@@ -79,7 +79,7 @@ function createWindow() {
     height: 860,
     minWidth: 1024,
     minHeight: 680,
-    title: 'Newprotec Vina HRM',
+    title: 'Quynh Tea',
     autoHideMenuBar: true,
     backgroundColor: '#020617',
     icon: ICON_PATH,

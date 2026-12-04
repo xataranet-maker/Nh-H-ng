@@ -21,7 +21,14 @@ const IS_MAC = process.platform === 'darwin';
 
 function run(cmd, cwd = ROOT) {
   console.log(`\n> ${cmd}`);
-  execSync(cmd, { cwd, stdio: 'inherit', env: process.env });
+  execSync(cmd, {
+    cwd,
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      npm_config_engine_strict: 'false',
+    },
+  });
 }
 
 function hasNodePackage(pkgName) {
@@ -155,7 +162,7 @@ function patchAndroidProject() {
   const javaRoot = path.join(ROOT, 'android', 'app', 'src', 'main', 'java');
   const mainActivities = findFilesRecursive(javaRoot, 'MainActivity.java');
   for (const activityPath of mainActivities) {
-    let pkgName = 'com.newprotecvina.hrm';
+    let pkgName = 'com.quynhtea.app';
     try {
       const existing = fs.readFileSync(activityPath, 'utf8');
       const pkgMatch = existing.match(/^\s*package\s+([a-zA-Z0-9_.]+)\s*;/m);
@@ -243,9 +250,9 @@ function patchIosProject() {
   if (fs.existsSync(plistPath)) {
     let plist = fs.readFileSync(plistPath, 'utf8');
     const entries = [
-      ['NSCameraUsageDescription', 'Newprotec Vina HRM cần quyền Camera để quét mã QR chấm công và xác thực khuôn mặt.'],
-      ['NSMicrophoneUsageDescription', 'Newprotec Vina HRM có thể sử dụng micro khi quay hoặc quét thiết bị.'],
-      ['NSPhotoLibraryAddUsageDescription', 'Lưu ảnh thẻ nhân viên và tài liệu chấm công.'],
+      ['NSCameraUsageDescription', 'Quỳnh Tea cần quyền Camera để quét mã QR bàn, chấm công và xác thực khuôn mặt.'],
+      ['NSMicrophoneUsageDescription', 'Quỳnh Tea có thể sử dụng micro khi quay hoặc quét thiết bị.'],
+      ['NSPhotoLibraryAddUsageDescription', 'Lưu ảnh thẻ nhân viên, hóa đơn và tài liệu.'],
     ];
     for (const [key, value] of entries) {
       if (!plist.includes(`<key>${key}</key>`)) {
