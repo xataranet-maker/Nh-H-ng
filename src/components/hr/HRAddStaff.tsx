@@ -8,7 +8,10 @@ import {
   DEFAULT_STAFF_POSITION,
   DEFAULT_STORE_DEPARTMENT,
   QUYNH_TEA_DEPARTMENTS,
+  getDefaultPositionForDepartment,
+  getPositionsForDepartment,
   isHrDepartment,
+  normalizeStaffPosition,
 } from '../../lib/departments';
 
 interface HRAddStaffProps {
@@ -33,6 +36,7 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
   const [employeeId, setEmployeeId] = useState('');
   const [department, setDepartment] = useState<string>(DEFAULT_STORE_DEPARTMENT);
   const [position, setPosition] = useState<string>(DEFAULT_STAFF_POSITION);
+  const [isCustomPosition, setIsCustomPosition] = useState<boolean>(false);
   const [phone, setPhone] = useState('');
   const [shift, setShift] = useState<'DAY' | 'NIGHT'>('DAY');
   const [joinDateIso, setJoinDateIso] = useState<string>(getTodayIso);
@@ -40,6 +44,15 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
   const [success, setSuccess] = useState(false);
   const [createdStaff, setCreatedStaff] = useState<StaffRecord | null>(null);
   const [showQrModal, setShowQrModal] = useState(false);
+
+  const departmentPositions = getPositionsForDepartment(department);
+
+  const handleDepartmentChange = (nextDept: string) => {
+    setDepartment(nextDept);
+    if (!isCustomPosition) {
+      setPosition(getDefaultPositionForDepartment(nextDept));
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,11 +67,12 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
     }
 
     const cleanEmpId = employeeId.trim().toUpperCase();
+    const cleanPosition = normalizeStaffPosition(position);
     const newStaff: StaffRecord = {
       id: Date.now(),
       fullName: fullName.trim(),
       employeeId: cleanEmpId,
-      position,
+      position: cleanPosition,
       dateJoined: formattedJoin,
       dob: '01/01/1998',
       hometown: 'Việt Nam',
@@ -82,6 +96,8 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
     setFullName('');
     setEmployeeId('');
     setPhone('');
+    setIsCustomPosition(false);
+    setPosition(getDefaultPositionForDepartment(department));
     setJoinDateIso(getTodayIso());
     setTimeout(() => setSuccess(false), 5000);
   };
@@ -203,7 +219,7 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
           <label className="block text-slate-300 mb-1">Bộ Phận (Quỳnh Tea)</label>
           <select
             value={department}
-            onChange={e => setDepartment(e.target.value)}
+            onChange={e => handleDepartmentChange(e.target.value)}
             className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
           >
             {QUYNH_TEA_DEPARTMENTS.map((deptOption) => (
@@ -252,14 +268,44 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-slate-300 mb-1">Chức Vụ</label>
-            <input
-              type="text"
-              value={position}
-              onChange={e => setPosition(e.target.value)}
+            <label className="block text-slate-300 mb-1">Vị Trí / Chức Vụ</label>
+            <select
+              value={
+                isCustomPosition || !departmentPositions.includes(position)
+                  ? '__CUSTOM__'
+                  : position
+              }
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val === '__CUSTOM__') {
+                  setIsCustomPosition(true);
+                  if (departmentPositions.includes(position)) {
+                    setPosition('');
+                  }
+                } else {
+                  setIsCustomPosition(false);
+                  setPosition(val);
+                }
+              }}
               className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
-              required
-            />
+            >
+              {departmentPositions.map((posOption) => (
+                <option key={posOption} value={posOption}>
+                  {posOption}
+                </option>
+              ))}
+              <option value="__CUSTOM__">Tự nhập vị trí khác...</option>
+            </select>
+            {(isCustomPosition || !departmentPositions.includes(position)) && (
+              <input
+                type="text"
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+                placeholder="VD: Nhân viên phục vụ, Barista..."
+                className="w-full mt-2 bg-slate-950 border border-cyan-500/50 rounded-lg p-2 text-slate-200"
+                required
+              />
+            )}
           </div>
           <div>
             <label className="block text-slate-300 mb-1">Ca Làm Việc</label>

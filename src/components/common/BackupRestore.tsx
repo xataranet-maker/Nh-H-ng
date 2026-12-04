@@ -24,6 +24,7 @@ import {
   DEFAULT_STORE_DEPARTMENT,
   isHrDepartment,
   normalizeQuynhTeaDepartment,
+  normalizeStaffPosition,
 } from '../../lib/departments';
 import { normalizeLegacyLeaveType } from '../hr/LeaveFormQTFM007';
 import {
@@ -416,7 +417,7 @@ function normalizeStaffRowsForRestore(rawRows: Record<string, any>[]): {
       id: parseNumericId(norm['id'], baseTs + idx, usedIds),
       employeeId: employeeId || `NV_${baseTs + idx}`,
       fullName: fullName || employeeId,
-      position: String(pickField(norm, 'position', 'chức vụ', 'chuc vu') || 'OP').trim(),
+      position: normalizeStaffPosition(pickField(norm, 'position', 'chức vụ', 'chuc vu')),
       dateJoined,
       dob,
       hometown: String(pickField(norm, 'hometown', 'quê quán', 'que quan') || '').trim(),
@@ -622,7 +623,7 @@ function buildLeaveExportRows(leaveRecords: LeaveRegistrationRecord[]): Record<s
       department: normalizeQuynhTeaDepartment(r.department),
       totalDays: Number(r.days) > 0 ? Number(r.days) : r.leaveType === 'Nghỉ nửa phép' ? 0.5 : 1,
       status: r.status || 'APPROVED',
-      position: r.position || 'Nhân viên',
+      position: normalizeStaffPosition(r.position),
       id: formattedId,
       toTime: r.toTime || '17:00',
       reason: r.reason || '',
@@ -706,9 +707,9 @@ function normalizeLeaveRowsForRestore(
       department: normalizeQuynhTeaDepartment(
         String(pickField(norm, 'department', 'bộ phận', 'bo phan') || matchedStaff?.department || DEFAULT_STORE_DEPARTMENT).trim()
       ),
-      position: String(
-        pickField(norm, 'position', 'chức vụ', 'chuc vu') || matchedStaff?.position || 'Nhân viên'
-      ).trim(),
+      position: normalizeStaffPosition(
+        pickField(norm, 'position', 'chức vụ', 'chuc vu') || matchedStaff?.position
+      ),
       leaveType,
       fromDate,
       toDate,

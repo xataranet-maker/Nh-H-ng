@@ -315,7 +315,7 @@ export async function downloadEmployeeIdCardPng(staff: StaffRecord): Promise<voi
   const infoRows: [string, string][] = [
     ['MÃ NHÂN VIÊN', staff.employeeId],
     ['BỘ PHẬN', formatStaffDeptLabel(staff.department)],
-    ['CHỨC VỤ', staff.position || 'Nhân viên'],
+    ['CHỨC VỤ', staff.position || 'Nhân viên phục vụ'],
   ];
 
   let y = 678;

@@ -92,6 +92,7 @@ import {
   STORE_MATRIX_BUCKET,
   isHrDepartment,
   isQuynhTeaStoreDepartment,
+  normalizeStaffRecord,
 } from './lib/departments';
 
 // --- HC & NHÂN SỰ ---
@@ -389,10 +390,14 @@ export default function App() {
 
   // --- PERSISTENT STATES (HOME, QUỲNH TEA STAFF/TIMEKEEPING, HC & NS, ADMIN) ---
   const [staffRecords, setStaffRecords] = useState<StaffRecord[]>(() =>
-    loadFromStorage('app_staff_records', INITIAL_STAFF.filter((s) => isQuynhTeaStoreDepartment(s.department)))
+    (loadFromStorage('app_staff_records', INITIAL_STAFF.filter((s) => isQuynhTeaStoreDepartment(s.department))) as StaffRecord[]).map(
+      normalizeStaffRecord
+    )
   );
   const [hrStaff, setHrStaff] = useState<StaffRecord[]>(() =>
-    loadFromStorage('app_hr_staff', INITIAL_STAFF.filter((s) => isHrDepartment(s.department)))
+    (loadFromStorage('app_hr_staff', INITIAL_STAFF.filter((s) => isHrDepartment(s.department))) as StaffRecord[]).map(
+      normalizeStaffRecord
+    )
   );
   const [attendanceHistory, setAttendanceHistory] = useState<AttendanceRecord[]>(() =>
     loadFromStorage('app_attendance_history', [])
@@ -891,8 +896,8 @@ export default function App() {
       setUserAccounts(ensureSeededSystemUsers(s.userAccounts));
     }
     if (s.language) setLanguage(s.language);
-    if (Array.isArray(s.staffRecords)) setStaffRecords(s.staffRecords);
-    if (Array.isArray(s.hrStaff)) setHrStaff(s.hrStaff);
+    if (Array.isArray(s.staffRecords)) setStaffRecords(s.staffRecords.map(normalizeStaffRecord));
+    if (Array.isArray(s.hrStaff)) setHrStaff(s.hrStaff.map(normalizeStaffRecord));
     if (Array.isArray(s.attendanceHistory)) setAttendanceHistory(s.attendanceHistory);
     if (Array.isArray(s.attendanceConfirmations)) setAttendanceConfirmations(s.attendanceConfirmations);
     if (Array.isArray(s.contracts)) setContracts(s.contracts);

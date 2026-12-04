@@ -6,8 +6,10 @@ import {
   StaffRecord,
 } from '../../types';
 import {
+  DEFAULT_STAFF_POSITION,
   DEFAULT_STORE_DEPARTMENT,
   formatQuynhTeaDeptLabel,
+  normalizeStaffPosition,
 } from '../../lib/departments';
 import {
   FileText,
@@ -164,7 +166,7 @@ export function migrateLegacyEmployeeLeaves(
           employeeId: empId,
           fullName: staff?.fullName || empId,
           department: staff?.department || DEFAULT_STORE_DEPARTMENT,
-          position: staff?.position || 'Nhân viên',
+          position: normalizeStaffPosition(staff?.position),
           leaveType,
           fromDate: startDate,
           toDate: startDate,
@@ -1101,7 +1103,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
       employeeId: activeEmployee.employeeId,
       fullName: activeEmployee.fullName,
       department: activeEmployee.department || DEFAULT_STORE_DEPARTMENT,
-      position: activeEmployee.position || 'Nhân viên',
+      position: normalizeStaffPosition(activeEmployee.position),
       leaveType,
       fromDate,
       toDate: effectiveToDate,
@@ -1237,7 +1239,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                   </span>
                 </div>
                 <span className="text-[11px] text-slate-400">
-                  {formatQuynhTeaDeptLabel(lockedEmployee.department)} · {lockedEmployee.position || 'Nhân viên'}
+                  {formatQuynhTeaDeptLabel(lockedEmployee.department)} · {lockedEmployee.position || DEFAULT_STAFF_POSITION}
                 </span>
               </div>
             ) : (
@@ -1249,7 +1251,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                 <option value="">-- Vui lòng chọn nhân viên --</option>
                 {sortedStaff.map((s) => (
                   <option key={s.id} value={s.employeeId}>
-                    {s.fullName} ({s.employeeId}) — {formatQuynhTeaDeptLabel(s.department)} / {s.position || 'Nhân viên'}
+                    {s.fullName} ({s.employeeId}) — {formatQuynhTeaDeptLabel(s.department)} / {s.position || DEFAULT_STAFF_POSITION}
                   </option>
                 ))}
               </select>

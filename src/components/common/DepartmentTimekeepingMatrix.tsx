@@ -57,7 +57,7 @@ import {
   calculateMatrixDayHoursFromTimes,
   normalizeMatrixWorkingStatus,
 } from '../../lib/matrixTimekeeping';
-import { DEFAULT_STAFF_POSITION, isStoreMatrixBucketKey } from '../../lib/departments';
+import { isStoreMatrixBucketKey, normalizeStaffPosition } from '../../lib/departments';
 import { loadQrPunchMap, loadFacePunchMap } from '../../lib/attendanceQr';
 import {
   getMachineSwipeStorageKey,
@@ -392,7 +392,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
         employeeId: staff.employeeId,
         fullName: staff.fullName,
         department: staff.department || department,
-        position: staff.position || DEFAULT_STAFF_POSITION,
+        position: normalizeStaffPosition(staff.position),
         shift: staff.shift,
         isLocked: false,
         days: {},

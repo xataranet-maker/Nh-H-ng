@@ -52,9 +52,12 @@ import {
   getMonthKeyFromDate,
 } from './AbnormalAttendanceFormQTFM008';
 import {
+  DEFAULT_STAFF_POSITION,
   DEFAULT_STORE_DEPARTMENT,
   formatQuynhTeaDeptLabel,
+  getPositionsForDepartment,
   isStoreMatrixBucketKey,
+  normalizeStaffPosition,
 } from '../../lib/departments';
 import {
   getMachineSwipeStorageKey,
@@ -184,9 +187,10 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
 
   // Edit info state
   const [isEditingInfo, setIsEditingInfo] = useState(false);
+  const [isCustomEditPosition, setIsCustomEditPosition] = useState(false);
   const [editForm, setEditForm] = useState({
     fullName: staffInfo?.fullName || currentUser.fullName || '',
-    position: staffInfo?.position || 'Nhân viên',
+    position: normalizeStaffPosition(staffInfo?.position),
     department: staffInfo?.department || currentUser.department || DEFAULT_STORE_DEPARTMENT,
     phone: staffInfo?.phone || '',
     hometown: staffInfo?.hometown || '',
@@ -196,7 +200,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
   });
 
   const syncedFullName = staffInfo?.fullName || currentUser.fullName || '';
-  const syncedPosition = staffInfo?.position || 'Nhân viên';
+  const syncedPosition = normalizeStaffPosition(staffInfo?.position);
   const syncedDepartment = staffInfo?.department || currentUser.department || DEFAULT_STORE_DEPARTMENT;
   const syncedPhone = staffInfo?.phone || '';
   const syncedHometown = staffInfo?.hometown || '';
@@ -254,7 +258,7 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
   const empId = staffInfo?.employeeId || currentUser.employeeId || currentUser.username || 'NV001';
   const empName = staffInfo?.fullName || currentUser.fullName || empId;
   const empDept = staffInfo?.department || currentUser.department || DEFAULT_STORE_DEPARTMENT;
-  const empPosition = staffInfo?.position || 'Nhân viên';
+  const empPosition = normalizeStaffPosition(staffInfo?.position) || DEFAULT_STAFF_POSITION;
 
   const resolvedEmployeeForLeave: StaffRecord = useMemo(
     () =>
@@ -3149,13 +3153,49 @@ export const EmployeeProfile: React.FC<EmployeeProfileProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 mb-1">Chức Vụ</label>
-                  <input
-                    type="text"
-                    value={editForm.position}
-                    onChange={(e) => setEditForm({ ...editForm, position: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
-                  />
+                  <label className="block text-slate-300 mb-1">Vị Trí / Chức Vụ</label>
+                  {(() => {
+                    const deptPosList = getPositionsForDepartment(editForm.department);
+                    const isCustomVal =
+                      isCustomEditPosition || !deptPosList.includes(editForm.position);
+                    return (
+                      <>
+                        <select
+                          value={isCustomVal ? '__CUSTOM__' : editForm.position}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === '__CUSTOM__') {
+                              setIsCustomEditPosition(true);
+                              if (deptPosList.includes(editForm.position)) {
+                                setEditForm({ ...editForm, position: '' });
+                              }
+                            } else {
+                              setIsCustomEditPosition(false);
+                              setEditForm({ ...editForm, position: val });
+                            }
+                          }}
+                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                        >
+                          {deptPosList.map((posOption) => (
+                            <option key={posOption} value={posOption}>
+                              {posOption}
+                            </option>
+                          ))}
+                          <option value="__CUSTOM__">Tự nhập vị trí khác...</option>
+                        </select>
+                        {isCustomVal && (
+                          <input
+                            type="text"
+                            value={editForm.position}
+                            onChange={(e) => setEditForm({ ...editForm, position: e.target.value })}
+                            placeholder="VD: Nhân viên phục vụ, Barista..."
+                            className="w-full mt-2 bg-slate-950 border border-cyan-500/50 rounded-lg p-2 text-slate-200"
+                            required
+                          />
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
                 <div>
                   <label className="block text-slate-300 mb-1">Ca Làm Việc</label>

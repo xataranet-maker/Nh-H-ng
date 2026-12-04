@@ -6,7 +6,14 @@ import {
   QrCode, ShieldCheck, ShieldOff, Lock, Unlock, CreditCard, Printer, ScanFace
 } from 'lucide-react';
 import { formatDateDDMMYYYY, resolveStaffLockType, syncStaffLockToMatrices } from '../../lib/matrixTimekeeping';
-import { DEFAULT_STAFF_POSITION, DEFAULT_STORE_DEPARTMENT, QUYNH_TEA_DEPARTMENTS } from '../../lib/departments';
+import {
+  DEFAULT_STAFF_POSITION,
+  DEFAULT_STORE_DEPARTMENT,
+  QUYNH_TEA_DEPARTMENTS,
+  getDefaultPositionForDepartment,
+  getPositionsForDepartment,
+  normalizeStaffPosition,
+} from '../../lib/departments';
 import { isStaffQrEnabled, generateStaffQrToken, getStaffQrToken } from '../../lib/staffQr';
 import { isStaffFaceEnrolled, isStaffFaceEnabled } from '../../lib/faceRecognition';
 import { EmployeeQRModal } from '../common/EmployeeQRModal';
@@ -58,7 +65,17 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
   const [employeeId, setEmployeeId] = useState('');
   const [department, setDepartment] = useState<string>(DEFAULT_STORE_DEPARTMENT);
   const [position, setPosition] = useState<string>(DEFAULT_STAFF_POSITION);
+  const [isCustomPosition, setIsCustomPosition] = useState<boolean>(false);
   const [phone, setPhone] = useState('');
+
+  const departmentPositions = getPositionsForDepartment(department);
+
+  const handleDepartmentChange = (nextDept: string) => {
+    setDepartment(nextDept);
+    if (!isCustomPosition) {
+      setPosition(getDefaultPositionForDepartment(nextDept));
+    }
+  };
   const [shift, setShift] = useState<'DAY' | 'NIGHT'>('DAY');
   const [joinDateIso, setJoinDateIso] = useState<string>(getTodayIso);
   const [newAttendance, setNewAttendance] = useState<AttendanceStatus>('Đúng giờ');
@@ -100,11 +117,12 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
       }
     }
 
+    const cleanPosition = normalizeStaffPosition(position);
     const newStaff: StaffRecord = {
       id: Date.now(),
       fullName: fullName.trim(),
       employeeId: cleanId,
-      position,
+      position: cleanPosition,
       phone,
       shift,
       attendance: newAttendance,
@@ -126,6 +144,8 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
     setFullName('');
     setEmployeeId('');
     setDepartment(DEFAULT_STORE_DEPARTMENT);
+    setIsCustomPosition(false);
+    setPosition(DEFAULT_STAFF_POSITION);
     setJoinDateIso(getTodayIso());
     setNewAttendance('Đúng giờ');
     setNewQrEnabled(true);
@@ -1015,7 +1035,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                 <label className="block text-slate-300 font-medium mb-1">Bộ Phận QUỲNH TEA</label>
                 <select
                   value={department}
-                  onChange={e => setDepartment(e.target.value)}
+                  onChange={e => handleDepartmentChange(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
                 >
                   {QUYNH_TEA_DEPARTMENTS.map((deptOption) => (
@@ -1029,13 +1049,43 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 font-medium mb-1">Vị Trí Công Việc</label>
-                  <input
-                    type="text"
-                    value={position}
-                    onChange={e => setPosition(e.target.value)}
+                  <select
+                    value={
+                      isCustomPosition || !departmentPositions.includes(position)
+                        ? '__CUSTOM__'
+                        : position
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '__CUSTOM__') {
+                        setIsCustomPosition(true);
+                        if (departmentPositions.includes(position)) {
+                          setPosition('');
+                        }
+                      } else {
+                        setIsCustomPosition(false);
+                        setPosition(val);
+                      }
+                    }}
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
-                    required
-                  />
+                  >
+                    {departmentPositions.map((posOption) => (
+                      <option key={posOption} value={posOption}>
+                        {posOption}
+                      </option>
+                    ))}
+                    <option value="__CUSTOM__">Tự nhập vị trí khác...</option>
+                  </select>
+                  {(isCustomPosition || !departmentPositions.includes(position)) && (
+                    <input
+                      type="text"
+                      value={position}
+                      onChange={e => setPosition(e.target.value)}
+                      placeholder="VD: Nhân viên phục vụ, Barista..."
+                      className="w-full mt-2 bg-slate-950 border border-cyan-500/50 rounded-lg p-2 text-slate-200"
+                      required
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block text-slate-300 font-medium mb-1">Ca Làm Việc</label>

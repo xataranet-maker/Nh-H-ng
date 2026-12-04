@@ -1,17 +1,59 @@
-export const DEFAULT_STORE_DEPARTMENT = 'Quầy Bar & Pha Chế';
+export const DEFAULT_STORE_DEPARTMENT = 'Phục Vụ & Thu Ngân';
 export const HR_DEPARTMENT = 'HC & NS';
 export const STORE_MATRIX_BUCKET = 'QUYNH_TEA';
-export const DEFAULT_STAFF_POSITION = 'Nhân viên Quầy Bar / Phục vụ';
+export const DEFAULT_STAFF_POSITION = 'Nhân viên phục vụ';
 
 export const QUYNH_TEA_DEPARTMENTS = [
+  'Phục Vụ & Thu Ngân',
   'Quầy Bar & Pha Chế',
   'Bếp & Làm Bánh',
-  'Phục Vụ & Thu Ngân',
   'Quản Lý Cửa Hàng',
   'Giao Đơn',
   'An Ninh',
   'HC & NS',
 ] as const;
+
+export const QUYNH_TEA_POSITIONS_BY_DEPARTMENT: Record<string, readonly string[]> = {
+  'Phục Vụ & Thu Ngân': [
+    'Nhân viên phục vụ',
+    'Thu ngân',
+    'Tổ trưởng Phục vụ & Thu ngân',
+    'Nhân viên đón tiếp',
+  ],
+  'Quầy Bar & Pha Chế': [
+    'Nhân viên pha chế (Barista)',
+    'Barista Trưởng & Pha Chế',
+    'Nhân viên phục vụ',
+    'Phụ quầy Bar',
+  ],
+  'Bếp & Làm Bánh': [
+    'Nhân viên Bếp & Làm Bánh',
+    'Đầu bếp chính',
+    'Thợ làm bánh',
+    'Phụ bếp',
+    'Nhân viên phục vụ',
+  ],
+  'Quản Lý Cửa Hàng': [
+    'Quản lý cửa hàng',
+    'Trưởng ca / Giám sát',
+    'Nhân viên phục vụ',
+  ],
+  'Giao Đơn': [
+    'Nhân viên giao đơn',
+    'Nhân viên phục vụ',
+  ],
+  'An Ninh': [
+    'Nhân viên an ninh / Bảo vệ',
+    'Nhân viên phục vụ',
+  ],
+  'HC & NS': [
+    'Chuyên viên Nhân sự (HC-NS)',
+    'Kế toán / Hành chính',
+    'Nhân viên phục vụ',
+  ],
+};
+
+const LEGACY_POSITION_REGEX = /^(op|operator|công\s*nhân(\s*vận\s*hành)?|cn\s*vận\s*hành|vận\s*hành)$/i;
 
 const LEGACY_STORE_CODE = String.fromCharCode(77, 85, 76, 84, 73); // Legacy factory dept code
 const LEGACY_STORE_FULL = `${LEGACY_STORE_CODE} AUTO`;
@@ -60,6 +102,9 @@ export function normalizeQuynhTeaDepartment(
     upperDept === STORE_MATRIX_BUCKET
   ) {
     const unitLower = String(workUnit || '').trim().toLowerCase();
+    if (unitLower.includes('bar') || unitLower.includes('pha chế') || unitLower.includes('tea')) {
+      return 'Quầy Bar & Pha Chế';
+    }
     if (unitLower.includes('bếp') || unitLower.includes('bánh')) {
       return 'Bếp & Làm Bánh';
     }
@@ -86,6 +131,52 @@ export function normalizeQuynhTeaDepartment(
   }
 
   return rawDept;
+}
+
+export function getPositionsForDepartment(dept?: string | null): string[] {
+  const normalized = normalizeQuynhTeaDepartment(dept);
+  const preset = QUYNH_TEA_POSITIONS_BY_DEPARTMENT[normalized];
+  if (preset && preset.length > 0) {
+    return [...preset];
+  }
+  return [
+    DEFAULT_STAFF_POSITION,
+    'Nhân viên pha chế (Barista)',
+    'Thu ngân',
+    'Nhân viên Bếp & Làm Bánh',
+    'Trưởng ca / Giám sát',
+    'Nhân viên giao đơn',
+    'Nhân viên an ninh / Bảo vệ',
+  ];
+}
+
+export function getDefaultPositionForDepartment(dept?: string | null): string {
+  const positions = getPositionsForDepartment(dept);
+  return positions[0] || DEFAULT_STAFF_POSITION;
+}
+
+export function normalizeStaffPosition(pos?: string | null): string {
+  const trimmed = String(pos || '').trim();
+  if (!trimmed || LEGACY_POSITION_REGEX.test(trimmed)) {
+    return DEFAULT_STAFF_POSITION;
+  }
+  return trimmed;
+}
+
+export function normalizeStaffRecord<
+  T extends { position?: string | null; department?: string | null; workUnit?: string | null }
+>(staff: T): T {
+  if (!staff || typeof staff !== 'object') return staff;
+  const normalizedDept = normalizeQuynhTeaDepartment(staff.department, staff.workUnit);
+  const normalizedPos = normalizeStaffPosition(staff.position);
+  if (normalizedDept === staff.department && normalizedPos === staff.position) {
+    return staff;
+  }
+  return {
+    ...staff,
+    department: normalizedDept,
+    position: normalizedPos,
+  };
 }
 
 export function formatQuynhTeaDeptLabel(dept?: string | null, workUnit?: string | null): string {
