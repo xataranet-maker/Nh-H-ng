@@ -324,11 +324,11 @@ input[type="month"] {
 }
 
 .animate-glassy-led-chase {
-  animation: glassyLedChase 4.2s linear infinite;
+  animation: glassyLedChase 10s linear infinite;
 }
 
 .animate-glassy-led-chase-alt {
-  animation: glassyLedChaseReverse 4.2s linear infinite;
+  animation: glassyLedChaseReverse 10s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
