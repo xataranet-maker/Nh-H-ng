@@ -181,14 +181,14 @@ const DeliveryRouteMap: React.FC<DeliveryRouteMapProps> = ({
     const destLatLng: [number, number] = [route.destination.lat, route.destination.lng];
 
     const storeIcon = L.divIcon({
-      className: 'lacaphe-map-pin',
+      className: 'quynhtea-map-pin',
       iconSize: [38, 38],
       iconAnchor: [19, 19],
       html: `<div style="width:38px;height:38px;border-radius:9999px;background:linear-gradient(135deg,#f59e0b,#d97706);border:3px solid #ffffff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#0f172a;font-weight:900;font-size:11px;font-family:sans-serif;">CH</div>`,
     });
 
     const customerIcon = L.divIcon({
-      className: 'lacaphe-map-pin',
+      className: 'quynhtea-map-pin',
       iconSize: [38, 38],
       iconAnchor: [19, 19],
       html: `<div style="width:38px;height:38px;border-radius:9999px;background:linear-gradient(135deg,#06b6d4,#0284c7);border:3px solid #ffffff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:900;font-size:11px;font-family:sans-serif;">KH</div>`,

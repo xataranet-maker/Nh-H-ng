@@ -673,10 +673,10 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
   };
 
   const chapterFilenameMap: Record<'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK', string> = {
-    CORE: 'Catalog-LaCaPhe-Chuong-1-He-Thong-Cot-Loi.png',
-    HR: 'Catalog-LaCaPhe-Chuong-2-Hanh-Chinh-Nhan-Su.png',
-    EMPLOYEE: 'Catalog-LaCaPhe-Chuong-3-Cong-Nhan-Vien-Mobile.png',
-    KIOSK: 'Catalog-LaCaPhe-Chuong-4-Tram-Kiosk-An-Ninh.png',
+    CORE: 'Catalog-QuynhTea-Chuong-1-He-Thong-Cot-Loi.png',
+    HR: 'Catalog-QuynhTea-Chuong-2-Hanh-Chinh-Nhan-Su.png',
+    EMPLOYEE: 'Catalog-QuynhTea-Chuong-3-Cong-Nhan-Vien-Mobile.png',
+    KIOSK: 'Catalog-QuynhTea-Chuong-4-Tram-Kiosk-An-Ninh.png',
   };
 
   const handleExportChapter = async (groupId: 'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK') => {
@@ -1327,7 +1327,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
                   : groupRefs.current[activeGroupFilter] || fullCatalogRef.current,
                 'MAIN',
                 activeGroupFilter === 'ALL'
-                  ? 'Catalog-LaCaPhe-21-Tabs.png'
+                  ? 'Catalog-QuynhTea-21-Tabs.png'
                   : chapterFilenameMap[activeGroupFilter]
               )
             }
