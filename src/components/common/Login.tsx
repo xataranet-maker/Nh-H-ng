@@ -697,8 +697,8 @@ export const Login: React.FC<LoginProps> = ({
                             className="p-3.5 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-cyan-300/20 hover:border-amber-400/60 text-left space-y-1.5 transition-all cursor-pointer"
                           >
                             <FileText className="w-5 h-5 text-amber-400" />
-                            <div className="text-xs font-bold text-white">Catalog Ứng Dụng</div>
-                            <div className="text-[11px] text-slate-400">Giới thiệu Nhà hàng, Cafe &amp; HRM</div>
+                            <div className="text-xs font-bold text-white">Catalog QUỲNH TEA</div>
+                            <div className="text-[11px] text-slate-400">Giới thiệu chi tiết từng tab</div>
                           </button>
                         ) : (
                           <button

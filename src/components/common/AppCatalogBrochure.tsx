@@ -5,14 +5,9 @@ import {
   Download,
   CheckCircle2,
   Clock,
-  Wallet,
-  Shield,
   FileText,
   Sparkles,
   Loader2,
-  QrCode,
-  ScanFace,
-  Users,
   Smartphone,
   LayoutGrid,
   ZoomIn,
@@ -29,6 +24,12 @@ import {
   ExternalLink,
   LogIn,
   Layers,
+  ChefHat,
+  Volume2,
+  UtensilsCrossed,
+  BarChart3,
+  Receipt,
+  Truck,
 } from 'lucide-react';
 import { getPublicShareOrigin } from '../../lib/staffQr';
 
@@ -39,10 +40,12 @@ interface AppCatalogBrochureProps {
   onBackToLogin?: () => void;
 }
 
+type CatalogGroupId = 'POS_HOME' | 'MENU_ANALYTICS' | 'PAYMENT' | 'DELIVERY';
+
 interface CatalogTabItem {
   id: string;
   order: string;
-  groupId: 'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK';
+  groupId: CatalogGroupId;
   tabPath: string;
   title: string;
   subtitle: string;
@@ -54,7 +57,7 @@ interface CatalogTabItem {
 }
 
 interface CatalogGroupMeta {
-  id: 'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK';
+  id: CatalogGroupId;
   code: string;
   title: string;
   description: string;
@@ -63,434 +66,246 @@ interface CatalogGroupMeta {
 
 const CATALOG_GROUPS: CatalogGroupMeta[] = [
   {
-    id: 'CORE',
+    id: 'POS_HOME',
     code: 'PHẦN I',
-    title: 'Hệ Thống Cốt Lõi, Báo Cáo Tổng Hợp & Quản Trị Bảo Mật',
+    title: 'Trang Chủ, Sơ Đồ Bàn, Quầy Bar & Bếp (POS / KDS)',
     description:
-      'Cổng đăng nhập đa phương thức, menu khách tự chọn món, quản lý bàn/bếp/bar, bảng điều khiển phân tích và trung tâm bảo mật lương.',
+      'Quản lý danh sách bàn theo nhân viên phụ trách, hàng đợi pha chế Bar & Bếp thời gian thực, cảnh báo đơn mới bằng giọng đọc và gọi phục vụ tại bàn.',
     accentHex: '#22d3ee',
   },
   {
-    id: 'HR',
+    id: 'MENU_ANALYTICS',
     code: 'PHẦN II',
-    title: 'Phân Hệ Hành Chính & Nhân Sự (HC & NS)',
+    title: 'Thực Đơn, Kho Nguyên Liệu & Biểu Đồ Bán Chạy',
     description:
-      'Quản lý hồ sơ nhân viên, thẻ đeo điện tử, đối soát 3 nguồn dữ liệu công, bảng công ma trận, đơn phép song ngữ và tính lương tự động.',
+      'Điều chỉnh giá bán, trạng thái mở/hết món đồng bộ ra Menu QR, theo dõi định mức kho pha chế/bếp và phân tích Top món bán chạy theo nhóm.',
     accentHex: '#34d399',
   },
   {
-    id: 'EMPLOYEE',
+    id: 'PAYMENT',
     code: 'PHẦN III',
-    title: 'Cổng Thông Tin Nhân Viên & Giao Diện Mobile',
+    title: 'Hóa Đơn Điện Tử, Trạm Thanh Toán & Màn Hình Nghỉ',
     description:
-      'Không gian cá nhân minh bạch cho từng nhân viên tra cứu công, tự xác nhận công, giải trình bất thường và xem phiếu lương.',
-    accentHex: '#a78bfa',
+      'In hóa đơn nhiệt hiển thị chi tiết topping, giảm giá chia sẻ mạng xã hội, đóng dấu xác nhận thanh toán VietQR, gửi hóa đơn Zalo/Facebook và màn hình chờ thương hiệu.',
+    accentHex: '#f59e0b',
   },
   {
-    id: 'KIOSK',
+    id: 'DELIVERY',
     code: 'PHẦN IV',
-    title: 'Trạm Chấm Công Kiosk (QR / Khuôn Mặt) & An Ninh Cổng',
+    title: 'Quản Lý Giao Đơn & Định Tuyến Bản Đồ Thực Tế',
     description:
-      'Thiết bị điểm danh chuyên dụng tại cửa xưởng không cần thao tác phức tạp và phân hệ kiểm soát ra vào dành riêng cho bảo vệ.',
+      'Theo dõi tiến độ đơn giao tận nơi, tự động định vị khoảng cách, vẽ lộ trình từ cửa hàng tới khách hàng, chỉ dẫn từng chặng và thu tiền VietQR.',
     accentHex: '#38bdf8',
   },
 ];
 
 const CATALOG_ITEMS: CatalogTabItem[] = [
-  // PHẦN I: CORE
+  // PHẦN I: TRANG CHỦ, BÀN, BẾP & ÂM THANH CẢNH BÁO
   {
-    id: 'login',
+    id: 'home_tables_receipts',
     order: '01',
-    groupId: 'CORE',
-    tabPath: 'HỆ THỐNG › ĐĂNG NHẬP',
-    title: 'Màn Hình Đăng Nhập Đa Phương Thức',
-    subtitle: 'Phân quyền tự động theo vai trò Admin, HC&NS, Quản lý ca, Bảo vệ & Nhân viên',
+    groupId: 'POS_HOME',
+    tabPath: 'TRANG CHỦ › BÀN ĐẶT MÓN & HÓA ĐƠN',
+    title: 'Trang Chủ — Danh Sách Bàn Theo Nhân Viên & Lịch Sử Hóa Đơn',
+    subtitle:
+      'Theo dõi chi tiết bàn khách đặt theo từng nhân viên phụ trách, cấu hình VietQR, giảm giá chia sẻ và lưu trữ hóa đơn đầy đủ',
     accentHex: '#22d3ee',
-    imageSrc: '/assets/aistudio/__ng_Nh_p_a4aba978.png',
+    imageSrc: '/assets/aistudio/TRANG_CH__1c016d10.png',
     functions: [
-      'Đăng nhập bằng Tên tài khoản nội bộ hoặc trực tiếp bằng Mã Nhân Viên (Employee ID).',
-      'Hỗ trợ Quét Mã QR Truy Cập Nhanh ngay trên thẻ nhân viên và đăng nhập Google (Firebase Auth).',
-      'Tích hợp nút Mã QR App để nhân viên mở nhanh ứng dụng trên điện thoại di động.',
+      'Hiển thị danh sách từng bàn (Bàn 01, Bàn 02, Bàn 03...) kèm họ tên & mã nhân viên phụ trách, trạng thái bàn và danh sách món khách đang gọi.',
+      'Thanh công cụ quản trị nhanh: + Thêm Bàn, Phân Công NV Bàn, Nhóm Món, Thêm Món, Ngân Hàng & STK (VietQR), Chia Sẻ Giảm Giá (-10k) và chuyển Tab Thanh Toán.',
+      'Khu vực Hóa Đơn Khách Hàng Đã Lưu Đầy Đủ hiển thị mã hóa đơn, bàn, thu ngân, tiền khách đưa, tiền thừa, phương thức Tiền mặt / QR Bank và nút Xem & In HĐ.',
     ],
     utilities: [
-      'Hỗ trợ chuyển đổi tức thì 3 ngôn ngữ: Tiếng Việt (VI), Tiếng Hàn (한국어) và Tiếng Anh (EN).',
-      'Tự động định tuyến đúng giao diện làm việc tương ứng với từng cấp bậc quyền hạn.',
+      'Quản lý và thu ngân nắm ngay tình hình phục vụ của từng bàn và doanh thu từng hóa đơn trên một màn hình duy nhất.',
+      'Tự động đưa bàn về trạng thái "Bàn trống · Chờ khách" và "Sẵn sàng đón khách" ngay sau khi hoàn tất thanh toán.',
     ],
   },
   {
-    id: 'home_dashboard',
+    id: 'pos_kds_tables_queue',
     order: '02',
-    groupId: 'CORE',
-    tabPath: 'TRANG CHỦ › BÁO CÁO TỔNG HỢP',
-    title: 'Dashboard Vận Hành Nhà Hàng, Tea & Cafe',
-    subtitle: 'Doanh thu F&B, trạng thái bàn/bếp và nhân lực toàn hệ thống theo thời gian thực',
-    accentHex: '#38bdf8',
-    imageSrc: '/assets/aistudio/Home_81a83f95.png',
-    functions: [
-      'Thống kê tức thời Tổng nhân lực, tỷ lệ Ca Ngày / Ca Đêm, số nhân viên đi làm và nghỉ phép trong tháng.',
-      'Tự động xếp hạng và cảnh báo: Nhân viên tăng ca nhiều nhất, ít nhất, nghỉ phép nhiều và danh sách quên quét thẻ.',
-      'Hiển thị Bảng thông báo nội bộ và các nút truy cập nhanh vào toàn bộ phân hệ trọng yếu.',
-    ],
-    utilities: [
-      'Ban Giám Đốc và HC&NS nắm bắt ngay tình hình biến động quân số và giờ tăng ca chỉ trong 3 giây.',
-      'Tự động đồng bộ trực tiếp từ dữ liệu bảng công ma trận và máy quẹt thẻ hàng ngày.',
-    ],
-  },
-  {
-    id: 'admin_salary_security',
-    order: '03',
-    groupId: 'CORE',
-    tabPath: 'ADMIN › BẢO MẬT LƯƠNG',
-    title: 'Quản Trị Bảo Mật Lương & Phân Quyền Sâu',
-    subtitle: 'Kiểm soát chặt chẽ quyền xem dữ liệu thu nhập toàn công ty',
-    accentHex: '#10b981',
-    imageSrc: '/assets/aistudio/Admin_9978e672.png',
-    functions: [
-      'Bật/Tắt chế độ bảo mật bí mật lương nhân viên và chỉ định đích danh từng tài khoản được phép truy cập.',
-      'Cấp quyền linh hoạt theo nhóm vai trò (Admin, HC&NS, Quản lý bộ phận...) và cấu hình Mã PIN lớp 2.',
-      'Cấu hình tính năng Tự động che số tiền lương (●●●●●) khi mới mở tab để chống nhìn trộm.',
-    ],
-    utilities: [
-      'Ngăn chặn tuyệt đối việc truy cập trái phép hoặc rò rỉ thông tin thu nhập cá nhân trên màn hình chung.',
-      'Ghi nhận rõ thời gian cập nhật và người thực hiện cấu hình bảo mật cuối cùng.',
-    ],
-  },
-
-  // PHẦN II: HC & NS
-  {
-    id: 'hr_staff_list',
-    order: '04',
-    groupId: 'HR',
-    tabPath: 'HC & NS › DS NHÂN VIÊN',
-    title: 'Danh Sách Nhân Viên, QR & Khuôn Mặt',
-    subtitle: 'Quản lý tập trung hồ sơ, trạng thái điểm danh và sinh trắc học nhân viên',
+    groupId: 'POS_HOME',
+    tabPath: 'MENU CHỌN MÓN › QUẢN LÝ BÀN & BẾP',
+    title: 'Quản Lý Bàn, Quầy Bar & Bếp (POS / KDS)',
+    subtitle:
+      'Phân khu vực bàn (Sân Vườn, Máy Lạnh, Quầy Bar, Mang Về) và điều phối hàng đợi pha chế theo thời gian thực',
     accentHex: '#34d399',
-    imageSrc: '/assets/aistudio/DS_Nh_n_Vi_n_020f9ffe.png',
+    imageSrc: '/assets/aistudio/B_P_1f15dab9.png',
     functions: [
-      'Hiển thị tổng quân số, thống kê Đúng giờ / Đi muộn / Về sớm và lọc đa điều kiện (Phòng ban, Trạng thái, Quyền QR, Khuôn mặt).',
-      'Thao tác trực tiếp trên từng nhân viên: Khóa nhân sự, cập nhật điểm danh nhanh, Xem thẻ, In thẻ, Mở QR cá nhân.',
-      'Tích hợp nút Cài khuôn mặt / Khuôn mặt ✓ cho từng nhân viên để đồng bộ ngay với máy chấm công khuôn mặt.',
+      '4 thẻ KPI trực quan đầu màn hình: Bàn đang phục vụ, Đơn Bếp / Bar chờ, Tổng tiền chưa thanh toán và Tổng tiền đã thu trong ngày.',
+      'Sơ Đồ Bàn & Khu Vực lọc nhanh theo khu (Tất cả khu, SÂN VƯỜN, MÁY LẠNH, QUẦY BAR, MANG VỀ), cho phép Gán NV / Đổi NV, + Gọi món, Hóa đơn, In QR bàn và Đặt bàn.',
+      'Hàng Đợi Quầy Bar & Bếp lọc theo trạng thái (Đang xử lý, Chờ nhận, Đang làm, Sẵn sàng, Đã thu tiền) kèm chi tiết Size, Đường, Đá, Topping và nút Hoàn Tất Món / Thanh Toán.',
     ],
     utilities: [
-      'Quản lý trạng thái cấp thẻ đeo vật lý và bật/tắt quyền quét QR chỉ bằng một lần chạm.',
-      'Đồng bộ hai chiều ngay lập tức với cổng bảo vệ, kiosk khuôn mặt và bảng công phòng ban.',
+      'Đồng bộ tức thì mọi đơn khách tự đặt qua QR tại bàn thẳng tới màn hình Quầy Bar & Bếp mà không cần ghi giấy.',
+      'Giảm tối đa nhầm lẫn giữa các bàn và các yêu cầu tùy chỉnh đồ uống/món ăn trong khung giờ cao điểm.',
     ],
   },
   {
-    id: 'staff_id_card',
-    order: '05',
-    groupId: 'HR',
-    tabPath: 'HC & NS › THẺ NHÂN VIÊN',
-    title: 'Thẻ Nhân Viên Điện Tử & In Thẻ Đeo Chuẩn CR80',
-    subtitle: 'Chuẩn hóa nhận diện nhân viên Bếp, Bar, Phục Vụ & HC&NS kết hợp QR cá nhân hóa',
-    accentHex: '#22d3ee',
-    imageSrc: '/assets/aistudio/Th__NV_ea743607.png',
-    functions: [
-      'Thiết kế khung thẻ chuyên nghiệp gồm Logo công ty, ảnh chân dung 3x4, mã QR riêng, Họ tên, Mã NV, Bộ phận và Chức vụ.',
-      'Cho phép tải lên hoặc cập nhật ảnh 3x4 mới, in trực tiếp ra thẻ nhựa/giấy và tải về tệp ảnh PNG chất lượng cao.',
-      'Quản lý nút "Xác nhận cấp thẻ đeo" giúp HC&NS theo dõi chính xác ai đã được phát thẻ vật lý.',
-    ],
-    utilities: [
-      'Mã QR trên thẻ dùng chung cho cả 3 nghiệp vụ: Đăng nhập nhanh, Chấm công tại trạm và Soát vé cổng An Ninh.',
-      'Tránh thất lạc hồ sơ thẻ đeo và giảm 90% thời gian làm thẻ nhân viên mới.',
-    ],
-  },
-  {
-    id: 'hr_timekeeping_compare',
-    order: '06',
-    groupId: 'HR',
-    tabPath: 'HC & NS › DỮ LIỆU CÔNG',
-    title: 'Dữ Liệu Công & Đối Soát Đa Nguồn (MQT / QR / Khuôn Mặt)',
-    subtitle: 'Tự động phát hiện thiếu giờ vào/ra, đi muộn, về sớm và lệch tăng ca',
-    accentHex: '#38bdf8',
-    imageSrc: '/assets/aistudio/D__Li_u_c_ng_513b9f49.png',
-    functions: [
-      'Nạp file Excel từ Máy quẹt thẻ (MQT) để tự động quy chuẩn giờ làm theo quy tắc Ca Ngày (8:00) & Ca Đêm (20:00).',
-      'Hiển thị song song 2 cột thao tác nhanh CỘT QR (VÀO / RA) và KHUÔN MẶT (VÀO / RA) cạnh nhau trên cùng một bảng.',
-      'Bộ chuyển đổi 3 nguồn ngay trên tiêu đề bảng: Máy quẹt thẻ | Chấm công QR | Khuôn mặt để đối chiếu với Bảng công (BC).',
-    ],
-    utilities: [
-      'Click trực tiếp vào ô QR hoặc Khuôn mặt để chỉnh sửa nhanh hoặc đồng bộ tạo phiếu giải trình bất thường QT-FM-008.',
-      'Thống kê tức thời tỷ lệ khớp (%) và tổng số lượt thiếu giờ vào/ra toàn xưởng, hỗ trợ xuất báo cáo Excel.',
-    ],
-  },
-  {
-    id: 'hr_matrix_attendance',
-    order: '07',
-    groupId: 'HR',
-    tabPath: 'HC & NS › BẢNG CÔNG MA TRẬN',
-    title: 'Bảng Chấm Công Ma Trận 31 Ngày',
-    subtitle: 'Quản lý chi tiết từng ngày công, tăng ca ngày/đêm, Chủ Nhật & Ngày Lễ',
+    id: 'audio_new_order_alert',
+    order: '03',
+    groupId: 'POS_HOME',
+    tabPath: 'BẾP & TRANG CHỦ › THÔNG BÁO ĐƠN MỚI',
+    title: 'Cảnh Báo Đơn Hàng Mới Bằng Âm Thanh & Giọng Đọc',
+    subtitle:
+      'Phát chuông và đọc chi tiết đơn vừa đặt tại Trang Chủ và Bếp để Barista & Bếp tiếp nhận ngay lập tức',
     accentHex: '#f59e0b',
-    imageSrc: '/assets/aistudio/B_ng_C_ng_68e481ad.png',
+    imageSrc: '/assets/aistudio/G_I_M_N__M_THANH_ff912f0f.png',
     functions: [
-      'Hiển thị lưới chi tiết từ ngày 01 đến ngày 30/31 hàng tháng với đầy đủ Giờ vào - Giờ ra và giờ tăng ca phân loại màu sắc.',
-      'Tích hợp nút Điền Chuẩn, chuyển nhanh chế độ xem Bảng Công Thường / Đối Chiếu MQT-QR, Nhập & Xuất Excel.',
-      'Chọn nhanh khung ca chuẩn: Ca ngày (8:00~17:00), Ca ngày (8:00~20:00)+3h, Ca đêm (20:00~5:00), Ca đêm (20:00~8:00)+3h.',
+      'Tự động hiển thị khung cảnh báo nổi bật màu vàng cam ngay khi có đơn hàng mới (Tại bàn, Mang về / Giao hàng) kèm tổng tiền và danh sách từng món.',
+      'Hệ thống tự động phát âm thanh chuông báo và đọc to thông tin đơn hàng bằng giọng nói tiếng Việt rõ ràng.',
+      'Cung cấp các nút xử lý tức thì: Nhận & Pha/Nấu, Đọc lại đơn, Tắt âm, Hóa đơn và Xác nhận & Tắt âm thanh.',
     ],
     utilities: [
-      'Bảng 8 KPI tổng hợp tự động tính Tổng giờ làm, TC ngày, TC đêm, Ngày CN, Đêm CN, Ngày Lễ và Đêm Lễ.',
-      'Hàng tổng hợp cuối bảng hiển thị chính xác số nhân viên đi làm Ca Ngày và Ca Đêm theo từng ngày.',
+      'Quầy Bar và Bếp không bao giờ bỏ sót đơn khách đặt ngay cả khi đang tập trung pha chế hoặc chế biến.',
+      'Rút ngắn đáng kể thời gian chờ đợi món của khách và tăng hiệu suất xoay vòng bàn.',
     ],
   },
   {
-    id: 'hr_attendance_confirmation',
-    order: '08',
-    groupId: 'HR',
-    tabPath: 'HC & NS › XÁC NHẬN CÔNG',
-    title: 'Tổng Hợp & Theo Dõi Xác Nhận Đủ Công',
-    subtitle: 'Đồng bộ trạng thái xác nhận từ từng hồ sơ nhân viên trước kỳ phát hành lương',
+    id: 'table_staff_call_alert',
+    order: '04',
+    groupId: 'POS_HOME',
+    tabPath: 'BẾP & PHỤC VỤ › GỌI NHÂN VIÊN THEO BÀN',
+    title: 'Gọi Nhân Viên Phục Vụ Theo Bàn Bằng Âm Thanh & Giọng Đọc',
+    subtitle:
+      'Khi khách bấm "Gọi Phục Vụ" trên Menu QR, hệ thống báo về Trang Chủ và Bếp kèm tên nhân viên phụ trách & tên bàn',
     accentHex: '#2dd4bf',
-    imageSrc: '/assets/aistudio/X_c_Nh_n_c_ng_ffd0780c.png',
+    imageSrc: '/assets/aistudio/G_I_NH_N_VI_N_8bc17e8c.png',
     functions: [
-      'Tổng hợp đầy đủ Ngày công, Giờ công ngày/đêm và chi tiết 6 loại tăng ca của toàn bộ nhân viên trong tháng.',
-      'Hiển thị trạng thái "Đã xác nhận" hay "Chưa xác nhận" đồng bộ theo thời gian thực từ tài khoản từng nhân viên.',
-      'Nút "Gửi phiếu lương" giúp phát hành bảng lương chính thức ngay sau khi nhân viên đã xác nhận đủ công.',
+      'Hiển thị banner cảnh báo xanh nổi bật (CÓ BÀN ĐANG GỌI PHỤC VỤ) cùng mã yêu cầu (CALL-...), tên bàn, khách hàng và nhân viên phụ trách bàn đó.',
+      'Phát âm thanh và đọc giọng nói thông báo chính xác tên nhân viên được Admin phân công và số bàn đang yêu cầu hỗ trợ (VD: Bàn 02).',
+      'Thẻ bàn trên sơ đồ tự động nhấp nháy trạng thái "Đang gọi NV"; nhân viên bấm "Đã tiếp nhận ra bàn", "Đọc lại lời gọi" hoặc "Tắt âm" sau khi xử lý.',
     ],
     utilities: [
-      'Giảm thiểu tối đa khiếu nại sai lệch ngày công sau khi phát lương.',
-      'Xuất file Excel tổng hợp công hàng tháng chỉ với một cú nhấp chuột.',
-    ],
-  },
-  {
-    id: 'hr_leave_form',
-    order: '09',
-    groupId: 'HR',
-    tabPath: 'HC & NS › ĐĂNG KÝ PHÉP',
-    title: 'Đăng Ký Nghỉ Phép & Mẫu Đơn Song Ngữ Việt - Hàn',
-    subtitle: 'Tự động điền biểu mẫu QT-FM-007 (휴가신청서) chuẩn A4 sẵn sàng in ấn',
-    accentHex: '#38bdf8',
-    imageSrc: '/assets/aistudio/__ng_K__ph_p_94cb162e.png',
-    functions: [
-      'Hỗ trợ đầy đủ các loại nghỉ: Nghỉ phép năm, Nửa phép, Việc riêng, Nghỉ cưới, Về sớm, Nghỉ ốm và tự tính số ngày nghỉ.',
-      'Khung Xem Trước Mẫu Đơn A4 song ngữ Việt - Hàn tự động điền thông tin bộ phận, chức vụ, mã NV và khung ký duyệt 4 cấp.',
-      'Lưu lịch sử đồng bộ hai chiều giữa HC&NS và Hồ sơ nhân viên, cho phép xem lại & in lại đơn cũ bất cứ lúc nào.',
-    ],
-    utilities: [
-      'Tích hợp chip chọn nhanh lý do phổ biến giúp lập đơn chỉ trong 10 giây.',
-      'Thay thế hoàn toàn việc viết tay biểu mẫu giấy, lưu trữ số hóa lâu dài.',
-    ],
-  },
-  {
-    id: 'hr_annual_attendance',
-    order: '10',
-    groupId: 'HR',
-    tabPath: 'HC & NS › BẢNG CÔNG',
-    title: 'Bảng Chấm Công Tổng Hợp 12 Tháng',
-    subtitle: 'Theo dõi dữ liệu công và tăng ca xuyên suốt cả năm tài chính',
-    accentHex: '#10b981',
-    imageSrc: '/assets/aistudio/B_ng_C_ng_bc_d2a1309f.png',
-    functions: [
-      'Hiển thị dữ liệu công & 6 cột tăng ca chi tiết cho từng nhân viên liên tục từ Tháng 1 đến Tháng 12.',
-      'Thanh chọn nhanh từng tháng (T1–T12) hoặc nút "Cuộn tới tháng hiện tại", kèm ô lọc theo phòng ban và ca làm việc.',
-      'Nút Xuất Excel trọn bộ 12 tháng phục vụ quyết toán cuối năm và thanh tra lao động.',
-    ],
-    utilities: [
-      'Click trực tiếp vào tên nhân viên để mở nhanh hồ sơ chi tiết mà không cần chuyển tab.',
-      'Tự động cộng dồn số công, tổng giờ tăng ca ngày/đêm và tổng giờ Chủ Nhật/Lễ cả năm.',
-    ],
-  },
-  {
-    id: 'hr_payroll_locked',
-    order: '11',
-    groupId: 'HR',
-    tabPath: 'HC & NS › BẢNG LƯƠNG (BẢO MẬT)',
-    title: 'Kiểm Soát Thẩm Quyền Mở Tab Bảng Lương',
-    subtitle: 'Chặn truy cập tự động đối với tài khoản chưa được cấp quyền lương',
-    accentHex: '#f43f5e',
-    imageSrc: '/assets/aistudio/B_ng_L__ng_2befb07c.png',
-    functions: [
-      'Tự động kiểm tra danh sách phân quyền từ Admin trước khi hiển thị bất kỳ dữ liệu bảng lương nào.',
-      'Hiển thị màn hình khóa an toàn kèm hướng dẫn liên hệ Quản trị viên để cấp thẩm quyền hợp lệ.',
-    ],
-    utilities: [
-      'Bảo vệ dữ liệu nhạy cảm ngay cả khi sử dụng chung máy tính văn phòng hoặc phân quyền nhiều trưởng ca.',
-    ],
-  },
-  {
-    id: 'hr_payroll_pin',
-    order: '12',
-    groupId: 'HR',
-    tabPath: 'HC & NS › BẢNG LƯƠNG (MÃ PIN)',
-    title: 'Xác Thực Mã PIN Bảo Mật Lớp 2',
-    subtitle: 'Lớp khóa bảo vệ thứ hai dành cho người có thẩm quyền xem lương',
-    accentHex: '#f59e0b',
-    imageSrc: '/assets/aistudio/B_ng_L__ng_hr_79869bbd.png',
-    functions: [
-      'Yêu cầu nhập mã PIN bảo mật riêng mỗi khi mở phân hệ Bảng Lương hoặc Phiếu Lương.',
-      'Tích hợp nút khóa ngay tức thì khi người dùng rời khỏi vị trí làm việc.',
-    ],
-    utilities: [
-      'Phòng ngừa tuyệt đối rủi ro lộ bảng lương khi người phụ trách quên đăng xuất khỏi trình duyệt.',
-    ],
-  },
-  {
-    id: 'hr_payroll_unlocked',
-    order: '13',
-    groupId: 'HR',
-    tabPath: 'HC & NS › BẢNG LƯƠNG (12 THÁNG)',
-    title: 'Bảng Lương Nhân Viên Tổng Hợp 12 Tháng',
-    subtitle: 'Tra cứu thu nhập thực lĩnh theo từng tháng và mở nhanh phiếu lương',
-    accentHex: '#10b981',
-    imageSrc: '/assets/aistudio/B_ng_L__ng_M__b7b418c7.png',
-    functions: [
-      'Tổng hợp thực lĩnh 12 tháng (T1–T12) kèm số ngày công thực tế của toàn bộ nhân viên.',
-      'Chế độ "Che số liệu" bằng ký tự ẩn trên màn hình và nút "Khóa Ngay" để khóa lại lớp PIN.',
-      'Di chuột vào từng ô tháng để hiện nút "Xem" mở nhanh phiếu lương chi tiết và hỗ trợ Xuất Excel 12 tháng.',
-    ],
-    utilities: [
-      'Đối chiếu nhanh biến động thu nhập qua các tháng của từng nhân sự trên một màn hình duy nhất.',
-    ],
-  },
-  {
-    id: 'hr_salary_config',
-    order: '14',
-    groupId: 'HR',
-    tabPath: 'HC & NS › PHIẾU LƯƠNG',
-    title: 'Cấu Hình Lương, Phụ Cấp & Công Thức OVT',
-    subtitle: 'Tùy biến linh hoạt mọi khoản phụ cấp, ăn ca tăng ca và thuế TNCN',
-    accentHex: '#06b6d4',
-    imageSrc: '/assets/aistudio/Phi_u_L__ng_356c06ce.png',
-    functions: [
-      'Thiết lập chi tiết: Lương cơ bản, Phụ cấp nhà ở, đời sống, ngôn ngữ, thâm niên, chuyên cần, thu hút, phòng sạch, con nhỏ, điện thoại.',
-      'Tự động tính Phụ cấp tiền ăn tăng ca theo số buổi làm trên 6h/ngày (ca ngày > 18:00, ca đêm > 06:00), cộng Hiếu Hỷ và tính Thuế TNCN 10% phần vượt ngưỡng.',
-      'Tùy chỉnh Công thức tính OVT & BH, Nhập/Xuất cấu hình từ Excel và mở Xem Phiếu Lương từng nhân viên.',
-    ],
-    utilities: [
-      'Tính toán chính xác tự động theo dữ liệu ngày công & giờ tăng ca từ Bảng công ma trận không cần tính tay Excel rời.',
+      'Cấu hình đồng bộ giống hệ thống gọi món, giúp khách hàng được phục vụ văn minh, nhanh chóng mà không phải gọi lớn.',
+      'Gắn rõ trách nhiệm phục vụ cho từng nhân viên theo cấu hình phân công bàn của Admin.',
     ],
   },
 
-  // PHẦN III: EMPLOYEE PORTAL
+  // PHẦN II: THỰC ĐƠN, KHO NGUYÊN LIỆU & BIỂU ĐỒ BÁN CHẠY
   {
-    id: 'emp_overview',
-    order: '15',
-    groupId: 'EMPLOYEE',
-    tabPath: 'HỒ SƠ NV › TỔNG QUAN',
-    title: 'Hồ Sơ Nhân Viên — Tab Tổng Quan & Chi Tiết Công',
-    subtitle: 'Theo dõi ngày công, giờ tăng ca và đối chiếu chấm công QR / Khuôn mặt từng ngày',
-    accentHex: '#38bdf8',
-    imageSrc: '/assets/aistudio/NV_T_ng_Quan_bf53799e.png',
+    id: 'menu_stock_management',
+    order: '05',
+    groupId: 'MENU_ANALYTICS',
+    tabPath: 'THỰC ĐƠN & KHO › QUẢN LÝ THỰC ĐƠN',
+    title: 'Quản Lý Thực Đơn, Giá Bán & Trạng Thái Mở / Hết Món',
+    subtitle:
+      'Cập nhật đơn giá, số lượng phục vụ còn lại trong ngày và đồng bộ trạng thái món lên Menu Khách Chọn Món',
+    accentHex: '#34d399',
+    imageSrc: '/assets/aistudio/KHO_d431d05c.png',
     functions: [
-      'Cột trái hiển thị Thẻ Nhân Viên điện tử có QR cá nhân, nút In thẻ, Cấp thẻ đeo, Mở & Tải QR và nút CHẤM CÔNG QR.',
-      '7 thẻ KPI tổng hợp: Tổng ngày công, TC ngày, TC đêm, Ngày CN, Đêm CN, Ngày Lễ, Đêm Lễ.',
-      'Bảng chi tiết từng ngày hiển thị song song Giờ Vào/Ra (BC), QUÉT QR (VÀO - RA) và KHUÔN MẶT (VÀO - RA) kèm nút Giải trình.',
+      'Thống kê trực tiếp: Món đang mở bán, Sắp hết (≤ 5 phần), Đã bán hết và Tổng SL đã bán ra toàn quán.',
+      'Lọc nhanh theo nhóm món (Tất cả, Cà Phê, Trà & Trà Sữa, Món Chính, Bánh Ngọt) hoặc tìm kiếm theo mã/tên món.',
+      'Chỉnh sửa giá bán trực tiếp trên bảng, tăng/giảm nhanh Số lượng còn (- / +), bật tắt Trạng thái Menu (Đang bán / Hết món), tạo + Nhóm Món và + Thêm Món Mới.',
     ],
     utilities: [
-      'Nhân viên chủ động kiểm soát minh bạch từng giờ làm và từng giờ tăng ca hàng ngày của bản thân.',
-      'Nhấn trực tiếp vào ô QR hoặc Khuôn mặt trên bảng chi tiết để chuyển nhanh sang màn hình đối soát ngày bất thường.',
+      'Mọi thay đổi về giá bán, món mới hoặc trạng thái hết món được cập nhật tức thì ra Menu QR khách đặt.',
+      'Kiểm soát chính xác số lượng đã bán ra từng món để đối chiếu doanh thu cuối ca.',
     ],
   },
   {
-    id: 'emp_confirm',
-    order: '16',
-    groupId: 'EMPLOYEE',
-    tabPath: 'HỒ SƠ NV › XÁC NHẬN CÔNG',
-    title: 'Xác Nhận Công & Đối Soát Ngày Bất Thường',
-    subtitle: 'Tự kiểm tra ngày thiếu giờ vào/ra và gửi đơn giải trình mẫu QT-FM-008',
+    id: 'ingredient_inventory',
+    order: '06',
+    groupId: 'MENU_ANALYTICS',
+    tabPath: 'THỰC ĐƠN & KHO › KHO NGUYÊN LIỆU',
+    title: 'Quản Lý Kho Nguyên Liệu Quầy Bar & Bếp',
+    subtitle:
+      'Theo dõi tồn kho cà phê, trà, sữa, thực phẩm bếp, ly bao bì và cảnh báo nguyên liệu sắp hết dưới định mức',
+    accentHex: '#f43f5e',
+    imageSrc: '/assets/aistudio/KHO_2_e3d31703.png',
+    functions: [
+      'Hiển thị danh sách thẻ nguyên liệu trực quan theo nhóm (Cà Phê & Trà, Sữa & Kem, Nguyên Liệu Bếp, Ly & Bao Bì) kèm đơn vị tính (kg, lít, hộp, lốc) và tên Nhà cung cấp (NCC).',
+      'Tự động phát hiện và hiển thị dải cảnh báo đỏ đầu trang kèm nhãn "Sắp hết" khi tồn kho hiện tại thấp hơn định mức tối thiểu.',
+      'Tích hợp nút nhập/xuất nhanh (- / +), chỉnh sửa thông tin, xóa hoặc + Thêm Nguyên Liệu mới vào kho.',
+    ],
+    utilities: [
+      'Giúp quản lý và quầy Bar/Bếp chủ động kế hoạch nhập hàng kịp thời, không bị thiếu hụt nguyên liệu pha chế giờ cao điểm.',
+      'Minh bạch định mức tồn kho tối thiểu và nhà cung cấp cho từng mặt hàng.',
+    ],
+  },
+  {
+    id: 'bestseller_analytics',
+    order: '07',
+    groupId: 'MENU_ANALYTICS',
+    tabPath: 'THỐNG KÊ › BIỂU ĐỒ BÁN CHẠY',
+    title: 'Biểu Đồ Chỉ Số Bán Chạy & Tỷ Trọng Nhóm Món',
+    subtitle:
+      'Phân tích Top 10 món bán chạy nhất, đường định mức trung bình, tỷ trọng doanh thu theo nhóm món & Top 3 dẫn đầu',
     accentHex: '#f59e0b',
-    imageSrc: '/assets/aistudio/NV_X_c_Nh_n_c_ng_8ab9c701.png',
+    imageSrc: '/assets/aistudio/BI_U____0e40d59f.png',
     functions: [
-      'Lọc riêng những ngày phát sinh thiếu giờ hoặc sai lệch giữa Bảng chấm công (BC) và 3 nguồn (Quẹt thẻ | QR | Khuôn mặt).',
-      'Nút "Xác Nhận Đủ Công Tháng" gửi trạng thái xác nhận trực tiếp về phân hệ tổng hợp của HC&NS.',
-      'Cho phép lập trực tiếp Đơn Giải Trình Chấm Công Bất Thường (Mẫu QT-FM-008) và lưu lịch sử in ấn.',
+      'Chuyển đổi linh hoạt số liệu theo "Số lượng bán" hoặc "Doanh thu", chế độ hiển thị "Biểu đồ cột" hoặc "Thanh ngang" và mở nhanh sang "Thực đơn & Kho".',
+      'Lọc chi tiết theo từng nhóm (Tất cả món, Cà Phê, Trà & Trà Sữa, Món Chính, Bánh Ngọt) với thẻ nổi bật món dẫn đầu (số phần đã bán, tồn còn lại, doanh thu).',
+      'Biểu đồ cột Top 10 kèm đường tham chiếu trung bình (TB), biểu đồ tròn Tỷ Trọng Theo Nhóm Món và bảng xếp hạng Top 3 Món Bán Chạy Nhất.',
     ],
     utilities: [
-      'Phát hiện sớm các ngày quên chấm công trước khi chốt bảng công cuối tháng.',
-      'Loại bỏ quy trình rà soát thủ công giữa quản lý cửa hàng và nhân viên.',
+      'Đánh giá chính xác nhóm đồ uống/món ăn mang lại doanh thu chủ lực cho QUỲNH TEA.',
+      'Hỗ trợ ra quyết định điều chỉnh thực đơn, combo khuyến mãi và nhập nguyên liệu hợp lý.',
     ],
   },
+
+  // PHẦN III: HÓA ĐƠN ĐIỆN TỬ & TRẠM THANH TOÁN
   {
-    id: 'emp_salary',
-    order: '17',
-    groupId: 'EMPLOYEE',
-    tabPath: 'HỒ SƠ NV › LƯƠNG & PHIẾU',
-    title: 'Tra Cứu Phiếu Lương & Cấu Hình Thu Nhập Cá Nhân',
-    subtitle: 'Bảo mật riêng tư tuyệt đối theo từng tài khoản nhân viên',
-    accentHex: '#10b981',
-    imageSrc: '/assets/aistudio/NV_L__ng_5f37a375.png',
-    functions: [
-      'Hiển thị rõ Ngày công, Tổng thu nhập (I), Khấu trừ (II+III+IV) và Thực lĩnh (V) đồng bộ với bảng công tháng.',
-      'Liệt kê đầy đủ bảng cấu hình mức lương cơ bản, các khoản phụ cấp, trợ cấp, công đoàn phí và thuế TNCN.',
-      'Nút "Xem Phiếu Lương" mở phiếu lương chi tiết đầy đủ từng khoản cộng/trừ và lưu lịch sử phiếu lương đã phát hành.',
-    ],
-    utilities: [
-      'Mỗi nhân viên đăng nhập bằng mã NV hoặc QR cá nhân chỉ xem được duy nhất thu nhập của chính mình.',
-    ],
-  },
-  {
-    id: 'emp_mobile',
-    order: '18',
-    groupId: 'EMPLOYEE',
-    tabPath: 'MOBILE APP › NHÂN VIÊN',
-    title: 'Giao Diện Di Động Tối Ưu Cho Nhân Viên',
-    subtitle: 'Trải nghiệm mượt mà như ứng dụng di động thực thụ trên mọi smartphone',
-    accentHex: '#22d3ee',
-    imageSrc: '/assets/aistudio/App_NV_3a26e3b2.jpg',
+    id: 'thermal_receipt_share',
+    order: '08',
+    groupId: 'PAYMENT',
+    tabPath: 'THANH TOÁN › HÓA ĐƠN NHIỆT & CHIA SẺ',
+    title: 'Hóa Đơn Điện Tử, Chi Tiết Topping, VietQR & Chia Sẻ',
+    subtitle:
+      'Hiển thị rõ tiền món, tiền topping, giảm giá chia sẻ mạng xã hội, dấu "ĐÃ THANH TOÁN", mã VietQR và gửi qua Zalo/Facebook',
+    accentHex: '#f59e0b',
+    imageSrc: '/assets/aistudio/H_A___N_e80495f3.png',
     isPortrait: true,
     functions: [
-      'Hiển thị trọn vẹn Thẻ Nhân Viên điện tử cỡ lớn kèm ảnh 3x4, mã QR, nút CHẤM CÔNG QR và SỬA THÔNG TIN ngay màn hình chính.',
-      'Thanh điều hướng cố định dưới đáy màn hình giúp chuyển 1 chạm giữa: Tổng quan, Xác nhận, ĐK Phép, Lương, Tăng ca, Hợp đồng.',
+      'Mẫu hóa đơn nhiệt chuẩn QUỲNH TEA - TEA & CAFE hiển thị địa chỉ, số bàn, nhân viên phục vụ, khách hàng, thu ngân, mã giao dịch, đơn giá từng món và số tiền topping chi tiết.',
+      'Tự động tính tổng thanh toán (bao gồm khấu trừ ưu đãi giảm giá khi khách chia sẻ trang lên mạng xã hội theo cấu hình Admin), tiền khách đưa và tiền thừa trả khách.',
+      'Đóng dấu mộc đỏ ĐÃ THANH TOÁN kèm mã QR VietQR ngân hàng và các nút thao tác: In Hóa Đơn, Gửi qua Zalo, Facebook, App ĐT, Chép link Zalo, Chép chữ.',
     ],
     utilities: [
-      'Thao tác thuận tiện bằng một tay ngay tại quầy bar, bếp hoặc khu vực phục vụ.',
-      'Hỗ trợ cài đặt dạng Web App PWA lên màn hình chính điện thoại.',
+      'Minh bạch chi tiết tiền đồ uống, tiền topping và giảm giá trên từng hóa đơn trước khi giao cho khách.',
+      'Hỗ trợ vừa in bill giấy vừa gửi hóa đơn điện tử nhanh chóng qua Zalo hoặc mạng xã hội.',
+    ],
+  },
+  {
+    id: 'payment_kiosk_screensaver',
+    order: '09',
+    groupId: 'PAYMENT',
+    tabPath: 'TRẠM THANH TOÁN › MÀN HÌNH NGHỈ',
+    title: 'Trạm Thanh Toán QR & Màn Hình Nghỉ Thương Hiệu QUỲNH TEA',
+    subtitle:
+      'Màn hình chờ sinh động với nhận diện QUỲNH TEA, đồng hồ thời gian thực và thông báo giao dịch vừa thanh toán',
+    accentHex: '#10b981',
+    imageSrc: '/assets/aistudio/M_N_H_NH_NGH__75ec673a.png',
+    functions: [
+      'Tự động chuyển sang chế độ màn hình nghỉ thẩm mỹ cao khi trạm thanh toán chưa có thao tác mới, nổi bật logo QUỲNH TEA · BISTRO · TEA & CAFE cùng hiệu ứng trái cây, lá trà & đá viên.',
+      'Hiển thị đồng hồ kỹ thuật số cỡ lớn, lịch thứ/ngày hiện tại và dòng thông báo xác nhận giao dịch mới hoàn tất (VD: Vừa thanh toán: Bàn 03 · 112.000đ (CASH)).',
+      'Chạm hoặc click bất kỳ điểm nào trên màn hình để mở lại ngay Trạm Thanh Toán & Hóa Đơn QR.',
+    ],
+    utilities: [
+      'Biến màn hình phụ hoặc máy tính bảng tại quầy thu ngân thành bảng hiển thị thương hiệu chuyên nghiệp và thông báo thanh toán cho khách.',
+      'Giúp khách hàng đứng tại quầy dễ dàng nhìn thấy xác nhận thanh toán vừa hoàn tất.',
     ],
   },
 
-  // PHẦN IV: KIOSK & SECURITY
+  // PHẦN IV: QUẢN LÝ GIAO ĐƠN & BẢN ĐỒ
   {
-    id: 'kiosk_qr',
-    order: '19',
-    groupId: 'KIOSK',
-    tabPath: 'QRCODE › MÃ QR CHẤM CÔNG',
-    title: 'Trạm Kiosk — Chế Độ Mã QR Chấm Công',
-    subtitle: 'Điểm quét QR chuyên dụng cố định đặt tại sảnh nhà hàng & quầy thu ngân',
-    accentHex: '#10b981',
-    imageSrc: '/assets/aistudio/QR_Code_bef04dda.png',
-    functions: [
-      'Hiển thị mã QR chấm công kích thước lớn kèm đồng hồ thời gian thực và trạng thái ca làm việc hiện tại (Ca Ngày / Ca Đêm).',
-      'Cho phép Tải ảnh poster QR chất lượng cao, In trực tiếp ra giấy và phóng to Toàn màn hình Kiosk.',
-      'Hướng dẫn trực quan 3 bước quét mã giúp nhân viên tự chấm Giờ Vào / Giờ Ra qua điện thoại.',
-    ],
-    utilities: [
-      'Dữ liệu quét được ghi riêng vào cột QR để đối chiếu chéo với bảng chấm công thường, không gây ghi đè sai lệch.',
-    ],
-  },
-  {
-    id: 'kiosk_face',
-    order: '20',
-    groupId: 'KIOSK',
-    tabPath: 'QRCODE › CHẤM CÔNG KHUÔN MẶT',
-    title: 'Trạm Kiosk — Chế Độ Chấm Công Khuôn Mặt',
-    subtitle: 'Nhận diện khuôn mặt tự động qua camera đồng bộ dữ liệu nhân sự',
+    id: 'delivery_map_routing',
+    order: '10',
+    groupId: 'DELIVERY',
+    tabPath: 'QUẢN LÝ GIAO ĐƠN › BẢN ĐỒ & LỘ TRÌNH',
+    title: 'Quản Lý Giao Đơn & Định Tuyến Bản Đồ Thực Tế',
+    subtitle:
+      'Tìm kiếm đơn giao hàng, đo quãng đường (km), thời gian dự kiến, vẽ tuyến đường từ cửa hàng tới khách và chỉ dẫn từng chặng',
     accentHex: '#38bdf8',
-    imageSrc: '/assets/aistudio/Khu_n_m_t_57a5326f.png',
+    imageSrc: '/assets/aistudio/GIAO___N_3fde13c3.png',
     functions: [
-      'Khung camera dọc chuẩn máy chấm công với khung góc bám khuôn mặt động, đồng hồ thực, ngày hệ thống và ảnh badge nhận diện.',
-      'Hỗ trợ bật/tắt camera, đổi camera trước/sau, quét thử bằng ảnh tĩnh và chọn chế độ (Tự động Vào/Ra | Chỉ Giờ Vào | Chỉ Giờ Ra).',
-      'Ghi nhận tự động vào cột Khuôn Mặt trong Dữ liệu công và hiển thị danh sách nhân viên đã điểm danh trong ngày.',
+      'Danh sách đơn giao hàng bên trái kèm bộ lọc trạng thái (Tất cả, Chờ xác nhận, Chuẩn bị, Đang giao, Đã giao, Đã hủy) và thanh tìm theo mã đơn, tên khách, SĐT, địa chỉ.',
+      'Bản đồ OpenStreetMap/Leaflet tương tác gắn ghim CH (Cửa hàng) tới KH (Địa chỉ khách), tự động tính Tổng số km giao hàng, Thời gian dự kiến (phút) và Tuyến đường chính.',
+      'Hiển thị chi tiết "LỘ TRÌNH ĐI THEO ĐƯỜNG NÀO" theo từng chặng rẽ kèm nút Hóa Đơn & QR Thanh Toán, Tính lại đường và Mở Map lớn.',
     ],
     utilities: [
-      'Chống chấm trùng liên tiếp trong vài giây, đồng bộ tức thời danh sách khuôn mặt đã đăng ký từ tab Danh sách nhân viên.',
-    ],
-  },
-  {
-    id: 'security_gate',
-    order: '21',
-    groupId: 'KIOSK',
-    tabPath: 'AN NINH › KIỂM SOÁT RA / VÀO',
-    title: 'Phân Hệ An Ninh & Kiểm Soát Ra / Vào',
-    subtitle: 'Quét QR thẻ nhân viên kiểm soát lượt ra vào bảo mật tuyệt đối',
-    accentHex: '#06b6d4',
-    imageSrc: '/assets/aistudio/An_Ninh_094a3b22.png',
-    functions: [
-      'Ghi nhận danh sách chi tiết từng lượt nhân viên VÀO / RA cổng kèm giờ chính xác và bộ lọc theo ngày, trạng thái hoặc tên.',
-      'Nút "QUÉT MÃ QR NHÂN VIÊN" tích hợp bộ chọn VÀO / RA trực tiếp qua camera của nhân viên an ninh.',
-      'Sau khi quét thành công, hệ thống chỉ hiển thị Thẻ Nhân Viên kèm thông tin thẻ (ảnh, tên, mã NV, bộ phận, chức vụ).',
-    ],
-    utilities: [
-      'Thẻ nhân viên đồng bộ tự động từ hồ sơ gốc; tuyệt đối không để lộ thông tin lương hay hợp đồng tại chốt bảo vệ.',
+      'Shipper nắm bắt ngay tuyến đường ngắn và chính xác nhất để giao trà/cafe tới tay khách hàng nhanh chóng.',
+      'Tích hợp sẵn hóa đơn và mã QR thu tiền ngay trong màn hình giao đơn để đối soát thanh toán tại chỗ.',
     ],
   },
 ];
@@ -504,7 +319,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
   const fullCatalogRef = useRef<HTMLDivElement | null>(null);
   const groupRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [exportingKey, setExportingKey] = useState<string | null>(null);
-  const [activeGroupFilter, setActiveGroupFilter] = useState<'ALL' | 'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK'>('ALL');
+  const [activeGroupFilter, setActiveGroupFilter] = useState<'ALL' | CatalogGroupId>('ALL');
   const [previewItem, setPreviewItem] = useState<CatalogTabItem | null>(null);
   const [zoomScale, setZoomScale] = useState<number>(1);
   const previewViewportRef = useRef<HTMLDivElement | null>(null);
@@ -577,7 +392,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
   }, []);
 
   const shareText =
-    'Khám phá Catalog tính năng QUỲNH TEA V2.1 — Quản lý Nhà hàng, Trà & Cafe, Menu Khách Chọn Món, HC&NS, Chấm công QR/Khuôn mặt & Bảng lương bảo mật.';
+    'Khám phá Catalog tính năng QUỲNH TEA V2.1 — Quản lý Bàn & Bếp POS/KDS, Cảnh báo giọng đọc, Thực đơn & Kho nguyên liệu, Biểu đồ bán chạy, Hóa đơn VietQR & Giao đơn bản đồ.';
 
   const handleCopyPromoLink = async () => {
     try {
@@ -665,21 +480,21 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
     } catch (err) {
       console.error('Catalog PNG Export Error:', err);
       setExportError(
-        'Không thể tạo ảnh PNG toàn trang quá dài trên thiết bị này. Vui lòng chọn tải theo từng Chương (Chương 1 → 4) hoặc bấm "In / Lưu PDF".'
+        'Không thể tạo ảnh PNG toàn trang quá dài trên thiết bị này. Vui lòng chọn tải theo từng Chương (Chương 1 → 4) hoặc bấm "In Catalog".'
       );
     } finally {
       setExportingKey(null);
     }
   };
 
-  const chapterFilenameMap: Record<'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK', string> = {
-    CORE: 'Catalog-QuynhTea-Chuong-1-He-Thong-Cot-Loi.png',
-    HR: 'Catalog-QuynhTea-Chuong-2-Hanh-Chinh-Nhan-Su.png',
-    EMPLOYEE: 'Catalog-QuynhTea-Chuong-3-Cong-Nhan-Vien-Mobile.png',
-    KIOSK: 'Catalog-QuynhTea-Chuong-4-Tram-Kiosk-An-Ninh.png',
+  const chapterFilenameMap: Record<CatalogGroupId, string> = {
+    POS_HOME: 'Catalog-QuynhTea-Chuong-1-Trang-Chu-Ban-Bep.png',
+    MENU_ANALYTICS: 'Catalog-QuynhTea-Chuong-2-Thuc-Don-Kho-Bieu-Do.png',
+    PAYMENT: 'Catalog-QuynhTea-Chuong-3-Hoa-Don-Tram-Thanh-Toan.png',
+    DELIVERY: 'Catalog-QuynhTea-Chuong-4-Quan-Ly-Giao-Don.png',
   };
 
-  const handleExportChapter = async (groupId: 'CORE' | 'HR' | 'EMPLOYEE' | 'KIOSK') => {
+  const handleExportChapter = async (groupId: CatalogGroupId) => {
     if (exportingKey) return;
     if (activeGroupFilter !== 'ALL' && activeGroupFilter !== groupId) {
       setActiveGroupFilter('ALL');
@@ -813,8 +628,8 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: item.isPortrait ? '10px' : '0px',
-            height: '250px',
+            padding: item.isPortrait ? '10px' : '4px',
+            height: '275px',
             cursor: 'zoom-in',
           }}
         >
@@ -825,8 +640,8 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               width: item.isPortrait ? 'auto' : '100%',
               height: '100%',
               maxWidth: '100%',
-              objectFit: item.isPortrait ? 'contain' : 'cover',
-              objectPosition: 'top center',
+              objectFit: 'contain',
+              objectPosition: 'center',
               display: 'block',
             }}
           />
@@ -1040,9 +855,9 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               margin: 0,
             }}
           >
-            Tài liệu giới thiệu hệ thống Quản lý Nhà hàng, Trà &amp; Cafe (Menu Chọn Món QR tại bàn, Bếp/Bar KDS, Thanh toán POS &amp; Kho),
-            kết hợp đầy đủ phân hệ Nhân sự (HC&amp;NS), Chấm công đa phương thức (Bảng công ma trận · Máy quẹt thẻ · QR · Khuôn mặt),
-            Tiền lương bảo mật đa lớp và Cổng nhân viên Mobile PWA.
+            Tài liệu giới thiệu hệ thống Quản lý Nhà hàng, Trà &amp; Cafe QUỲNH TEA: Sơ đồ bàn phân công nhân viên,
+            điều phối Quầy Bar &amp; Bếp (POS/KDS), cảnh báo đơn &amp; gọi phục vụ bằng giọng đọc âm thanh, Thực đơn &amp; Kho nguyên liệu,
+            Biểu đồ bán chạy, Hóa đơn VietQR kèm chi tiết topping và Quản lý giao đơn định tuyến bản đồ.
           </p>
         </div>
 
@@ -1068,7 +883,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               lineHeight: 1,
             }}
           >
-            21 TAB
+            {CATALOG_ITEMS.length} TAB
           </div>
           <div
             style={{
@@ -1089,7 +904,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               marginTop: '3px',
             }}
           >
-            DESKTOP &amp; MOBILE
+            QUỲNH TEA V2.1
           </div>
         </div>
       </div>
@@ -1098,39 +913,39 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px' }}>
         {[
           {
-            icon: <Users style={{ width: '16px', height: '16px', color: '#34d399' }} />,
-            label: 'NHÂN SỰ & THẺ ĐEO',
-            value: 'Thẻ QR + CR80',
-            sub: 'Ảnh 3x4, Cấp thẻ, Khóa NV',
-            color: '#34d399',
-          },
-          {
-            icon: <QrCode style={{ width: '16px', height: '16px', color: '#22d3ee' }} />,
-            label: 'ĐỐI SOÁT 3 NGUỒN',
-            value: 'MQT · QR · Mặt',
-            sub: 'Song song cạnh cột QR',
+            icon: <ChefHat style={{ width: '16px', height: '16px', color: '#22d3ee' }} />,
+            label: 'SƠ ĐỒ BÀN & BẾP',
+            value: 'POS / KDS Real-time',
+            sub: 'Gán NV từng bàn, in QR',
             color: '#22d3ee',
           },
           {
-            icon: <ScanFace style={{ width: '16px', height: '16px', color: '#38bdf8' }} />,
-            label: 'TRẠM KIOSK KÉP',
-            value: 'QR & Khuôn Mặt',
-            sub: 'Camera trực tiếp 24/7',
-            color: '#38bdf8',
-          },
-          {
-            icon: <Wallet style={{ width: '16px', height: '16px', color: '#fbbf24' }} />,
-            label: 'LƯƠNG & PIN LỚP 2',
-            value: 'Bảo Mật Kép',
-            sub: 'Phân quyền + Che số liệu',
+            icon: <Volume2 style={{ width: '16px', height: '16px', color: '#fbbf24' }} />,
+            label: 'CẢNH BÁO GIỌNG ĐỌC',
+            value: 'Đơn Mới & Gọi NV',
+            sub: 'Đọc tên NV & số bàn gọi',
             color: '#fbbf24',
           },
           {
-            icon: <Shield style={{ width: '16px', height: '16px', color: '#a78bfa' }} />,
-            label: 'CỔNG AN NINH',
-            value: 'Soát Vào / Ra',
-            sub: 'Chỉ hiện Thẻ NV bảo mật',
+            icon: <UtensilsCrossed style={{ width: '16px', height: '16px', color: '#34d399' }} />,
+            label: 'THỰC ĐƠN & KHO',
+            value: 'Tồn Kho Thông Minh',
+            sub: 'Cảnh báo sắp hết & đồng bộ',
+            color: '#34d399',
+          },
+          {
+            icon: <BarChart3 style={{ width: '16px', height: '16px', color: '#a78bfa' }} />,
+            label: 'BÁN CHẠY & HÓA ĐƠN',
+            value: 'Top Món · Topping',
+            sub: 'Giảm giá share · VietQR',
             color: '#a78bfa',
+          },
+          {
+            icon: <Truck style={{ width: '16px', height: '16px', color: '#38bdf8' }} />,
+            label: 'GIAO ĐƠN BẢN ĐỒ',
+            value: 'Lộ Trình Chi Tiết',
+            sub: 'Đo km, thời gian & thu QR',
+            color: '#38bdf8',
           },
         ].map((kpi) => (
           <div
@@ -1239,11 +1054,12 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
                 </div>
               </div>
 
-              {/* 2-column grid of Tab Cards */}
+              {/* 2-column grid of Tab Cards (or 1-column if chapter only has 1 item) */}
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gridTemplateColumns:
+                    groupItems.length === 1 ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
                   gap: '18px',
                 }}
               >
@@ -1270,7 +1086,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Lock style={{ width: '14px', height: '14px', color: '#34d399' }} />
           <span>
-            <strong style={{ color: '#ffffff' }}>QUỲNH TEA · F&amp;B &amp; HRM SYSTEM V2.1</strong> · Dữ liệu đồng bộ Cloud thời gian thực · Không hiển thị thông tin mật khẩu trên tài liệu quảng bá.
+            <strong style={{ color: '#ffffff' }}>QUỲNH TEA · BISTRO, TEA &amp; CAFE V2.1</strong> · Đồng bộ Cloud thời gian thực · Tích hợp Menu QR, POS/KDS, Kho, Giao Đơn &amp; HC-NS.
           </span>
         </div>
         <div style={{ fontFamily: 'monospace', color: '#22d3ee', fontWeight: 700 }}>
@@ -1327,7 +1143,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
                   : groupRefs.current[activeGroupFilter] || fullCatalogRef.current,
                 'MAIN',
                 activeGroupFilter === 'ALL'
-                  ? 'Catalog-QuynhTea-21-Tabs.png'
+                  ? `Catalog-QuynhTea-${CATALOG_ITEMS.length}-Tabs.png`
                   : chapterFilenameMap[activeGroupFilter]
               )
             }
@@ -1344,7 +1160,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
                 <Download className="w-4 h-4" />
                 <span>
                   {activeGroupFilter === 'ALL'
-                    ? 'Tải PNG Toàn Bộ (21 Tab)'
+                    ? `Tải PNG Toàn Bộ (${CATALOG_ITEMS.length} Tab)`
                     : `Tải PNG ${activeGroupFilter}`}
                 </span>
               </>
@@ -1628,7 +1444,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
 
             <a
               href={previewItem.imageSrc}
-              download={`LaCaPhe-Tab-${previewItem.order}-${previewItem.id}.png`}
+              download={`QuynhTea-Tab-${previewItem.order}-${previewItem.id}.png`}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold"
               title="Tải ảnh màn hình gốc"
             >
@@ -1776,7 +1592,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
           </div>
           <div>
             <h2 className="text-base font-bold text-white uppercase tracking-wide flex flex-wrap items-center gap-2">
-              <span>Catalog Ứng Dụng Theo Từng Tab ({CATALOG_ITEMS.length} Tab)</span>
+              <span>Catalog QUỲNH TEA Theo Từng Tab ({CATALOG_ITEMS.length} Tab)</span>
               {isPublicView && (
                 <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">
                   CHẾ ĐỘ XEM CÔNG KHAI
@@ -1784,7 +1600,7 @@ export const AppCatalogBrochure: React.FC<AppCatalogBrochureProps> = ({
               )}
             </h2>
             <p className="text-xs text-slate-400">
-              Trình bày chi tiết chức năng, tiện ích từng tab kèm 21 ảnh chụp màn hình vận hành thực tế — hỗ trợ chia sẻ &amp; tải PNG theo từng chương.
+              Trình bày chi tiết chức năng, tiện ích từng tab QUỲNH TEA kèm {CATALOG_ITEMS.length} ảnh chụp màn hình thực tế — hỗ trợ chia sẻ &amp; tải PNG theo từng chương.
             </p>
           </div>
         </div>
