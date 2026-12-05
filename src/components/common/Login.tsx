@@ -151,7 +151,7 @@ const GlassyChamferShell: React.FC<GlassyChamferShellProps> = ({
 
       {/* Frosted Chamfered Glass Card Body clipped cleanly to match SVG border */}
       <div
-        className="relative bg-[#071320]/74 backdrop-blur-2xl px-7 py-8 sm:px-9 sm:py-8 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
+        className="relative bg-[#06111c]/58 backdrop-blur-xl px-7 py-8 sm:px-9 sm:py-8 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
         style={{
           clipPath: `polygon(${c}px 1px, calc(100% - ${r}px) 1px, calc(100% - 7px) 4px, calc(100% - 2px) 10px, calc(100% - 1px) ${r}px, calc(100% - 1px) calc(100% - ${c}px), calc(100% - ${c}px) calc(100% - 1px), ${r}px calc(100% - 1px), 7px calc(100% - 4px), 2px calc(100% - 10px), 1px calc(100% - ${r}px), 1px ${c}px)`,
         }}
