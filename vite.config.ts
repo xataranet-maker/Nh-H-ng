@@ -52,7 +52,7 @@ export default defineConfig(() => {
       appVersionManifestPlugin(appVersion, buildId, builtAt),
       VitePWA({
         registerType: 'prompt',
-        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg', 'app-logo.png'],
+        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg', 'app-logo.png', 'googlec53e9eb409065c8f.html'],
         manifest: {
           id: '/',
           name: 'QUỲNH TEA V2.1 - Quản Lý Nhà Hàng, Tea & Cafe',
@@ -95,6 +95,7 @@ export default defineConfig(() => {
             /^\/robots\.txt$/,
             /^\/sitemap\.xml$/,
             /^\/app-version\.json$/,
+            /^\/google[a-z0-9]+\.html$/,
           ],
           runtimeCaching: [
             {

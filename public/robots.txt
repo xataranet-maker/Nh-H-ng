@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Allow: /?catalog=1
+Allow: /?menu=1
+Allow: /googlec53e9eb409065c8f.html
 Disallow: /api/
 
 Sitemap: /sitemap.xml

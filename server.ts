@@ -45,6 +45,12 @@ async function startServer() {
     return `${proto}://${host}`;
   };
 
+  app.get('/googlec53e9eb409065c8f.html', (_req, res) => {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.status(200).send('google-site-verification: googlec53e9eb409065c8f.html');
+  });
+
   app.get('/robots.txt', (req, res) => {
     const origin = resolvePublicOrigin(req);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -54,6 +60,8 @@ async function startServer() {
         'User-agent: *',
         'Allow: /',
         'Allow: /?catalog=1',
+        'Allow: /?menu=1',
+        'Allow: /googlec53e9eb409065c8f.html',
         'Disallow: /api/',
         'Disallow: /?qrcode=1',
         '',
@@ -74,6 +82,12 @@ async function startServer() {
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${origin}/?menu=1</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
   </url>
   <url>
     <loc>${origin}/?catalog=1</loc>
