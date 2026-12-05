@@ -70,6 +70,8 @@ export interface UserAccount {
   address?: string;
   lat?: number;
   lng?: number;
+  locationNote?: string;
+  locationUpdatedAt?: string;
   createdAt?: string;
 }
 

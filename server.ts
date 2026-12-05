@@ -20,6 +20,7 @@ import {
 import {
   computeDeliveryRouteServer,
   geocodeAddressServer,
+  reverseGeocodeServer,
 } from './lib/deliveryRouting.ts';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -236,6 +237,23 @@ async function startServer() {
           return res.status(400).json({ success: false, error: 'Thiếu địa chỉ cần định vị' });
         }
         const point = await geocodeAddressServer(address);
+        return res.status(200).json({ success: true, point });
+      }
+
+      if (action === 'REVERSE_GEOCODE') {
+        const lat = Number(body.lat);
+        const lng = Number(body.lng);
+        if (
+          !Number.isFinite(lat) ||
+          !Number.isFinite(lng) ||
+          lat < -90 ||
+          lat > 90 ||
+          lng < -180 ||
+          lng > 180
+        ) {
+          return res.status(400).json({ success: false, error: 'Tọa độ GPS không hợp lệ' });
+        }
+        const point = await reverseGeocodeServer(lat, lng);
         return res.status(200).json({ success: true, point });
       }
 

@@ -119,6 +119,7 @@ import {
 
 // --- ADMIN ---
 import { AdminUserManagement } from './components/admin/AdminUserManagement';
+import { AdminCustomerManagementTab } from './components/admin/AdminCustomerManagementTab';
 
 import { ribbonData } from './data/ribbonData';
 import {
@@ -2410,6 +2411,8 @@ export default function App() {
       phone: string;
       address: string;
       password: string;
+      lat?: number;
+      lng?: number;
     }): Promise<{ ok: boolean; error?: string; user?: UserAccount }> => {
       const normalizedPhone = normalizePhoneUsername(payload.phone);
       const digitsOnly = normalizedPhone.replace(/\D/g, '');
@@ -2431,28 +2434,42 @@ export default function App() {
 
       const passwordHash = await hashCustomerPassword(payload.password);
 
-      let geoLat: number | undefined;
-      let geoLng: number | undefined;
-      try {
-        const res = await fetch(resolveApiUrl('/api/delivery-route'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'GEOCODE', address: payload.address.trim() }),
-        });
-        if (res.ok) {
-          const json = (await res.json()) as {
-            success?: boolean;
-            point?: { lat: number; lng: number };
-          };
-          if (json.success && json.point) {
-            geoLat = json.point.lat;
-            geoLng = json.point.lng;
+      const hasValidProvidedCoords =
+        typeof payload.lat === 'number' &&
+        Number.isFinite(payload.lat) &&
+        payload.lat >= -90 &&
+        payload.lat <= 90 &&
+        typeof payload.lng === 'number' &&
+        Number.isFinite(payload.lng) &&
+        payload.lng >= -180 &&
+        payload.lng <= 180;
+
+      let geoLat: number | undefined = hasValidProvidedCoords ? Number(payload.lat!.toFixed(6)) : undefined;
+      let geoLng: number | undefined = hasValidProvidedCoords ? Number(payload.lng!.toFixed(6)) : undefined;
+
+      if (!hasValidProvidedCoords) {
+        try {
+          const res = await fetch(resolveApiUrl('/api/delivery-route'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'GEOCODE', address: payload.address.trim() }),
+          });
+          if (res.ok) {
+            const json = (await res.json()) as {
+              success?: boolean;
+              point?: { lat: number; lng: number };
+            };
+            if (json.success && json.point) {
+              geoLat = json.point.lat;
+              geoLng = json.point.lng;
+            }
           }
+        } catch {
+          // Fallback: DeliveryManagementTab will geocode on demand when opening the order
         }
-      } catch {
-        // Fallback: DeliveryManagementTab will geocode on demand when opening the order
       }
 
+      const nowIso = new Date().toISOString();
       const newUser: UserAccount = {
         username: normalizedPhone,
         passwordHash,
@@ -2462,7 +2479,8 @@ export default function App() {
         address: payload.address.trim(),
         lat: geoLat,
         lng: geoLng,
-        createdAt: new Date().toISOString(),
+        locationUpdatedAt: typeof geoLat === 'number' && typeof geoLng === 'number' ? nowIso : undefined,
+        createdAt: nowIso,
       };
 
       setUserAccounts((prev) => [...prev, newUser]);
@@ -2473,9 +2491,10 @@ export default function App() {
       setIsPublicMenuOpen(false);
       setIsQrcodeGateOpen(false);
       handleLogin(newUser);
+      window.setTimeout(() => void performSync(true), 250);
       return { ok: true, user: newUser };
     },
-    [userAccounts, handleLogin]
+    [userAccounts, handleLogin, performSync]
   );
 
   const handleCustomerLogin = useCallback(
@@ -2514,6 +2533,169 @@ export default function App() {
       return { ok: true, user: found };
     },
     [userAccounts, handleLogin]
+  );
+
+  const handleRenameCustomerUsername = useCallback(
+    (oldUsername: string, newUsername: string) => {
+      const oldLower = String(oldUsername || '').trim().toLowerCase();
+      const nextTrimmed = String(newUsername || '').trim();
+      if (!oldLower || !nextTrimmed || oldLower === nextTrimmed.toLowerCase()) return;
+      setFnbOrders((prev) =>
+        prev.map((order) =>
+          (order.customerUsername || '').trim().toLowerCase() === oldLower
+            ? { ...order, customerUsername: nextTrimmed }
+            : order
+        )
+      );
+    },
+    []
+  );
+
+  const handleUpdateCustomerProfile = useCallback(
+    async (payload: {
+      fullName: string;
+      phone: string;
+      address: string;
+      lat?: number;
+      lng?: number;
+      locationNote?: string;
+    }): Promise<{ ok: boolean; error?: string; user?: UserAccount }> => {
+      if (!currentUser) {
+        return { ok: false, error: 'Chưa đăng nhập tài khoản khách hàng.' };
+      }
+
+      const cleanName = payload.fullName.trim();
+      const cleanPhone = payload.phone.trim();
+      const cleanAddress = payload.address.trim();
+      const cleanLocationNote = (payload.locationNote || '').trim();
+
+      if (cleanName.length < 2) {
+        return { ok: false, error: 'Vui lòng nhập họ và tên hợp lệ (ít nhất 2 ký tự).' };
+      }
+
+      const normalizedPhone = normalizePhoneUsername(cleanPhone);
+      const digitsOnly = normalizedPhone.replace(/\D/g, '');
+      if (digitsOnly.length < 9 || digitsOnly.length > 12) {
+        return { ok: false, error: 'Số điện thoại không hợp lệ (cần 9–12 chữ số).' };
+      }
+
+      if (cleanAddress.length < 5) {
+        return { ok: false, error: 'Vui lòng nhập địa chỉ giao hàng chi tiết hơn.' };
+      }
+
+      const oldUsernameLower = currentUser.username.trim().toLowerCase();
+      const duplicate = userAccounts.some(
+        (u) =>
+          u.username.trim().toLowerCase() !== oldUsernameLower &&
+          (normalizePhoneUsername(u.phone || u.username) === normalizedPhone ||
+            (u.username || '').trim().toLowerCase() === normalizedPhone)
+      );
+      if (duplicate) {
+        return {
+          ok: false,
+          error: 'Số điện thoại này đã thuộc về tài khoản khách hàng khác.',
+        };
+      }
+
+      const hasValidCoords =
+        typeof payload.lat === 'number' &&
+        Number.isFinite(payload.lat) &&
+        payload.lat >= -90 &&
+        payload.lat <= 90 &&
+        typeof payload.lng === 'number' &&
+        Number.isFinite(payload.lng) &&
+        payload.lng >= -180 &&
+        payload.lng <= 180;
+
+      let nextLat: number | undefined = hasValidCoords
+        ? Number(payload.lat!.toFixed(6))
+        : undefined;
+      let nextLng: number | undefined = hasValidCoords
+        ? Number(payload.lng!.toFixed(6))
+        : undefined;
+
+      const addressChanged = cleanAddress !== (currentUser.address || '').trim();
+      if (!hasValidCoords) {
+        if (
+          !addressChanged &&
+          typeof currentUser.lat === 'number' &&
+          typeof currentUser.lng === 'number'
+        ) {
+          nextLat = currentUser.lat;
+          nextLng = currentUser.lng;
+        } else {
+          try {
+            const res = await fetch(resolveApiUrl('/api/delivery-route'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'GEOCODE', address: cleanAddress }),
+            });
+            if (res.ok) {
+              const json = (await res.json()) as {
+                success?: boolean;
+                point?: { lat: number; lng: number };
+              };
+              if (json.success && json.point) {
+                nextLat = json.point.lat;
+                nextLng = json.point.lng;
+              }
+            }
+          } catch {
+            // Keep coordinates optional if geocoder is unreachable
+          }
+        }
+      }
+
+      const nextUsername =
+        currentUser.role === 'customer' ? normalizedPhone : currentUser.username;
+      const nowIso = new Date().toISOString();
+
+      const updatedAccount: UserAccount = {
+        ...currentUser,
+        username: nextUsername,
+        fullName: cleanName,
+        phone: cleanPhone,
+        address: cleanAddress,
+        lat: nextLat,
+        lng: nextLng,
+        locationNote: cleanLocationNote || undefined,
+        locationUpdatedAt: nowIso,
+      };
+
+      setUserAccounts((prev) => {
+        const exists = prev.some(
+          (u) => u.username.trim().toLowerCase() === oldUsernameLower
+        );
+        if (!exists) return [...prev, updatedAccount];
+        return prev.map((u) => {
+          if (u.username.trim().toLowerCase() !== oldUsernameLower) return u;
+          return {
+            ...u,
+            username: u.role === 'customer' ? normalizedPhone : u.username,
+            fullName: cleanName,
+            phone: cleanPhone,
+            address: cleanAddress,
+            lat: nextLat,
+            lng: nextLng,
+            locationNote: cleanLocationNote || undefined,
+            locationUpdatedAt: nowIso,
+          };
+        });
+      });
+
+      setCurrentUser(updatedAccount);
+
+      if (
+        currentUser.role === 'customer' &&
+        nextUsername.toLowerCase() !== oldUsernameLower
+      ) {
+        handleRenameCustomerUsername(currentUser.username, nextUsername);
+      }
+
+      window.setTimeout(() => void performSync(true), 250);
+      return { ok: true, user: updatedAccount };
+    },
+    [currentUser, userAccounts, handleRenameCustomerUsername, performSync]
   );
 
   if (!currentUser) {
@@ -3248,6 +3430,7 @@ export default function App() {
             currentUser={currentUser}
             onRegisterCustomer={handleRegisterCustomer}
             onCustomerLogin={handleCustomerLogin}
+            onUpdateCustomerProfile={handleUpdateCustomerProfile}
             onCustomerLogout={() => window.location.reload()}
             onAddMenuItem={handleAddMenuItem}
             onAddMenuCategory={handleAddMenuCategory}
@@ -3537,6 +3720,30 @@ export default function App() {
             onRecordScan={handleRecordSecurityScan}
             onUpdateDirection={handleUpdateSecurityDirection}
             recordedByLabel={currentUser.fullName || currentUser.username}
+          />
+        );
+
+      // --- TAB KHÁCH HÀNG (ADMIN) ---
+      case 'admin_customers':
+        if (currentUser.role !== 'admin') {
+          return (
+            <div className="p-12 text-center text-rose-400 font-bold text-xs uppercase tracking-wider">
+              Chỉ Quản trị viên (Admin) mới có quyền truy cập Quản lý khách hàng.
+            </div>
+          );
+        }
+        return (
+          <AdminCustomerManagementTab
+            users={userAccounts}
+            orders={fnbOrders}
+            storeLocation={fnbStoreLocation}
+            currentUser={currentUser}
+            onUpdateUsers={(nextUsers) => {
+              setUserAccounts(nextUsers);
+              window.setTimeout(() => void performSync(true), 250);
+            }}
+            onRenameCustomerUsername={handleRenameCustomerUsername}
+            onHashCustomerPassword={hashCustomerPassword}
           />
         );
 

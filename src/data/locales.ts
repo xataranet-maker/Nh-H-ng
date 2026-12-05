@@ -43,6 +43,9 @@ export const translations: Record<Language, Record<string, string>> = {
     'THANH TOÁN': 'THANH TOÁN',
     'TRẠM THANH TOÁN': 'TRẠM THANH TOÁN',
     'TRẠM THANH TOÁN & HÓA ĐƠN QR': 'TRẠM THANH TOÁN & HÓA ĐƠN QR',
+    'KHÁCH HÀNG': 'KHÁCH HÀNG',
+    'QUẢN LÝ KHÁCH HÀNG': 'QUẢN LÝ KHÁCH HÀNG',
+    'QUẢN LÝ KHÁCH HÀNG & VỊ TRÍ': 'QUẢN LÝ KHÁCH HÀNG & VỊ TRÍ',
   },
   ko: {
     'HOME': '홈',
@@ -86,6 +89,9 @@ export const translations: Record<Language, Record<string, string>> = {
     'THANH TOÁN': '결제 스테이션',
     'TRẠM THANH TOÁN': '결제 및 QR 영수증',
     'TRẠM THANH TOÁN & HÓA ĐƠN QR': '결제 · VietQR 영수증 스테이션',
+    'KHÁCH HÀNG': '고객 관리',
+    'QUẢN LÝ KHÁCH HÀNG': '고객 및 위치 관리',
+    'QUẢN LÝ KHÁCH HÀNG & VỊ TRÍ': '고객 정보 및 GPS 위치',
   },
   en: {
     'HOME': 'HOME',
@@ -129,5 +135,8 @@ export const translations: Record<Language, Record<string, string>> = {
     'THANH TOÁN': 'PAYMENT',
     'TRẠM THANH TOÁN': 'PAYMENT STATION',
     'TRẠM THANH TOÁN & HÓA ĐƠN QR': 'PAYMENT & QR RECEIPT STATION',
+    'KHÁCH HÀNG': 'CUSTOMERS',
+    'QUẢN LÝ KHÁCH HÀNG': 'CUSTOMER MANAGEMENT',
+    'QUẢN LÝ KHÁCH HÀNG & VỊ TRÍ': 'CUSTOMERS & GPS LOCATIONS',
   },
 };

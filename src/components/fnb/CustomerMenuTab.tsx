@@ -33,6 +33,9 @@ import {
   BellRing,
   Share2,
   Gift,
+  Navigation,
+  Edit3,
+  Loader2,
 } from 'lucide-react';
 import {
   FnbOrderItem,
@@ -56,9 +59,11 @@ import {
 } from '../../data/fnbData';
 import { AdminAddMenuItemModal, AdminManageCategoriesModal } from './AdminFnbModals';
 import { CustomerAuthModal } from './CustomerAuthModal';
+import { CustomerProfileModal } from './CustomerProfileModal';
 import { CustomerTableQrScannerModal } from './CustomerTableQrScannerModal';
 import { CustomerMobileBottomNav, CustomerMobileNavTab } from './CustomerMobileBottomNav';
 import { FlyingCartItemData, FlyingCartItemOverlay } from './FlyingCartItemOverlay';
+import { resolveApiUrl } from '../../lib/apiBase';
 import {
   buildSocialShareUrl,
   getShareableMenuUrl,
@@ -96,11 +101,21 @@ interface CustomerMenuTabProps {
     phone: string;
     address: string;
     password: string;
+    lat?: number;
+    lng?: number;
   }) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
   onCustomerLogin?: (
     phone: string,
     password: string
   ) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
+  onUpdateCustomerProfile?: (payload: {
+    fullName: string;
+    phone: string;
+    address: string;
+    lat?: number;
+    lng?: number;
+    locationNote?: string;
+  }) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
   onCustomerLogout?: () => void;
   onAddMenuItem?: (item: MenuItemRecord) => void;
   onAddMenuCategory?: (category: MenuCategoryRecord) => void;
@@ -166,6 +181,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   shareDiscountConfig: externalShareDiscountConfig,
   onRegisterCustomer,
   onCustomerLogin,
+  onUpdateCustomerProfile,
   onCustomerLogout,
   onAddMenuItem,
   onAddMenuCategory,
@@ -196,6 +212,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
   const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
   const [customerModalMode, setCustomerModalMode] = useState<'register' | 'login' | null>(null);
+  const [showCustomerProfileModal, setShowCustomerProfileModal] = useState(false);
+  const [isLocatingCartGps, setIsLocatingCartGps] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [promoSlideIndex, setPromoSlideIndex] = useState(0);
   const [promoPaused, setPromoPaused] = useState(false);
@@ -276,6 +294,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   );
   const [customerAddress, setCustomerAddress] = useState(() =>
     isCustomerAccount ? currentUser?.address || '' : ''
+  );
+  const [customerLat, setCustomerLat] = useState<number | undefined>(() =>
+    isCustomerAccount ? currentUser?.lat : undefined
+  );
+  const [customerLng, setCustomerLng] = useState<number | undefined>(() =>
+    isCustomerAccount ? currentUser?.lng : undefined
   );
   const [orderNote, setOrderNote] = useState('');
   const [cartError, setCartError] = useState<string | null>(null);
@@ -421,12 +445,22 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       setCustomerName(currentUser.fullName || '');
       setCustomerPhone(currentUser.phone || currentUser.username || '');
       setCustomerAddress(currentUser.address || '');
+      setCustomerLat(currentUser.lat);
+      setCustomerLng(currentUser.lng);
       setServiceMode('DELIVERY');
       if (selectedTableId !== 'DELIVERY') {
         onSelectTableId('DELIVERY');
       }
     }
-  }, [isCustomerAccount, currentUser?.username, currentUser?.fullName, currentUser?.phone, currentUser?.address]);
+  }, [
+    isCustomerAccount,
+    currentUser?.username,
+    currentUser?.fullName,
+    currentUser?.phone,
+    currentUser?.address,
+    currentUser?.lat,
+    currentUser?.lng,
+  ]);
 
   React.useEffect(() => {
     if (selectedTableId === 'DELIVERY') {
@@ -853,10 +887,18 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       customerName: customerName.trim() || undefined,
       customerPhone: customerPhone.trim() || undefined,
       customerAddress: serviceMode === 'DELIVERY' ? customerAddress.trim() : undefined,
-      customerLat: serviceMode === 'DELIVERY' && isCustomerAccount ? currentUser?.lat : undefined,
-      customerLng: serviceMode === 'DELIVERY' && isCustomerAccount ? currentUser?.lng : undefined,
+      customerLat: serviceMode === 'DELIVERY' ? customerLat ?? currentUser?.lat : undefined,
+      customerLng: serviceMode === 'DELIVERY' ? customerLng ?? currentUser?.lng : undefined,
       customerUsername: isCustomerAccount ? currentUser?.username : undefined,
-      note: orderNote.trim() || undefined,
+      note:
+        [
+          orderNote.trim(),
+          serviceMode === 'DELIVERY' && currentUser?.locationNote
+            ? `Vị trí: ${currentUser.locationNote}`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' · ') || undefined,
       items: cart,
       discount: cartShareDiscount > 0 ? Math.min(cartSubtotal, cartShareDiscount) : undefined,
       shareCount: shareCount > 0 ? shareCount : undefined,
@@ -1117,6 +1159,78 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 placeholder="Địa chỉ giao hàng chi tiết (số nhà, tên đường, quận/huyện...) *"
                 className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"
               />
+              <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 text-[10.5px]">
+                <span className="text-slate-300 truncate font-mono tabular-nums">
+                  {typeof customerLat === 'number' && typeof customerLng === 'number'
+                    ? `GPS: ${customerLat.toFixed(4)}, ${customerLng.toFixed(4)}`
+                    : 'Chưa ghim vị trí GPS'}
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={isLocatingCartGps}
+                    onClick={() => {
+                      if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+                      setIsLocatingCartGps(true);
+                      navigator.geolocation.getCurrentPosition(
+                        async (pos) => {
+                          const nextLat = Number(pos.coords.latitude.toFixed(6));
+                          const nextLng = Number(pos.coords.longitude.toFixed(6));
+                          setCustomerLat(nextLat);
+                          setCustomerLng(nextLng);
+                          try {
+                            const res = await fetch(resolveApiUrl('/api/delivery-route'), {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                action: 'REVERSE_GEOCODE',
+                                lat: nextLat,
+                                lng: nextLng,
+                              }),
+                            });
+                            if (res.ok) {
+                              const json = (await res.json()) as {
+                                success?: boolean;
+                                point?: { displayName?: string };
+                              };
+                              if (json.success && json.point?.displayName && !customerAddress.trim()) {
+                                setCustomerAddress(json.point.displayName);
+                              }
+                            }
+                          } catch {
+                            // ignore
+                          } finally {
+                            setIsLocatingCartGps(false);
+                          }
+                        },
+                        () => {
+                          setIsLocatingCartGps(false);
+                          setCartError('Không thể lấy GPS. Vui lòng nhập địa chỉ hoặc chọn trên bản đồ.');
+                        },
+                        { enableHighAccuracy: true, timeout: 10000 }
+                      );
+                    }}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {isLocatingCartGps ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <Navigation className="w-3 h-3" />
+                    )}
+                    <span>Ghim GPS</span>
+                  </button>
+                  {isCustomerAccount && onUpdateCustomerProfile && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomerProfileModal(true)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold cursor-pointer"
+                    >
+                      <MapPin className="w-3 h-3" />
+                      <span>Bản đồ</span>
+                    </button>
+                  )}
+                </div>
+              </div>
               {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px]">
                   <span className="text-amber-200 truncate">Đăng ký tài khoản để lưu địa chỉ:</span>
@@ -1408,35 +1522,58 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
         {/* Logged-in Customer Account Banner */}
         {isCustomerAccount && currentUser && (
-          <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
                 <UserCheck className="w-4 h-4" />
               </div>
-              <div className="min-w-0 text-xs">
+              <div className="min-w-0 text-xs space-y-0.5">
                 <div className="font-bold text-white flex flex-wrap items-center gap-2">
                   <span>Khách hàng: {currentUser.fullName}</span>
-                  <span className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-[11px]">
+                  <span className="font-mono text-cyan-300 text-[11px] tabular-nums">
                     {currentUser.phone || currentUser.username}
                   </span>
                 </div>
                 {currentUser.address && (
-                  <div className="text-[11px] text-slate-300 truncate mt-0.5">
-                    Địa chỉ giao mặc định: <span className="text-amber-300">{currentUser.address}</span>
+                  <div className="text-[11px] text-slate-300 truncate">
+                    Địa chỉ giao: <span className="text-amber-300">{currentUser.address}</span>
                   </div>
                 )}
+                <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="inline-flex items-center gap-1 text-emerald-300 font-mono tabular-nums">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    {typeof currentUser.lat === 'number' && typeof currentUser.lng === 'number'
+                      ? `Vị trí GPS: ${currentUser.lat.toFixed(5)}, ${currentUser.lng.toFixed(5)}`
+                      : 'Chưa ghim tọa độ GPS'}
+                  </span>
+                  {currentUser.locationNote && (
+                    <span className="text-slate-300 truncate">· {currentUser.locationNote}</span>
+                  )}
+                </div>
               </div>
             </div>
-            {onCustomerLogout && (
-              <button
-                type="button"
-                onClick={onCustomerLogout}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-200 hover:text-rose-200 text-xs font-semibold cursor-pointer shrink-0"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Đăng Xuất</span>
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onUpdateCustomerProfile && (
+                <button
+                  type="button"
+                  onClick={() => setShowCustomerProfileModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-400/45 text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Đổi SĐT · Địa Chỉ · Vị Trí</span>
+                </button>
+              )}
+              {onCustomerLogout && (
+                <button
+                  type="button"
+                  onClick={onCustomerLogout}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-200 hover:text-rose-200 text-xs font-semibold cursor-pointer shrink-0"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Đăng Xuất</span>
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -2539,6 +2676,15 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           onClose={() => setCustomerModalMode(null)}
           onRegisterCustomer={onRegisterCustomer}
           onCustomerLogin={onCustomerLogin}
+        />
+      )}
+
+      {isCustomerAccount && currentUser && onUpdateCustomerProfile && (
+        <CustomerProfileModal
+          isOpen={showCustomerProfileModal}
+          customer={currentUser}
+          onClose={() => setShowCustomerProfileModal(false)}
+          onSaveProfile={onUpdateCustomerProfile}
         />
       )}
 

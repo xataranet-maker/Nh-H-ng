@@ -189,6 +189,65 @@ export async function geocodeAddressServer(address: string): Promise<GeoPoint> {
   return fallback;
 }
 
+export async function reverseGeocodeServer(lat: number, lng: number): Promise<GeoPoint> {
+  const safeLat = Number(lat);
+  const safeLng = Number(lng);
+  const fallbackLabel = `Vị trí GPS (${safeLat.toFixed(5)}, ${safeLng.toFixed(5)})`;
+
+  try {
+    const params = new URLSearchParams({
+      format: 'json',
+      lat: String(safeLat),
+      lon: String(safeLng),
+      zoom: '18',
+      addressdetails: '1',
+    });
+    const url = `https://nominatim.openstreetmap.org/reverse?${params.toString()}`;
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'LaCaPheBistroApp/2.2 (delivery-routing)',
+        'Accept-Language': 'vi,en',
+      },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as {
+        display_name?: string;
+        address?: Record<string, string>;
+      };
+      const addr = json?.address;
+      if (addr) {
+        const road = [addr.house_number, addr.road || addr.pedestrian || addr.residential]
+          .filter(Boolean)
+          .join(' ');
+        const ward = addr.suburb || addr.quarter || addr.village || addr.neighbourhood || '';
+        const district = addr.city_district || addr.county || addr.town || '';
+        const city = addr.city || addr.state || '';
+        const concise = [road, ward, district, city].filter(Boolean).join(', ');
+        if (concise.trim().length >= 5) {
+          return { lat: safeLat, lng: safeLng, displayName: concise };
+        }
+      }
+      if (json?.display_name) {
+        return { lat: safeLat, lng: safeLng, displayName: json.display_name };
+      }
+    }
+  } catch {
+    // Fallback to nearest city label if reverse lookup fails
+  }
+
+  let nearestLabel = fallbackLabel;
+  let nearestDist = Infinity;
+  for (const entry of VIETNAM_GEO_FALLBACK) {
+    const d = haversineKm(safeLat, safeLng, entry.lat, entry.lng);
+    if (d < nearestDist) {
+      nearestDist = d;
+      nearestLabel = d < 35 ? `${entry.label} (${safeLat.toFixed(4)}, ${safeLng.toFixed(4)})` : fallbackLabel;
+    }
+  }
+  return { lat: safeLat, lng: safeLng, displayName: nearestLabel };
+}
+
 function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const R = 6371;

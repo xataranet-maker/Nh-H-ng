@@ -11,8 +11,10 @@ import {
   X,
   Loader2,
   CheckCircle2,
+  Navigation,
 } from 'lucide-react';
 import { UserAccount } from '../../types';
+import { resolveApiUrl } from '../../lib/apiBase';
 
 interface CustomerAuthModalProps {
   isOpen: boolean;
@@ -23,6 +25,8 @@ interface CustomerAuthModalProps {
     phone: string;
     address: string;
     password: string;
+    lat?: number;
+    lng?: number;
   }) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
   onCustomerLogin: (
     phone: string,
@@ -44,6 +48,9 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [lat, setLat] = useState<number | undefined>(undefined);
+  const [lng, setLng] = useState<number | undefined>(undefined);
+  const [isLocatingGps, setIsLocatingGps] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,6 +60,45 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
       setError(null);
     }
   }, [isOpen, initialMode]);
+
+  const handleCaptureRegisterGps = () => {
+    setError(null);
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setError('Trình duyệt hiện tại chưa hỗ trợ định vị GPS.');
+      return;
+    }
+    setIsLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const nextLat = Number(pos.coords.latitude.toFixed(6));
+        const nextLng = Number(pos.coords.longitude.toFixed(6));
+        setLat(nextLat);
+        setLng(nextLng);
+        try {
+          const res = await fetch(resolveApiUrl('/api/delivery-route'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'REVERSE_GEOCODE', lat: nextLat, lng: nextLng }),
+          });
+          if (res.ok) {
+            const json = (await res.json()) as { success?: boolean; point?: { displayName?: string } };
+            if (json.success && json.point?.displayName && !address.trim()) {
+              setAddress(json.point.displayName);
+            }
+          }
+        } catch {
+          // ignore
+        } finally {
+          setIsLocatingGps(false);
+        }
+      },
+      () => {
+        setIsLocatingGps(false);
+        setError('Không lấy được GPS. Bạn vẫn có thể nhập địa chỉ giao hàng bằng tay.');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+    );
+  };
 
   if (!isOpen) return null;
 
@@ -90,6 +136,8 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
           phone: phone.trim(),
           address: address.trim(),
           password,
+          lat,
+          lng,
         });
         if (!res.ok) {
           setError(res.error || 'Không thể đăng ký tài khoản khách hàng.');
@@ -234,9 +282,28 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
           {mode === 'register' && (
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Địa chỉ giao hàng *
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label className="text-[11px] font-semibold text-slate-300">
+                  Địa chỉ giao hàng *
+                </label>
+                <button
+                  type="button"
+                  onClick={handleCaptureRegisterGps}
+                  disabled={isLocatingGps}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 hover:text-emerald-200 cursor-pointer disabled:opacity-50"
+                >
+                  {isLocatingGps ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <Navigation className="w-3 h-3" />
+                  )}
+                  <span>
+                    {typeof lat === 'number' && typeof lng === 'number'
+                      ? 'Đã ghim GPS ✓'
+                      : 'Lấy vị trí GPS'}
+                  </span>
+                </button>
+              </div>
               <div className="relative flex items-start bg-slate-950 border border-slate-800 focus-within:border-amber-400 rounded-xl">
                 <MapPin className="w-4 h-4 text-amber-400 ml-3 mt-2.5 shrink-0" />
                 <textarea

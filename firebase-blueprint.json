@@ -28,6 +28,12 @@
         "role": { "type": "string", "maxLength": 32 },
         "department": { "type": "string", "maxLength": 64 },
         "employeeId": { "type": "string", "maxLength": 32 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 300 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "locationNote": { "type": "string", "maxLength": 200 },
+        "locationUpdatedAt": { "type": "string", "maxLength": 64 },
         "updatedAt": { "type": "string", "maxLength": 64 }
       },
       "required": ["username", "fullName", "role"]

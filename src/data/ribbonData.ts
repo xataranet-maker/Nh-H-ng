@@ -160,6 +160,20 @@ export const ribbonData: RibbonTab[] = [
     ],
   },
   {
+    id: 'customers',
+    label: 'KHÁCH HÀNG',
+    allowedRoles: ['admin'],
+    groups: [
+      {
+        id: 'customer_mgmt_group',
+        label: 'QUẢN LÝ KHÁCH HÀNG & VỊ TRÍ',
+        items: [
+          { id: 'admin_customers', label: 'QUẢN LÝ KHÁCH HÀNG', icon: Users, isLarge: true, color: 'text-amber-400' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'admin',
     label: 'ADMIN',
     allowedRoles: ['admin'],

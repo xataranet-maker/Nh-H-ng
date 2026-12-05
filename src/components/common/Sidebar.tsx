@@ -53,6 +53,7 @@ const TAB_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   delivery: Truck,
   hr_admin: Users,
   security: ShieldCheck,
+  customers: Users,
   admin: ShieldAlert,
 };
 
