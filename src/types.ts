@@ -816,6 +816,7 @@ export interface MenuItemRecord {
     prepMinutes: number;
     supportsDrinkOptions?: boolean;
     tags?: string[];
+    createdAt?: number | string;
 }
 
 export type FnbTableStatus = 'AVAILABLE' | 'OCCUPIED' | 'RESERVED' | 'PAYING';

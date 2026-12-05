@@ -2048,7 +2048,11 @@ export default function App() {
   );
 
   const handleAddMenuItem = useCallback((newItem: MenuItemRecord) => {
-    setMenuItems((prev) => [newItem, ...prev]);
+    const stampedItem: MenuItemRecord = {
+      ...newItem,
+      createdAt: newItem.createdAt ?? Date.now(),
+    };
+    setMenuItems((prev) => [stampedItem, ...prev]);
   }, []);
 
   const handleAddMenuCategory = useCallback((newCategory: MenuCategoryRecord) => {

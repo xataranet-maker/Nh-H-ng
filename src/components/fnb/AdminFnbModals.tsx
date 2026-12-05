@@ -668,6 +668,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
       stockQuantity: cleanStock,
       soldQuantity: 0,
       isAvailable: cleanStock > 0,
+      createdAt: Date.now(),
     });
     onClose();
   };

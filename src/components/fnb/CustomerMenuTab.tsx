@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Coffee,
   CupSoda,
@@ -16,6 +17,8 @@ import {
   Sparkles,
   LogIn,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Receipt,
   MapPin,
   AlertTriangle,
@@ -47,6 +50,7 @@ import {
   DEFAULT_MENU_CATEGORIES,
   FNB_HERO_IMAGE,
   TOPPING_OPTIONS,
+  isMenuItemNew,
   isMenuItemSoldOut,
   sanitizeMenuImageUrl,
 } from '../../data/fnbData';
@@ -192,6 +196,16 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   const [showAddMenuModal, setShowAddMenuModal] = useState(false);
   const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
   const [customerModalMode, setCustomerModalMode] = useState<'register' | 'login' | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [promoSlideIndex, setPromoSlideIndex] = useState(0);
+  const [promoPaused, setPromoPaused] = useState(false);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const hasUrlTableParam = useMemo(() => {
     if (typeof window === 'undefined') return false;
@@ -509,6 +523,32 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       );
     });
   }, [menuItems, activeCategory, onlySignature, searchQuery]);
+
+  const promoItems = useMemo(() => {
+    const available = menuItems.filter((item) => !isMenuItemSoldOut(item));
+    const sorted = [...available].sort((a, b) => {
+      const aNew = isMenuItemNew(a, nowMs) ? 1 : 0;
+      const bNew = isMenuItemNew(b, nowMs) ? 1 : 0;
+      if (aNew !== bNew) return bNew - aNew;
+      const aSig = a.isSignature ? 1 : 0;
+      const bSig = b.isSignature ? 1 : 0;
+      if (aSig !== bSig) return bSig - aSig;
+      return 0;
+    });
+    return sorted.slice(0, 8);
+  }, [menuItems, nowMs]);
+
+  useEffect(() => {
+    if (promoItems.length <= 1 || promoPaused) return;
+    const timer = window.setInterval(() => {
+      setPromoSlideIndex((prev) => (prev + 1) % promoItems.length);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [promoItems.length, promoPaused]);
+
+  const safePromoIndex = promoItems.length > 0 ? promoSlideIndex % promoItems.length : 0;
+  const activePromoItem = promoItems[safePromoIndex] || null;
+  const activePromoIsNew = activePromoItem ? isMenuItemNew(activePromoItem, nowMs) : false;
 
   const activeTableOrders = useMemo(
     () =>
@@ -1456,78 +1496,252 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           </div>
         </section>
 
-        {/* Social Share Discount Promo Banner */}
-        {isSharePromoActive && (
-          <section className="rounded-2xl bg-gradient-to-r from-pink-950/60 via-slate-900/95 to-amber-950/50 border border-pink-500/35 px-4 py-3.5 shadow-lg">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-300 shrink-0">
-                  <Gift className="w-5 h-5" />
-                </div>
-                <div className="min-w-0 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs sm:text-sm font-extrabold text-white">
-                      {shareConfig.promoTitle || 'Chia sẻ trang QUỲNH TEA lên Mạng Xã Hội'}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold tabular-nums">
-                      Giảm -{formatVnd(shareConfig.discountPerShare)}/lần
-                    </span>
-                    {shareCount > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold tabular-nums">
-                        Đang giảm đơn: -{formatVnd(shareCount * shareConfig.discountPerShare)} ({shareCount} lần)
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-300 leading-snug">
-                    Mỗi lần bấm chia sẻ trang lên Facebook, Zalo, Threads hoặc Telegram sẽ được trừ ngay{' '}
-                    <strong className="text-amber-300">{formatVnd(shareConfig.discountPerShare)}</strong> vào hóa đơn
-                    {maxSharesLimit > 0
-                      ? ` (tối đa ${maxSharesLimit} lần/đơn${
-                          remainingShareSlots !== null ? ` · còn ${remainingShareSlots} lượt` : ''
-                        }).`
-                      : ' (không giới hạn số lần chia sẻ).'}
-                  </p>
-                  {shareDiscountToast && (
-                    <div className="text-[11px] font-bold text-emerald-300 pt-0.5">
-                      {shareDiscountToast}
-                    </div>
-                  )}
-                </div>
-              </div>
+        {/* Luxury Dish Promo Slider + Compact Social Share Discount Card */}
+        {(activePromoItem || isSharePromoActive) && (
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            {activePromoItem && (
+              <div
+                onMouseEnter={() => setPromoPaused(true)}
+                onMouseLeave={() => setPromoPaused(false)}
+                className={`relative rounded-2xl overflow-hidden border border-amber-400/30 bg-gradient-to-br from-[#07161c] via-[#0b1f27] to-[#040c10] shadow-[0_14px_38px_rgba(0,0,0,0.45)] flex flex-col justify-between ${
+                  isSharePromoActive ? 'lg:col-span-7 xl:col-span-8' : 'lg:col-span-12'
+                }`}
+              >
+                {/* Ambient gold & emerald rim glow + luxury diagonal shimmer */}
+                <div className="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-amber-400/12 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-16 -left-10 w-44 h-44 rounded-full bg-emerald-400/12 blur-3xl" />
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ x: '-140%' }}
+                  animate={{ x: '340%' }}
+                  transition={{
+                    duration: 4.6,
+                    repeat: Infinity,
+                    repeatDelay: 3.2,
+                    ease: 'easeInOut',
+                  }}
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-amber-200/10 to-transparent z-10"
+                />
 
-              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                {(
-                  [
-                    { id: 'facebook', label: 'Facebook', cls: 'bg-blue-600 hover:bg-blue-500 text-white' },
-                    { id: 'zalo', label: 'Zalo', cls: 'bg-sky-600 hover:bg-sky-500 text-white' },
-                    { id: 'threads', label: 'Threads', cls: 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600' },
-                    { id: 'telegram', label: 'Telegram', cls: 'bg-cyan-600 hover:bg-cyan-500 text-white' },
-                  ] as const
-                ).map((p) => (
-                  <a
-                    key={p.id}
-                    href={buildSocialShareUrl(p.id, shareMenuUrl, shareMessageText)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => handleSocialShareAction(p.label)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-colors shadow ${p.cls} ${
-                      !canApplyMoreShareDiscount ? 'opacity-65' : ''
-                    }`}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activePromoItem.id}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative z-10 p-3 sm:p-3.5 grid grid-cols-12 gap-3 items-center flex-1"
                   >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>{p.label}</span>
-                  </a>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => void handleNativeOrCopyShare()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-slate-950 text-[11px] font-extrabold cursor-pointer transition-colors shadow"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>Chia sẻ / Copy</span>
-                </button>
+                    {/* Dish Spotlight Image */}
+                    <div
+                      onClick={() => openCustomizeModal(activePromoItem)}
+                      className="col-span-5 sm:col-span-4 relative aspect-[4/3] sm:aspect-[5/4] rounded-xl overflow-hidden bg-slate-950 border border-amber-300/20 shadow-xl cursor-pointer group"
+                    >
+                      {sanitizeMenuImageUrl(activePromoItem.imageUrl) ? (
+                        <motion.img
+                          key={`img-${activePromoItem.id}`}
+                          src={sanitizeMenuImageUrl(activePromoItem.imageUrl)}
+                          alt={activePromoItem.name}
+                          referrerPolicy="no-referrer"
+                          initial={{ scale: 1.1 }}
+                          animate={{ scale: 1 }}
+                          transition={{ duration: 4.8, ease: 'easeOut' }}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        renderFallbackArtwork(activePromoItem.category)
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/20" />
+                      <div className="absolute top-1.5 left-1.5 flex items-center gap-1 flex-wrap">
+                        {activePromoIsNew ? (
+                          <span className="px-1.5 py-0.5 rounded bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 text-[9.5px] font-black uppercase tracking-wider shadow">
+                            Mới
+                          </span>
+                        ) : activePromoItem.isSignature ? (
+                          <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9.5px] font-black uppercase tracking-wider shadow">
+                            Signature
+                          </span>
+                        ) : null}
+                      </div>
+                      <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/80 border border-white/10 text-[9.5px] font-mono text-amber-200">
+                        {activePromoItem.code}
+                      </span>
+                    </div>
+
+                    {/* Dish Editorial Info & Controls */}
+                    <div className="col-span-7 sm:col-span-8 min-w-0 flex flex-col justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-amber-300">
+                            <Sparkles className="w-3 h-3 shrink-0" />
+                            <span>
+                              {activePromoIsNew ? 'Món Mới Ra Mắt' : 'Gợi Ý Thượng Hạng'}
+                            </span>
+                          </span>
+                          {promoItems.length > 1 && (
+                            <span className="text-[10px] font-mono text-slate-400 tabular-nums shrink-0">
+                              {String(safePromoIndex + 1).padStart(2, '0')}/
+                              {String(promoItems.length).padStart(2, '0')}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3
+                          onClick={() => openCustomizeModal(activePromoItem)}
+                          className="text-sm sm:text-base font-extrabold text-white leading-snug line-clamp-1 cursor-pointer hover:text-amber-300 transition-colors"
+                        >
+                          {activePromoItem.name}
+                        </h3>
+                        <p className="text-[11px] text-slate-300/90 leading-snug line-clamp-2">
+                          {activePromoItem.description}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <div className="flex items-baseline gap-2 min-w-0">
+                          <span className="text-sm sm:text-base font-black text-amber-300 tabular-nums">
+                            {formatVnd(activePromoItem.price)}
+                          </span>
+                          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-slate-400">
+                            <Clock className="w-3 h-3 text-emerald-400" />
+                            <span>~{activePromoItem.prepMinutes}p</span>
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {promoItems.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                aria-label="Món quảng cáo trước"
+                                onClick={() =>
+                                  setPromoSlideIndex(
+                                    (prev) => (prev - 1 + promoItems.length) % promoItems.length
+                                  )
+                                }
+                                className="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-slate-200 flex items-center justify-center cursor-pointer transition-colors"
+                              >
+                                <ChevronLeft className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label="Món quảng cáo tiếp theo"
+                                onClick={() =>
+                                  setPromoSlideIndex((prev) => (prev + 1) % promoItems.length)
+                                }
+                                className="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-slate-200 flex items-center justify-center cursor-pointer transition-colors"
+                              >
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openCustomizeModal(activePromoItem)}
+                            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:brightness-105 text-slate-950 text-[11px] font-black shadow-md shadow-amber-950/50 cursor-pointer whitespace-nowrap active:scale-95 transition-transform"
+                          >
+                            Đặt ngay
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Slide Indicator Bar */}
+                {promoItems.length > 1 && (
+                  <div className="relative z-10 px-3.5 pb-2 flex items-center gap-1.5">
+                    {promoItems.map((slide, idx) => {
+                      const active = idx === safePromoIndex;
+                      return (
+                        <button
+                          key={slide.id}
+                          type="button"
+                          aria-label={`Xem món ${slide.name}`}
+                          onClick={() => setPromoSlideIndex(idx)}
+                          className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
+                            active
+                              ? 'flex-[2] bg-gradient-to-r from-amber-400 to-emerald-400'
+                              : 'flex-1 bg-white/15 hover:bg-white/30'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
+            )}
+
+            {/* Compact Social Share Discount Card */}
+            {isSharePromoActive && (
+              <div
+                className={`rounded-2xl bg-gradient-to-br from-pink-950/55 via-slate-900/95 to-amber-950/45 border border-pink-500/35 px-3 py-2.5 shadow-lg flex flex-col justify-between gap-2 ${
+                  activePromoItem ? 'lg:col-span-5 xl:col-span-4' : 'lg:col-span-12'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-300 shrink-0">
+                      <Gift className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11.5px] font-extrabold text-white truncate">
+                        {shareConfig.promoTitle || 'Chia sẻ QUỲNH TEA'}
+                      </div>
+                      <div className="text-[10px] text-slate-300 truncate">
+                        {shareCount > 0
+                          ? `Đã giảm -${formatVnd(shareCount * shareConfig.discountPerShare)} (${shareCount} lần)`
+                          : maxSharesLimit > 0
+                          ? `Tối đa ${maxSharesLimit} lần/đơn · Còn ${remainingShareSlots} lượt`
+                          : 'Không giới hạn số lần chia sẻ'}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold tabular-nums shrink-0">
+                    -{formatVnd(shareConfig.discountPerShare)}/lần
+                  </span>
+                </div>
+
+                {shareDiscountToast && (
+                  <div className="text-[10px] font-bold text-emerald-300 leading-tight">
+                    {shareDiscountToast}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-1">
+                  {(
+                    [
+                      { id: 'facebook', label: 'Facebook', cls: 'bg-blue-600 hover:bg-blue-500 text-white' },
+                      { id: 'zalo', label: 'Zalo', cls: 'bg-sky-600 hover:bg-sky-500 text-white' },
+                      { id: 'threads', label: 'Threads', cls: 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600' },
+                      { id: 'telegram', label: 'Telegram', cls: 'bg-cyan-600 hover:bg-cyan-500 text-white' },
+                    ] as const
+                  ).map((p) => (
+                    <a
+                      key={p.id}
+                      href={buildSocialShareUrl(p.id, shareMenuUrl, shareMessageText)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => handleSocialShareAction(p.label)}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-extrabold transition-colors shadow ${p.cls} ${
+                        !canApplyMoreShareDiscount ? 'opacity-65' : ''
+                      }`}
+                    >
+                      <Share2 className="w-3 h-3" />
+                      <span>{p.label}</span>
+                    </a>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => void handleNativeOrCopyShare()}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-pink-500 hover:bg-pink-400 text-slate-950 text-[10px] font-extrabold cursor-pointer transition-colors shadow"
+                  >
+                    <Share2 className="w-3 h-3" />
+                    <span>Copy</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -1831,6 +2045,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
                 {filteredMenu.map((item) => {
                   const soldOut = isMenuItemSoldOut(item);
+                  const isNewDish = isMenuItemNew(item, nowMs);
                   const hasStockLimit = typeof item.stockQuantity === 'number';
                   const remainingStock = hasStockLimit ? Math.max(0, item.stockQuantity!) : undefined;
                   const lowStock = !soldOut && remainingStock !== undefined && remainingStock <= 5;
@@ -1875,7 +2090,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
 
-                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
+                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap z-10">
+                          {isNewDish && (
+                            <span className="px-2 py-0.5 rounded bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-[0_2px_10px_rgba(16,185,129,0.5)]">
+                              Mới
+                            </span>
+                          )}
                           <span className="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-700 text-[10px] font-mono text-slate-200">
                             {item.code}
                           </span>

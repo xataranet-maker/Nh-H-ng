@@ -160,6 +160,46 @@ export async function compressMenuImageFile(file: File): Promise<string> {
 export const isMenuItemSoldOut = (item: Pick<MenuItemRecord, 'isAvailable' | 'stockQuantity'>): boolean =>
   !item.isAvailable || (typeof item.stockQuantity === 'number' && item.stockQuantity <= 0);
 
+export const NEW_MENU_ITEM_MAX_AGE_MS = 10 * 24 * 60 * 60 * 1000;
+
+export const parseMenuCreatedAtMs = (
+  item: Pick<MenuItemRecord, 'id' | 'createdAt'>
+): number | null => {
+  if (typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) && item.createdAt > 0) {
+    return item.createdAt;
+  }
+  if (typeof item.createdAt === 'string' && item.createdAt.trim()) {
+    const asNumber = Number(item.createdAt.trim());
+    if (Number.isFinite(asNumber) && asNumber > 0) return asNumber;
+    const parsed = Date.parse(item.createdAt);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  const idStr = String(item.id || '');
+  const numericMatch = /^menu-(\d{13,})$/i.exec(idStr);
+  if (numericMatch) {
+    const ts = Number(numericMatch[1]);
+    if (Number.isFinite(ts) && ts > 1_700_000_000_000) return ts;
+  }
+  const base36Match = /^menu-([0-9a-z]{7,10})$/i.exec(idStr);
+  if (base36Match) {
+    const ts = parseInt(base36Match[1], 36);
+    if (Number.isFinite(ts) && ts > 1_700_000_000_000 && ts < 4_102_444_800_000) {
+      return ts;
+    }
+  }
+  return null;
+};
+
+export const isMenuItemNew = (
+  item: Pick<MenuItemRecord, 'id' | 'createdAt'>,
+  nowMs: number = Date.now()
+): boolean => {
+  const createdMs = parseMenuCreatedAtMs(item);
+  if (createdMs === null) return false;
+  const ageMs = nowMs - createdMs;
+  return ageMs >= -60_000 && ageMs < NEW_MENU_ITEM_MAX_AGE_MS;
+};
+
 export const TOPPING_OPTIONS = [
   { name: 'Trân châu đường đen', price: 10000 },
   { name: 'Kem cheese muối biển', price: 12000 },

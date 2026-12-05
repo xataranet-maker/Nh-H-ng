@@ -203,6 +203,7 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
       soldQuantity: 0,
       prepMinutes: 5,
       supportsDrinkOptions: Boolean(firstCat?.supportsDrinkOptions ?? true),
+      createdAt: Date.now(),
     });
   };
 
@@ -261,6 +262,7 @@ export const MenuInventoryManagerTab: React.FC<MenuInventoryManagerTabProps> = (
       stockQuantity: cleanStock,
       soldQuantity: Math.max(0, Math.round(editingMenu.soldQuantity ?? 0)),
       isAvailable: cleanStock > 0 ? editingMenu.isAvailable : false,
+      createdAt: isNewMenu ? editingMenu.createdAt ?? Date.now() : editingMenu.createdAt,
     };
     if (isNewMenu) {
       onUpdateMenuItems([normalized, ...menuItems]);
