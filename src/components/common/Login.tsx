@@ -78,19 +78,25 @@ const GlassyChamferShell: React.FC<GlassyChamferShellProps> = ({
     const el = containerRef.current;
     if (!el) return;
     const updateSize = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setBox({
-          w: Math.round(rect.width),
-          h: Math.round(rect.height),
-        });
+      const nextW = el.offsetWidth;
+      const nextH = el.offsetHeight;
+      if (nextW > 0 && nextH > 0) {
+        setBox((prev) =>
+          prev.w === nextW && prev.h === nextH ? prev : { w: nextW, h: nextH }
+        );
       }
     };
     updateSize();
-    if (typeof ResizeObserver === 'undefined') return;
+    window.addEventListener('resize', updateSize);
+    if (typeof ResizeObserver === 'undefined') {
+      return () => window.removeEventListener('resize', updateSize);
+    }
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
   }, []);
 
   const w = Math.max(280, box.w);
@@ -173,6 +179,7 @@ const GlassyChamferShell: React.FC<GlassyChamferShellProps> = ({
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${w} ${h}`}
+        preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 w-full h-full overflow-visible z-20"
       >
         <defs>
@@ -774,15 +781,15 @@ export const Login: React.FC<LoginProps> = ({
             >
               <GlassyChamferShell contentOpacity={isFlippingMid ? 0.15 : 1}>
                 <div className="space-y-5">
-                  {/* Left-Aligned Two-Tone Heading */}
-                  <div className="text-left space-y-1 pt-0.5">
-                    <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight leading-tight">
+                  {/* Centered Two-Tone Heading */}
+                  <div className="text-center space-y-1.5 pt-2 px-4 sm:px-6">
+                    <h1 className="text-[25px] sm:text-[28px] font-bold tracking-tight leading-tight text-balance">
                       <span className="text-white">Đăng Nhập </span>
                       <span className="text-[#22d3ee] drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
                         Hệ Thống
                       </span>
                     </h1>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-400 max-w-[30ch] mx-auto leading-relaxed">
                       Nhập thông tin tài khoản để truy cập hệ thống QUỲNH TEA
                     </p>
                   </div>
@@ -946,10 +953,37 @@ export const Login: React.FC<LoginProps> = ({
             >
               <GlassyChamferShell contentOpacity={isFlippingMid ? 0.15 : 1}>
                 <div className="space-y-4">
-                  {/* Left-Aligned Header + Clean Mode Switcher */}
-                  <div className="flex items-start justify-between gap-2 pt-0.5">
-                    <div className="text-left space-y-1">
-                      <h2 className="text-[24px] sm:text-[26px] font-bold tracking-tight leading-tight">
+                  {/* Centered Header + Clean Mode Switcher */}
+                  <div className="flex flex-col items-center text-center gap-3 pt-2 px-4 sm:px-6">
+                    {onRegisterCustomer && (
+                      <div className="inline-flex items-center gap-1 bg-[#040b14]/85 border border-white/12 rounded-lg p-0.5 text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() => setBackTab('register')}
+                          className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                            backTab === 'register'
+                              ? 'bg-cyan-500 text-slate-950'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          Đăng Ký
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBackTab('tools')}
+                          className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                            backTab === 'tools'
+                              ? 'bg-cyan-500 text-slate-950'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          Tiện Ích
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <h2 className="text-[24px] sm:text-[26px] font-bold tracking-tight leading-tight text-balance">
                         {backTab === 'register' && onRegisterCustomer ? (
                           <>
                             <span className="text-white">Tạo </span>
@@ -966,39 +1000,12 @@ export const Login: React.FC<LoginProps> = ({
                           </>
                         )}
                       </h2>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-400 max-w-[32ch] mx-auto leading-relaxed">
                         {backTab === 'register' && onRegisterCustomer
                           ? 'Đăng ký tài khoản khách hàng đặt đồ uống & giao hàng'
                           : 'Truy cập Trạm QR, Thanh Toán, Bộ Cài & Catalog'}
                       </p>
                     </div>
-
-                    {onRegisterCustomer && (
-                      <div className="flex items-center gap-1 bg-[#040b14]/85 border border-white/12 rounded-lg p-0.5 text-[11px] shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setBackTab('register')}
-                          className={`px-2 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
-                            backTab === 'register'
-                              ? 'bg-cyan-500 text-slate-950'
-                              : 'text-slate-400 hover:text-white'
-                          }`}
-                        >
-                          Đăng Ký
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setBackTab('tools')}
-                          className={`px-2 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
-                            backTab === 'tools'
-                              ? 'bg-cyan-500 text-slate-950'
-                              : 'text-slate-400 hover:text-white'
-                          }`}
-                        >
-                          Tiện Ích
-                        </button>
-                      </div>
-                    )}
                   </div>
 
                   {backTab === 'register' && onRegisterCustomer ? (
