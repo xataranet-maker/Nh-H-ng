@@ -1,10 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { UserAccount, StaffRecord, Language } from '../../types';
+import { UserAccount, StaffRecord } from '../../types';
 import {
   Lock,
   User,
-  Globe,
   ArrowRight,
   QrCode,
   ScanLine,
@@ -42,8 +41,6 @@ interface LoginProps {
   allStaff: StaffRecord[];
   onLogin: (user: UserAccount) => void;
   onQrQuickAccess?: (params: { employeeId: string; token: string }, staff: StaffRecord) => void;
-  language: Language;
-  onLanguageChange: (lang: Language) => void;
   onOpenCustomerMenu?: () => void;
   onOpenCatalog?: () => void;
   onOpenQrcodeGate?: () => void;
@@ -321,8 +318,6 @@ export const Login: React.FC<LoginProps> = ({
   allStaff,
   onLogin,
   onQrQuickAccess,
-  language,
-  onLanguageChange,
   onOpenCustomerMenu,
   onOpenCatalog,
   onOpenQrcodeGate,
@@ -648,23 +643,9 @@ export const Login: React.FC<LoginProps> = ({
               <span>Menu</span>
             </button>
           )}
-          <div className="flex items-center gap-0.5 bg-[#081320]/80 backdrop-blur-md border border-cyan-300/20 rounded-lg p-1 text-[11px] shrink-0">
-            {(['vi', 'ko', 'en'] as const).map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => onLanguageChange(lang)}
-                className={`px-1.5 py-0.5 rounded font-medium transition-colors cursor-pointer ${
-                  language === lang ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {lang === 'vi' ? 'VI' : lang === 'ko' ? '한국어' : 'EN'}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* Desktop Single-Line Actions + Language Switcher */}
+        {/* Desktop Single-Line Actions */}
         <nav className="hidden md:flex items-center gap-2 shrink-0">
           {onOpenCustomerMenu && (
             <button
@@ -714,22 +695,6 @@ export const Login: React.FC<LoginProps> = ({
             <QrCode className="w-3.5 h-3.5 text-cyan-400" />
             <span>Mã QR App</span>
           </button>
-
-          <div className="flex items-center gap-1 bg-[#081320]/80 backdrop-blur-md border border-white/12 rounded-lg p-1 text-xs shrink-0">
-            <Globe className="w-3.5 h-3.5 text-cyan-300/70 ml-1.5" />
-            {(['vi', 'ko', 'en'] as const).map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => onLanguageChange(lang)}
-                className={`px-2 py-0.5 rounded font-medium transition-colors cursor-pointer ${
-                  language === lang ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {lang === 'vi' ? 'VI' : lang === 'ko' ? '한국어' : 'EN'}
-              </button>
-            ))}
-          </div>
         </nav>
       </header>
 

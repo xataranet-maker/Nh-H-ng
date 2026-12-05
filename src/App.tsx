@@ -386,7 +386,7 @@ export default function App() {
   );
   const [showAppQR, setShowAppQR] = useState(false);
   const [showAppDownloadModal, setShowAppDownloadModal] = useState(false);
-  const [language, setLanguage] = useState<Language>(() => loadFromStorage('app_lang', 'vi'));
+  const language: Language = 'vi';
   const [verifiedQrPins, setVerifiedQrPins] = useState<Record<string, boolean>>({});
 
   // --- PERSISTENT STATES (HOME, QUỲNH TEA STAFF/TIMEKEEPING, HC & NS, ADMIN) ---
@@ -636,7 +636,6 @@ export default function App() {
     saveStoreLocationConfig(fnbStoreLocation);
   }, [
     userAccounts,
-    language,
     staffRecords,
     hrStaff,
     attendanceHistory,
@@ -881,7 +880,6 @@ export default function App() {
       shareDiscountConfig,
       fnbStoreLocation,
       matrixVersion,
-      language,
     ]
   );
 
@@ -896,7 +894,6 @@ export default function App() {
     if (Array.isArray(s.userAccounts) && s.userAccounts.length > 0) {
       setUserAccounts(ensureSeededSystemUsers(s.userAccounts));
     }
-    if (s.language) setLanguage(s.language);
     if (Array.isArray(s.staffRecords)) setStaffRecords(s.staffRecords.map(normalizeStaffRecord));
     if (Array.isArray(s.hrStaff)) setHrStaff(s.hrStaff.map(normalizeStaffRecord));
     if (Array.isArray(s.attendanceHistory)) setAttendanceHistory(s.attendanceHistory);
@@ -3136,8 +3133,6 @@ export default function App() {
             setStaffQrParamsInUrl(employeeId, token);
             setQrRouteParams({ employeeId, token });
           }}
-          language={language}
-          onLanguageChange={setLanguage}
           onOpenCustomerMenu={() => {
             updatePublicCatalogUrl(false);
             updateQrcodeGateUrl(false);
