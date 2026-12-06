@@ -15,6 +15,7 @@ import {
   FnbOrderItem,
   FnbIngredientRecord,
   FnbStaffCallRecord,
+  FnbStoreLocationConfig,
   ShareDiscountConfig,
   TableStaffAssignmentMap,
 } from '../../types';
@@ -23,6 +24,9 @@ import { FnbPaymentModal } from '../fnb/FnbPaymentModal';
 import { FnbReceiptModal } from '../fnb/FnbReceiptModal';
 import { BestsellerChartSection } from '../fnb/BestsellerChartSection';
 import { StaffCallAlertBanner } from '../fnb/StaffCallAlertBanner';
+import { LiveOrderTrackingSection } from '../fnb/LiveOrderTrackingSection';
+import { LiveDriverBeacon } from '../../lib/liveDeliveryTracking';
+import { loadStoreLocationConfig } from '../../lib/storeLocation';
 import {
   AdminAddItemToTableModal,
   AdminAddMenuItemModal,
@@ -139,6 +143,20 @@ interface DashboardProps {
     items: FnbOrderItem[];
   }) => void;
   onOpenMenuForTable?: (tableId: string) => void;
+  storeLocation?: FnbStoreLocationConfig;
+  globalDriver?: LiveDriverBeacon;
+  onUpdateOrderPhones?: (
+    orderId: string,
+    payload: {
+      customerPhone?: string;
+      deliveryDriverPhone?: string;
+      deliveryDriverName?: string;
+    }
+  ) => void;
+  onUpdateOrderCoords?: (
+    orderId: string,
+    coords: { customerLat: number; customerLng: number }
+  ) => void;
   currentUser: UserAccount;
 }
 
@@ -170,9 +188,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onAddPlan,
   onPayEmployeeTable,
   onOpenMenuForTable,
+  storeLocation,
+  globalDriver,
+  onUpdateOrderPhones,
+  onUpdateOrderCoords,
   currentUser,
 }) => {
   const isAdmin = currentUser.role === 'admin';
+  const resolvedStoreLocation = useMemo(
+    () => storeLocation || loadStoreLocationConfig(),
+    [storeLocation]
+  );
   const activeBankConfig = useMemo(() => bankConfig || loadFnbBankConfig(), [bankConfig]);
   const activeShareConfig = useSyncedShareDiscountConfig(shareDiscountConfig);
   const now = new Date();
@@ -922,6 +948,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 0A-LIVE. THEO DÕI ĐƠN HÀNG & VỊ TRÍ GIAO HÀNG THỜI GIAN THỰC */}
+      <LiveOrderTrackingSection
+        mode="dashboard"
+        orders={fnbOrders}
+        storeLocation={resolvedStoreLocation}
+        globalDriver={globalDriver}
+        canUpdateDriverPhone={true}
+        canUpdateCustomerPhone={true}
+        onUpdateOrderPhones={onUpdateOrderPhones}
+        onUpdateOrderCoords={onUpdateOrderCoords}
+        onOpenDeliveryTab={() => onNavigate('fnb_delivery_orders')}
+        onOpenKitchenTab={() => onNavigate('fnb_tables_orders')}
+      />
 
       {/* 0B. SƠ ĐỒ BÀN PHỤC VỤ & THANH TOÁN (MỖI BÀN TƯƠNG ỨNG 1 NHÂN VIÊN + BÀN ADMIN THÊM) */}
       <section className="rounded-2xl bg-[#0a1222]/85 backdrop-blur-md border border-slate-800 p-3 sm:p-5 space-y-3.5 sm:space-y-4">

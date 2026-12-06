@@ -922,6 +922,13 @@ export interface FnbOrderRecord {
     deliveryDurationMinutes?: number;
     deliveryRouteSummary?: string;
     deliveryDriverName?: string;
+    deliveryDriverPhone?: string;
+    deliveryDriverLat?: number;
+    deliveryDriverLng?: number;
+    deliveryDriverAccuracy?: number;
+    deliveryDriverUpdatedAt?: string;
+    deliveryDriverUpdatedAtMs?: number;
+    kitchenAcceptedAt?: string;
     paymentMethod?: 'CASH' | 'VIETQR' | 'CARD';
     cashTendered?: number;
     changeAmount?: number;

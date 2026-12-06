@@ -42,6 +42,7 @@ import {
   FnbOrderRecord,
   FnbOrderStatus,
   FnbStaffCallRecord,
+  FnbStoreLocationConfig,
   FnbTableRecord,
   MenuCategory,
   MenuCategoryRecord,
@@ -69,6 +70,12 @@ import {
   getShareableMenuUrl,
   useSyncedShareDiscountConfig,
 } from '../../lib/shareDiscount';
+import { LiveOrderTrackingSection } from './LiveOrderTrackingSection';
+import { LiveDriverBeacon } from '../../lib/liveDeliveryTracking';
+import {
+  loadStoreLocationConfig,
+  normalizePhoneUsername,
+} from '../../lib/storeLocation';
 
 interface CustomerMenuTabProps {
   menuItems: MenuItemRecord[];
@@ -127,6 +134,20 @@ interface CustomerMenuTabProps {
     customerName?: string;
     note?: string;
   }) => FnbStaffCallRecord | void;
+  storeLocation?: FnbStoreLocationConfig;
+  globalDriver?: LiveDriverBeacon;
+  onUpdateOrderPhones?: (
+    orderId: string,
+    payload: {
+      customerPhone?: string;
+      deliveryDriverPhone?: string;
+      deliveryDriverName?: string;
+    }
+  ) => void;
+  onUpdateOrderCoords?: (
+    orderId: string,
+    coords: { customerLat: number; customerLng: number }
+  ) => void;
 }
 
 const getCategoryIcon = (categoryId: string, supportsDrink?: boolean): React.ComponentType<{ className?: string }> => {
@@ -189,8 +210,16 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   onBackToLogin,
   staffCalls = [],
   onCallStaff,
+  storeLocation,
+  globalDriver,
+  onUpdateOrderPhones,
+  onUpdateOrderCoords,
 }) => {
   const isCustomerAccount = currentUser?.role === 'customer';
+  const resolvedStoreLocation = useMemo(
+    () => storeLocation || loadStoreLocationConfig(),
+    [storeLocation]
+  );
   const shareConfig = useSyncedShareDiscountConfig(externalShareDiscountConfig);
   const categories =
     menuCategories && menuCategories.length > 0 ? menuCategories : DEFAULT_MENU_CATEGORIES;
@@ -305,7 +334,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   const [cartError, setCartError] = useState<string | null>(null);
   const [showMobileCart, setShowMobileCart] = useState(false);
   const [lastSubmittedOrder, setLastSubmittedOrder] = useState<FnbOrderRecord | null>(null);
-  const [showOrderTracker, setShowOrderTracker] = useState(false);
+  const [showOrderTracker, setShowOrderTracker] = useState<boolean>(() => isCustomerAccount);
+  useEffect(() => {
+    if (isCustomerAccount) {
+      setShowOrderTracker(true);
+    }
+  }, [isCustomerAccount]);
   const [shareCount, setShareCount] = useState(0);
   const [sharedPlatforms, setSharedPlatforms] = useState<string[]>([]);
   const [shareDiscountToast, setShareDiscountToast] = useState<string | null>(null);
@@ -584,22 +618,52 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   const activePromoItem = promoItems[safePromoIndex] || null;
   const activePromoIsNew = activePromoItem ? isMenuItemNew(activePromoItem, nowMs) : false;
 
+  const customerAccountOrders = useMemo(() => {
+    if (!isCustomerAccount || !currentUser) return [] as FnbOrderRecord[];
+    const userLower = currentUser.username.trim().toLowerCase();
+    const userPhoneNorm = normalizePhoneUsername(currentUser.phone || currentUser.username);
+    return orders.filter((o) => {
+      if (o.customerUsername && o.customerUsername.trim().toLowerCase() === userLower) {
+        return true;
+      }
+      if (o.customerPhone && userPhoneNorm) {
+        const ordPhoneNorm = normalizePhoneUsername(o.customerPhone);
+        if (ordPhoneNorm && ordPhoneNorm === userPhoneNorm) {
+          return true;
+        }
+      }
+      return false;
+    });
+  }, [orders, isCustomerAccount, currentUser]);
+
   const activeTableOrders = useMemo(
     () =>
       orders.filter((o) => {
         if (o.status === 'PAID' || o.status === 'CANCELLED') return false;
         if (isCustomerAccount && currentUser) {
+          const userLower = currentUser.username.trim().toLowerCase();
+          const userPhoneNorm = normalizePhoneUsername(currentUser.phone || currentUser.username);
           return (
-            o.customerUsername === currentUser.username ||
-            (o.orderType === 'DELIVERY' &&
-              Boolean(o.customerPhone) &&
-              o.customerPhone === (currentUser.phone || currentUser.username))
+            o.customerUsername?.trim().toLowerCase() === userLower ||
+            (Boolean(o.customerPhone) &&
+              Boolean(userPhoneNorm) &&
+              normalizePhoneUsername(o.customerPhone || '') === userPhoneNorm)
           );
         }
         return o.tableId === (selectedTable?.id || selectedTableId);
       }),
     [orders, selectedTable, selectedTableId, isCustomerAccount, currentUser]
   );
+
+  const trackingOrdersForDisplay = useMemo(() => {
+    if (isCustomerAccount && customerAccountOrders.length > 0) {
+      return customerAccountOrders;
+    }
+    if (lastSubmittedOrder && !activeTableOrders.some((o) => o.id === lastSubmittedOrder.id)) {
+      return [lastSubmittedOrder, ...activeTableOrders];
+    }
+    return activeTableOrders;
+  }, [isCustomerAccount, customerAccountOrders, lastSubmittedOrder, activeTableOrders]);
 
   const cartCount = useMemo(() => cart.reduce((sum, i) => sum + i.quantity, 0), [cart]);
   const cartSubtotal = useMemo(
@@ -1553,6 +1617,18 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowOrderTracker((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-400/45 text-emerald-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>
+                  {showOrderTracker
+                    ? `Ẩn Theo Dõi Đơn (${customerAccountOrders.length})`
+                    : `Theo Dõi Đơn (${customerAccountOrders.length})`}
+                </span>
+              </button>
               {onUpdateCustomerProfile && (
                 <button
                   type="button"
@@ -1616,7 +1692,11 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 border border-amber-400/35 text-amber-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <Receipt className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Đơn bàn hiện tại ({activeTableOrders.length})</span>
+                    <span>
+                      {isCustomerAccount
+                        ? `Đơn của tôi (${customerAccountOrders.length})`
+                        : `Đơn bàn hiện tại (${activeTableOrders.length})`}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -1882,72 +1962,44 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           </section>
         )}
 
-        {/* Active Order Banner / Live Tracker */}
-        {(lastSubmittedOrder || (showOrderTracker && activeTableOrders.length > 0)) && (
-          <section className="rounded-2xl bg-slate-900/85 border border-emerald-500/35 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="text-xs font-bold text-white">
-                  {lastSubmittedOrder
-                    ? `Đã gửi đơn ${lastSubmittedOrder.orderNumber} tới Quầy Bar & Bếp (${lastSubmittedOrder.tableName})`
-                    : `Đơn đang phục vụ tại ${selectedTable?.name}`}
-                </span>
+        {/* Active Order Banner / Real-time Map & Kitchen Acceptance Tracker */}
+        {(lastSubmittedOrder || (showOrderTracker && trackingOrdersForDisplay.length > 0)) && (
+          <section className="space-y-3">
+            {lastSubmittedOrder && (
+              <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="text-xs font-bold text-white">
+                    Đã gửi đơn {lastSubmittedOrder.orderNumber} tới Quầy Bar &amp; Bếp ({lastSubmittedOrder.tableName})
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLastSubmittedOrder(null);
+                    if (!isCustomerAccount) {
+                      setShowOrderTracker(false);
+                    }
+                  }}
+                  className="text-xs text-slate-300 hover:text-white cursor-pointer"
+                >
+                  Ẩn thông báo
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setLastSubmittedOrder(null);
-                  setShowOrderTracker(false);
-                }}
-                className="text-xs text-slate-400 hover:text-white cursor-pointer"
-              >
-                Ẩn thông báo
-              </button>
-            </div>
+            )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {activeTableOrders.map((ord) => {
-                const st = ORDER_STATUS_LABEL[ord.status];
-                return (
-                  <div
-                    key={ord.id}
-                    className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-bold text-white">
-                        {ord.orderNumber} · {ord.tableName}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold ${st.className}`}>
-                        {st.text}
-                      </span>
-                    </div>
-                    {ord.orderType === 'DELIVERY' && ord.customerAddress && (
-                      <div className="text-[11px] text-cyan-300 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 truncate">
-                          <Truck className="w-3 h-3 shrink-0" />
-                          <span className="truncate">Giao tới: {ord.customerAddress}</span>
-                        </span>
-                        {ord.deliveryDistanceKm !== undefined && (
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 shrink-0">
-                            {ord.deliveryDistanceKm} km
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    <div className="text-[11px] text-slate-300 truncate">
-                      {ord.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/80">
-                      <span className="text-slate-500">{ord.createdAt}</span>
-                      <span className="font-bold text-amber-300 tabular-nums">
-                        {formatVnd(ord.total)}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <LiveOrderTrackingSection
+              mode="customer"
+              orders={trackingOrdersForDisplay}
+              storeLocation={resolvedStoreLocation}
+              globalDriver={globalDriver}
+              canUpdateDriverPhone={false}
+              canUpdateCustomerPhone={true}
+              defaultCustomerLat={currentUser?.lat}
+              defaultCustomerLng={currentUser?.lng}
+              onUpdateOrderPhones={onUpdateOrderPhones}
+              onUpdateOrderCoords={onUpdateOrderCoords}
+            />
           </section>
         )}
 

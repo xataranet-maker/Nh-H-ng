@@ -92,6 +92,13 @@ import {
   hashCustomerPassword,
   verifyCustomerPassword,
 } from './lib/storeLocation';
+import {
+  LiveDriverBeacon,
+  loadLocalLiveDeliverySnapshot,
+  mergeLiveSnapshotIntoOrders,
+  publishLiveDeliverySnapshot,
+  subscribeLiveDeliverySnapshot,
+} from './lib/liveDeliveryTracking';
 
 // --- QUỲNH TEA (NHÂN VIÊN & BẢNG CHẤM CÔNG CỬA HÀNG) ---
 import { QuynhTeaStaff } from './components/fnb/QuynhTeaStaff';
@@ -513,7 +520,13 @@ export default function App() {
     loadLocalStaffCalls()
   );
   const [fnbOrders, setFnbOrders] = useState<FnbOrderRecord[]>(() =>
-    loadFromStorage('app_fnb_orders', INITIAL_FNB_ORDERS)
+    mergeLiveSnapshotIntoOrders(
+      loadFromStorage('app_fnb_orders', INITIAL_FNB_ORDERS),
+      loadLocalLiveDeliverySnapshot()
+    )
+  );
+  const [liveGlobalDriver, setLiveGlobalDriver] = useState<LiveDriverBeacon | undefined>(
+    () => loadLocalLiveDeliverySnapshot().globalDriver
   );
   const [fnbIngredients, setFnbIngredients] = useState<FnbIngredientRecord[]>(() =>
     loadFromStorage('app_fnb_ingredients', INITIAL_FNB_INGREDIENTS)
@@ -958,7 +971,9 @@ export default function App() {
     if (Array.isArray(s.fnbStaffCalls)) {
       setFnbStaffCalls(s.fnbStaffCalls as FnbStaffCallRecord[]);
     }
-    if (Array.isArray(s.fnbOrders)) setFnbOrders(s.fnbOrders);
+    if (Array.isArray(s.fnbOrders)) {
+      setFnbOrders(mergeLiveSnapshotIntoOrders(s.fnbOrders, loadLocalLiveDeliverySnapshot()));
+    }
     if (Array.isArray(s.fnbIngredients)) setFnbIngredients(s.fnbIngredients);
     if (s.fnbBankConfig && typeof s.fnbBankConfig === 'object') {
       setFnbBankConfig(normalizeFnbBankConfig(s.fnbBankConfig));
@@ -1324,6 +1339,29 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const unsubscribe = subscribeLiveDeliverySnapshot((snapshot) => {
+      if (snapshot.globalDriver) {
+        setLiveGlobalDriver((prev) =>
+          JSON.stringify(prev) === JSON.stringify(snapshot.globalDriver)
+            ? prev
+            : snapshot.globalDriver
+        );
+      }
+      setFnbOrders((prev) => {
+        const merged = mergeLiveSnapshotIntoOrders(prev, snapshot);
+        if (JSON.stringify(prev) === JSON.stringify(merged)) return prev;
+        try {
+          localStorage.setItem('app_fnb_orders', JSON.stringify(merged));
+        } catch {
+          // ignore storage quota errors
+        }
+        return merged;
+      });
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
@@ -1631,7 +1669,13 @@ export default function App() {
         createdAt: new Date().toLocaleString('vi-VN'),
         note: payload.note,
       };
-      setFnbOrders((prev) => [newOrder, ...prev]);
+      setFnbOrders((prev) => {
+        const next = [newOrder, ...prev];
+        window.setTimeout(() => {
+          void publishLiveDeliverySnapshot({ orders: next, immediate: true });
+        }, 0);
+        return next;
+      });
       adjustMenuStockForOrderItems(payload.items, 'DEDUCT');
       if (payload.tableId !== 'TAKEAWAY' && payload.tableId !== 'DELIVERY') {
         setFnbTables((prev) =>
@@ -1652,10 +1696,14 @@ export default function App() {
     (
       orderId: string,
       deliveryStatus: FnbDeliveryStatus,
-      extra?: { deliveryDriverName?: string }
+      extra?: { deliveryDriverName?: string; deliveryDriverPhone?: string }
     ) => {
-      setFnbOrders((prev) =>
-        prev.map((o) => {
+      const nowTimeStr = new Date().toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setFnbOrders((prev) => {
+        const next = prev.map((o) => {
           if (o.id !== orderId) return o;
           const nextStatus: FnbOrderStatus =
             deliveryStatus === 'CANCELLED'
@@ -1667,19 +1715,31 @@ export default function App() {
               : deliveryStatus === 'PREPARING'
               ? 'PREPARING'
               : o.status;
+          const shouldStampKitchen =
+            deliveryStatus === 'PREPARING' ||
+            deliveryStatus === 'DELIVERING' ||
+            deliveryStatus === 'DELIVERED';
           return {
             ...o,
             deliveryStatus,
             status: nextStatus,
+            ...(shouldStampKitchen && !o.kitchenAcceptedAt ? { kitchenAcceptedAt: nowTimeStr } : {}),
             ...(extra?.deliveryDriverName !== undefined
               ? { deliveryDriverName: extra.deliveryDriverName }
+              : {}),
+            ...(extra?.deliveryDriverPhone !== undefined
+              ? { deliveryDriverPhone: extra.deliveryDriverPhone }
               : {}),
             ...(deliveryStatus === 'DELIVERED' && !o.paidAt
               ? { paidAt: new Date().toLocaleString('vi-VN') }
               : {}),
           };
-        })
-      );
+        });
+        window.setTimeout(() => {
+          void publishLiveDeliverySnapshot({ orders: next, immediate: true });
+        }, 0);
+        return next;
+      });
     },
     []
   );
@@ -1709,6 +1769,133 @@ export default function App() {
             : o
         )
       );
+    },
+    []
+  );
+
+  const handlePublishDriverGps = useCallback(
+    (payload: {
+      lat: number;
+      lng: number;
+      accuracy?: number;
+      driverName?: string;
+      driverPhone?: string;
+      orderId?: string;
+    }) => {
+      const nowMs = Date.now();
+      const updatedAtStr = new Date(nowMs).toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      const beacon: LiveDriverBeacon = {
+        driverName: payload.driverName || currentUser?.fullName || currentUser?.username,
+        driverPhone: payload.driverPhone,
+        lat: Number(payload.lat.toFixed(6)),
+        lng: Number(payload.lng.toFixed(6)),
+        accuracy: payload.accuracy ? Math.round(payload.accuracy) : undefined,
+        updatedAt: updatedAtStr,
+        updatedAtMs: nowMs,
+      };
+      setLiveGlobalDriver(beacon);
+      setFnbOrders((prev) => {
+        const next = prev.map((o) => {
+          const isTarget =
+            o.deliveryStatus === 'DELIVERING' ||
+            (payload.orderId &&
+              o.id === payload.orderId &&
+              o.status !== 'PAID' &&
+              o.status !== 'CANCELLED');
+          if (!isTarget) return o;
+          return {
+            ...o,
+            deliveryDriverLat: beacon.lat,
+            deliveryDriverLng: beacon.lng,
+            deliveryDriverAccuracy: beacon.accuracy,
+            deliveryDriverUpdatedAt: beacon.updatedAt,
+            deliveryDriverUpdatedAtMs: beacon.updatedAtMs,
+            ...(beacon.driverName ? { deliveryDriverName: beacon.driverName } : {}),
+            ...(beacon.driverPhone ? { deliveryDriverPhone: beacon.driverPhone } : {}),
+          };
+        });
+        window.setTimeout(() => {
+          void publishLiveDeliverySnapshot({
+            orders: next,
+            globalDriver: beacon,
+            immediate: false,
+          });
+        }, 0);
+        return next;
+      });
+    },
+    [currentUser]
+  );
+
+  const handleUpdateOrderPhones = useCallback(
+    (
+      orderId: string,
+      payload: {
+        customerPhone?: string;
+        deliveryDriverPhone?: string;
+        deliveryDriverName?: string;
+      }
+    ) => {
+      const target = fnbOrders.find((o) => o.id === orderId);
+      setFnbOrders((prev) => {
+        const next = prev.map((o) => {
+          if (o.id !== orderId) return o;
+          return {
+            ...o,
+            ...(payload.customerPhone !== undefined ? { customerPhone: payload.customerPhone } : {}),
+            ...(payload.deliveryDriverPhone !== undefined
+              ? { deliveryDriverPhone: payload.deliveryDriverPhone }
+              : {}),
+            ...(payload.deliveryDriverName !== undefined
+              ? { deliveryDriverName: payload.deliveryDriverName }
+              : {}),
+          };
+        });
+        window.setTimeout(() => {
+          void publishLiveDeliverySnapshot({ orders: next, immediate: true });
+        }, 0);
+        return next;
+      });
+
+      if (payload.customerPhone && target?.customerUsername) {
+        const targetUserLower = target.customerUsername.trim().toLowerCase();
+        setUserAccounts((prev) =>
+          prev.map((u) =>
+            u.role === 'customer' && u.username.trim().toLowerCase() === targetUserLower
+              ? { ...u, phone: payload.customerPhone }
+              : u
+          )
+        );
+        if (
+          currentUser?.role === 'customer' &&
+          currentUser.username.trim().toLowerCase() === targetUserLower
+        ) {
+          setCurrentUser((prev) =>
+            prev ? sanitizeSessionUser({ ...prev, phone: payload.customerPhone }) : prev
+          );
+        }
+      }
+    },
+    [fnbOrders, currentUser]
+  );
+
+  const handleUpdateOrderCoords = useCallback(
+    (orderId: string, coords: { customerLat: number; customerLng: number }) => {
+      setFnbOrders((prev) => {
+        const next = prev.map((o) =>
+          o.id === orderId
+            ? { ...o, customerLat: coords.customerLat, customerLng: coords.customerLng }
+            : o
+        );
+        window.setTimeout(() => {
+          void publishLiveDeliverySnapshot({ orders: next, immediate: true });
+        }, 0);
+        return next;
+      });
     },
     []
   );
@@ -1743,17 +1930,46 @@ export default function App() {
         }
       }
       const paidAtStr = status === 'PAID' ? new Date().toLocaleString('vi-VN') : undefined;
-      setFnbOrders((prev) =>
-        prev.map((o) =>
-          o.id === orderId
-            ? {
-                ...o,
-                status,
-                ...(status === 'PAID' ? { paidAt: o.paidAt || paidAtStr } : {}),
-              }
-            : o
-        )
-      );
+      const acceptedTimeStr = new Date().toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setFnbOrders((prev) => {
+        const next = prev.map((o) => {
+          if (o.id !== orderId) return o;
+          const isDelivery = o.orderType === 'DELIVERY' || Boolean(o.customerAddress);
+          let nextDeliveryStatus = o.deliveryStatus;
+          if (isDelivery) {
+            if (status === 'CANCELLED') {
+              nextDeliveryStatus = 'CANCELLED';
+            } else if (status === 'SERVED' || status === 'PAID') {
+              nextDeliveryStatus = 'DELIVERED';
+            } else if (status === 'READY' && o.deliveryStatus !== 'DELIVERED') {
+              nextDeliveryStatus = 'DELIVERING';
+            } else if (
+              status === 'PREPARING' &&
+              o.deliveryStatus !== 'DELIVERING' &&
+              o.deliveryStatus !== 'DELIVERED'
+            ) {
+              nextDeliveryStatus = 'PREPARING';
+            }
+          }
+          const shouldStampAccepted =
+            (status === 'PREPARING' || status === 'READY' || status === 'SERVED' || status === 'PAID') &&
+            !o.kitchenAcceptedAt;
+          return {
+            ...o,
+            status,
+            ...(nextDeliveryStatus !== undefined ? { deliveryStatus: nextDeliveryStatus } : {}),
+            ...(shouldStampAccepted ? { kitchenAcceptedAt: acceptedTimeStr } : {}),
+            ...(status === 'PAID' ? { paidAt: o.paidAt || paidAtStr } : {}),
+          };
+        });
+        window.setTimeout(() => {
+          void publishLiveDeliverySnapshot({ orders: next, immediate: true });
+        }, 0);
+        return next;
+      });
       if (
         targetOrder &&
         targetOrder.tableId &&
@@ -1865,6 +2081,9 @@ export default function App() {
         } catch {
           // ignore storage quota errors
         }
+        window.setTimeout(() => {
+          void publishLiveDeliverySnapshot({ orders: updated, immediate: true });
+        }, 0);
         return updated;
       });
 
@@ -3108,6 +3327,10 @@ export default function App() {
               isGuestMode={true}
               onRegisterCustomer={handleRegisterCustomer}
               onCustomerLogin={handleCustomerLogin}
+              storeLocation={fnbStoreLocation}
+              globalDriver={liveGlobalDriver}
+              onUpdateOrderPhones={handleUpdateOrderPhones}
+              onUpdateOrderCoords={handleUpdateOrderCoords}
               onBackToLogin={() => {
                 updatePublicMenuUrl(false);
                 setIsPublicMenuOpen(false);
@@ -3325,14 +3548,18 @@ export default function App() {
           storeLocation={fnbStoreLocation}
           isAdmin={false}
           canManageDelivery={true}
+          globalDriver={liveGlobalDriver}
           onUpdateStoreLocation={setFnbStoreLocation}
           onUpdateOrderDeliveryStatus={handleUpdateOrderDeliveryStatus}
           onUpdateOrderRouteCache={handleUpdateOrderRouteCache}
           onUpdateOrderStatus={handleUpdateOrderStatus}
+          onPublishDriverGps={handlePublishDriverGps}
+          onUpdateOrderPhones={handleUpdateOrderPhones}
           bankConfig={fnbBankConfig}
           onUpdateBankConfig={setFnbBankConfig}
           onSettleOrder={handleSettleFnbOrder}
           defaultDriverName={currentUser.fullName || currentUser.username}
+          defaultDriverPhone={currentUser.phone || ''}
         />
       );
     }
@@ -3408,6 +3635,10 @@ export default function App() {
               setSelectedMenuTableId(tableId);
               handleNavigate('customer_menu');
             }}
+            storeLocation={fnbStoreLocation}
+            globalDriver={liveGlobalDriver}
+            onUpdateOrderPhones={handleUpdateOrderPhones}
+            onUpdateOrderCoords={handleUpdateOrderCoords}
             currentUser={currentUser}
           />
         );
@@ -3525,6 +3756,10 @@ export default function App() {
             onAddMenuItem={handleAddMenuItem}
             onAddMenuCategory={handleAddMenuCategory}
             onDeleteMenuCategory={handleDeleteMenuCategory}
+            storeLocation={fnbStoreLocation}
+            globalDriver={liveGlobalDriver}
+            onUpdateOrderPhones={handleUpdateOrderPhones}
+            onUpdateOrderCoords={handleUpdateOrderCoords}
           />
         );
       case 'fnb_tables_orders':
@@ -3578,14 +3813,18 @@ export default function App() {
               currentUser.role === 'store_manager' ||
               currentUser.role === 'hr'
             }
+            globalDriver={liveGlobalDriver}
             onUpdateStoreLocation={setFnbStoreLocation}
             onUpdateOrderDeliveryStatus={handleUpdateOrderDeliveryStatus}
             onUpdateOrderRouteCache={handleUpdateOrderRouteCache}
             onUpdateOrderStatus={handleUpdateOrderStatus}
+            onPublishDriverGps={handlePublishDriverGps}
+            onUpdateOrderPhones={handleUpdateOrderPhones}
             bankConfig={fnbBankConfig}
             onUpdateBankConfig={setFnbBankConfig}
             onSettleOrder={handleSettleFnbOrder}
             defaultDriverName={currentUser.fullName || currentUser.username}
+            defaultDriverPhone={currentUser.phone || ''}
           />
         );
 

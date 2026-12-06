@@ -26,6 +26,10 @@ import {
   PackageCheck,
   Receipt,
   QrCode,
+  PhoneCall,
+  Radio,
+  Crosshair,
+  ChefHat,
 } from 'lucide-react';
 import {
   DeliveryRouteResult,
@@ -37,17 +41,27 @@ import {
 import { resolveApiUrl } from '../../lib/apiBase';
 import { FnbBankConfig, loadFnbBankConfig } from '../../lib/vietQr';
 import { FnbPaymentModal } from './FnbPaymentModal';
+import {
+  buildTelHref,
+  getKitchenAcceptanceMeta,
+  haversineKm,
+  LiveDriverBeacon,
+  loadSavedDriverProfile,
+  sanitizeDialablePhone,
+  saveDriverProfile,
+} from '../../lib/liveDeliveryTracking';
 
 interface DeliveryManagementTabProps {
   orders: FnbOrderRecord[];
   storeLocation: FnbStoreLocationConfig;
   isAdmin?: boolean;
   canManageDelivery?: boolean;
+  globalDriver?: LiveDriverBeacon;
   onUpdateStoreLocation: (next: FnbStoreLocationConfig) => void;
   onUpdateOrderDeliveryStatus: (
     orderId: string,
     deliveryStatus: FnbDeliveryStatus,
-    extra?: { deliveryDriverName?: string }
+    extra?: { deliveryDriverName?: string; deliveryDriverPhone?: string }
   ) => void;
   onUpdateOrderRouteCache?: (
     orderId: string,
@@ -60,6 +74,22 @@ interface DeliveryManagementTabProps {
     }
   ) => void;
   onUpdateOrderStatus?: (orderId: string, status: FnbOrderStatus) => void;
+  onPublishDriverGps?: (payload: {
+    lat: number;
+    lng: number;
+    accuracy?: number;
+    driverName?: string;
+    driverPhone?: string;
+    orderId?: string;
+  }) => void;
+  onUpdateOrderPhones?: (
+    orderId: string,
+    payload: {
+      customerPhone?: string;
+      deliveryDriverPhone?: string;
+      deliveryDriverName?: string;
+    }
+  ) => void;
   bankConfig?: FnbBankConfig;
   onUpdateBankConfig?: (cfg: FnbBankConfig) => void;
   onSettleOrder?: (
@@ -76,6 +106,7 @@ interface DeliveryManagementTabProps {
     }
   ) => void;
   defaultDriverName?: string;
+  defaultDriverPhone?: string;
 }
 
 const DELIVERY_STATUS_META: Record<
@@ -128,16 +159,24 @@ interface DeliveryRouteMapProps {
   route: DeliveryRouteResult | null;
   storeName: string;
   customerName: string;
+  driverLocation?: {
+    lat: number;
+    lng: number;
+    driverName?: string;
+    updatedAt?: string;
+  } | null;
 }
 
 const DeliveryRouteMap: React.FC<DeliveryRouteMapProps> = ({
   route,
   storeName,
   customerName,
+  driverLocation,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const lastFitSignatureRef = useRef<string>('');
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -175,70 +214,124 @@ const DeliveryRouteMap: React.FC<DeliveryRouteMapProps> = ({
     if (!map || !group) return;
 
     group.clearLayers();
-    if (!route) return;
+    if (!route && !driverLocation) return;
 
-    const originLatLng: [number, number] = [route.origin.lat, route.origin.lng];
-    const destLatLng: [number, number] = [route.destination.lat, route.destination.lng];
+    const bounds = L.latLngBounds([]);
 
-    const storeIcon = L.divIcon({
-      className: 'quynhtea-map-pin',
-      iconSize: [38, 38],
-      iconAnchor: [19, 19],
-      html: `<div style="width:38px;height:38px;border-radius:9999px;background:linear-gradient(135deg,#f59e0b,#d97706);border:3px solid #ffffff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#0f172a;font-weight:900;font-size:11px;font-family:sans-serif;">CH</div>`,
-    });
+    if (route) {
+      const originLatLng: [number, number] = [route.origin.lat, route.origin.lng];
+      const destLatLng: [number, number] = [route.destination.lat, route.destination.lng];
 
-    const customerIcon = L.divIcon({
-      className: 'quynhtea-map-pin',
-      iconSize: [38, 38],
-      iconAnchor: [19, 19],
-      html: `<div style="width:38px;height:38px;border-radius:9999px;background:linear-gradient(135deg,#06b6d4,#0284c7);border:3px solid #ffffff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:900;font-size:11px;font-family:sans-serif;">KH</div>`,
-    });
+      const storeIcon = L.divIcon({
+        className: 'quynhtea-map-pin',
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+        html: `<div style="width:38px;height:38px;border-radius:9999px;background:linear-gradient(135deg,#f59e0b,#d97706);border:3px solid #ffffff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#0f172a;font-weight:900;font-size:11px;font-family:sans-serif;">CH</div>`,
+      });
 
-    const pathCoords =
-      route.geometry && route.geometry.length >= 2
-        ? route.geometry
-        : [originLatLng, destLatLng];
+      const customerIcon = L.divIcon({
+        className: 'quynhtea-map-pin',
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+        html: `<div style="width:38px;height:38px;border-radius:9999px;background:linear-gradient(135deg,#06b6d4,#0284c7);border:3px solid #ffffff;box-shadow:0 6px 18px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:900;font-size:11px;font-family:sans-serif;">KH</div>`,
+      });
 
-    // Glow underlay + foreground polyline
-    L.polyline(pathCoords, {
-      color: '#0284c7',
-      weight: 9,
-      opacity: 0.28,
-      lineCap: 'round',
-      lineJoin: 'round',
-    }).addTo(group);
+      const pathCoords =
+        route.geometry && route.geometry.length >= 2
+          ? route.geometry
+          : [originLatLng, destLatLng];
 
-    const routeLine = L.polyline(pathCoords, {
-      color: '#22d3ee',
-      weight: 4.5,
-      opacity: 0.95,
-      lineCap: 'round',
-      lineJoin: 'round',
-      dashArray: route.mode === 'estimated' ? '10, 8' : undefined,
-    }).addTo(group);
+      // Glow underlay + foreground polyline
+      L.polyline(pathCoords, {
+        color: '#0284c7',
+        weight: 9,
+        opacity: 0.28,
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(group);
 
-    const storeMarker = L.marker(originLatLng, { icon: storeIcon }).addTo(group);
-    storeMarker.bindPopup(
-      `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(
-        storeName
-      )} (Cửa hàng)</strong><br/>${escapeHtml(route.origin.address)}</div>`
-    );
+      const routeLine = L.polyline(pathCoords, {
+        color: '#22d3ee',
+        weight: 4.5,
+        opacity: 0.95,
+        lineCap: 'round',
+        lineJoin: 'round',
+        dashArray: route.mode === 'estimated' ? '10, 8' : undefined,
+      }).addTo(group);
 
-    const customerMarker = L.marker(destLatLng, { icon: customerIcon }).addTo(group);
-    customerMarker.bindPopup(
-      `<div style="font-size:12px;line-height:1.4"><strong>Khách: ${escapeHtml(
-        customerName
-      )}</strong><br/>${escapeHtml(route.destination.address)}<br/><em>Quãng đường: ${
-        route.distanceKm
-      } km (~${route.durationMinutes} phút)</em></div>`
-    );
+      const storeMarker = L.marker(originLatLng, { icon: storeIcon }).addTo(group);
+      storeMarker.bindPopup(
+        `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(
+          storeName
+        )} (Cửa hàng)</strong><br/>${escapeHtml(route.origin.address)}</div>`
+      );
 
-    const bounds = routeLine.getBounds();
-    bounds.extend(originLatLng);
-    bounds.extend(destLatLng);
-    map.fitBounds(bounds, { padding: [46, 46], maxZoom: 16 });
+      const customerMarker = L.marker(destLatLng, { icon: customerIcon }).addTo(group);
+      customerMarker.bindPopup(
+        `<div style="font-size:12px;line-height:1.4"><strong>Khách: ${escapeHtml(
+          customerName
+        )}</strong><br/>${escapeHtml(route.destination.address)}<br/><em>Quãng đường: ${
+          route.distanceKm
+        } km (~${route.durationMinutes} phút)</em></div>`
+      );
+
+      bounds.extend(routeLine.getBounds());
+      bounds.extend(originLatLng);
+      bounds.extend(destLatLng);
+    }
+
+    if (
+      driverLocation &&
+      Number.isFinite(driverLocation.lat) &&
+      Number.isFinite(driverLocation.lng)
+    ) {
+      const driverLatLng: [number, number] = [driverLocation.lat, driverLocation.lng];
+      bounds.extend(driverLatLng);
+
+      const driverIcon = L.divIcon({
+        className: 'quynhtea-map-pin',
+        iconSize: [44, 44],
+        iconAnchor: [22, 22],
+        html: `<div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;">
+          <span class="animate-ping" style="position:absolute;inset:2px;border-radius:9999px;background:rgba(16,185,129,0.45);"></span>
+          <div style="position:relative;width:36px;height:36px;border-radius:9999px;background:linear-gradient(135deg,#10b981,#059669);border:3px solid #ffffff;box-shadow:0 6px 20px rgba(16,185,129,0.65);display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:900;font-size:11px;font-family:sans-serif;">TX</div>
+        </div>`,
+      });
+
+      const driverMarker = L.marker(driverLatLng, {
+        icon: driverIcon,
+        zIndexOffset: 600,
+      }).addTo(group);
+      driverMarker.bindPopup(
+        `<div style="font-size:12px;line-height:1.4"><strong>Giao hàng: ${escapeHtml(
+          driverLocation.driverName || 'Shipper'
+        )}</strong><br/>GPS Trực tiếp${
+          driverLocation.updatedAt ? ` · ${escapeHtml(driverLocation.updatedAt)}` : ''
+        }</div>`
+      );
+
+      if (route) {
+        L.polyline(
+          [driverLatLng, [route.destination.lat, route.destination.lng]],
+          {
+            color: '#34d399',
+            weight: 3.5,
+            opacity: 0.9,
+            dashArray: '6, 6',
+          }
+        ).addTo(group);
+      }
+    }
+
+    const fitSig = route
+      ? `${route.origin.lat},${route.origin.lng}|${route.destination.lat},${route.destination.lng}`
+      : `drv:${driverLocation?.lat},${driverLocation?.lng}`;
+    if (bounds.isValid() && lastFitSignatureRef.current !== fitSig) {
+      lastFitSignatureRef.current = fitSig;
+      map.fitBounds(bounds, { padding: [46, 46], maxZoom: 16 });
+    }
     map.invalidateSize();
-  }, [route, storeName, customerName]);
+  }, [route, storeName, customerName, driverLocation]);
 
   return (
     <div className="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
@@ -247,6 +340,12 @@ const DeliveryRouteMap: React.FC<DeliveryRouteMapProps> = ({
         <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-400/50 text-[11px] font-bold text-amber-300 shadow">
           CH · Cửa hàng
         </span>
+        {driverLocation && (
+          <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-emerald-400/60 text-[11px] font-bold text-emerald-300 shadow inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            TX · Vị trí tài xế
+          </span>
+        )}
         <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-cyan-400/50 text-[11px] font-bold text-cyan-300 shadow">
           KH · Địa chỉ khách
         </span>
@@ -260,21 +359,46 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
   storeLocation,
   isAdmin = false,
   canManageDelivery = true,
+  globalDriver,
   onUpdateStoreLocation,
   onUpdateOrderDeliveryStatus,
   onUpdateOrderRouteCache,
   onUpdateOrderStatus,
+  onPublishDriverGps,
+  onUpdateOrderPhones,
   bankConfig,
   onUpdateBankConfig,
   onSettleOrder,
   defaultDriverName = '',
+  defaultDriverPhone = '',
 }) => {
   const activeBankConfig = bankConfig || loadFnbBankConfig();
+  const savedProfile = useMemo(() => loadSavedDriverProfile(), []);
   const [statusFilter, setStatusFilter] = useState<'ALL' | FnbDeliveryStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState<string>('');
   const [invoiceModalOrderId, setInvoiceModalOrderId] = useState<string | null>(null);
-  const [driverInput, setDriverInput] = useState(defaultDriverName);
+  const [driverInput, setDriverInput] = useState(
+    savedProfile.driverName || defaultDriverName
+  );
+  const [driverPhoneInput, setDriverPhoneInput] = useState(
+    savedProfile.driverPhone || defaultDriverPhone
+  );
+  const [editingCustomerPhone, setEditingCustomerPhone] = useState(false);
+  const [customerPhoneDraft, setCustomerPhoneDraft] = useState('');
+  const [phoneFeedback, setPhoneFeedback] = useState<string | null>(null);
+
+  // Real-time GPS tracking state
+  const [isLiveGpsEnabled, setIsLiveGpsEnabled] = useState<boolean>(canManageDelivery);
+  const [localDriverGps, setLocalDriverGps] = useState<{
+    lat: number;
+    lng: number;
+    accuracy?: number;
+    updatedAt: string;
+    updatedAtMs: number;
+  } | null>(null);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const [isPinningOnce, setIsPinningOnce] = useState(false);
 
   // Store address editor
   const [editingStore, setEditingStore] = useState(false);
@@ -325,9 +449,93 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
 
   useEffect(() => {
     if (selectedOrder) {
-      setDriverInput(selectedOrder.deliveryDriverName || defaultDriverName || '');
+      setDriverInput(
+        selectedOrder.deliveryDriverName || savedProfile.driverName || defaultDriverName || ''
+      );
+      setDriverPhoneInput(
+        selectedOrder.deliveryDriverPhone ||
+          savedProfile.driverPhone ||
+          defaultDriverPhone ||
+          ''
+      );
+      setCustomerPhoneDraft(selectedOrder.customerPhone || '');
+      setEditingCustomerPhone(false);
     }
-  }, [selectedOrder?.id, defaultDriverName]);
+  }, [selectedOrder?.id, defaultDriverName, defaultDriverPhone, savedProfile.driverName, savedProfile.driverPhone]);
+
+  const publishGpsFix = (lat: number, lng: number, accuracy?: number) => {
+    const nowMs = Date.now();
+    const nowStr = new Date(nowMs).toLocaleTimeString('vi-VN', { hour12: false });
+    setLocalDriverGps({
+      lat,
+      lng,
+      accuracy,
+      updatedAt: nowStr,
+      updatedAtMs: nowMs,
+    });
+    setGpsError(null);
+    onPublishDriverGps?.({
+      lat,
+      lng,
+      accuracy,
+      driverName: driverInput.trim() || defaultDriverName || undefined,
+      driverPhone: driverPhoneInput.trim() || defaultDriverPhone || undefined,
+      orderId: selectedOrder?.id,
+    });
+  };
+
+  useEffect(() => {
+    if (!canManageDelivery || !isLiveGpsEnabled) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsError('Trình duyệt không hỗ trợ GPS thời gian thực.');
+      return;
+    }
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        publishGpsFix(
+          pos.coords.latitude,
+          pos.coords.longitude,
+          pos.coords.accuracy
+        );
+      },
+      (err) => {
+        if (err.code === 1) {
+          setGpsError('Chưa cấp quyền vị trí GPS. Hãy bật quyền vị trí trên thiết bị hoặc nhấn "Dùng vị trí quán".');
+        } else {
+          setGpsError('Đang dò tín hiệu GPS... Hãy thử lại ngoài trời hoặc dùng nút "Cập nhật vị trí ngay".');
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 3000,
+        timeout: 12000,
+      }
+    );
+
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+    };
+  }, [canManageDelivery, isLiveGpsEnabled, selectedOrder?.id, driverInput, driverPhoneInput]);
+
+  const handleCaptureGpsOnce = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsError('Thiết bị không hỗ trợ định vị GPS.');
+      return;
+    }
+    setIsPinningOnce(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setIsPinningOnce(false);
+        publishGpsFix(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+      },
+      () => {
+        setIsPinningOnce(false);
+        setGpsError('Không lấy được GPS hiện tại. Có thể dùng vị trí cửa hàng để thử.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   const invoiceOrder = useMemo(
     () => (invoiceModalOrderId ? deliveryOrders.find((o) => o.id === invoiceModalOrderId) || null : null),
@@ -569,6 +777,75 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
           </form>
         )}
 
+        {/* Live GPS Broadcast Bar */}
+        {canManageDelivery && (
+          <div className="rounded-xl bg-slate-950/90 border border-emerald-500/35 p-3 sm:px-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                isLiveGpsEnabled && localDriverGps
+                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                  : 'bg-slate-900 border-slate-700 text-slate-400'
+              }`}>
+                <Radio className={`w-4 h-4 ${isLiveGpsEnabled ? 'animate-pulse' : ''}`} />
+              </div>
+              <div className="text-xs min-w-0 space-y-0.5">
+                <div className="font-bold text-white flex flex-wrap items-center gap-2">
+                  <span>Phát Vị Trí Giao Hàng Thời Gian Thực (GPS)</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                    localDriverGps
+                      ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300'
+                      : 'bg-amber-500/15 border-amber-400/45 text-amber-300'
+                  }`}>
+                    {localDriverGps
+                      ? `Đang phát · ${localDriverGps.updatedAt}`
+                      : isLiveGpsEnabled
+                      ? 'Đang dò GPS...'
+                      : 'Đang tạm tắt'}
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-400 font-mono truncate">
+                  {localDriverGps
+                    ? `Tọa độ TX: ${localDriverGps.lat.toFixed(5)}, ${localDriverGps.lng.toFixed(5)}${
+                        localDriverGps.accuracy ? ` (±${Math.round(localDriverGps.accuracy)}m)` : ''
+                      } · Đồng bộ tự động sang Trang Chủ & Khách Hàng`
+                    : gpsError || 'Khi bật GPS, khách hàng và Trang chủ sẽ thấy vị trí tài xế di chuyển trực tiếp trên bản đồ.'}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsLiveGpsEnabled((v) => !v)}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold border cursor-pointer transition-colors ${
+                  isLiveGpsEnabled
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-400 hover:bg-emerald-400'
+                    : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
+                }`}
+              >
+                {isLiveGpsEnabled ? 'Đang Bật GPS Trực Tiếp' : 'Bật GPS Trực Tiếp'}
+              </button>
+              <button
+                type="button"
+                onClick={handleCaptureGpsOnce}
+                disabled={isPinningOnce}
+                className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Crosshair className={`w-3.5 h-3.5 ${isPinningOnce ? 'animate-spin' : ''}`} />
+                <span>Cập nhật vị trí ngay</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => publishGpsFix(storeLocation.lat, storeLocation.lng, 25)}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold cursor-pointer"
+                title="Đặt vị trí xuất phát tại cửa hàng nếu thiết bị không có GPS"
+              >
+                Dùng vị trí quán
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* 4 KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-4 py-3">
@@ -743,14 +1020,23 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
             <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-4">
               {/* Top Route Headline */}
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1 min-w-0">
+                <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono font-extrabold">
                       {selectedOrder.orderNumber}
                     </span>
                     <span className="text-sm font-extrabold text-white">
-                      {selectedOrder.customerName || 'Khách hàng'} · {selectedOrder.customerPhone || '---'}
+                      {selectedOrder.customerName || 'Khách hàng'} · {selectedOrder.customerPhone || 'Chưa có SĐT'}
                     </span>
+                    {(() => {
+                      const kMeta = getKitchenAcceptanceMeta(selectedOrder);
+                      return (
+                        <span className={`px-2 py-0.5 rounded-lg border text-[10px] font-bold inline-flex items-center gap-1 ${kMeta.badgeClass}`}>
+                          <ChefHat className="w-3 h-3" />
+                          <span>{kMeta.shortLabel}</span>
+                        </span>
+                      );
+                    })()}
                   </div>
                   <div className="text-xs text-slate-300 flex items-start gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
@@ -762,6 +1048,18 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {(() => {
+                    const custTel = buildTelHref(selectedOrder.customerPhone);
+                    return custTel ? (
+                      <a
+                        href={custTel}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 shadow"
+                      >
+                        <PhoneCall className="w-3.5 h-3.5" />
+                        <span>Gọi Khách Hàng</span>
+                      </a>
+                    ) : null;
+                  })()}
                   <button
                     type="button"
                     onClick={() => setInvoiceModalOrderId(selectedOrder.id)}
@@ -789,6 +1087,132 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Mở Map lớn</span>
                     </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Direct Call & Phone Update Bar (Customer <-> Delivery) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl bg-slate-950/85 border border-slate-800 p-3">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-cyan-300 inline-flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5" />
+                      <span>SĐT Khách Hàng: {selectedOrder.customerPhone || 'Chưa có'}</span>
+                    </span>
+                    {onUpdateOrderPhones && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingCustomerPhone((v) => !v)}
+                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-cyan-300 cursor-pointer"
+                      >
+                        {editingCustomerPhone ? 'Đóng' : 'Cập nhật SĐT khách'}
+                      </button>
+                    )}
+                  </div>
+                  {editingCustomerPhone ? (
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="tel"
+                        value={customerPhoneDraft}
+                        onChange={(e) => setCustomerPhoneDraft(e.target.value)}
+                        placeholder="Nhập SĐT khách hàng..."
+                        className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-cyan-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!sanitizeDialablePhone(customerPhoneDraft)) {
+                            setPhoneFeedback('SĐT khách chưa hợp lệ.');
+                            return;
+                          }
+                          onUpdateOrderPhones?.(selectedOrder.id, {
+                            customerPhone: customerPhoneDraft.trim(),
+                          });
+                          setEditingCustomerPhone(false);
+                          setPhoneFeedback('Đã cập nhật SĐT khách hàng.');
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold cursor-pointer"
+                      >
+                        Lưu
+                      </button>
+                    </div>
+                  ) : (
+                    (() => {
+                      const custHref = buildTelHref(selectedOrder.customerPhone);
+                      return custHref ? (
+                        <a
+                          href={custHref}
+                          className="w-full py-1.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow transition-colors"
+                        >
+                          <PhoneCall className="w-3.5 h-3.5" />
+                          <span>Gọi Khách Hàng ({selectedOrder.customerPhone})</span>
+                        </a>
+                      ) : (
+                        <div className="text-[11px] text-amber-300">
+                          Hãy nhấn &ldquo;Cập nhật SĐT khách&rdquo; để gọi thoại nhanh.
+                        </div>
+                      );
+                    })()
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-emerald-300 inline-flex items-center gap-1.5">
+                      <Truck className="w-3.5 h-3.5" />
+                      <span>
+                        SĐT Giao Hàng:{' '}
+                        {selectedOrder.deliveryDriverPhone || driverPhoneInput || 'Chưa cập nhật'}
+                      </span>
+                    </span>
+                    {(() => {
+                      const drvHref = buildTelHref(
+                        selectedOrder.deliveryDriverPhone || driverPhoneInput
+                      );
+                      return drvHref ? (
+                        <a
+                          href={drvHref}
+                          className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold inline-flex items-center gap-1 shadow"
+                        >
+                          <PhoneCall className="w-3 h-3" />
+                          <span>Gọi Giao Hàng</span>
+                        </a>
+                      ) : null;
+                    })()}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="tel"
+                      value={driverPhoneInput}
+                      onChange={(e) => setDriverPhoneInput(e.target.value)}
+                      placeholder="Nhập SĐT tài xế giao hàng..."
+                      className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-emerald-400"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (driverPhoneInput.trim() && !sanitizeDialablePhone(driverPhoneInput)) {
+                          setPhoneFeedback('SĐT giao hàng chưa hợp lệ.');
+                          return;
+                        }
+                        saveDriverProfile({
+                          driverName: driverInput.trim(),
+                          driverPhone: driverPhoneInput.trim(),
+                        });
+                        onUpdateOrderPhones?.(selectedOrder.id, {
+                          deliveryDriverName: driverInput.trim() || undefined,
+                          deliveryDriverPhone: driverPhoneInput.trim(),
+                        });
+                        setPhoneFeedback('Đã lưu SĐT giao hàng và đồng bộ cho khách.');
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Cập nhật SĐT</span>
+                    </button>
+                  </div>
+                  {phoneFeedback && (
+                    <div className="text-[11px] text-emerald-300 font-semibold">{phoneFeedback}</div>
                   )}
                 </div>
               </div>
@@ -848,11 +1272,78 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
               )}
 
               {/* Interactive Map */}
-              <DeliveryRouteMap
-                route={activeRoute}
-                storeName={storeLocation.storeName}
-                customerName={selectedOrder.customerName || 'Khách hàng'}
-              />
+              {(() => {
+                const liveDriverPos =
+                  localDriverGps ||
+                  (typeof selectedOrder.deliveryDriverLat === 'number' &&
+                  typeof selectedOrder.deliveryDriverLng === 'number'
+                    ? {
+                        lat: selectedOrder.deliveryDriverLat,
+                        lng: selectedOrder.deliveryDriverLng,
+                        driverName:
+                          selectedOrder.deliveryDriverName || globalDriver?.driverName,
+                        updatedAt: selectedOrder.deliveryDriverUpdatedAt,
+                      }
+                    : globalDriver
+                    ? {
+                        lat: globalDriver.lat,
+                        lng: globalDriver.lng,
+                        driverName:
+                          selectedOrder.deliveryDriverName || globalDriver.driverName,
+                        updatedAt: globalDriver.updatedAt,
+                      }
+                    : null);
+                const liveRemainingKm =
+                  liveDriverPos && activeRoute
+                    ? Number(
+                        haversineKm(
+                          liveDriverPos.lat,
+                          liveDriverPos.lng,
+                          activeRoute.destination.lat,
+                          activeRoute.destination.lng
+                        ).toFixed(2)
+                      )
+                    : null;
+
+                return (
+                  <>
+                    {liveRemainingKm !== null && (
+                      <div className="px-3 py-2 rounded-xl bg-emerald-950/40 border border-emerald-500/35 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-semibold">
+                          <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                          <span>
+                            Tài xế đang cách điểm giao{' '}
+                            <strong className="text-white font-mono">{liveRemainingKm} km</strong>
+                          </span>
+                        </span>
+                        {liveDriverPos?.updatedAt && (
+                          <span className="text-[11px] font-mono text-emerald-300">
+                            Cập nhật GPS: {liveDriverPos.updatedAt}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <DeliveryRouteMap
+                      route={activeRoute}
+                      storeName={storeLocation.storeName}
+                      customerName={selectedOrder.customerName || 'Khách hàng'}
+                      driverLocation={
+                        liveDriverPos
+                          ? {
+                              lat: liveDriverPos.lat,
+                              lng: liveDriverPos.lng,
+                              driverName:
+                                driverInput.trim() ||
+                                selectedOrder.deliveryDriverName ||
+                                globalDriver?.driverName,
+                              updatedAt: liveDriverPos.updatedAt,
+                            }
+                          : null
+                      }
+                    />
+                  </>
+                );
+              })()}
 
               {/* Turn-by-turn Street Instructions */}
               <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
@@ -987,26 +1478,43 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          saveDriverProfile({
+                            driverName: driverInput.trim(),
+                            driverPhone: driverPhoneInput.trim(),
+                          });
                           onUpdateOrderDeliveryStatus(
                             selectedOrder.id,
                             'PREPARING',
-                            { deliveryDriverName: driverInput.trim() || undefined }
-                          )
-                        }
+                            {
+                              deliveryDriverName: driverInput.trim() || undefined,
+                              deliveryDriverPhone: driverPhoneInput.trim() || undefined,
+                            }
+                          );
+                        }}
                         className="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer"
                       >
                         Đang chuẩn bị
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          saveDriverProfile({
+                            driverName: driverInput.trim(),
+                            driverPhone: driverPhoneInput.trim(),
+                          });
                           onUpdateOrderDeliveryStatus(
                             selectedOrder.id,
                             'DELIVERING',
-                            { deliveryDriverName: driverInput.trim() || undefined }
-                          )
-                        }
+                            {
+                              deliveryDriverName: driverInput.trim() || undefined,
+                              deliveryDriverPhone: driverPhoneInput.trim() || undefined,
+                            }
+                          );
+                          if (!localDriverGps) {
+                            handleCaptureGpsOnce();
+                          }
+                        }}
                         className="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Truck className="w-3.5 h-3.5" />
@@ -1015,8 +1523,13 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       <button
                         type="button"
                         onClick={() => {
+                          saveDriverProfile({
+                            driverName: driverInput.trim(),
+                            driverPhone: driverPhoneInput.trim(),
+                          });
                           onUpdateOrderDeliveryStatus(selectedOrder.id, 'DELIVERED', {
                             deliveryDriverName: driverInput.trim() || defaultDriverName || undefined,
+                            deliveryDriverPhone: driverPhoneInput.trim() || undefined,
                           });
                           onUpdateOrderStatus?.(selectedOrder.id, 'PAID');
                         }}
