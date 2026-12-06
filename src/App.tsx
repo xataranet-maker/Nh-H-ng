@@ -3951,8 +3951,7 @@ export default function App() {
             hideOnMobile={
               (currentUser.role === 'staff' && activeItem.toLowerCase() !== 'home_announcements') ||
               currentUser.role === 'customer' ||
-              currentUser.role === 'guest' ||
-              activeItem === 'customer_menu'
+              currentUser.role === 'guest'
             }
           />
         )}
