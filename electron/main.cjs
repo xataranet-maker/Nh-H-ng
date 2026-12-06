@@ -1,4 +1,4 @@
-const { app, BrowserWindow, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, nativeImage, session, shell } = require('electron');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,6 +33,63 @@ const MIME_TYPES = {
 let server = null;
 let serverUrl = null;
 let mainWindow = null;
+let appTray = null;
+let isQuitting = false;
+
+function showAndFocusMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    if (serverUrl) createWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) {
+    mainWindow.restore();
+  }
+  if (!mainWindow.isVisible()) {
+    mainWindow.show();
+  }
+  mainWindow.focus();
+}
+
+function createSystemTray() {
+  if (appTray) return;
+  try {
+    let trayIcon = nativeImage.createFromPath(ICON_PATH);
+    if (!trayIcon.isEmpty()) {
+      trayIcon = trayIcon.resize({ width: 16, height: 16 });
+    }
+    appTray = new Tray(trayIcon);
+    appTray.setToolTip('QUỲNH TEA · Bistro, Tea & Cafe');
+
+    const contextMenu = Menu.buildFromTemplate([
+      {
+        label: 'Mở lại màn hình QUỲNH TEA',
+        click: () => showAndFocusMainWindow(),
+      },
+      {
+        label: 'Thu gọn xuống khay hệ thống',
+        click: () => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.hide();
+          }
+        },
+      },
+      { type: 'separator' },
+      {
+        label: 'Thoát hẳn ứng dụng',
+        click: () => {
+          isQuitting = true;
+          app.quit();
+        },
+      },
+    ]);
+
+    appTray.setContextMenu(contextMenu);
+    appTray.on('click', () => showAndFocusMainWindow());
+    appTray.on('double-click', () => showAndFocusMainWindow());
+  } catch {
+    // Ignore tray initialization issues on headless or unsupported DEs
+  }
+}
 
 function startStaticServer() {
   return new Promise((resolve, reject) => {
@@ -110,30 +167,54 @@ function createWindow() {
     mainWindow.loadURL(serverUrl);
   }
 
+  // Keep renderer alive in system tray on close instead of terminating session
+  mainWindow.on('close', (event) => {
+    if (!isQuitting && appTray) {
+      event.preventDefault();
+      mainWindow.hide();
+    }
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
 }
 
-app.whenReady().then(async () => {
-  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
-    const allowed = new Set(['media', 'fullscreen', 'clipboard-read', 'clipboard-sanitized-write', 'notifications']);
-    callback(allowed.has(permission));
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    showAndFocusMainWindow();
   });
 
-  const started = await startStaticServer();
-  server = started.httpServer;
-  serverUrl = started.url;
-  createWindow();
+  app.whenReady().then(async () => {
+    session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+      const allowed = new Set(['media', 'fullscreen', 'clipboard-read', 'clipboard-sanitized-write', 'notifications']);
+      callback(allowed.has(permission));
+    });
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
+    const started = await startStaticServer();
+    server = started.httpServer;
+    serverUrl = started.url;
+    createSystemTray();
+    createWindow();
+
+    app.on('activate', () => {
+      showAndFocusMainWindow();
+    });
   });
+}
+
+app.on('before-quit', () => {
+  isQuitting = true;
 });
 
 app.on('window-all-closed', () => {
+  if (!isQuitting && appTray) {
+    // Keep app running quietly in the system tray preserving login session
+    return;
+  }
   if (server) {
     try {
       server.close();

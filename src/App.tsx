@@ -24,6 +24,14 @@ import {
   QRCODE_STATION_ACCOUNT,
   updateQrcodeGateUrl,
 } from './lib/qrLogin';
+import {
+  clearActiveSession,
+  loadSavedRouteState,
+  resolveRestoredSessionUser,
+  sanitizeSessionUser,
+  saveActiveRouteState,
+  saveActiveSession,
+} from './lib/sessionPersistence';
 import { SecurityGateControl } from './components/security/SecurityGateControl';
 import { AppCatalogBrochure } from './components/common/AppCatalogBrochure';
 import { QrCode, ShieldOff, LogIn, Loader2, Receipt, Coffee } from 'lucide-react';
@@ -356,7 +364,22 @@ export default function App() {
     return INITIAL_USERS;
   });
 
-  const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+  // --- PERSISTENT STATES (HOME, QUỲNH TEA STAFF/TIMEKEEPING, HC & NS, ADMIN) ---
+  const [staffRecords, setStaffRecords] = useState<StaffRecord[]>(() =>
+    (loadFromStorage('app_staff_records', INITIAL_STAFF.filter((s) => isQuynhTeaStoreDepartment(s.department))) as StaffRecord[]).map(
+      normalizeStaffRecord
+    )
+  );
+  const [hrStaff, setHrStaff] = useState<StaffRecord[]>(() =>
+    (loadFromStorage('app_hr_staff', INITIAL_STAFF.filter((s) => isHrDepartment(s.department))) as StaffRecord[]).map(
+      normalizeStaffRecord
+    )
+  );
+
+  const initialSavedRoute = useMemo(() => loadSavedRouteState(), []);
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
+    resolveRestoredSessionUser(userAccounts, [...staffRecords, ...hrStaff])
+  );
   const [qrRouteParams, setQrRouteParams] = useState<{ employeeId: string; token: string } | null>(() =>
     parseStaffQrParamsFromUrl()
   );
@@ -369,7 +392,15 @@ export default function App() {
     checkIsPublicCatalogUrl()
   );
   const [isPublicMenuOpen, setIsPublicMenuOpen] = useState<boolean>(initialMenuRoute.open);
-  const [selectedMenuTableId, setSelectedMenuTableId] = useState<string>(initialMenuRoute.tableId);
+  const [selectedMenuTableId, setSelectedMenuTableId] = useState<string>(() => {
+    if (initialMenuRoute.open && initialMenuRoute.tableId) {
+      return initialMenuRoute.tableId;
+    }
+    if (currentUser && initialSavedRoute?.tableId) {
+      return initialSavedRoute.tableId;
+    }
+    return initialMenuRoute.tableId;
+  });
   const [isQrcodeGateOpen, setIsQrcodeGateOpen] = useState<boolean>(() =>
     checkIsQrcodeGateUrl()
   );
@@ -378,8 +409,24 @@ export default function App() {
   );
   const [initialSyncDone, setInitialSyncDone] = useState(false);
   const [viewingProfileStaff, setViewingProfileStaff] = useState<StaffRecord | null>(null);
-  const [activeTab, setActiveTab] = useState<string>('home');
-  const [activeItem, setActiveItem] = useState<string>('dashboard_home');
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    if (currentUser && initialSavedRoute?.tabId) return initialSavedRoute.tabId;
+    if (currentUser?.role === 'customer' || currentUser?.role === 'guest') return 'fnb_menu';
+    if (currentUser?.role === 'payment_kiosk') return 'payment_station';
+    if (currentUser?.role === 'security') return 'security';
+    if (currentUser?.role === 'delivery') return 'delivery';
+    return 'home';
+  });
+  const [activeItem, setActiveItem] = useState<string>(() => {
+    if (currentUser && initialSavedRoute?.itemId) return initialSavedRoute.itemId;
+    if (currentUser?.role === 'staff') return 'personal_profile';
+    if (currentUser?.role === 'customer' || currentUser?.role === 'guest') return 'customer_menu';
+    if (currentUser?.role === 'qrcode') return 'qr_attendance_kiosk';
+    if (currentUser?.role === 'payment_kiosk') return 'payment_kiosk';
+    if (currentUser?.role === 'security') return 'security_gate_log';
+    if (currentUser?.role === 'delivery') return 'fnb_delivery_orders';
+    return 'dashboard_home';
+  });
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() =>
     loadFromStorage('app_sidebar_collapsed', true)
@@ -388,18 +435,6 @@ export default function App() {
   const [showAppDownloadModal, setShowAppDownloadModal] = useState(false);
   const language: Language = 'vi';
   const [verifiedQrPins, setVerifiedQrPins] = useState<Record<string, boolean>>({});
-
-  // --- PERSISTENT STATES (HOME, QUỲNH TEA STAFF/TIMEKEEPING, HC & NS, ADMIN) ---
-  const [staffRecords, setStaffRecords] = useState<StaffRecord[]>(() =>
-    (loadFromStorage('app_staff_records', INITIAL_STAFF.filter((s) => isQuynhTeaStoreDepartment(s.department))) as StaffRecord[]).map(
-      normalizeStaffRecord
-    )
-  );
-  const [hrStaff, setHrStaff] = useState<StaffRecord[]>(() =>
-    (loadFromStorage('app_hr_staff', INITIAL_STAFF.filter((s) => isHrDepartment(s.department))) as StaffRecord[]).map(
-      normalizeStaffRecord
-    )
-  );
   const [attendanceHistory, setAttendanceHistory] = useState<AttendanceRecord[]>(() =>
     loadFromStorage('app_attendance_history', [])
   );
@@ -1234,6 +1269,49 @@ export default function App() {
 
     return () => window.clearTimeout(timer);
   }, [buildCurrentState, currentUser, isQrAuthorized, performSync]);
+
+  // --- PERSIST ACTIVE SESSION & ROUTE ACROSS SYSTEM TRAY / BACKGROUNDING ---
+  useEffect(() => {
+    if (currentUser) {
+      saveActiveSession(currentUser);
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    saveActiveRouteState(activeTab, activeItem, selectedMenuTableId);
+  }, [currentUser, activeTab, activeItem, selectedMenuTableId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const flushActiveState = () => {
+      if (!currentUser) return;
+      saveActiveSession(currentUser);
+      saveActiveRouteState(activeTab, activeItem, selectedMenuTableId);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushActiveState();
+      } else if (document.visibilityState === 'visible' && currentUser) {
+        void performSync(false);
+      }
+    };
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && currentUser) {
+        void performSync(false);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', flushActiveState);
+    window.addEventListener('beforeunload', flushActiveState);
+    window.addEventListener('pageshow', handlePageShow);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', flushActiveState);
+      window.removeEventListener('beforeunload', flushActiveState);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
+  }, [currentUser, activeTab, activeItem, selectedMenuTableId, performSync]);
 
   useEffect(() => {
     const unsubscribe = subscribeStaffCalls((remoteCalls) => {
@@ -2373,33 +2451,50 @@ export default function App() {
   );
 
   const handleLogin = useCallback((user: UserAccount) => {
+    const safeUser = sanitizeSessionUser(user);
     setViewingProfileStaff(null);
-    setCurrentUser(user);
-    if (user.role === 'staff') {
+    setCurrentUser(safeUser);
+    saveActiveSession(safeUser);
+    if (safeUser.role === 'staff') {
       setActiveTab('home');
       setActiveItem('personal_profile');
-    } else if (user.role === 'guest' || user.role === 'customer') {
+      saveActiveRouteState('home', 'personal_profile');
+    } else if (safeUser.role === 'guest' || safeUser.role === 'customer') {
       setActiveTab('fnb_menu');
       setActiveItem('customer_menu');
-      if (user.role === 'customer') {
+      if (safeUser.role === 'customer') {
         setSelectedMenuTableId('DELIVERY');
+        saveActiveRouteState('fnb_menu', 'customer_menu', 'DELIVERY');
+      } else {
+        saveActiveRouteState('fnb_menu', 'customer_menu');
       }
-    } else if (user.role === 'qrcode') {
+    } else if (safeUser.role === 'qrcode') {
       setActiveTab('home');
       setActiveItem('qr_attendance_kiosk');
-    } else if (user.role === 'payment_kiosk') {
+      saveActiveRouteState('home', 'qr_attendance_kiosk');
+    } else if (safeUser.role === 'payment_kiosk') {
       setActiveTab('payment_station');
       setActiveItem('payment_kiosk');
-    } else if (user.role === 'security') {
+      saveActiveRouteState('payment_station', 'payment_kiosk');
+    } else if (safeUser.role === 'security') {
       setActiveTab('security');
       setActiveItem('security_gate_log');
-    } else if (user.role === 'delivery') {
+      saveActiveRouteState('security', 'security_gate_log');
+    } else if (safeUser.role === 'delivery') {
       setActiveTab('delivery');
       setActiveItem('fnb_delivery_orders');
+      saveActiveRouteState('delivery', 'fnb_delivery_orders');
     } else {
       setActiveTab('home');
       setActiveItem('dashboard_home');
+      saveActiveRouteState('home', 'dashboard_home');
     }
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    clearActiveSession();
+    setViewingProfileStaff(null);
+    setCurrentUser(null);
   }, []);
 
   const handleRegisterCustomer = useCallback(
@@ -2680,7 +2775,7 @@ export default function App() {
         });
       });
 
-      setCurrentUser(updatedAccount);
+      setCurrentUser(sanitizeSessionUser(updatedAccount));
 
       if (
         currentUser.role === 'customer' &&
@@ -3078,7 +3173,7 @@ export default function App() {
             onExitToLogin={() => {
               updatePaymentStationUrl(false);
               setIsPaymentStationOpen(false);
-              setCurrentUser(null);
+              handleLogout();
             }}
           />
           <PWAPrompt installerLinks={installerLinks} />
@@ -3189,7 +3284,7 @@ export default function App() {
       return (
         <AttendanceQRKiosk
           isStandaloneAccount={true}
-          onLogout={() => setCurrentUser(null)}
+          onLogout={handleLogout}
           allStaff={allStaff}
         />
       );
@@ -3199,7 +3294,7 @@ export default function App() {
       return (
         <PaymentStationTab
           isStandaloneStation={true}
-          onExitToLogin={() => setCurrentUser(null)}
+          onExitToLogin={handleLogout}
           bankConfig={fnbBankConfig}
           fnbOrders={fnbOrders}
           fnbTables={fnbTables}
@@ -3266,7 +3361,7 @@ export default function App() {
           onUpdateAvatar={handleUpdateAvatar}
           viewerHasSalaryAccess={true}
           canManualAttendance={false}
-          onLogout={() => window.location.reload()}
+          onLogout={handleLogout}
         />
       );
     }
@@ -3359,7 +3454,7 @@ export default function App() {
         return (
           <AttendanceQRKiosk
             isStandaloneAccount={false}
-            onLogout={() => setCurrentUser(null)}
+            onLogout={handleLogout}
             allStaff={allStaff}
             onUpdateStaff={handleUpdateStaffInfo}
           />
@@ -3426,7 +3521,7 @@ export default function App() {
             onRegisterCustomer={handleRegisterCustomer}
             onCustomerLogin={handleCustomerLogin}
             onUpdateCustomerProfile={handleUpdateCustomerProfile}
-            onCustomerLogout={() => window.location.reload()}
+            onCustomerLogout={handleLogout}
             onAddMenuItem={handleAddMenuItem}
             onAddMenuCategory={handleAddMenuCategory}
             onDeleteMenuCategory={handleDeleteMenuCategory}
@@ -3795,7 +3890,7 @@ export default function App() {
               pinUpdatedBy: loggedStaffRecord.employeeId,
             });
           }}
-          onBackToLogin={() => setCurrentUser(null)}
+          onBackToLogin={handleLogout}
         />
       );
     }
@@ -3825,7 +3920,7 @@ export default function App() {
           isCollapsed={isSidebarCollapsed}
           setIsCollapsed={setIsSidebarCollapsed}
           onOpenDownload={() => setShowAppDownloadModal(true)}
-          onLogout={() => window.location.reload()}
+          onLogout={handleLogout}
         />
       )}
       <div className="relative z-10 flex-1 flex flex-col h-full overflow-hidden w-full min-w-0">
@@ -3852,6 +3947,7 @@ export default function App() {
             syncStatus={syncStatus}
             syncDetail={syncDetail}
             onOpenQR={() => setShowAppQR(true)}
+            onLogout={handleLogout}
             hideOnMobile={
               (currentUser.role === 'staff' && activeItem.toLowerCase() !== 'home_announcements') ||
               currentUser.role === 'customer' ||
