@@ -356,39 +356,39 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
   return (
     <div className="p-4 sm:p-6 max-w-[1680px] mx-auto space-y-5 text-xs">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="px-7 sm:px-0 text-center lg:text-left">
-          <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
-            <ClipboardCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
+            <ClipboardCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>BẢNG CHẤM CÔNG TỔNG HỢP 12 THÁNG (HC &amp; NS)</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-xs">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-mono text-xs">
               NĂM {selectedYear}
             </span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Tổng hợp số ngày công, giờ tăng ca ngày/đêm, chủ nhật ngày/đêm và ngày lễ/đêm lễ theo từng tháng từ Tháng 1 đến Tháng 12.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2">
           {/* Year Switcher */}
-          <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1">
+          <div className="flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1">
             <button
               type="button"
               onClick={() => setSelectedYear((y) => y - 1)}
-              className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Năm trước"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <CalendarDays className="w-3.5 h-3.5 text-emerald-400" />
+            <CalendarDays className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-transparent text-white font-bold font-mono focus:outline-hidden cursor-pointer px-1"
+              className="bg-transparent text-slate-900 dark:text-white font-bold font-mono focus:outline-hidden cursor-pointer px-1"
             >
               {[2024, 2025, 2026, 2027, 2028].map((y) => (
-                <option key={y} value={y} className="bg-slate-900 text-white">
+                <option key={y} value={y} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                   Năm {y}
                 </option>
               ))}
@@ -396,7 +396,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
             <button
               type="button"
               onClick={() => setSelectedYear((y) => y + 1)}
-              className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Năm sau"
             >
               <ChevronRight className="w-4 h-4" />
@@ -415,39 +415,39 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
       </div>
 
       {toastMsg && (
-        <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-700/60 text-emerald-300 text-xs font-medium">
+        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-700/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
           {toastMsg}
         </div>
       )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl">
-          <div className="text-[10px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-semibold flex items-center justify-between">
             <span>Nhân Sự Hiển Thị</span>
-            <Users className="w-3.5 h-3.5 text-cyan-400" />
+            <Users className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-white mt-1 tabular-nums">
-            {staffYearRows.length} <span className="text-xs font-normal text-slate-400">người</span>
+          <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1 tabular-nums">
+            {staffYearRows.length} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">người</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
             {focusedMonth === 'ALL' ? `Tháng 1 → Tháng 12/${selectedYear}` : `Đang lọc Tháng ${focusedMonth}/${selectedYear}`}
           </div>
         </div>
 
-        <div className="bg-emerald-950/25 border border-emerald-800/40 p-3.5 rounded-xl">
-          <div className="text-[10px] text-emerald-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-emerald-50 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/40 p-3.5 rounded-xl">
+          <div className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Ngày Công</span>
-            <ClipboardCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-400 mt-1 tabular-nums">
+          <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
             {kpiSummary.workDays.toLocaleString('vi-VN')} <span className="text-xs font-normal text-emerald-300/80">công</span>
           </div>
           <div className="text-[10px] text-emerald-400/75 mt-0.5">Tổng hợp ngày có chấm công</div>
         </div>
 
-        <div className="bg-amber-950/25 border border-amber-800/40 p-3.5 rounded-xl">
-          <div className="text-[10px] text-amber-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/40 p-3.5 rounded-xl">
+          <div className="text-[10px] text-amber-700 dark:text-amber-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Tăng Ca (Ngày + Đêm)</span>
             <Clock className="w-3.5 h-3.5 text-amber-400" />
           </div>
@@ -472,7 +472,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
       </div>
 
       {/* Filters & Month Quick Bar */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-3">
+      <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -482,14 +482,14 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm họ tên, mã NV..."
-                className="w-full sm:w-56 bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-hidden"
+                className="w-full sm:w-56 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-hidden"
               />
             </div>
 
             <select
               value={filterDept}
               onChange={(e) => setFilterDept(e.target.value)}
-              className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 cursor-pointer"
+              className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
             >
               <option value="ALL">Tất cả bộ phận</option>
               {departments.map((d) => (
@@ -502,7 +502,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
             <select
               value={filterShift}
               onChange={(e) => setFilterShift(e.target.value as 'ALL' | 'DAY' | 'NIGHT')}
-              className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 cursor-pointer"
+              className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
             >
               <option value="ALL">Tất cả ca</option>
               <option value="DAY">Ca Ngày</option>
@@ -510,15 +510,15 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400">
             <Sun className="w-3.5 h-3.5 text-amber-400" />
             <span>Nhấn vào tên nhân viên để xem hồ sơ chi tiết · Cuộn ngang để xem Tháng 1 → 12</span>
           </div>
         </div>
 
         {/* Month filter & quick scroll bar */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/70">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mr-1">
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800/70">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-600 dark:text-slate-400 mr-1">
             Hiển thị:
           </span>
           <button
@@ -527,7 +527,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
             className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors cursor-pointer ${
               focusedMonth === 'ALL'
                 ? 'bg-emerald-600 text-white border-emerald-500'
-                : 'bg-slate-950 text-slate-400 hover:text-white border-slate-800'
+                : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border-slate-200 dark:border-slate-800'
             }`}
           >
             Tất cả T1–T12
@@ -553,8 +553,8 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                     isFocused
                       ? 'bg-cyan-600 text-white border-cyan-500'
                       : isCurrent
-                      ? 'bg-emerald-950/70 text-emerald-300 border-emerald-600/70 hover:bg-emerald-900/70'
-                      : 'bg-slate-950 text-slate-300 hover:bg-slate-800 border-slate-800'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-600/70 hover:bg-emerald-900/70'
+                      : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   T{m}
@@ -567,7 +567,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
             <button
               type="button"
               onClick={() => handleJumpToMonthScroll(currentCalendarMonth)}
-              className="ml-auto px-2.5 py-1 rounded-md text-[11px] font-semibold bg-cyan-950/60 hover:bg-cyan-900/70 text-cyan-300 border border-cyan-700/60 cursor-pointer transition-colors"
+              className="ml-auto px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-50 dark:bg-cyan-950/60 hover:bg-cyan-900/70 text-sky-700 dark:text-cyan-300 border border-cyan-700/60 cursor-pointer transition-colors"
             >
               Cuộn tới tháng hiện tại (T{currentCalendarMonth})
             </button>
@@ -576,24 +576,24 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
       </div>
 
       {/* Main 12-Month Timekeeping Summary Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xl">
         <div
           ref={tableScrollRef}
           className="overflow-auto custom-scrollbar max-h-[70vh] relative"
         >
           <table className="w-full border-collapse text-left text-[11px]">
-            <thead className="sticky top-0 z-20 bg-slate-950">
+            <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-950">
               {/* Row 1: Left Sticky Info + Month 1..12 Group Headers */}
-              <tr className="border-b border-slate-800 text-slate-200 uppercase text-[10px] tracking-wider">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 uppercase text-[10px] tracking-wider">
                 <th
                   rowSpan={2}
-                  className="sticky left-0 z-30 bg-slate-950 py-3 px-3 border-r border-slate-800 w-[180px] min-w-[180px] max-w-[180px] font-bold text-white align-middle"
+                  className="sticky left-0 z-30 bg-slate-50 dark:bg-slate-950 py-3 px-3 border-r border-slate-200 dark:border-slate-800 w-[180px] min-w-[180px] max-w-[180px] font-bold text-slate-900 dark:text-white align-middle"
                 >
                   Họ Tên Nhân Viên
                 </th>
                 <th
                   rowSpan={2}
-                  className="sticky left-[180px] z-30 bg-slate-950 py-3 px-2.5 border-r border-slate-700 w-[104px] min-w-[104px] max-w-[104px] font-bold text-cyan-300 align-middle shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
+                  className="sticky left-[180px] z-30 bg-slate-50 dark:bg-slate-950 py-3 px-2.5 border-r border-slate-300 dark:border-slate-700 w-[104px] min-w-[104px] max-w-[104px] font-bold text-sky-700 dark:text-cyan-300 align-middle shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
                 >
                   Mã Nhân Viên
                 </th>
@@ -610,16 +610,16 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                       colSpan={7}
                       className={`py-2 px-2 text-center border-r border-slate-700 font-extrabold text-xs ${
                         isCurrent
-                          ? 'bg-emerald-950/60 text-emerald-300'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                           : m % 2 === 1
-                          ? 'bg-slate-900/95 text-cyan-300'
-                          : 'bg-slate-950 text-slate-200'
+                          ? 'bg-white dark:bg-slate-900/95 text-sky-700 dark:text-cyan-300'
+                          : 'bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200'
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1.5">
                         <span>Tháng {m}</span>
                         {isCurrent && (
-                          <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-mono">
+                          <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[9px] font-mono">
                             Hiện tại
                           </span>
                         )}
@@ -630,49 +630,49 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
               </tr>
 
               {/* Row 2: 7 Sub-columns under each Month */}
-              <tr className="border-b border-slate-700 text-[10px] font-bold uppercase tracking-tight">
+              <tr className="border-b border-slate-300 dark:border-slate-700 text-[10px] font-bold uppercase tracking-tight">
                 {displayedMonths.map((m) => {
-                  const bgAlt = m % 2 === 1 ? 'bg-slate-900/90' : 'bg-slate-950';
+                  const bgAlt = m % 2 === 1 ? 'bg-white dark:bg-slate-900/90' : 'bg-slate-50 dark:bg-slate-950';
                   return (
                     <React.Fragment key={`sub-${m}`}>
                       <th
-                        className={`py-2 px-2 text-center border-r border-slate-800 text-emerald-300 whitespace-nowrap min-w-[68px] ${bgAlt}`}
+                        className={`py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-emerald-700 dark:text-emerald-300 whitespace-nowrap min-w-[68px] ${bgAlt}`}
                         title="Số ngày công trong tháng"
                       >
                         Ngày công
                       </th>
                       <th
-                        className={`py-2 px-2 text-center border-r border-slate-800 text-amber-300 whitespace-nowrap min-w-[64px] ${bgAlt}`}
+                        className={`py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-amber-700 dark:text-amber-300 whitespace-nowrap min-w-[64px] ${bgAlt}`}
                         title="Giờ tăng ca ngày"
                       >
                         TC Ngày
                       </th>
                       <th
-                        className={`py-2 px-2 text-center border-r border-slate-800 text-purple-300 whitespace-nowrap min-w-[64px] ${bgAlt}`}
+                        className={`py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-purple-700 dark:text-purple-300 whitespace-nowrap min-w-[64px] ${bgAlt}`}
                         title="Giờ tăng ca đêm"
                       >
                         TC Đêm
                       </th>
                       <th
-                        className={`py-2 px-2 text-center border-r border-slate-800 text-pink-300 whitespace-nowrap min-w-[66px] ${bgAlt}`}
+                        className={`py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-pink-700 dark:text-pink-300 whitespace-nowrap min-w-[66px] ${bgAlt}`}
                         title="Tăng ca Chủ Nhật ca ngày"
                       >
                         CN Ngày
                       </th>
                       <th
-                        className={`py-2 px-2 text-center border-r border-slate-800 text-fuchsia-300 whitespace-nowrap min-w-[66px] ${bgAlt}`}
+                        className={`py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-fuchsia-300 whitespace-nowrap min-w-[66px] ${bgAlt}`}
                         title="Tăng ca Chủ Nhật ca đêm"
                       >
                         CN Đêm
                       </th>
                       <th
-                        className={`py-2 px-2 text-center border-r border-slate-800 text-rose-300 whitespace-nowrap min-w-[66px] ${bgAlt}`}
+                        className={`py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-rose-700 dark:text-rose-300 whitespace-nowrap min-w-[66px] ${bgAlt}`}
                         title="Giờ làm Ngày Lễ"
                       >
                         Ngày Lễ
                       </th>
                       <th
-                        className={`py-2 px-2 text-center border-r border-slate-700 text-orange-300 whitespace-nowrap min-w-[66px] ${bgAlt}`}
+                        className={`py-2 px-2 text-center border-r border-slate-300 dark:border-slate-700 text-orange-700 dark:text-orange-300 whitespace-nowrap min-w-[66px] ${bgAlt}`}
                         title="Giờ làm Đêm Lễ"
                       >
                         Đêm Lễ
@@ -683,7 +683,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
               {staffYearRows.length === 0 ? (
                 <tr>
                   <td
@@ -697,19 +697,19 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                 staffYearRows.map(({ staff, months }) => (
                   <tr
                     key={staff.employeeId}
-                    className="hover:bg-slate-800/45 transition-colors group"
+                    className="hover:bg-slate-200 dark:hover:bg-slate-800/45 transition-colors group"
                   >
                     {/* Sticky Họ Tên */}
-                    <td className="sticky left-0 z-10 bg-slate-950 group-hover:bg-slate-900 py-2.5 px-3 border-r border-slate-800 w-[180px] min-w-[180px] max-w-[180px]">
+                    <td className="sticky left-0 z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900 py-2.5 px-3 border-r border-slate-200 dark:border-slate-800 w-[180px] min-w-[180px] max-w-[180px]">
                       <button
                         type="button"
                         onClick={() => onViewProfile?.(staff)}
                         title="Nhấn để xem hồ sơ nhân viên"
-                        className="font-bold text-slate-100 group-hover:text-cyan-300 hover:underline text-left truncate block w-full cursor-pointer"
+                        className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-cyan-300 hover:underline text-left truncate block w-full cursor-pointer"
                       >
                         {staff.fullName}
                       </button>
-                      <div className="text-[10px] text-slate-400 truncate">
+                      <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">
                         {normalizeQuynhTeaDepartment(staff.department, staff.workUnit)} ·{' '}
                         <span className={staff.shift === 'NIGHT' ? 'text-purple-400' : 'text-amber-400'}>
                           {staff.shift === 'NIGHT' ? 'Ca Đêm' : 'Ca Ngày'}
@@ -721,7 +721,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                     <td
                       onClick={() => onViewProfile?.(staff)}
                       title="Nhấn để xem hồ sơ nhân viên"
-                      className="sticky left-[180px] z-10 bg-slate-950 group-hover:bg-slate-900 py-2.5 px-2.5 border-r border-slate-700 w-[104px] min-w-[104px] max-w-[104px] font-mono font-bold text-cyan-400 hover:text-cyan-200 cursor-pointer whitespace-nowrap shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
+                      className="sticky left-[180px] z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900 py-2.5 px-2.5 border-r border-slate-300 dark:border-slate-700 w-[104px] min-w-[104px] max-w-[104px] font-mono font-bold text-sky-600 dark:text-cyan-400 hover:text-cyan-200 cursor-pointer whitespace-nowrap shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
                     >
                       {staff.employeeId}
                     </td>
@@ -729,12 +729,12 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                     {/* Months 1..12 Data Cells */}
                     {displayedMonths.map((m) => {
                       const s = months[m];
-                      const altShade = m % 2 === 1 ? 'bg-slate-900/35' : '';
+                      const altShade = m % 2 === 1 ? 'bg-white dark:bg-slate-900/35' : '';
                       return (
                         <React.Fragment key={`${staff.employeeId}-m${m}`}>
                           <td
                             className={`py-2 px-2 text-center border-r border-slate-800/80 font-mono font-bold tabular-nums ${
-                              s.workDays > 0 ? 'text-emerald-400' : 'text-slate-600'
+                              s.workDays > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600'
                             } ${altShade}`}
                           >
                             {s.workDays > 0 ? s.workDays : '—'}
@@ -769,7 +769,7 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                           </td>
                           <td
                             className={`py-2 px-2 text-center border-r border-slate-800/80 font-mono tabular-nums ${
-                              s.holidayDayHours > 0 ? 'text-rose-400 font-semibold' : 'text-slate-600'
+                              s.holidayDayHours > 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-600'
                             } ${altShade}`}
                           >
                             {formatMetric(s.holidayDayHours, 'h')}
@@ -791,12 +791,12 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
 
             {/* Footer Totals Row */}
             {staffYearRows.length > 0 && (
-              <tfoot className="sticky bottom-0 z-20 bg-slate-950 border-t-2 border-slate-700">
+              <tfoot className="sticky bottom-0 z-20 bg-slate-50 dark:bg-slate-950 border-t-2 border-slate-300 dark:border-slate-700">
                 <tr className="font-mono font-bold text-[11px]">
-                  <td className="sticky left-0 z-30 bg-slate-950 py-2.5 px-3 border-r border-slate-800 text-white font-sans uppercase text-[10px] tracking-wider">
+                  <td className="sticky left-0 z-30 bg-slate-50 dark:bg-slate-950 py-2.5 px-3 border-r border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-sans uppercase text-[10px] tracking-wider">
                     Tổng Cộng ({staffYearRows.length} NV)
                   </td>
-                  <td className="sticky left-[180px] z-30 bg-slate-950 py-2.5 px-2.5 border-r border-slate-700 text-cyan-400 text-[10px] shadow-[4px_0_12px_rgba(0,0,0,0.65)]">
+                  <td className="sticky left-[180px] z-30 bg-slate-50 dark:bg-slate-950 py-2.5 px-2.5 border-r border-slate-300 dark:border-slate-700 text-sky-600 dark:text-cyan-400 text-[10px] shadow-[4px_0_12px_rgba(0,0,0,0.65)]">
                     Năm {selectedYear}
                   </td>
 
@@ -804,25 +804,25 @@ export const HRPayroll: React.FC<HRPayrollProps> = ({
                     const t = monthlyGrandTotals[m];
                     return (
                       <React.Fragment key={`total-${m}`}>
-                        <td className="py-2.5 px-2 text-center border-r border-slate-800 text-emerald-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 tabular-nums">
                           {t.workDays > 0 ? t.workDays : '—'}
                         </td>
-                        <td className="py-2.5 px-2 text-center border-r border-slate-800 text-amber-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-amber-400 tabular-nums">
                           {formatMetric(t.otDayHours, 'h')}
                         </td>
-                        <td className="py-2.5 px-2 text-center border-r border-slate-800 text-purple-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-purple-400 tabular-nums">
                           {formatMetric(t.otNightHours, 'h')}
                         </td>
-                        <td className="py-2.5 px-2 text-center border-r border-slate-800 text-pink-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-pink-400 tabular-nums">
                           {formatMetric(t.sundayDayHours, 'h')}
                         </td>
-                        <td className="py-2.5 px-2 text-center border-r border-slate-800 text-fuchsia-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-fuchsia-400 tabular-nums">
                           {formatMetric(t.sundayNightHours, 'h')}
                         </td>
-                        <td className="py-2.5 px-2 text-center border-r border-slate-800 text-rose-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 tabular-nums">
                           {formatMetric(t.holidayDayHours, 'h')}
                         </td>
-                        <td className="py-2.5 px-2 text-center border-r border-slate-700 text-orange-400 tabular-nums">
+                        <td className="py-2.5 px-2 text-center border-r border-slate-300 dark:border-slate-700 text-orange-400 tabular-nums">
                           {formatMetric(t.holidayNightHours, 'h')}
                         </td>
                       </React.Fragment>

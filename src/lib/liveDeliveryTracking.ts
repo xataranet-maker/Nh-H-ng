@@ -159,7 +159,7 @@ export function getKitchenAcceptanceMeta(order: FnbOrderRecord): {
       label: 'Đơn đã hủy',
       shortLabel: 'Đã hủy',
       detail: 'Đơn hàng này đã được hủy.',
-      badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+      badgeClass: 'bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-500/40',
     };
   }
   if (
@@ -172,7 +172,7 @@ export function getKitchenAcceptanceMeta(order: FnbOrderRecord): {
       label: 'Bếp đã hoàn tất món',
       shortLabel: 'Đã hoàn tất',
       detail: 'Bếp & Quầy Bar đã hoàn tất đơn hàng.',
-      badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+      badgeClass: 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40',
     };
   }
   if (order.deliveryStatus === 'DELIVERING') {
@@ -181,7 +181,7 @@ export function getKitchenAcceptanceMeta(order: FnbOrderRecord): {
       label: 'Bếp đã làm xong · Shipper đang giao',
       shortLabel: 'Đang giao hàng',
       detail: 'Bếp đã bàn giao món cho nhân viên giao hàng.',
-      badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+      badgeClass: 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-500/40',
     };
   }
   if (order.status === 'READY') {
@@ -190,7 +190,7 @@ export function getKitchenAcceptanceMeta(order: FnbOrderRecord): {
       label: 'Bếp đã làm xong · Sẵn sàng giao',
       shortLabel: 'Bếp làm xong',
       detail: 'Món đã pha chế xong, chờ tài xế xuất phát hoặc lên bàn.',
-      badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+      badgeClass: 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40',
     };
   }
   if (order.status === 'PREPARING' || order.deliveryStatus === 'PREPARING') {
@@ -201,7 +201,7 @@ export function getKitchenAcceptanceMeta(order: FnbOrderRecord): {
       detail: order.kitchenAcceptedAt
         ? `Bếp đã tiếp nhận lúc ${order.kitchenAcceptedAt} và đang chế biến.`
         : 'Bếp & Barista đã tiếp nhận đơn và đang chế biến.',
-      badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+      badgeClass: 'bg-sky-50 dark:bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border-sky-300 dark:border-cyan-500/40',
     };
   }
   return {
@@ -209,7 +209,7 @@ export function getKitchenAcceptanceMeta(order: FnbOrderRecord): {
     label: 'Chưa tiếp nhận · Đang chờ Bếp/Bar',
     shortLabel: 'Chờ bếp nhận',
     detail: 'Đơn đã gửi lên hệ thống, đang chờ nhân viên Bếp bấm tiếp nhận.',
-    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    badgeClass: 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-500/40',
   };
 }
 

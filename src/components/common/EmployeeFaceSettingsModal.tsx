@@ -595,25 +595,25 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
   }, [poseMap, nextMissingAngle]);
 
   return (
-    <div className="fixed inset-0 z-[120] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden my-auto">
+    <div className="fixed inset-0 z-[120] bg-slate-50 dark:bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+      <div className="w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden my-auto">
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-3 px-5 py-4 bg-slate-950/85 border-b border-slate-800">
+        <div className="flex items-center justify-between gap-3 px-5 py-4 bg-slate-50 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-sky-400 shrink-0">
               <ScanFace className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-bold text-white truncate">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
                   Quét Khuôn Mặt 3D Đa Hướng
                 </h3>
-                <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-sky-700 dark:text-cyan-300 text-[10px] font-bold uppercase tracking-wider">
                   {modelsLoading ? 'Đang tải AI...' : modelsReady ? 'AI 3D Ready' : 'Chế độ chuẩn'}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 truncate">
-                {staff.fullName} · <span className="font-mono text-cyan-300">{staff.employeeId}</span> ·{' '}
+              <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
+                {staff.fullName} · <span className="font-mono text-sky-700 dark:text-cyan-300">{staff.employeeId}</span> ·{' '}
                 {staff.department || 'Quầy Bar & Pha Chế'}
               </p>
             </div>
@@ -625,7 +625,7 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
               stopCamera();
               onClose();
             }}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
             aria-label="Đóng"
           >
             <X className="w-4 h-4" />
@@ -634,23 +634,23 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
 
         <div className="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
           {/* Status + Access Toggle Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2.5 flex-wrap">
               {enrolledNow ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>
                     Đã thu {capturedAngles.length}/5 góc khuôn mặt 3D
                   </span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold">
                   <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
                   <span>Chưa có dữ liệu khuôn mặt</span>
                 </span>
               )}
               {faceUpdatedAt && (
-                <span className="text-[11px] text-slate-400 font-mono">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
                   Cập nhật: {faceUpdatedAt}
                 </span>
               )}
@@ -661,18 +661,18 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
               onClick={() => setFaceAccessEnabled((prev) => !prev)}
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
                 faceAccessEnabled
-                  ? 'bg-sky-600/20 border-sky-500/50 text-sky-300 hover:bg-sky-600/30'
-                  : 'bg-rose-950/50 border-rose-600/40 text-rose-300 hover:bg-rose-900/40'
+                  ? 'bg-sky-600/20 border-sky-500/50 text-sky-700 dark:text-sky-300 hover:bg-sky-600/30'
+                  : 'bg-rose-50 dark:bg-rose-950/50 border-rose-600/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40'
               }`}
             >
               {faceAccessEnabled ? (
                 <>
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Cho phép chấm công khuôn mặt</span>
                 </>
               ) : (
                 <>
-                  <ShieldOff className="w-4 h-4 text-rose-400" />
+                  <ShieldOff className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                   <span>Đang tạm khóa nhận diện</span>
                 </>
               )}
@@ -721,12 +721,12 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
 
                 {/* Circular Video / Portrait Viewport */}
                 <div
-                  className={`relative w-[244px] h-[244px] rounded-full overflow-hidden bg-slate-950 border-2 shadow-[0_0_40px_rgba(14,165,233,0.18)] flex items-center justify-center transition-colors ${
+                  className={`relative w-[244px] h-[244px] rounded-full overflow-hidden bg-slate-50 dark:bg-slate-950 border-2 shadow-[0_0_40px_rgba(14,165,233,0.18)] flex items-center justify-center transition-colors ${
                     justCapturedAngle
                       ? 'border-emerald-400 shadow-[0_0_45px_rgba(16,185,129,0.5)]'
                       : cameraActive
                       ? 'border-cyan-500/50'
-                      : 'border-slate-800'
+                      : 'border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   {cameraActive ? (
@@ -764,7 +764,7 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                       {/* Target Direction Arrow Cue */}
                       {autoScanActive && nextMissingAngle && (
                         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-1 z-20">
-                          <span className="px-2.5 py-1 rounded-full bg-slate-950/85 border border-cyan-500/40 text-cyan-200 text-[11px] font-bold shadow">
+                          <span className="px-2.5 py-1 rounded-full bg-slate-50 dark:bg-slate-950/85 border border-cyan-500/40 text-sky-800 dark:text-cyan-200 text-[11px] font-bold shadow">
                             {FACE_POSE_META[nextMissingAngle].arrow}{' '}
                             {FACE_POSE_META[nextMissingAngle].label}
                           </span>
@@ -776,10 +776,10 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                       <img
                         src={displayAvatar}
                         alt={staff.fullName}
-                        className="w-36 h-36 rounded-full object-cover border-4 border-slate-700 shadow-lg"
+                        className="w-36 h-36 rounded-full object-cover border-4 border-slate-300 dark:border-slate-700 shadow-lg"
                       />
                       {enrolledNow && (
-                        <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">
+                        <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
                           <UserCheck className="w-3 h-3" />
                           <span>
                             {capturedAngles.length}/5 hướng
@@ -793,8 +793,8 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
               </div>
 
               {/* Live Guidance Box */}
-              <div className="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-center space-y-1">
-                <div className="text-xs font-bold text-cyan-300">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 text-center space-y-1">
+                <div className="text-xs font-bold text-sky-700 dark:text-cyan-300">
                   {cameraActive
                     ? liveHint
                     : capturedAngles.length >= 5
@@ -802,8 +802,8 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                     : 'Mở camera để tự động quét 5 hướng khuôn mặt (Thẳng, Trái, Phải, Lên, Xuống)'}
                 </div>
                 {cameraActive && livePose && (
-                  <div className="text-[10px] font-mono text-slate-400 flex items-center justify-center gap-3">
-                    <span>Hướng hiện tại: <strong className="text-white">{livePose.labelVi}</strong></span>
+                  <div className="text-[10px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-center gap-3">
+                    <span>Hướng hiện tại: <strong className="text-slate-900 dark:text-white">{livePose.labelVi}</strong></span>
                     <span>Yaw: {livePose.yaw}°</span>
                     <span>Pitch: {livePose.pitch}°</span>
                   </div>
@@ -833,10 +833,10 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                       title={`Nhấn để quét riêng hướng ${FACE_POSE_META[ang].label}`}
                       className={`py-2 px-1 rounded-xl border text-center transition-all cursor-pointer ${
                         isCaptured
-                          ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/60 text-emerald-800 dark:text-emerald-200'
                           : isTarget
-                          ? 'bg-cyan-950/70 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/50'
-                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
+                          ? 'bg-cyan-50 dark:bg-cyan-950/70 border-cyan-400 text-sky-800 dark:text-cyan-200 ring-1 ring-cyan-400/50'
+                          : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       <div className="text-xs font-black leading-none">
@@ -851,7 +851,7 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
               </div>
 
               {cameraError && (
-                <div className="p-2.5 rounded-lg bg-rose-950/60 border border-rose-700/50 text-rose-200 text-xs">
+                <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-700/50 text-rose-800 dark:text-rose-200 text-xs">
                   {cameraError}
                 </div>
               )}
@@ -859,7 +859,7 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
 
             {/* Right: Actions & 3D Instructions */}
             <div className="md:col-span-6 space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Điều Khiển Quét Khuôn Mặt 3D
               </div>
 
@@ -893,9 +893,9 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                         startCamera(facingMode, { startAutoScan: true, resetAll: true })
                       }
                       disabled={processing}
-                      className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
+                      <RotateCcw className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                       <span>Quét Mới Từ Đầu Cả 5 Hướng</span>
                     </button>
                   )}
@@ -924,15 +924,15 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                         setFacingMode(nextMode);
                         startCamera(nextMode, { startAutoScan: true });
                       }}
-                      className="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="py-2 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+                      <RefreshCw className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                       <span>Đổi Camera</span>
                     </button>
                     <button
                       type="button"
                       onClick={stopCamera}
-                      className="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+                      className="py-2 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer"
                     >
                       Tạm Dừng Camera
                     </button>
@@ -952,9 +952,9 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={processing}
-                className="w-full py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Upload className="w-4 h-4 text-cyan-400" />
+                <Upload className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
                 <span>Tải Ảnh Chân Dung Từ Thiết Bị</span>
               </button>
 
@@ -963,7 +963,7 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                   type="button"
                   onClick={handleUseExistingAvatar}
                   disabled={processing}
-                  className="w-full py-2.5 px-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-amber-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-amber-800 dark:text-amber-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <UserCheck className="w-4 h-4 text-amber-400" />
                   <span>Lấy Từ Ảnh Đại Diện Hồ Sơ</span>
@@ -975,19 +975,19 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
                   type="button"
                   onClick={handleClearFaceData}
                   disabled={processing}
-                  className="w-full py-2 px-3 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/50 text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-800/50 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Xóa Toàn Bộ Mẫu Khuôn Mặt</span>
                 </button>
               )}
 
-              <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800/90 text-[11px] text-slate-400 space-y-1.5 leading-relaxed">
-                <div className="font-bold text-slate-200">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800/90 text-[11px] text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed">
+                <div className="font-bold text-slate-800 dark:text-slate-200">
                   Cơ chế quét 3D & nhận diện đa góc:
                 </div>
                 <p>
-                  • Hệ thống AI tự động thu mẫu tại <strong className="text-cyan-300">5 hướng xoay</strong> (Thẳng, Trái, Phải, Lên, Xuống) khi bạn xoay nhẹ đầu trong khung tròn.
+                  • Hệ thống AI tự động thu mẫu tại <strong className="text-sky-700 dark:text-cyan-300">5 hướng xoay</strong> (Thẳng, Trái, Phải, Lên, Xuống) khi bạn xoay nhẹ đầu trong khung tròn.
                 </p>
                 <p>
                   • Nhấn trực tiếp vào từng ô góc ở bên trái nếu muốn quét lại riêng góc đó.
@@ -1003,10 +1003,10 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
             <div
               className={`p-3 rounded-xl border text-xs font-medium ${
                 statusMessage.type === 'success'
-                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/40 text-emerald-800 dark:text-emerald-200'
                   : statusMessage.type === 'error'
-                  ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
-                  : 'bg-sky-950/60 border-sky-500/40 text-sky-200'
+                  ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-500/40 text-rose-800 dark:text-rose-200'
+                  : 'bg-sky-50 dark:bg-sky-950/60 border-sky-500/40 text-sky-800 dark:text-sky-200'
               }`}
             >
               {statusMessage.text}
@@ -1015,14 +1015,14 @@ export const EmployeeFaceSettingsModal: React.FC<EmployeeFaceSettingsModalProps>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2.5 px-5 py-3.5 bg-slate-950/85 border-t border-slate-800">
+        <div className="flex items-center justify-end gap-2.5 px-5 py-3.5 bg-slate-50 dark:bg-slate-950/85 border-t border-slate-200 dark:border-slate-800">
           <button
             type="button"
             onClick={() => {
               stopCamera();
               onClose();
             }}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer"
           >
             Hủy
           </button>

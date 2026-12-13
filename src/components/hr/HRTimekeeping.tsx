@@ -2137,14 +2137,14 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
   return (
     <div className="p-3 sm:p-6 max-w-[100vw] space-y-4">
       {/* Top Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="w-full xl:w-auto px-7 sm:px-4 xl:px-0">
           <div className="flex flex-col sm:flex-row items-center justify-center xl:justify-start gap-3 text-center sm:text-left">
             <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0 shadow-inner">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2 uppercase tracking-wide">
+              <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center sm:justify-start gap-2 uppercase tracking-wide">
                 <span>
                   {punchSource === 'FACE'
                     ? 'Dữ Liệu Công & Đối Soát Chấm Công Khuôn Mặt'
@@ -2152,14 +2152,14 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                     ? 'Dữ Liệu Công & Đối Soát Chấm Công QR'
                     : 'Dữ Liệu Công & Đối Soát Máy Quẹt Thẻ'}
                 </span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-mono">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-700 dark:text-blue-300 font-mono">
                   Tháng {selectedMonth}/{selectedYear}
                 </span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono">
                   Khớp: {summaryStats.matchRate}%
                 </span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1 sm:mt-0.5 text-center sm:text-left">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 sm:mt-0.5 text-center sm:text-left">
                 {punchSource === 'FACE'
                   ? 'Đang đối chiếu giờ vào, giờ ra, tăng ca giữa Bảng chấm công thường & Chấm công Khuôn mặt.'
                   : punchSource === 'QR'
@@ -2173,7 +2173,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         {/* Action Buttons & Month Navigation */}
         <div className="w-full max-w-md mx-auto xl:max-w-none xl:w-auto xl:mx-0 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center xl:justify-end gap-2">
           {/* Month Switcher */}
-          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-center bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-200">
+          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
             <button
               type="button"
               onClick={() => {
@@ -2184,7 +2184,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                   setSelectedMonth((m) => m - 1);
                 }
               }}
-              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Tháng trước"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -2202,7 +2202,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                   setSelectedMonth((m) => m + 1);
                 }
               }}
-              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Tháng sau"
             >
               <ChevronRight className="w-4 h-4" />
@@ -2232,7 +2232,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             <button
               type="button"
               onClick={handleGenerateDemoData}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-950/80 hover:bg-indigo-900/80 text-indigo-200 border border-indigo-700/60 text-xs font-semibold cursor-pointer transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-950/80 hover:bg-indigo-900/80 text-indigo-800 dark:text-indigo-200 border border-indigo-700/60 text-xs font-semibold cursor-pointer transition-colors"
               title="Tự động tạo dữ liệu quẹt thẻ mẫu tháng này để đối soát thử nghiệm"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
@@ -2242,10 +2242,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-semibold cursor-pointer transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer transition-colors"
               title="Tải file mẫu Excel máy quẹt thẻ"
             >
-              <Download className="w-3.5 h-3.5 text-cyan-400" />
+              <Download className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
               <span>File Mẫu</span>
             </button>
 
@@ -2262,10 +2262,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             <button
               type="button"
               onClick={() => setShowRequestsHistoryModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900/90 text-rose-200 border border-rose-700/60 text-xs font-bold cursor-pointer transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/80 hover:bg-rose-100 dark:hover:bg-rose-900/90 text-rose-800 dark:text-rose-200 border border-rose-700/60 text-xs font-bold cursor-pointer transition-colors"
               title="Xem & in lại danh sách Phiếu xác nhận chấm công bất thường (QT-FM-008)"
             >
-              <FileText className="w-3.5 h-3.5 text-rose-400" />
+              <FileText className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
               <span>Phiếu QT-FM-008 ({attendanceRequests.length})</span>
             </button>
 
@@ -2273,7 +2273,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
               <button
                 type="button"
                 onClick={handleClearSwipes}
-                className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-800 cursor-pointer transition-colors"
+                className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-600 dark:text-slate-400 hover:text-rose-300 border border-slate-200 dark:border-slate-800 cursor-pointer transition-colors"
                 title="Xóa dữ liệu quẹt thẻ tháng này"
               >
                 <Trash2 className="w-4 h-4" />
@@ -2288,14 +2288,14 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         <div
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg ${
             toastMsg.type === 'success'
-              ? 'bg-emerald-950/90 border border-emerald-500/60 text-emerald-200'
-              : 'bg-rose-950/90 border border-rose-500/60 text-rose-200'
+              ? 'bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200'
+              : 'bg-rose-50 dark:bg-rose-950/90 border border-rose-500/60 text-rose-800 dark:text-rose-200'
           }`}
         >
           {toastMsg.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
           )}
           <span>{toastMsg.text}</span>
         </div>
@@ -2303,13 +2303,13 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
 
       {/* Import Summary Banner */}
       {importSummary && (
-        <div className="bg-blue-950/40 border border-blue-700/50 rounded-xl p-3 text-xs flex flex-col gap-2 shadow-md">
+        <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-700/50 rounded-xl p-3 text-xs flex flex-col gap-2 shadow-md">
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 text-blue-200 font-semibold">
-              <FileUp className="w-4 h-4 text-cyan-400 shrink-0" />
+            <div className="flex items-center gap-2 text-blue-800 dark:text-blue-200 font-semibold">
+              <FileUp className="w-4 h-4 text-sky-600 dark:text-cyan-400 shrink-0" />
               <span>
-                Kết quả đọc file <span className="font-mono text-white">{importSummary.fileName}</span>:
-                <span className="text-emerald-300 ml-1">
+                Kết quả đọc file <span className="font-mono text-slate-900 dark:text-white">{importSummary.fileName}</span>:
+                <span className="text-emerald-700 dark:text-emerald-300 ml-1">
                   {importSummary.rawRowCount} dòng quẹt gốc → {importSummary.dailyRecordCount} ngày công đã nạp
                 </span>
               </span>
@@ -2317,7 +2317,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             <button
               type="button"
               onClick={() => setImportSummary(null)}
-              className="text-slate-400 hover:text-white p-0.5 cursor-pointer"
+              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-0.5 cursor-pointer"
               title="Đóng thông báo"
             >
               <X className="w-4 h-4" />
@@ -2325,17 +2325,17 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           </div>
           {importSummary.matchedEmployees.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="text-slate-400">Đã khớp tên với chấm công:</span>
+              <span className="text-slate-600 dark:text-slate-400">Đã khớp tên với chấm công:</span>
               {importSummary.matchedEmployees.map((emp) => (
                 <span
                   key={emp.employeeId}
-                  className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/50 text-emerald-200 font-medium"
+                  className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-700/50 text-emerald-800 dark:text-emerald-200 font-medium"
                 >
                   {emp.name} ({emp.employeeId}) · {emp.count} ngày
                 </span>
               ))}
               {importSummary.monthCounts.length > 0 && (
-                <span className="text-cyan-300 font-mono ml-1">
+                <span className="text-sky-700 dark:text-cyan-300 font-mono ml-1">
                   [Tháng:{' '}
                   {importSummary.monthCounts.map((mc) => `${mc.month}/${mc.year}`).join(', ')}]
                 </span>
@@ -2343,10 +2343,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             </div>
           )}
           {importSummary.unmatchedNames.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-amber-300">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-300">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
               <span>Không tìm thấy trong danh sách nhân viên chấm công:</span>
-              <span className="font-mono text-amber-200">
+              <span className="font-mono text-amber-800 dark:text-amber-200">
                 {importSummary.unmatchedNames.join(', ')}
               </span>
             </div>
@@ -2355,24 +2355,24 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
       )}
 
       {/* Rules Banner */}
-      <div className="bg-slate-900/80 border border-slate-800/90 p-3 rounded-xl text-xs text-slate-300 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-sm">
+      <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800/90 p-3 rounded-xl text-xs text-slate-700 dark:text-slate-300 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-cyan-950/80 border border-cyan-500/40 text-cyan-400 flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-cyan-50 dark:bg-cyan-950/80 border border-cyan-500/40 text-sky-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
             <Info className="w-4 h-4" />
           </div>
           <div>
-            <span className="font-bold text-white uppercase text-[11px] block">
+            <span className="font-bold text-slate-900 dark:text-white uppercase text-[11px] block">
               Quy tắc tính giờ máy quẹt thẻ theo ca làm việc:
             </span>
-            <div className="text-[11px] text-slate-400 flex flex-wrap gap-x-4 gap-y-0.5 mt-0.5">
+            <div className="text-[11px] text-slate-600 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-0.5 mt-0.5">
               <span>
-                &bull; <strong className="text-amber-300">Ca Ngày:</strong> Trước 8:00 tính là 8:00 &bull; Sau 20:00 tính là 20:00.
+                &bull; <strong className="text-amber-700 dark:text-amber-300">Ca Ngày:</strong> Trước 8:00 tính là 8:00 &bull; Sau 20:00 tính là 20:00.
               </span>
               <span>
-                &bull; <strong className="text-purple-300">Ca Đêm:</strong> Trước 20:00 tính là 20:00 &bull; Sau 8:00 sáng tính là 8:00.
+                &bull; <strong className="text-purple-700 dark:text-purple-300">Ca Đêm:</strong> Trước 20:00 tính là 20:00 &bull; Sau 8:00 sáng tính là 8:00.
               </span>
               <span>
-                &bull; <strong className="text-rose-300">Cảnh Báo:</strong> Không quẹt giờ vào/ra trên máy nhưng có lịch trong bảng công sẽ tự động gắn cờ <em>Thiếu giờ vào</em> hoặc <em>Thiếu giờ ra</em>.
+                &bull; <strong className="text-rose-700 dark:text-rose-300">Cảnh Báo:</strong> Không quẹt giờ vào/ra trên máy nhưng có lịch trong bảng công sẽ tự động gắn cờ <em>Thiếu giờ vào</em> hoặc <em>Thiếu giờ ra</em>.
               </span>
             </div>
           </div>
@@ -2386,8 +2386,8 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             }}
             className={`px-2.5 py-1 rounded-full border font-bold cursor-pointer transition-colors ${
               punchSource === 'MQT'
-                ? 'bg-blue-500/25 text-blue-200 border-blue-500/60'
-                : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
+                ? 'bg-blue-500/25 text-blue-800 dark:text-blue-200 border-blue-500/60'
+                : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-200'
             }`}
           >
             Quẹt thẻ: {Object.keys(swipeRecords).length} lượt
@@ -2400,8 +2400,8 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             }}
             className={`px-2.5 py-1 rounded-full border font-bold cursor-pointer transition-colors ${
               punchSource === 'QR'
-                ? 'bg-emerald-500/25 text-emerald-200 border-emerald-500/60'
-                : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
+                ? 'bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 border-emerald-500/60'
+                : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-200'
             }`}
           >
             Quét QR: {Object.keys(qrPunchRecords).length} lượt
@@ -2414,8 +2414,8 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
             }}
             className={`px-2.5 py-1 rounded-full border font-bold cursor-pointer transition-colors ${
               punchSource === 'FACE'
-                ? 'bg-sky-500/25 text-sky-200 border-sky-500/60'
-                : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
+                ? 'bg-sky-500/25 text-sky-800 dark:text-sky-200 border-sky-500/60'
+                : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-200'
             }`}
           >
             Khuôn mặt: {Object.keys(facePunchRecords).length} lượt
@@ -2425,26 +2425,26 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
 
       {/* 6 KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-          <div className="text-[10px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Công Lịch</span>
             <Calendar className="w-3.5 h-3.5 text-blue-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-white mt-1">
+          <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
             {summaryStats.totalWorkDays}{' '}
-            <span className="text-xs font-sans font-normal text-slate-400">lượt</span>
+            <span className="text-xs font-sans font-normal text-slate-600 dark:text-slate-400">lượt</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
             Tháng {selectedMonth}/{selectedYear}
           </div>
         </div>
 
-        <div className="bg-emerald-950/30 border border-emerald-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-emerald-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold flex items-center justify-between">
             <span>Khớp Chuẩn 100%</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-400 mt-1">
+          <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
             {summaryStats.matchCount}{' '}
             <span className="text-xs font-sans font-normal text-emerald-300/80">lượt</span>
           </div>
@@ -2453,12 +2453,12 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           </div>
         </div>
 
-        <div className="bg-rose-950/25 border border-rose-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-rose-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-rose-50 dark:bg-rose-950/25 border border-rose-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-rose-700 dark:text-rose-300 uppercase font-semibold flex items-center justify-between">
             <span>Thiếu Giờ Vào</span>
-            <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
+            <AlertCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-rose-400 mt-1">
+          <div className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400 mt-1">
             {summaryStats.missingInCount}{' '}
             <span className="text-xs font-sans font-normal text-rose-300/80">lượt</span>
           </div>
@@ -2468,7 +2468,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         </div>
 
         <div className="bg-orange-950/25 border border-orange-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-orange-300 uppercase font-semibold flex items-center justify-between">
+          <div className="text-[10px] text-orange-700 dark:text-orange-300 uppercase font-semibold flex items-center justify-between">
             <span>Thiếu Giờ Ra</span>
             <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />
           </div>
@@ -2481,8 +2481,8 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           </div>
         </div>
 
-        <div className="bg-amber-950/25 border border-amber-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-amber-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-amber-50 dark:bg-amber-950/25 border border-amber-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-amber-700 dark:text-amber-300 uppercase font-semibold flex items-center justify-between">
             <span>Đi Muộn / Về Sớm</span>
             <Clock className="w-3.5 h-3.5 text-amber-400" />
           </div>
@@ -2495,16 +2495,16 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           </div>
         </div>
 
-        <div className="bg-purple-950/25 border border-purple-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-purple-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-purple-50 dark:bg-purple-950/25 border border-purple-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-purple-700 dark:text-purple-300 uppercase font-semibold flex items-center justify-between">
             <span>
               Tăng Ca BC vs {punchSource === 'FACE' ? 'Khuôn mặt' : punchSource === 'QR' ? 'QR' : 'MQT'}
             </span>
             <Timer className="w-3.5 h-3.5 text-purple-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-purple-300 mt-1">
+          <div className="text-xl font-bold font-mono text-purple-700 dark:text-purple-300 mt-1">
             {summaryStats.totalMqtOt}h
-            <span className="text-xs font-sans font-normal text-slate-400 ml-1">
+            <span className="text-xs font-sans font-normal text-slate-600 dark:text-slate-400 ml-1">
               / BC: {summaryStats.totalBcOt}h
             </span>
           </div>
@@ -2515,10 +2515,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
       </div>
 
       {/* Filter Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2">
           {/* Source Mode Switcher: Quẹt thẻ vs QR vs Khuôn mặt */}
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-950 border border-slate-700/80 text-xs">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700/80 text-xs">
             <button
               type="button"
               onClick={() => {
@@ -2528,7 +2528,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
               className={`px-2.5 py-1 rounded-md font-bold transition-colors cursor-pointer ${
                 punchSource === 'MQT'
                   ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               Máy quẹt thẻ
@@ -2542,7 +2542,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
               className={`px-2.5 py-1 rounded-md font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                 punchSource === 'QR'
                   ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <QrCode className="w-3.5 h-3.5" />
@@ -2557,7 +2557,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
               className={`px-2.5 py-1 rounded-md font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                 punchSource === 'FACE'
                   ? 'bg-sky-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <ScanFace className="w-3.5 h-3.5" />
@@ -2566,18 +2566,18 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           </div>
 
           {/* Day Filter */}
-          <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs">
-            <span className="text-slate-400 font-semibold">Xem ngày:</span>
+          <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 text-xs">
+            <span className="text-slate-600 dark:text-slate-400 font-semibold">Xem ngày:</span>
             <select
               value={selectedDayFilter}
               onChange={(e) => setSelectedDayFilter(e.target.value)}
-              className="bg-transparent text-cyan-300 font-bold focus:outline-hidden cursor-pointer"
+              className="bg-transparent text-sky-700 dark:text-cyan-300 font-bold focus:outline-hidden cursor-pointer"
             >
-              <option value="ALL" className="bg-slate-900 text-white">
+              <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                 Tất cả các ngày (1 - {daysInMonth})
               </option>
               {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => (
-                <option key={d} value={String(d)} className="bg-slate-900 text-white">
+                <option key={d} value={String(d)} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                   Ngày {d}/{selectedMonth}
                 </option>
               ))}
@@ -2588,7 +2588,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           <select
             value={filterDept}
             onChange={(e) => setFilterDept(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-hidden cursor-pointer"
+            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"
           >
             <option value="ALL">Tất cả bộ phận</option>
             {departments.map((d) => (
@@ -2602,7 +2602,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           <select
             value={filterShift}
             onChange={(e) => setFilterShift(e.target.value as any)}
-            className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-hidden cursor-pointer"
+            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"
           >
             <option value="ALL">Tất cả ca</option>
             <option value="DAY">Ca Ngày (08:00 - 20:00)</option>
@@ -2613,7 +2613,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           <select
             value={filterDiscrepancy}
             onChange={(e) => setFilterDiscrepancy(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-200 focus:outline-hidden cursor-pointer"
+            className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"
           >
             <option value="ALL">Tất cả trạng thái đối soát</option>
             <option value="ERRORS_ONLY">🚨 Chỉ xem có sai lệch / Lỗi</option>
@@ -2634,53 +2634,53 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
 
         {/* Search */}
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Tìm tên, mã nhân viên..."
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-hidden"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-blue-500 focus:outline-hidden"
           />
         </div>
       </div>
 
       {/* Main Reconciliation Table */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xl">
         <div className="w-full overflow-x-auto overflow-y-auto custom-scrollbar max-h-[72vh]">
           <table className="w-full min-w-[1800px] text-left text-xs border-collapse whitespace-nowrap">
             {/* Grouped Table Header */}
-            <thead className="bg-slate-950 text-slate-300 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-md whitespace-nowrap">
-              <tr className="border-b border-slate-800">
+            <thead className="bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-md whitespace-nowrap">
+              <tr className="border-b border-slate-200 dark:border-slate-800">
                 <th
                   rowSpan={2}
-                  className="py-2.5 px-2.5 text-center border-r border-slate-800 w-[44px] sm:sticky sm:left-0 sm:z-30 bg-slate-950"
+                  className="py-2.5 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 w-[44px] sm:sticky sm:left-0 sm:z-30 bg-slate-50 dark:bg-slate-950"
                 >
                   STT
                 </th>
                 <th
                   rowSpan={2}
-                  className="py-2.5 px-3 border-r border-slate-800 min-w-[210px] sm:sticky sm:left-[44px] sm:z-30 bg-slate-950"
+                  className="py-2.5 px-3 border-r border-slate-200 dark:border-slate-800 min-w-[210px] sm:sticky sm:left-[44px] sm:z-30 bg-slate-50 dark:bg-slate-950"
                 >
                   Nhân Viên
                 </th>
-                <th rowSpan={2} className="py-2.5 px-2.5 border-r border-slate-800 min-w-[160px]">
+                <th rowSpan={2} className="py-2.5 px-2.5 border-r border-slate-200 dark:border-slate-800 min-w-[160px]">
                   Vị Trí / Chức Vụ
                 </th>
-                <th rowSpan={2} className="py-2.5 px-2.5 text-center border-r border-slate-800 min-w-[110px]">
+                <th rowSpan={2} className="py-2.5 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 min-w-[110px]">
                   Ca Làm Việc
                 </th>
-                <th rowSpan={2} className="py-2.5 px-2.5 text-center border-r border-slate-800 min-w-[100px]">
+                <th rowSpan={2} className="py-2.5 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 min-w-[100px]">
                   Ngày
                 </th>
-                <th rowSpan={2} className="py-2.5 px-2 text-center border-r border-slate-800 w-[50px]">
+                <th rowSpan={2} className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 w-[50px]">
                   Thứ
                 </th>
 
                 {/* HEADER NHÓM 1: BẢNG CHẤM CÔNG */}
                 <th
                   colSpan={3}
-                  className="py-1.5 px-2 text-center border-r border-slate-800 bg-amber-950/40 text-amber-300 font-bold border-b border-amber-800/40"
+                  className="py-1.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-bold border-b border-amber-200 dark:border-amber-800/40"
                 >
                   1. BẢNG CHẤM CÔNG (LỊCH PHÂN CÔNG)
                 </th>
@@ -2690,10 +2690,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                   colSpan={3}
                   className={`py-1.5 px-2 text-center border-r border-slate-800 font-bold border-b ${
                     punchSource === 'FACE'
-                      ? 'bg-sky-950/45 text-sky-300 border-sky-800/40'
+                      ? 'bg-sky-50 dark:bg-sky-950/45 text-sky-700 dark:text-sky-300 border-sky-800/40'
                       : punchSource === 'QR'
-                      ? 'bg-emerald-950/45 text-emerald-300 border-emerald-800/40'
-                      : 'bg-blue-950/40 text-blue-300 border-blue-800/40'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/45 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/40'
+                      : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-800/40'
                   }`}
                 >
                   <div className="inline-flex items-center justify-center gap-2 flex-wrap">
@@ -2704,7 +2704,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                         ? '2. CHẤM CÔNG BẰNG MÃ QR'
                         : '2. MÁY QUẸT THẺ (DỮ LIỆU ĐÃ QUY CHUẨN)'}
                     </span>
-                    <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-950/90 border border-slate-700/80 normal-case tracking-normal">
+                    <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-50 dark:bg-slate-950/90 border border-slate-300 dark:border-slate-700/80 normal-case tracking-normal">
                       <button
                         type="button"
                         onClick={() => {
@@ -2714,7 +2714,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
                           punchSource === 'MQT'
                             ? 'bg-blue-600 text-white shadow-xs'
-                            : 'text-slate-400 hover:text-slate-200'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
                         }`}
                       >
                         Quẹt thẻ
@@ -2728,7 +2728,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
                           punchSource === 'QR'
                             ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'text-slate-400 hover:text-slate-200'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
                         }`}
                       >
                         QR
@@ -2742,7 +2742,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
                           punchSource === 'FACE'
                             ? 'bg-sky-600 text-white shadow-xs'
-                            : 'text-slate-400 hover:text-slate-200'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
                         }`}
                       >
                         Khuôn mặt
@@ -2754,7 +2754,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 {/* HEADER NHÓM 2B: CỘT QR & KHUÔN MẶT BÊN CẠNH NHAU ĐỂ TIỆN THAO TÁC */}
                 <th
                   colSpan={2}
-                  className="py-1.5 px-2 text-center border-r border-slate-800 bg-sky-950/35 text-sky-300 font-bold border-b border-sky-800/40"
+                  className="py-1.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 bg-sky-50 dark:bg-sky-950/35 text-sky-700 dark:text-sky-300 font-bold border-b border-sky-800/40"
                 >
                   THAO TÁC NHANH QR &amp; KHUÔN MẶT
                 </th>
@@ -2762,7 +2762,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 {/* HEADER NHÓM 3: ĐỐI SOÁT & PHÂN TÍCH */}
                 <th
                   colSpan={3}
-                  className="py-1.5 px-2 text-center bg-cyan-950/40 text-cyan-300 font-bold border-b border-cyan-800/40"
+                  className="py-1.5 px-2 text-center bg-cyan-50 dark:bg-cyan-950/40 text-sky-700 dark:text-cyan-300 font-bold border-b border-cyan-200 dark:border-cyan-800/40"
                 >
                   {punchSource === 'FACE'
                     ? '3. ĐỐI SOÁT KHUÔN MẶT VS CHẤM CÔNG THƯỜNG'
@@ -2772,15 +2772,15 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 </th>
               </tr>
 
-              <tr className="border-b border-slate-800 text-[9px] text-slate-400">
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] text-slate-600 dark:text-slate-400">
                 {/* 3 Cột Bảng Chấm Công */}
-                <th className="py-2 px-3 text-center border-r border-slate-800 bg-amber-950/20 text-amber-300 min-w-[95px]">
+                <th className="py-2 px-3 text-center border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-300 min-w-[95px]">
                   Giờ Vào (BC)
                 </th>
-                <th className="py-2 px-3 text-center border-r border-slate-800 bg-amber-950/20 text-amber-300 min-w-[95px]">
+                <th className="py-2 px-3 text-center border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-300 min-w-[95px]">
                   Giờ Ra (BC)
                 </th>
-                <th className="py-2 px-3 text-center border-r border-slate-800 bg-amber-950/20 text-amber-400 font-bold min-w-[95px]">
+                <th className="py-2 px-3 text-center border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/20 text-amber-400 font-bold min-w-[95px]">
                   Tăng Ca (BC)
                 </th>
 
@@ -2788,10 +2788,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 <th
                   className={`py-2 px-3 text-center border-r border-slate-800 min-w-[140px] ${
                     punchSource === 'FACE'
-                      ? 'bg-sky-950/20 text-sky-300'
+                      ? 'bg-sky-50 dark:bg-sky-950/20 text-sky-700 dark:text-sky-300'
                       : punchSource === 'QR'
-                      ? 'bg-emerald-950/20 text-emerald-300'
-                      : 'bg-blue-950/20 text-blue-300'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300'
                   }`}
                 >
                   {punchSource === 'FACE'
@@ -2803,10 +2803,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 <th
                   className={`py-2 px-3 text-center border-r border-slate-800 min-w-[140px] ${
                     punchSource === 'FACE'
-                      ? 'bg-sky-950/20 text-sky-300'
+                      ? 'bg-sky-50 dark:bg-sky-950/20 text-sky-700 dark:text-sky-300'
                       : punchSource === 'QR'
-                      ? 'bg-emerald-950/20 text-emerald-300'
-                      : 'bg-blue-950/20 text-blue-300'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300'
                   }`}
                 >
                   {punchSource === 'FACE'
@@ -2818,10 +2818,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 <th
                   className={`py-2 px-3 text-center border-r border-slate-800 font-bold min-w-[95px] ${
                     punchSource === 'FACE'
-                      ? 'bg-sky-950/25 text-sky-200'
+                      ? 'bg-sky-50 dark:bg-sky-950/25 text-sky-800 dark:text-sky-200'
                       : punchSource === 'QR'
-                      ? 'bg-emerald-950/25 text-emerald-200'
-                      : 'bg-blue-950/20 text-cyan-300'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/25 text-emerald-800 dark:text-emerald-200'
+                      : 'bg-blue-50 dark:bg-blue-950/20 text-sky-700 dark:text-cyan-300'
                   }`}
                 >
                   {punchSource === 'FACE'
@@ -2832,28 +2832,28 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 </th>
 
                 {/* 2 Cột QR & Khuôn Mặt cạnh nhau */}
-                <th className="py-2 px-3 text-center border-r border-slate-800 bg-emerald-950/20 text-emerald-300 min-w-[145px]">
+                <th className="py-2 px-3 text-center border-r border-slate-200 dark:border-slate-800 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 min-w-[145px]">
                   Cột QR (Vào / Ra)
                 </th>
-                <th className="py-2 px-3 text-center border-r border-slate-800 bg-sky-950/20 text-sky-300 min-w-[155px]">
+                <th className="py-2 px-3 text-center border-r border-slate-200 dark:border-slate-800 bg-sky-50 dark:bg-sky-950/20 text-sky-700 dark:text-sky-300 min-w-[155px]">
                   Khuôn Mặt (Vào / Ra)
                 </th>
 
                 {/* Phân tích */}
-                <th className="py-2 px-3 text-center border-r border-slate-800 min-w-[140px] bg-slate-950 text-white font-bold">
+                <th className="py-2 px-3 text-center border-r border-slate-200 dark:border-slate-800 min-w-[140px] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
                   Trạng Thái Đối Soát
                 </th>
-                <th className="py-2 px-4 border-r border-slate-800 min-w-[360px] bg-slate-950 text-white font-bold">
+                <th className="py-2 px-4 border-r border-slate-200 dark:border-slate-800 min-w-[360px] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white font-bold">
                   Chi Tiết Phân Tích Sai Lệch
                 </th>
-                <th className="py-2 px-3 text-center min-w-[180px] bg-slate-950 text-slate-300">
+                <th className="py-2 px-3 text-center min-w-[180px] bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300">
                   Thao Tác
                 </th>
               </tr>
             </thead>
 
             {/* Table Body */}
-            <tbody className="divide-y divide-slate-800/70 text-slate-200">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70 text-slate-800 dark:text-slate-200">
               {filteredRows.length === 0 ? (
                 <tr>
                   <td colSpan={17} className="py-12 text-center text-slate-500">
@@ -2877,32 +2877,32 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       key={row.rowId}
                       className={`hover:bg-slate-800/40 transition-colors group ${
                         isMissingIn || isMissingOut || isMissingBoth
-                          ? 'bg-rose-950/10'
+                          ? 'bg-rose-50 dark:bg-rose-950/10'
                           : isLateOrEarly
-                          ? 'bg-amber-950/10'
+                          ? 'bg-amber-50 dark:bg-amber-950/10'
                           : isOtMismatch
-                          ? 'bg-purple-950/10'
+                          ? 'bg-purple-50 dark:bg-purple-950/10'
                           : ''
                       }`}
                     >
                       {/* 1. STT */}
-                      <td className="py-2 px-2.5 text-center font-mono text-slate-400 border-r border-slate-800 sm:sticky sm:left-0 sm:z-10 bg-slate-950 group-hover:bg-slate-900">
+                      <td className="py-2 px-2.5 text-center font-mono text-slate-600 dark:text-slate-400 border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-0 sm:z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900">
                         {idx + 1}
                       </td>
 
                       {/* 2. Nhân viên (Tên & Mã NV) */}
-                      <td className="py-2 px-3 border-r border-slate-800 sm:sticky sm:left-[44px] sm:z-10 bg-slate-950 group-hover:bg-slate-900">
+                      <td className="py-2 px-3 border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-[44px] sm:z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900">
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
                             <button
                               type="button"
                               onClick={() => onViewProfile?.(row.staff)}
-                              className="font-bold text-white hover:text-cyan-300 text-xs text-left truncate block max-w-[170px] cursor-pointer"
+                              className="font-bold text-slate-900 dark:text-white hover:text-cyan-300 text-xs text-left truncate block max-w-[170px] cursor-pointer"
                               title="Xem hồ sơ nhân viên"
                             >
                               {row.staff.fullName}
                             </button>
-                            <span className="font-mono text-[10px] text-cyan-400 block mt-0.5">
+                            <span className="font-mono text-[10px] text-sky-600 dark:text-cyan-400 block mt-0.5">
                               {row.staff.employeeId}
                             </span>
                           </div>
@@ -2910,22 +2910,22 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       </td>
 
                       {/* 3. Vị Trí / Chức Vụ & Bộ Phận */}
-                      <td className="py-2 px-2.5 border-r border-slate-800">
-                        <div className="font-medium text-slate-300 text-xs truncate max-w-[140px]" title={row.staff.position}>
+                      <td className="py-2 px-2.5 border-r border-slate-200 dark:border-slate-800">
+                        <div className="font-medium text-slate-700 dark:text-slate-300 text-xs truncate max-w-[140px]" title={row.staff.position}>
                           {row.staff.position}
                         </div>
-                        <span className="text-[10px] text-slate-400 block font-mono">
+                        <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-mono">
                           {formatQuynhTeaDeptLabel(row.staff.department, row.staff.workUnit)}
                         </span>
                       </td>
 
                       {/* 4. Ca Làm Việc */}
-                      <td className="py-2 px-2 text-center border-r border-slate-800 whitespace-nowrap">
+                      <td className="py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 whitespace-nowrap">
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold inline-block ${
                             row.shift === 'NIGHT'
-                              ? 'bg-purple-950/70 text-purple-300 border border-purple-700/50'
-                              : 'bg-amber-950/60 text-amber-300 border border-amber-700/50'
+                              ? 'bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-700/50'
+                              : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-700/50'
                           }`}
                         >
                           {row.shift === 'NIGHT' ? 'Ca Đêm' : 'Ca Ngày'}
@@ -2933,14 +2933,14 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       </td>
 
                       {/* 5. Ngày */}
-                      <td className="py-2 px-2.5 text-center font-mono text-slate-200 border-r border-slate-800 whitespace-nowrap">
+                      <td className="py-2 px-2.5 text-center font-mono text-slate-800 dark:text-slate-200 border-r border-slate-200 dark:border-slate-800 whitespace-nowrap">
                         {row.dateStr}
                       </td>
 
                       {/* 6. Thứ */}
                       <td
                         className={`py-2 px-2 text-center font-mono font-bold border-r border-slate-800 ${
-                          row.isSunday ? 'text-rose-400 bg-rose-950/20' : 'text-slate-400'
+                          row.isSunday ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/20' : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         {row.dayOfWeek}
@@ -2949,11 +2949,11 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       {/* --- CỘT 1: GIỜ VÀO (BẢNG CHẤM CÔNG) --- */}
                       <td
                         onClick={() => openEditBcModal(row)}
-                        className="py-2 px-2 text-center font-mono border-r border-slate-800 bg-amber-950/5 hover:bg-amber-900/25 cursor-pointer transition-colors"
+                        className="py-2 px-2 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/5 hover:bg-amber-900/25 cursor-pointer transition-colors"
                         title="Nhấn để sửa giờ vào trong Bảng chấm công"
                       >
                         {row.bcInTime ? (
-                          <span className="font-semibold text-amber-200 underline decoration-amber-500/30 underline-offset-2">
+                          <span className="font-semibold text-amber-800 dark:text-amber-200 underline decoration-amber-500/30 underline-offset-2">
                             {row.bcInTime}
                           </span>
                         ) : (
@@ -2964,11 +2964,11 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       {/* --- CỘT 2: GIỜ RA (BẢNG CHẤM CÔNG) --- */}
                       <td
                         onClick={() => openEditBcModal(row)}
-                        className="py-2 px-2 text-center font-mono border-r border-slate-800 bg-amber-950/5 hover:bg-amber-900/25 cursor-pointer transition-colors"
+                        className="py-2 px-2 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/5 hover:bg-amber-900/25 cursor-pointer transition-colors"
                         title="Nhấn để sửa giờ ra trong Bảng chấm công"
                       >
                         {row.bcOutTime ? (
-                          <span className="font-semibold text-amber-200 underline decoration-amber-500/30 underline-offset-2">
+                          <span className="font-semibold text-amber-800 dark:text-amber-200 underline decoration-amber-500/30 underline-offset-2">
                             {row.bcOutTime}
                           </span>
                         ) : (
@@ -2979,7 +2979,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       {/* --- CỘT 3: TĂNG CA (BẢNG CHẤM CÔNG) --- */}
                       <td
                         onClick={() => openEditBcModal(row)}
-                        className="py-2 px-2 text-center font-mono border-r border-slate-800 bg-amber-950/10 hover:bg-amber-900/25 font-bold text-amber-400 cursor-pointer transition-colors"
+                        className="py-2 px-2 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/10 hover:bg-amber-900/25 font-bold text-amber-400 cursor-pointer transition-colors"
                         title="Nhấn để sửa giờ tăng ca trong Bảng chấm công"
                       >
                         {row.bcOtHours > 0 ? `${row.bcOtHours}h` : '0h'}
@@ -2987,7 +2987,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
 
                       {/* --- CỘT 4: GIỜ VÀO (MÁY QUẸT THẺ) --- */}
                       <td
-                        className="py-2 px-3 text-center font-mono border-r border-slate-800 bg-blue-950/5 whitespace-nowrap"
+                        className="py-2 px-3 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-blue-50 dark:bg-blue-950/5 whitespace-nowrap"
                         title={row.rawNote || undefined}
                       >
                         {row.mqtInTime ? (
@@ -2995,10 +2995,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                             <span
                               className={`font-semibold ${
                                 isMissingIn
-                                  ? 'text-rose-400'
+                                  ? 'text-rose-600 dark:text-rose-400'
                                   : row.isClampedIn
-                                  ? 'text-cyan-300'
-                                  : 'text-blue-200'
+                                  ? 'text-sky-700 dark:text-cyan-300'
+                                  : 'text-blue-800 dark:text-blue-200'
                               }`}
                             >
                               {row.mqtInTime}
@@ -3012,7 +3012,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                         ) : (
                           <span
                             className={`text-xs font-bold whitespace-nowrap ${
-                              row.hasBcWork ? 'text-rose-400 bg-rose-950/40 px-1.5 py-0.5 rounded' : 'text-slate-600'
+                              row.hasBcWork ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded' : 'text-slate-600'
                             }`}
                           >
                             {row.hasBcWork ? 'Thiếu vào' : '—'}
@@ -3022,7 +3022,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
 
                       {/* --- CỘT 5: GIỜ RA (MÁY QUẸT THẺ) --- */}
                       <td
-                        className="py-2 px-3 text-center font-mono border-r border-slate-800 bg-blue-950/5 whitespace-nowrap"
+                        className="py-2 px-3 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-blue-50 dark:bg-blue-950/5 whitespace-nowrap"
                         title={row.rawNote || undefined}
                       >
                         {row.mqtOutTime ? (
@@ -3030,10 +3030,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                             <span
                               className={`font-semibold ${
                                 isMissingOut
-                                  ? 'text-rose-400'
+                                  ? 'text-rose-600 dark:text-rose-400'
                                   : row.isClampedOut
-                                  ? 'text-cyan-300'
-                                  : 'text-blue-200'
+                                  ? 'text-sky-700 dark:text-cyan-300'
+                                  : 'text-blue-800 dark:text-blue-200'
                               }`}
                             >
                               {row.mqtOutTime}
@@ -3047,7 +3047,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                         ) : (
                           <span
                             className={`text-xs font-bold whitespace-nowrap ${
-                              row.hasBcWork ? 'text-rose-400 bg-rose-950/40 px-1.5 py-0.5 rounded' : 'text-slate-600'
+                              row.hasBcWork ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded' : 'text-slate-600'
                             }`}
                           >
                             {row.hasBcWork ? 'Thiếu ra' : '—'}
@@ -3056,7 +3056,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       </td>
 
                       {/* --- CỘT 6: TĂNG CA (MÁY QUẸT THẺ / QR / KHUÔN MẶT) --- */}
-                      <td className="py-2 px-2 text-center font-mono border-r border-slate-800 bg-blue-950/10 font-bold text-cyan-300">
+                      <td className="py-2 px-2 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-blue-50 dark:bg-blue-950/10 font-bold text-sky-700 dark:text-cyan-300">
                         {row.mqtOtHours > 0 ? `${row.mqtOtHours}h` : '0h'}
                       </td>
 
@@ -3070,12 +3070,12 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                           const qRec = qrPunchRecords[`${row.staff.employeeId.trim().toLowerCase()}_${row.day}`];
                           setEditNote(qRec?.note || '');
                         }}
-                        className="py-2 px-2.5 text-center font-mono border-r border-slate-800 bg-emerald-950/10 hover:bg-emerald-900/25 cursor-pointer transition-colors whitespace-nowrap"
+                        className="py-2 px-2.5 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-emerald-50 dark:bg-emerald-950/10 hover:bg-emerald-900/25 cursor-pointer transition-colors whitespace-nowrap"
                         title="Nhấn để chỉnh sửa giờ Chấm Công QR ngày này"
                       >
                         {row.qrInTime || row.qrOutTime ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/50 text-emerald-200 text-[11px] font-bold">
-                            <QrCode className="w-3 h-3 text-emerald-400 shrink-0" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-700/50 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold">
+                            <QrCode className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>
                               {row.qrInTime || '--:--'} - {row.qrOutTime || '--:--'}
                             </span>
@@ -3097,11 +3097,11 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                           const fRec = facePunchRecords[`${row.staff.employeeId.trim().toLowerCase()}_${row.day}`];
                           setEditNote(fRec?.note || '');
                         }}
-                        className="py-2 px-2.5 text-center font-mono border-r border-slate-800 bg-sky-950/10 hover:bg-sky-900/25 cursor-pointer transition-colors whitespace-nowrap"
+                        className="py-2 px-2.5 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-sky-950/10 hover:bg-sky-900/25 cursor-pointer transition-colors whitespace-nowrap"
                         title="Nhấn để chỉnh sửa giờ Chấm Công Khuôn Mặt ngày này"
                       >
                         {row.faceInTime || row.faceOutTime ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 border border-sky-600/50 text-sky-200 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-950/70 border border-sky-600/50 text-sky-800 dark:text-sky-200 text-[11px] font-bold">
                             <ScanFace className="w-3 h-3 text-sky-400 shrink-0" />
                             <span>
                               {row.faceInTime || '--:--'} - {row.faceOutTime || '--:--'}
@@ -3115,57 +3115,57 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       </td>
 
                       {/* --- KẾT QUẢ ĐỐI SOÁT (STATUS BADGE) --- */}
-                      <td className="py-2 px-2 text-center border-r border-slate-800 whitespace-nowrap">
+                      <td className="py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 whitespace-nowrap">
                         {isMatch && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/50 text-[10px] font-bold">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-500/50 text-[10px] font-bold">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>Khớp chuẩn</span>
                           </span>
                         )}
                         {isMissingIn && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-600 text-[10px] font-bold">
-                            <AlertCircle className="w-3 h-3 text-rose-400 shrink-0" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-600 text-[10px] font-bold">
+                            <AlertCircle className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
                             <span>Thiếu giờ vào</span>
                           </span>
                         )}
                         {isMissingOut && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-950 text-orange-300 border border-orange-600 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-950 text-orange-700 dark:text-orange-300 border border-orange-600 text-[10px] font-bold">
                             <AlertTriangle className="w-3 h-3 text-orange-400 shrink-0" />
                             <span>Thiếu giờ ra</span>
                           </span>
                         )}
                         {isMissingBoth && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 border border-red-700 text-[10px] font-bold">
                             <XCircle className="w-3 h-3 text-red-400 shrink-0" />
                             <span>{row.discrepancyLabel}</span>
                           </span>
                         )}
                         {row.discrepancyType === 'LATE_IN' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-600 text-[10px] font-bold">
                             <Clock className="w-3 h-3 text-amber-400 shrink-0" />
                             <span>Đi muộn</span>
                           </span>
                         )}
                         {row.discrepancyType === 'EARLY_OUT' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-950 text-orange-300 border border-orange-600 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-950 text-orange-700 dark:text-orange-300 border border-orange-600 text-[10px] font-bold">
                             <Clock className="w-3 h-3 text-orange-400 shrink-0" />
                             <span>Về sớm</span>
                           </span>
                         )}
                         {row.discrepancyType === 'LATE_AND_EARLY' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-600 text-[10px] font-bold">
                             <Clock className="w-3 h-3 text-amber-400 shrink-0" />
                             <span>Muộn &amp; Về sớm</span>
                           </span>
                         )}
                         {isOtMismatch && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-600 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-600 text-[10px] font-bold">
                             <Timer className="w-3 h-3 text-purple-400 shrink-0" />
                             <span>Lệch tăng ca</span>
                           </span>
                         )}
                         {row.discrepancyType === 'OFF_DAY_MATCH' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800 text-[10px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 text-[10px]">
                             <span>{row.discrepancyLabel}</span>
                           </span>
                         )}
@@ -3178,18 +3178,18 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       </td>
 
                       {/* --- CHI TIẾT PHÂN TÍCH SAI LỆCH --- */}
-                      <td className="py-2 px-4 border-r border-slate-800 text-xs whitespace-nowrap">
+                      <td className="py-2 px-4 border-r border-slate-200 dark:border-slate-800 text-xs whitespace-nowrap">
                         <span
                           className={`whitespace-nowrap ${
                             isMissingIn || isMissingOut || isMissingBoth
-                              ? 'text-rose-300 font-medium'
+                              ? 'text-rose-700 dark:text-rose-300 font-medium'
                               : isLateOrEarly
-                              ? 'text-amber-300'
+                              ? 'text-amber-700 dark:text-amber-300'
                               : isOtMismatch
-                              ? 'text-purple-300'
+                              ? 'text-purple-700 dark:text-purple-300'
                               : isMatch
                               ? 'text-emerald-400/90'
-                              : 'text-slate-400'
+                              : 'text-slate-600 dark:text-slate-400'
                           }`}
                           title={row.discrepancyDetail}
                         >
@@ -3203,7 +3203,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                           <button
                             type="button"
                             onClick={() => openEditBcModal(row)}
-                            className="inline-flex items-center gap-1 px-1.5 py-1 rounded bg-amber-950/80 hover:bg-amber-600 text-amber-300 hover:text-slate-950 border border-amber-700/60 text-[10px] font-bold cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 px-1.5 py-1 rounded bg-amber-50 dark:bg-amber-950/80 hover:bg-amber-600 text-amber-700 dark:text-amber-300 hover:text-slate-950 border border-amber-700/60 text-[10px] font-bold cursor-pointer transition-colors"
                             title="Sửa giờ trong Bảng chấm công (đồng bộ sang Bảng công & Phiếu lương)"
                           >
                             <CalendarClock className="w-3 h-3" />
@@ -3221,10 +3221,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                             }}
                             className={`inline-flex items-center gap-1 px-1.5 py-1 rounded text-[10px] font-semibold cursor-pointer transition-colors ${
                               punchSource === 'FACE'
-                                ? 'bg-sky-950/70 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-700/50'
+                                ? 'bg-sky-950/70 hover:bg-sky-600 text-sky-700 dark:text-sky-300 hover:text-white border border-sky-700/50'
                                 : punchSource === 'QR'
-                                ? 'bg-emerald-950/70 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-700/50'
-                                : 'bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white border border-emerald-700/50'
+                                : 'bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 text-slate-700 dark:text-slate-300 hover:text-white'
                             }`}
                             title={
                               punchSource === 'FACE'
@@ -3244,7 +3244,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                             <button
                               type="button"
                               onClick={() => setRequestModalRow(row)}
-                              className="px-1.5 py-1 rounded bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-700/60 text-[10px] font-semibold cursor-pointer transition-colors"
+                              className="px-1.5 py-1 rounded bg-rose-50 dark:bg-rose-950/80 hover:bg-rose-100 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-300 border border-rose-700/60 text-[10px] font-semibold cursor-pointer transition-colors"
                               title="Mở phiếu xác nhận chấm công bất thường (QT-FM-008) & sửa giờ công"
                             >
                               Giải trình
@@ -3269,27 +3269,27 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
         const modalSource = editingSourceOverride || punchSource;
         return (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl relative">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl relative">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center">
                     {modalSource === 'FACE' ? (
                       <ScanFace className="w-4 h-4 text-sky-400" />
                     ) : modalSource === 'QR' ? (
-                      <QrCode className="w-4 h-4 text-emerald-400" />
+                      <QrCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     ) : (
                       <Edit3 className="w-4 h-4" />
                     )}
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white uppercase">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase">
                       {modalSource === 'FACE'
                         ? 'Cập Nhật Giờ Khuôn Mặt'
                         : modalSource === 'QR'
                         ? 'Cập Nhật Giờ Chấm Công QR'
                         : 'Cập Nhật Giờ Quẹt Thẻ'}
                     </h3>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
                       Ngày {editingRow.dateStr} ({editingRow.dayOfWeek}) · {editingRow.shiftLabel}
                     </p>
                   </div>
@@ -3300,32 +3300,32 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                     setEditingRow(null);
                     setEditingSourceOverride(null);
                   }}
-                  className="text-slate-400 hover:text-white p-1 rounded-lg"
+                  className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs space-y-1 font-mono">
-                <div className="text-slate-300">
-                  Nhân viên: <strong className="text-white font-sans">{editingRow.staff.fullName}</strong> ({editingRow.staff.employeeId})
+              <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 text-xs space-y-1 font-mono">
+                <div className="text-slate-700 dark:text-slate-300">
+                  Nhân viên: <strong className="text-slate-900 dark:text-white font-sans">{editingRow.staff.fullName}</strong> ({editingRow.staff.employeeId})
                 </div>
-                <div className="text-slate-400 text-[11px]">
-                  Giờ bảng công (BC): <span className="text-amber-300 font-bold">{editingRow.bcInTime || '—'} - {editingRow.bcOutTime || '—'}</span> (Tăng ca: {editingRow.bcOtHours}h)
+                <div className="text-slate-600 dark:text-slate-400 text-[11px]">
+                  Giờ bảng công (BC): <span className="text-amber-700 dark:text-amber-300 font-bold">{editingRow.bcInTime || '—'} - {editingRow.bcOutTime || '—'}</span> (Tăng ca: {editingRow.bcOtHours}h)
                 </div>
               </div>
 
               <form onSubmit={handleSaveManualEdit} className="space-y-3 text-xs">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-medium mb-1">
+                    <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">
                       Giờ Vào Thực Tế
                     </label>
                     <input
                       type="time"
                       value={editInTime}
                       onChange={(e) => setEditInTime(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-center text-white text-sm focus:border-blue-500 focus:outline-hidden"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg p-2 font-mono text-center text-slate-900 dark:text-white text-sm focus:border-blue-500 focus:outline-hidden"
                     />
                     <span className="text-[10px] text-slate-500 mt-0.5 block">
                       Ca ngày &lt; 08:00 sẽ tính 08:00
@@ -3333,14 +3333,14 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-medium mb-1">
+                    <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">
                       Giờ Ra Thực Tế
                     </label>
                     <input
                       type="time"
                       value={editOutTime}
                       onChange={(e) => setEditOutTime(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-center text-white text-sm focus:border-blue-500 focus:outline-hidden"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg p-2 font-mono text-center text-slate-900 dark:text-white text-sm focus:border-blue-500 focus:outline-hidden"
                     />
                     <span className="text-[10px] text-slate-500 mt-0.5 block">
                       Ca ngày &gt; 20:00 sẽ tính 20:00
@@ -3349,24 +3349,24 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Ghi Chú Bổ Sung</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Ghi Chú Bổ Sung</label>
                   <input
                     type="text"
                     value={editNote}
                     onChange={(e) => setEditNote(e.target.value)}
                     placeholder="Lý do bổ sung (quên quẹt, được tổ trưởng xác nhận...)"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => {
                       setEditingRow(null);
                       setEditingSourceOverride(null);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                   >
                     Hủy
                   </button>
@@ -3431,18 +3431,18 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
           onClick={() => setShowRequestsHistoryModal(false)}
         >
           <div
-            className="bg-[#080f1e] border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl"
+            className="bg-[#080f1e] border border-slate-300 dark:border-slate-700 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#050b16] border-b border-slate-800">
-              <div className="flex items-center gap-2 text-sm font-bold text-white uppercase">
-                <FileText className="w-4 h-4 text-rose-400" />
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#050b16] border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white uppercase">
+                <FileText className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                 <span>Lịch Sử Phiếu Xác Nhận Chấm Công Bất Thường (QT-FM-008)</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowRequestsHistoryModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3458,31 +3458,31 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                   {attendanceRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-white uppercase">{req.fullName}</span>
-                          <span className="font-mono text-cyan-400">({req.employeeId})</span>
-                          <span className="font-mono text-amber-300 font-semibold">
+                          <span className="font-bold text-slate-900 dark:text-white uppercase">{req.fullName}</span>
+                          <span className="font-mono text-sky-600 dark:text-cyan-400">({req.employeeId})</span>
+                          <span className="font-mono text-amber-700 dark:text-amber-300 font-semibold">
                             Ngày: {req.date}
                           </span>
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                               req.status === 'APPROVED'
-                                ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/50'
-                                : 'bg-amber-950 text-amber-300 border border-amber-700/50'
+                                ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-700/50'
+                                : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-700/50'
                             }`}
                           >
                             {req.status === 'APPROVED' ? 'Đã xác nhận sửa' : req.status}
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono text-slate-400">
-                          Vào: <strong className="text-slate-200">{req.inTime || '—'}</strong> · Ra:{' '}
-                          <strong className="text-slate-200">{req.outTime || '—'}</strong> ·{' '}
+                        <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                          Vào: <strong className="text-slate-800 dark:text-slate-200">{req.inTime || '—'}</strong> · Ra:{' '}
+                          <strong className="text-slate-800 dark:text-slate-200">{req.outTime || '—'}</strong> ·{' '}
                           {req.reasonCategory === 'SYSTEM' ? 'Lỗi hệ thống' : 'Lỗi cá nhân'}
                         </div>
-                        <p className="text-slate-300">{req.reason}</p>
+                        <p className="text-slate-700 dark:text-slate-300">{req.reason}</p>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
@@ -3508,17 +3508,17 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
       {/* MODAL 3: CHỈNH SỬA GIỜ TRONG BẢNG CHẤM CÔNG (BC) */}
       {editingBcRow && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-amber-700/50 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl relative">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="bg-white dark:bg-slate-900 border border-amber-700/50 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl relative">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
                   <CalendarClock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white uppercase">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase">
                     Sửa Giờ Trong Bảng Chấm Công
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
                     Ngày {editingBcRow.dateStr} ({editingBcRow.dayOfWeek}) ·{' '}
                     {editingBcRow.isHoliday
                       ? 'Ngày Lễ'
@@ -3531,33 +3531,33 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
               <button
                 type="button"
                 onClick={() => setEditingBcRow(null)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer"
+                className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Reference Panel: BC vs MQT */}
-            <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs space-y-2">
+            <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 text-xs space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-slate-300">
-                  Nhân viên: <strong className="text-white">{editingBcRow.staff.fullName}</strong>{' '}
-                  <span className="font-mono text-cyan-400">({editingBcRow.staff.employeeId})</span>
+                <span className="text-slate-700 dark:text-slate-300">
+                  Nhân viên: <strong className="text-slate-900 dark:text-white">{editingBcRow.staff.fullName}</strong>{' '}
+                  <span className="font-mono text-sky-600 dark:text-cyan-400">({editingBcRow.staff.employeeId})</span>
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                   {editingBcRow.staff.position}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-slate-800/80 font-mono text-[11px]">
-                <div className="p-2 rounded-lg bg-amber-950/20 border border-amber-800/30">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-slate-200 dark:border-slate-800/80 font-mono text-[11px]">
+                <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/30">
                   <div className="text-[10px] font-sans text-amber-400 uppercase font-bold mb-0.5">
                     Bảng Công Hiện Tại
                   </div>
-                  <div className="text-amber-200 font-bold">
+                  <div className="text-amber-800 dark:text-amber-200 font-bold">
                     {editingBcRow.bcInTime || '—'} → {editingBcRow.bcOutTime || '—'}
                   </div>
-                  <div className="text-slate-400 text-[10px]">
+                  <div className="text-slate-600 dark:text-slate-400 text-[10px]">
                     Chuẩn: {editingBcRow.bcRegularHours}h · Tăng ca: {editingBcRow.bcOtHours}h
                   </div>
                 </div>
@@ -3565,10 +3565,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 <div
                   className={`p-2 rounded-lg border ${
                     punchSource === 'FACE'
-                      ? 'bg-sky-950/20 border-sky-800/30'
+                      ? 'bg-sky-50 dark:bg-sky-950/20 border-sky-800/30'
                       : punchSource === 'QR'
-                      ? 'bg-emerald-950/20 border-emerald-800/30'
-                      : 'bg-blue-950/20 border-blue-800/30'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/30'
+                      : 'bg-blue-50 dark:bg-blue-950/20 border-blue-800/30'
                   }`}
                 >
                   <div
@@ -3576,7 +3576,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       punchSource === 'FACE'
                         ? 'text-sky-400'
                         : punchSource === 'QR'
-                        ? 'text-emerald-400'
+                        ? 'text-emerald-600 dark:text-emerald-400'
                         : 'text-blue-400'
                     }`}
                   >
@@ -3586,10 +3586,10 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       ? 'Chấm Công QR (Quy Chuẩn)'
                       : 'Máy Quẹt Thẻ (Quy Chuẩn)'}
                   </div>
-                  <div className="text-blue-200 font-bold">
+                  <div className="text-blue-800 dark:text-blue-200 font-bold">
                     {editingBcRow.mqtInTime || '—'} → {editingBcRow.mqtOutTime || '—'}
                   </div>
-                  <div className="text-slate-400 text-[10px]">
+                  <div className="text-slate-600 dark:text-slate-400 text-[10px]">
                     Tăng ca {punchSource === 'FACE' ? 'Khuôn mặt' : punchSource === 'QR' ? 'QR' : 'MQT'}: {editingBcRow.mqtOtHours}h
                   </div>
                 </div>
@@ -3606,9 +3606,9 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                       editingBcRow
                     )
                   }
-                  className="w-full py-1.5 px-3 rounded-lg bg-cyan-950/70 hover:bg-cyan-900/80 text-cyan-200 border border-cyan-700/60 font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full py-1.5 px-3 rounded-lg bg-sky-50 dark:bg-cyan-950/70 hover:bg-cyan-900/80 text-sky-800 dark:text-cyan-200 border border-cyan-700/60 font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+                  <RefreshCw className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                   <span>
                     Lấy theo giờ{' '}
                     {punchSource === 'FACE'
@@ -3627,31 +3627,31 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
               {/* Time Inputs + Shift */}
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Giờ Vào (BC)</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Giờ Vào (BC)</label>
                   <input
                     type="time"
                     value={bcEditInTime}
                     onChange={(e) =>
                       applyBcTimesAndRecalc(e.target.value, bcEditOutTime, bcEditShift, editingBcRow)
                     }
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-center text-white text-sm focus:border-amber-500 focus:outline-hidden"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg p-2 font-mono text-center text-slate-900 dark:text-white text-sm focus:border-amber-500 focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Giờ Ra (BC)</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Giờ Ra (BC)</label>
                   <input
                     type="time"
                     value={bcEditOutTime}
                     onChange={(e) =>
                       applyBcTimesAndRecalc(bcEditInTime, e.target.value, bcEditShift, editingBcRow)
                     }
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-center text-white text-sm focus:border-amber-500 focus:outline-hidden"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg p-2 font-mono text-center text-slate-900 dark:text-white text-sm focus:border-amber-500 focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Ca Làm Việc</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Ca Làm Việc</label>
                   <select
                     value={bcEditShift}
                     onChange={(e) =>
@@ -3662,7 +3662,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                         editingBcRow
                       )
                     }
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200 font-semibold focus:border-amber-500 focus:outline-hidden"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-semibold focus:border-amber-500 focus:outline-hidden"
                   >
                     <option value="DAY">Ca Ngày</option>
                     <option value="NIGHT">Ca Đêm</option>
@@ -3672,39 +3672,39 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
 
               {/* Quick Presets */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] text-slate-400">Mẫu nhanh:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400">Mẫu nhanh:</span>
                 <button
                   type="button"
                   onClick={() => applyBcTimesAndRecalc('08:00', '17:00', 'DAY', editingBcRow)}
-                  className="px-2 py-0.5 rounded text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 cursor-pointer"
                 >
                   Ca ngày 8h (08:00-17:00)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyBcTimesAndRecalc('08:00', '20:00', 'DAY', editingBcRow)}
-                  className="px-2 py-0.5 rounded text-[10px] bg-amber-950 hover:bg-amber-900 text-amber-300 border border-amber-800/40 cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[10px] bg-amber-50 dark:bg-amber-950 hover:bg-amber-900 text-amber-700 dark:text-amber-300 border border-amber-800/40 cursor-pointer"
                 >
                   Ca ngày +3h TC (08:00-20:00)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyBcTimesAndRecalc('20:00', '05:00', 'NIGHT', editingBcRow)}
-                  className="px-2 py-0.5 rounded text-[10px] bg-slate-800 hover:bg-slate-700 text-purple-200 cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-purple-800 dark:text-purple-200 cursor-pointer"
                 >
                   Ca đêm 8h (20:00-05:00)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyBcTimesAndRecalc('20:00', '08:00', 'NIGHT', editingBcRow)}
-                  className="px-2 py-0.5 rounded text-[10px] bg-purple-950 hover:bg-purple-900 text-purple-300 border border-purple-800/40 cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[10px] bg-purple-950 hover:bg-purple-900 text-purple-700 dark:text-purple-300 border border-purple-800/40 cursor-pointer"
                 >
                   Ca đêm +3h TC (20:00-08:00)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyBcTimesAndRecalc('', '', bcEditShift, editingBcRow)}
-                  className="px-2 py-0.5 rounded text-[10px] bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/40 cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[10px] bg-rose-50 dark:bg-rose-950/70 hover:bg-rose-100 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-300 border border-rose-800/40 cursor-pointer"
                 >
                   Nghỉ ngày này
                 </button>
@@ -3713,7 +3713,7 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
               {/* Regular Hours, OT Hours, Status */}
               <div className="grid grid-cols-3 gap-2.5 pt-1">
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">
                     Giờ Chuẩn (h)
                   </label>
                   <input
@@ -3724,12 +3724,12 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                     disabled={editingBcRow.isSunday || editingBcRow.isHoliday}
                     value={editingBcRow.isSunday || editingBcRow.isHoliday ? 0 : bcEditRegularHours}
                     onChange={(e) => setBcEditRegularHours(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-center text-white disabled:opacity-50"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg p-2 font-mono text-center text-slate-900 dark:text-white disabled:opacity-50"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-amber-300 font-medium mb-1">
+                  <label className="block text-amber-700 dark:text-amber-300 font-medium mb-1">
                     {editingBcRow.isHoliday
                       ? 'Giờ Lễ (h)'
                       : editingBcRow.isSunday
@@ -3743,16 +3743,16 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                     step={0.1}
                     value={bcEditOtHours}
                     onChange={(e) => setBcEditOtHours(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-amber-700/60 rounded-lg p-2 font-mono text-center text-amber-300 font-bold"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-amber-700/60 rounded-lg p-2 font-mono text-center text-amber-700 dark:text-amber-300 font-bold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Trạng Thái</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Trạng Thái</label>
                   <select
                     value={bcEditStatus}
                     onChange={(e) => setBcEditStatus(e.target.value as AttendanceStatus)}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200 font-semibold"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-semibold"
                   >
                     <option value="Đúng giờ">Đúng giờ</option>
                     <option value="Đi muộn">Đi muộn</option>
@@ -3767,18 +3767,18 @@ export const HRTimekeeping: React.FC<HRTimekeepingProps> = ({
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-amber-950/20 border border-amber-800/40 text-[11px] text-amber-200/90 flex items-center gap-2">
+              <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 text-[11px] text-amber-200/90 flex items-center gap-2">
                 <Info className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>
                   Thay đổi sẽ được lưu trực tiếp vào <strong>Bảng chấm công</strong> và tự động cập nhật sang <strong>Hồ sơ nhân viên</strong> &amp; <strong>Bảng lương</strong>.
                 </span>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setEditingBcRow(null)}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
                 >
                   Hủy
                 </button>

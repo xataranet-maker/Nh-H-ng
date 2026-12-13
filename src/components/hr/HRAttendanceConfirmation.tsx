@@ -448,20 +448,20 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
   return (
     <div className="p-3 sm:p-6 max-w-[100vw] space-y-4">
       {/* Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="w-full xl:w-auto px-7 sm:px-4 xl:px-0">
           <div className="flex flex-col sm:flex-row items-center justify-center xl:justify-start gap-3 text-center sm:text-left">
-            <div className="w-10 h-10 rounded-xl bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center text-sky-600 dark:text-cyan-400 shrink-0">
               <CalendarCheck2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2 uppercase tracking-wide">
+              <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center sm:justify-start gap-2 uppercase tracking-wide">
                 <span>Xác Nhận Công — Danh Sách Tất Cả Nhân Viên</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-sky-700 dark:text-cyan-300 font-mono">
                   T{selectedMonth}/{selectedYear}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1 sm:mt-0.5 text-center sm:text-left">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 sm:mt-0.5 text-center sm:text-left">
                 Tổng hợp ngày công, giờ công ngày/đêm, tăng ca ngày/đêm/Chủ Nhật/ngày lễ &amp; đồng bộ trạng thái xác nhận từ Hồ sơ nhân viên.
               </p>
             </div>
@@ -470,11 +470,11 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
 
         {/* Filters & Actions */}
         <div className="w-full max-w-md mx-auto xl:max-w-none xl:w-auto xl:mx-0 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center xl:justify-end gap-2">
-          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-center bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-200">
+          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Tháng trước"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -485,7 +485,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
             <button
               type="button"
               onClick={handleNextMonth}
-              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Tháng sau"
             >
               <ChevronRight className="w-4 h-4" />
@@ -494,20 +494,20 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
 
           <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2">
             <div className="relative col-span-2 sm:col-span-1">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm tên, mã NV..."
-                className="w-full sm:w-44 bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:border-cyan-500 focus:outline-hidden"
+                className="w-full sm:w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-hidden"
               />
             </div>
 
             <select
               value={filterDept}
               onChange={(e) => setFilterDept(e.target.value)}
-              className="w-full sm:w-auto bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:border-cyan-500 focus:outline-hidden"
+              className="w-full sm:w-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-hidden"
             >
               <option value="ALL">Tất cả bộ phận</option>
               {departments.map((d) => (
@@ -520,7 +520,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as 'ALL' | 'CONFIRMED' | 'UNCONFIRMED')}
-              className="w-full sm:w-auto bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:border-cyan-500 focus:outline-hidden"
+              className="w-full sm:w-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-hidden"
             >
               <option value="ALL">Tất cả trạng thái</option>
               <option value="CONFIRMED">Đã xác nhận đủ công</option>
@@ -542,34 +542,34 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
       </div>
 
       {toastMsg && (
-        <div className="bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl">
-          <div className="text-[10px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-semibold flex items-center justify-between">
             <span>Danh Sách Nhân Viên</span>
-            <Users className="w-3.5 h-3.5 text-cyan-400" />
+            <Users className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-white mt-1">
+          <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
             {filteredRows.length}{' '}
-            <span className="text-xs font-sans font-normal text-slate-400">nhân viên</span>
+            <span className="text-xs font-sans font-normal text-slate-600 dark:text-slate-400">nhân viên</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
             Tổng {totals.workDays} ngày công
           </div>
         </div>
 
-        <div className="bg-emerald-950/30 border border-emerald-700/50 p-3.5 rounded-xl">
-          <div className="text-[10px] text-emerald-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-700/50 p-3.5 rounded-xl">
+          <div className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold flex items-center justify-between">
             <span>Đã Xác Nhận Đủ Công</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-400 mt-1">
+          <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
             {totals.confirmedCount}
             <span className="text-xs font-sans font-normal text-emerald-300/80 ml-1">
               / {filteredRows.length} NV
@@ -580,8 +580,8 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
           </div>
         </div>
 
-        <div className="bg-amber-950/25 border border-amber-700/50 p-3.5 rounded-xl">
-          <div className="text-[10px] text-amber-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-amber-50 dark:bg-amber-950/25 border border-amber-700/50 p-3.5 rounded-xl">
+          <div className="text-[10px] text-amber-700 dark:text-amber-300 uppercase font-semibold flex items-center justify-between">
             <span>Chưa Xác Nhận</span>
             <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
           </div>
@@ -594,12 +594,12 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
           </div>
         </div>
 
-        <div className="bg-cyan-950/25 border border-cyan-700/50 p-3.5 rounded-xl">
-          <div className="text-[10px] text-cyan-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-cyan-50 dark:bg-cyan-950/25 border border-cyan-700/50 p-3.5 rounded-xl">
+          <div className="text-[10px] text-sky-700 dark:text-cyan-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Giờ Công &amp; Tăng Ca</span>
-            <Clock className="w-3.5 h-3.5 text-cyan-400" />
+            <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-cyan-300 mt-1">
+          <div className="text-xl font-bold font-mono text-sky-700 dark:text-cyan-300 mt-1">
             {round1(totals.totalRegular + totals.totalOt)}h
           </div>
           <div className="text-[10px] text-cyan-400/80 mt-0.5 font-mono">
@@ -609,54 +609,54 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
       </div>
 
       {/* Main Confirmation Table */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xl">
         <div className="w-full overflow-x-auto overflow-y-auto custom-scrollbar max-h-[68vh]">
           <table className="w-full min-w-[1440px] text-left text-xs border-collapse">
-            <thead className="bg-slate-950 text-slate-300 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-md">
-              <tr className="border-b border-slate-800">
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 w-[46px] sm:sticky sm:left-0 sm:z-30 bg-slate-950">
+            <thead className="bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 uppercase text-[10px] tracking-wider sticky top-0 z-20 shadow-md">
+              <tr className="border-b border-slate-200 dark:border-slate-800">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 w-[46px] sm:sticky sm:left-0 sm:z-30 bg-slate-50 dark:bg-slate-950">
                   STT
                 </th>
-                <th className="py-3 px-3 border-r border-slate-800 min-w-[210px] sm:sticky sm:left-[46px] sm:z-30 bg-slate-950">
+                <th className="py-3 px-3 border-r border-slate-200 dark:border-slate-800 min-w-[210px] sm:sticky sm:left-[46px] sm:z-30 bg-slate-50 dark:bg-slate-950">
                   Danh Sách Tất Cả Nhân Viên
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-white font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-bold whitespace-nowrap">
                   Tổng Ngày Công
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-emerald-400 font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 font-bold whitespace-nowrap">
                   Tổng Giờ Công Ngày
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-teal-300 font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-teal-700 dark:text-teal-300 font-bold whitespace-nowrap">
                   Tổng Giờ Công Đêm
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-amber-400 font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-amber-400 font-bold whitespace-nowrap">
                   Tổng Tăng Ca Ngày
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-purple-300 font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-purple-700 dark:text-purple-300 font-bold whitespace-nowrap">
                   Tổng Tăng Ca Đêm
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-pink-400 font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-pink-400 font-bold whitespace-nowrap">
                   Tổng TC Ngày Chủ Nhật
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-fuchsia-300 font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-fuchsia-300 font-bold whitespace-nowrap">
                   Tổng TC Đêm Chủ Nhật
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-red-400 font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-red-400 font-bold whitespace-nowrap">
                   Tổng TC Ngày Lễ
                 </th>
-                <th className="py-3 px-2.5 text-center border-r border-slate-800 text-orange-400 font-bold whitespace-nowrap">
+                <th className="py-3 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-orange-400 font-bold whitespace-nowrap">
                   Tổng TC Đêm Lễ
                 </th>
-                <th className="py-3 px-3 text-center border-r border-slate-800 min-w-[195px] bg-slate-950 text-cyan-300 font-bold whitespace-nowrap">
+                <th className="py-3 px-3 text-center border-r border-slate-200 dark:border-slate-800 min-w-[195px] bg-slate-50 dark:bg-slate-950 text-sky-700 dark:text-cyan-300 font-bold whitespace-nowrap">
                   Trạng Thái
                 </th>
-                <th className="py-3 px-3 text-center min-w-[175px] bg-slate-950 text-emerald-300 font-bold whitespace-nowrap">
+                <th className="py-3 px-3 text-center min-w-[175px] bg-slate-50 dark:bg-slate-950 text-emerald-700 dark:text-emerald-300 font-bold whitespace-nowrap">
                   Phiếu Lương
                 </th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-800/70 text-slate-200">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70 text-slate-800 dark:text-slate-200">
               {filteredRows.length === 0 ? (
                 <tr>
                   <td colSpan={13} className="py-12 text-center text-slate-500">
@@ -667,25 +667,25 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
                 filteredRows.map((row, idx) => (
                   <tr
                     key={row.staff.employeeId}
-                    className="hover:bg-slate-800/40 transition-colors group"
+                    className="hover:bg-slate-200 dark:hover:bg-slate-800/40 transition-colors group"
                   >
-                    <td className="py-2.5 px-2.5 text-center font-mono text-slate-400 border-r border-slate-800 sm:sticky sm:left-0 sm:z-10 bg-slate-950 group-hover:bg-slate-900">
+                    <td className="py-2.5 px-2.5 text-center font-mono text-slate-600 dark:text-slate-400 border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-0 sm:z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900">
                       {idx + 1}
                     </td>
 
-                    <td className="py-2.5 px-3 border-r border-slate-800 sm:sticky sm:left-[46px] sm:z-10 bg-slate-950 group-hover:bg-slate-900">
+                    <td className="py-2.5 px-3 border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-[46px] sm:z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <button
                             type="button"
                             onClick={() => onViewProfile?.(row.staff)}
-                            className="font-bold text-cyan-300 hover:text-cyan-200 hover:underline text-xs text-left truncate block max-w-[165px] cursor-pointer"
+                            className="font-bold text-sky-700 dark:text-cyan-300 hover:text-cyan-200 hover:underline text-xs text-left truncate block max-w-[165px] cursor-pointer"
                             title="Nhấn để mở Hồ sơ nhân viên"
                           >
                             {row.staff.fullName}
                           </button>
-                          <div className="text-[10px] text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
-                            <span className="text-slate-300">{row.staff.employeeId}</span>
+                          <div className="text-[10px] text-slate-600 dark:text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
+                            <span className="text-slate-700 dark:text-slate-300">{row.staff.employeeId}</span>
                             <span>·</span>
                             <span>{formatQuynhTeaDeptLabel(row.staff.department, row.staff.workUnit)}</span>
                             <span>·</span>
@@ -698,7 +698,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
                           <button
                             type="button"
                             onClick={() => onViewProfile(row.staff)}
-                            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-cyan-300 cursor-pointer shrink-0"
+                            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-cyan-300 cursor-pointer shrink-0"
                             title="Xem hồ sơ nhân viên"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -707,50 +707,50 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-white border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-800">
                       {row.workDaysCount} ngày
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-emerald-400 bg-emerald-950/15 border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/15 border-r border-slate-200 dark:border-slate-800">
                       {row.regularDayHours > 0 ? `${row.regularDayHours}h` : '—'}
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-teal-300 bg-teal-950/15 border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/15 border-r border-slate-200 dark:border-slate-800">
                       {row.regularNightHours > 0 ? `${row.regularNightHours}h` : '—'}
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-amber-400 bg-amber-950/10 border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-amber-400 bg-amber-50 dark:bg-amber-950/10 border-r border-slate-200 dark:border-slate-800">
                       {row.otDayHours > 0 ? `${row.otDayHours}h` : '—'}
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-purple-300 bg-purple-950/10 border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/10 border-r border-slate-200 dark:border-slate-800">
                       {row.otNightHours > 0 ? `${row.otNightHours}h` : '—'}
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-pink-400 bg-pink-950/10 border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-pink-400 bg-pink-50 dark:bg-pink-950/10 border-r border-slate-200 dark:border-slate-800">
                       {row.otSundayDayHours > 0 ? `${row.otSundayDayHours}h` : '—'}
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-fuchsia-300 bg-fuchsia-950/10 border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-fuchsia-300 bg-fuchsia-950/10 border-r border-slate-200 dark:border-slate-800">
                       {row.otSundayNightHours > 0 ? `${row.otSundayNightHours}h` : '—'}
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-red-400 bg-red-950/10 border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-red-400 bg-red-50 dark:bg-red-950/10 border-r border-slate-200 dark:border-slate-800">
                       {row.otHolidayDayHours > 0 ? `${row.otHolidayDayHours}h` : '—'}
                     </td>
 
-                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-orange-400 bg-orange-950/10 border-r border-slate-800">
+                    <td className="py-2.5 px-2.5 text-center font-mono font-bold text-orange-400 bg-orange-950/10 border-r border-slate-200 dark:border-slate-800">
                       {row.otHolidayNightHours > 0 ? `${row.otHolidayNightHours}h` : '—'}
                     </td>
 
-                    <td className="py-2.5 px-3 text-center border-r border-slate-800">
+                    <td className="py-2.5 px-3 text-center border-r border-slate-200 dark:border-slate-800">
                       {row.isConfirmed ? (
                         <div className="flex flex-col items-center gap-1">
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/75 text-emerald-300 border border-emerald-500/50 text-[11px] font-bold whitespace-nowrap">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/75 text-emerald-700 dark:text-emerald-300 border border-emerald-500/50 text-[11px] font-bold whitespace-nowrap">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>Đã xác nhận đủ công</span>
                           </div>
-                          <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono">
+                          <div className="flex items-center gap-2 text-[10px] text-slate-600 dark:text-slate-400 font-mono">
                             {row.confirmation?.confirmedAt && (
                               <span>{row.confirmation.confirmedAt}</span>
                             )}
@@ -758,7 +758,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
                               <button
                                 type="button"
                                 onClick={() => handleResetConfirmation(row.staff.employeeId)}
-                                className="text-slate-400 hover:text-amber-300 inline-flex items-center gap-0.5 underline cursor-pointer"
+                                className="text-slate-600 dark:text-slate-400 hover:text-amber-300 inline-flex items-center gap-0.5 underline cursor-pointer"
                                 title="Đặt lại về Chưa xác nhận"
                               >
                                 <RotateCcw className="w-2.5 h-2.5" />
@@ -768,7 +768,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
                           </div>
                         </div>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/50 text-amber-300 border border-amber-500/40 text-[11px] font-semibold whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-[11px] font-semibold whitespace-nowrap">
                           <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                           <span>Chưa xác nhận</span>
                         </span>
@@ -780,7 +780,7 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
                         <button
                           type="button"
                           disabled
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/70 text-slate-500 border border-slate-700/70 text-[11px] font-semibold cursor-not-allowed opacity-70 whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/70 text-slate-500 border border-slate-300 dark:border-slate-700/70 text-[11px] font-semibold cursor-not-allowed opacity-70 whitespace-nowrap"
                           title="Nhân viên chưa xác nhận đủ công — nút gửi phiếu lương đang bị khóa"
                         >
                           <Lock className="w-3 h-3" />
@@ -789,20 +789,20 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
                       ) : row.salarySlip ? (
                         <div className="flex flex-col items-center gap-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/75 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold whitespace-nowrap">
-                              <Check className="w-3 h-3 text-emerald-400" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/75 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[10px] font-bold whitespace-nowrap">
+                              <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                               <span>Đã gửi phiếu</span>
                             </span>
                             <button
                               type="button"
                               onClick={() => handleSendSalarySlip(row)}
-                              className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-cyan-700/70 text-cyan-300 hover:text-white border border-slate-700 text-[10px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                              className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-cyan-700/70 text-sky-700 dark:text-cyan-300 hover:text-white border border-slate-300 dark:border-slate-700 text-[10px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
                               title="Cập nhật & gửi lại phiếu lương mới nhất vào hồ sơ nhân viên"
                             >
                               Gửi lại
                             </button>
                           </div>
-                          <span className="text-[9px] text-slate-400 font-mono">
+                          <span className="text-[9px] text-slate-600 dark:text-slate-400 font-mono">
                             {row.salarySlip.uploadDate}
                           </span>
                         </div>
@@ -823,48 +823,48 @@ export const HRAttendanceConfirmation: React.FC<HRAttendanceConfirmationProps> =
               )}
             </tbody>
 
-            <tfoot className="bg-slate-950 border-t-2 border-slate-700 font-mono text-xs sticky bottom-0 z-20">
+            <tfoot className="bg-slate-50 dark:bg-slate-950 border-t-2 border-slate-300 dark:border-slate-700 font-mono text-xs sticky bottom-0 z-20">
               <tr>
                 <td
                   colSpan={2}
-                  className="py-2.5 px-3 font-sans font-bold text-cyan-300 uppercase border-r border-slate-800 sm:sticky sm:left-0 sm:z-30 bg-slate-950"
+                  className="py-2.5 px-3 font-sans font-bold text-sky-700 dark:text-cyan-300 uppercase border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-0 sm:z-30 bg-slate-50 dark:bg-slate-950"
                 >
                   Tổng Hợp ({filteredRows.length} Nhân Viên)
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-white border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-800">
                   {totals.workDays} ngày
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-emerald-400 border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-emerald-600 dark:text-emerald-400 border-r border-slate-200 dark:border-slate-800">
                   {totals.regDay}h
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-teal-300 border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-teal-700 dark:text-teal-300 border-r border-slate-200 dark:border-slate-800">
                   {totals.regNight}h
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-amber-400 border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-amber-400 border-r border-slate-200 dark:border-slate-800">
                   {totals.otDay}h
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-purple-300 border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-purple-700 dark:text-purple-300 border-r border-slate-200 dark:border-slate-800">
                   {totals.otNight}h
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-pink-400 border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-pink-400 border-r border-slate-200 dark:border-slate-800">
                   {totals.otSunDay}h
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-fuchsia-300 border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-fuchsia-300 border-r border-slate-200 dark:border-slate-800">
                   {totals.otSunNight}h
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-red-400 border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-red-400 border-r border-slate-200 dark:border-slate-800">
                   {totals.otHolDay}h
                 </td>
-                <td className="py-2.5 px-2.5 text-center font-bold text-orange-400 border-r border-slate-800">
+                <td className="py-2.5 px-2.5 text-center font-bold text-orange-400 border-r border-slate-200 dark:border-slate-800">
                   {totals.otHolNight}h
                 </td>
-                <td className="py-2.5 px-3 text-center font-sans text-[11px] font-bold border-r border-slate-800">
-                  <span className="text-emerald-400">{totals.confirmedCount} đã xác nhận</span>
+                <td className="py-2.5 px-3 text-center font-sans text-[11px] font-bold border-r border-slate-200 dark:border-slate-800">
+                  <span className="text-emerald-600 dark:text-emerald-400">{totals.confirmedCount} đã xác nhận</span>
                   <span className="text-slate-500 mx-1">·</span>
                   <span className="text-amber-400">{totals.unconfirmedCount} chưa XN</span>
                 </td>
                 <td className="py-2.5 px-3 text-center font-sans text-[11px] font-bold">
-                  <span className="text-emerald-300">
+                  <span className="text-emerald-700 dark:text-emerald-300">
                     {totals.sentSlipCount}/{filteredRows.length} đã gửi phiếu
                   </span>
                 </td>

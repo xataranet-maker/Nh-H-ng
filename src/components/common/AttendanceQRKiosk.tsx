@@ -40,7 +40,6 @@ import { MATRIX_UPDATED_EVENT } from '../../lib/matrixTimekeeping';
 import { getDefaultAvatarForEmployee } from '../../lib/avatarUtils';
 import { KioskCircuitScreensaver } from './KioskCircuitScreensaver';
 import { KioskRemoteLoginModal } from './KioskRemoteLoginModal';
-import { GlassyWaveBackdrop } from './GlassyWaveBackdrop';
 import { EmployeeFaceSettingsModal } from './EmployeeFaceSettingsModal';
 
 const KIOSK_IDLE_TIMEOUT_MS = 60_000; // 1 phút không có nhận diện người chấm công
@@ -576,11 +575,10 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
       }}
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[95] bg-[#020810] text-slate-100 safe-area-page overflow-y-auto flex flex-col items-center justify-start sm:justify-center'
-          : 'min-h-full bg-transparent text-slate-100 p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden'
+          ? 'fixed inset-0 z-[95] bg-slate-100 dark:bg-[#090f1a] text-slate-900 dark:text-slate-100 safe-area-page overflow-y-auto flex flex-col items-center justify-start sm:justify-center'
+          : 'min-h-full bg-transparent text-slate-900 dark:text-slate-100 p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden'
       }
     >
-      {isFullscreen && <GlassyWaveBackdrop variant="vivid" />}
       {isIdleScreensaver && (
         <KioskCircuitScreensaver
           now={now}
@@ -608,13 +606,13 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
         }`}
       >
         {/* Top Kiosk Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-xl px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl px-4 py-3">
           <div className="flex items-center gap-3">
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                 kioskMode === 'FACE'
                   ? 'bg-sky-500/15 border-sky-500/40 text-sky-400'
-                  : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                  : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
               }`}
             >
               {kioskMode === 'FACE' ? (
@@ -624,12 +622,12 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
               )}
             </div>
             <div>
-              <div className="text-xs sm:text-sm font-extrabold text-white tracking-wider uppercase">
+              <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tracking-wider uppercase">
                 {kioskMode === 'FACE'
                   ? 'QUỲNH TEA · CHẤM CÔNG KHUÔN MẶT'
                   : 'QUỲNH TEA · TRẠM QR CHẤM CÔNG'}
               </div>
-              <div className="text-[11px] text-emerald-400 font-mono flex items-center gap-1.5">
+              <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>
                   {kioskMode === 'FACE'
@@ -641,14 +639,14 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
           </div>
 
           {/* Mode Toggle Segmented Switch */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setKioskMode('QR')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 kioskMode === 'QR'
                   ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/50'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <QrCode className="w-3.5 h-3.5 shrink-0" />
@@ -660,7 +658,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 kioskMode === 'FACE'
                   ? 'bg-sky-600 text-white shadow-md shadow-sky-950/50'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <ScanFace className="w-3.5 h-3.5 shrink-0" />
@@ -672,10 +670,10 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
             <button
               type="button"
               onClick={() => setIsIdleScreensaver(true)}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-cyan-500/40 text-sky-800 dark:text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               title="Chuyển sang màn hình nghỉ ngay (Tự động bật sau 60 giây không có người chấm công)"
             >
-              <Moon className="w-3.5 h-3.5 text-cyan-400" />
+              <Moon className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
               <span className="hidden sm:inline">Màn hình nghỉ</span>
               <span className="text-[10px] font-mono text-cyan-300/90 tabular-nums">
                 ({idleSecondsLeft}s)
@@ -687,8 +685,8 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
               onClick={toggleFullscreen}
               className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 isFullscreen
-                  ? 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/50 text-amber-200'
-                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                  ? 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/50 text-amber-800 dark:text-amber-200'
+                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200'
               }`}
               title={isFullscreen ? 'Thu nhỏ màn hình' : 'Phóng to toàn màn hình'}
             >
@@ -706,10 +704,10 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
               <button
                 type="button"
                 onClick={() => setShowRemoteLoginModal(true)}
-                className="px-3 py-1.5 rounded-lg bg-cyan-950/70 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-cyan-950/70 hover:bg-cyan-900 border border-cyan-500/50 text-sky-800 dark:text-cyan-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                 title="Hiển thị mã QR để Quản trị viên quét thoát khỏi trang QRCODE"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+                <ShieldCheck className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                 <span>QR Thoát Trạm</span>
               </button>
             )}
@@ -718,7 +716,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
 
         {/* MODE 1: QR CODE KIOSK VIEW */}
         {kioskMode === 'QR' && (
-          <div className="bg-slate-900/90 border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="bg-white dark:bg-slate-900/90 border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div className="md:col-span-5 flex flex-col items-center">
               <div className="p-4 sm:p-5 rounded-3xl bg-white shadow-[0_0_40px_rgba(16,185,129,0.2)] border-4 border-emerald-400/50">
                 {qrDataUrl ? (
@@ -733,70 +731,70 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                   </div>
                 )}
               </div>
-              <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap">
+              <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap">
                 <ScanLine className="w-3.5 h-3.5 shrink-0" />
                 <span>Quét Mã Này Để Chấm Công Vào / Ra</span>
               </div>
             </div>
 
             <div className="md:col-span-7 space-y-5 min-w-0">
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2 text-center md:text-left">
-                <div className="flex flex-wrap items-center justify-center md:justify-between gap-2 text-xs text-slate-400">
-                  <span className="flex items-center gap-1.5 uppercase font-bold tracking-wider text-cyan-300 whitespace-nowrap shrink-0">
-                    <Clock className="w-4 h-4 text-cyan-400 shrink-0" />
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-2 text-center md:text-left">
+                <div className="flex flex-wrap items-center justify-center md:justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+                  <span className="flex items-center gap-1.5 uppercase font-bold tracking-wider text-sky-700 dark:text-cyan-300 whitespace-nowrap shrink-0">
+                    <Clock className="w-4 h-4 text-sky-600 dark:text-cyan-400 shrink-0" />
                     <span>Giờ Hệ Thống Hiện Tại</span>
                   </span>
                   <span
                     className={`px-3 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0 ${
                       isDayShift
-                        ? 'bg-amber-950/60 text-amber-300 border-amber-500/40'
-                        : 'bg-indigo-950/60 text-indigo-300 border-indigo-500/40'
+                        ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                        : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-500/40'
                     }`}
                   >
                     {isDayShift ? 'CA NGÀY (08:00 - 17:00)' : 'CA ĐÊM (20:00 - 05:00)'}
                   </span>
                 </div>
 
-                <div className="text-4xl sm:text-5xl font-black font-mono tracking-wider text-white tabular-nums pt-1">
+                <div className="text-4xl sm:text-5xl font-black font-mono tracking-wider text-slate-900 dark:text-white tabular-nums pt-1">
                   {timeString}
                 </div>
 
-                <div className="flex items-center justify-center md:justify-start gap-1.5 text-xs text-slate-300 font-medium capitalize">
-                  <CalendarDays className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="flex items-center justify-center md:justify-start gap-1.5 text-xs text-slate-700 dark:text-slate-300 font-medium capitalize">
+                  <CalendarDays className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>{dateString}</span>
                 </div>
               </div>
 
               <div className="space-y-2.5 text-xs">
-                <div className="font-bold text-slate-200 uppercase tracking-wider text-[11px]">
+                <div className="font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider text-[11px]">
                   Quy Trình Chấm Công Bằng QR
                 </div>
 
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                  <span className="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold text-[11px] flex items-center justify-center shrink-0">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+                  <span className="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-sky-700 dark:text-cyan-300 font-bold text-[11px] flex items-center justify-center shrink-0">
                     1
                   </span>
-                  <p className="text-slate-300 leading-relaxed">
-                    Nhân viên đăng nhập vào hệ thống bằng <strong className="text-white">Mã Nhân Viên</strong> hoặc <strong className="text-white">QR Hồ Sơ</strong>.
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                    Nhân viên đăng nhập vào hệ thống bằng <strong className="text-slate-900 dark:text-white">Mã Nhân Viên</strong> hoặc <strong className="text-slate-900 dark:text-white">QR Hồ Sơ</strong>.
                   </p>
                 </div>
 
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] flex items-center justify-center shrink-0">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center shrink-0">
                     2
                   </span>
-                  <p className="text-slate-300 leading-relaxed">
-                    Tại thẻ <strong className="text-cyan-300">MÃ QR HỒ SƠ</strong>, nhấn nút{' '}
-                    <strong className="text-emerald-300">CHẤM CÔNG QR</strong> và hướng camera vào mã QR bên cạnh.
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                    Tại thẻ <strong className="text-sky-700 dark:text-cyan-300">MÃ QR HỒ SƠ</strong>, nhấn nút{' '}
+                    <strong className="text-emerald-700 dark:text-emerald-300">CHẤM CÔNG QR</strong> và hướng camera vào mã QR bên cạnh.
                   </p>
                 </div>
 
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                  <p className="text-slate-300 leading-relaxed">
-                    Hệ thống tự động ghi nhận <strong className="text-white">Giờ Vào</strong> (lần quét đầu) hoặc{' '}
-                    <strong className="text-white">Giờ Ra</strong> (lần quét tiếp theo) vào mục{' '}
-                    <strong className="text-emerald-300">Chấm công QR</strong> theo phòng ban để đối chiếu với bảng chấm công.
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                    Hệ thống tự động ghi nhận <strong className="text-slate-900 dark:text-white">Giờ Vào</strong> (lần quét đầu) hoặc{' '}
+                    <strong className="text-slate-900 dark:text-white">Giờ Ra</strong> (lần quét tiếp theo) vào mục{' '}
+                    <strong className="text-emerald-700 dark:text-emerald-300">Chấm công QR</strong> theo phòng ban để đối chiếu với bảng chấm công.
                   </p>
                 </div>
               </div>
@@ -806,10 +804,10 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
 
         {/* MODE 2: FACE ATTENDANCE TERMINAL VIEW */}
         {kioskMode === 'FACE' && (
-          <div className="bg-slate-900/95 border border-sky-500/30 rounded-3xl p-5 sm:p-6 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="bg-white dark:bg-slate-900/95 border border-sky-500/30 rounded-3xl p-5 sm:p-6 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: Portrait Face Terminal Screen (styled cleanly after reference terminal) */}
             <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="relative w-full max-w-[360px] aspect-[3/4] rounded-2xl overflow-hidden bg-slate-950 border-[6px] border-slate-800 shadow-[0_0_45px_rgba(14,165,233,0.22)]">
+              <div className="relative w-full max-w-[360px] aspect-[3/4] rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-950 border-[6px] border-slate-200 dark:border-slate-800 shadow-[0_0_45px_rgba(14,165,233,0.22)]">
                 {faceCameraActive ? (
                   <video
                     ref={videoRef}
@@ -821,11 +819,11 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                     }`}
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center bg-slate-950">
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center bg-slate-50 dark:bg-slate-950">
                     <div className="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
                       <CameraOff className="w-8 h-8" />
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                       {faceCameraError || 'Camera nhận diện khuôn mặt đang tạm dừng.'}
                     </p>
                     <button
@@ -871,7 +869,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                     }}
                   >
                     {trackedBox?.poseLabel && (
-                      <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-slate-950/85 border border-cyan-500/40 text-cyan-200 text-[10px] font-bold whitespace-nowrap">
+                      <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-950/85 border border-cyan-500/40 text-sky-800 dark:text-cyan-200 text-[10px] font-bold whitespace-nowrap">
                         {trackedBox.poseLabel}
                       </span>
                     )}
@@ -913,7 +911,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                   {/* Left: Time + Date Pill + Info */}
                   <div className="space-y-1 min-w-0">
                     <div className="inline-flex flex-col px-3.5 py-1.5 rounded-xl bg-sky-500/45 border border-sky-300/30 shadow-inner">
-                      <span className="text-2xl font-black font-mono text-white tracking-wider leading-none tabular-nums">
+                      <span className="text-2xl font-black font-mono text-slate-900 dark:text-white tracking-wider leading-none tabular-nums">
                         {timeString}
                       </span>
                       <span className="text-xs font-mono font-semibold text-sky-100 mt-1 tabular-nums">
@@ -936,12 +934,12 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                         <img
                           src={activeBadgeAvatar}
                           alt={recognizedState.staff.fullName}
-                          className="w-20 h-20 rounded-full object-cover border-[3px] border-white shadow-xl bg-slate-900"
+                          className="w-20 h-20 rounded-full object-cover border-[3px] border-white shadow-xl bg-white dark:bg-slate-900"
                         />
                         <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-emerald-500 border-2 border-white shadow-lg flex items-center justify-center">
                           <svg
                             viewBox="0 0 24 24"
-                            className="w-5 h-5 text-white stroke-[3.5] fill-none"
+                            className="w-5 h-5 text-slate-900 dark:text-white stroke-[3.5] fill-none"
                             stroke="currentColor"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -961,7 +959,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
               </div>
 
               {/* Status hint below camera */}
-              <div className="mt-3 w-full max-w-[360px] px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-center text-sky-300 font-medium">
+              <div className="mt-3 w-full max-w-[360px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-[11px] text-center text-sky-700 dark:text-sky-300 font-medium">
                 {faceScanHint}
               </div>
             </div>
@@ -969,18 +967,18 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
             {/* Right: Terminal Controls, Matched Employee Card & Today's Face Logs */}
             <div className="lg:col-span-7 space-y-4 min-w-0">
               {/* Controls Bar */}
-              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
                       <ScanFace className="w-4 h-4" />
                       <span>Điều Khiển Thiết Bị Khuôn Mặt</span>
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                         faceModelsReady
-                          ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
-                          : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-amber-50 dark:bg-amber-950/60 border-amber-500/40 text-amber-700 dark:text-amber-300'
                       }`}
                     >
                       {faceModelsReady ? 'AI 3D Đa Góc Sẵn Sàng' : 'Đang nạp AI 3D...'}
@@ -994,7 +992,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                       }
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 cursor-pointer ${
                         faceCameraActive
-                          ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/50'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-900/50'
                           : 'bg-sky-600 border-sky-500 text-white hover:bg-sky-500'
                       }`}
                     >
@@ -1016,9 +1014,9 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                       onClick={() =>
                         setFacingMode((prev) => (prev === 'user' ? 'environment' : 'user'))
                       }
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                     >
-                      <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+                      <RefreshCw className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                       <span>Đổi Cam</span>
                     </button>
 
@@ -1032,7 +1030,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                       title="Quét thử từ tệp ảnh nếu thiết bị không có camera"
                     >
                       <Upload className="w-3.5 h-3.5 text-amber-400" />
@@ -1042,11 +1040,11 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                 </div>
 
                 {/* Punch Mode Switch */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                  <span className="text-[11px] text-slate-400 font-semibold">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800/80">
+                  <span className="text-[11px] text-slate-600 dark:text-slate-400 font-semibold">
                     Chế độ ghi nhận khi nhận diện:
                   </span>
-                  <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
+                  <div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-800">
                     {(
                       [
                         { id: 'AUTO', label: 'Tự động Vào/Ra' },
@@ -1061,7 +1059,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                         className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                           facePunchMode === opt.id
                             ? 'bg-sky-600 text-white'
-                            : 'text-slate-400 hover:text-white'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {opt.label}
@@ -1072,11 +1070,11 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
 
                 {/* Quick 3D Face Enrollment inside Face Terminal (Admin/HR View) */}
                 {onUpdateStaff && !isStandaloneAccount && (
-                  <div className="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row gap-2">
+                  <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row gap-2">
                     <select
                       value={selectedEnrollId}
                       onChange={(e) => setSelectedEnrollId(e.target.value)}
-                      className="flex-1 bg-slate-900 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs text-slate-100 cursor-pointer"
+                      className="flex-1 bg-white dark:bg-slate-900 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 cursor-pointer"
                     >
                       <option value="">Chọn nhân viên để lấy khuôn mặt đa hướng 3D...</option>
                       {allStaff.map((st) => {
@@ -1104,7 +1102,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                 )}
 
                 {/* Quick Manual Employee Select Override */}
-                <div className="pt-2 border-t border-slate-800/80">
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80">
                   <select
                     onChange={(e) => {
                       const id = e.target.value;
@@ -1116,7 +1114,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                       }
                     }}
                     defaultValue=""
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 cursor-pointer"
+                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 cursor-pointer"
                   >
                     <option value="" disabled>
                       Hoặc chọn nhanh nhân viên chấm công khuôn mặt thủ công...
@@ -1132,7 +1130,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
 
               {/* Latest Recognized Result Card */}
               {recognizedState ? (
-                <div className="p-4 rounded-2xl bg-emerald-950/35 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-4">
+                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <img
                       src={activeBadgeAvatar}
@@ -1141,23 +1139,23 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm sm:text-base font-extrabold text-white truncate">
+                        <span className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
                           {recognizedState.staff.fullName}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
                           Khớp {recognizedState.confidencePercent}%
                           {recognizedState.matchedAngle
                             ? ` · ${FACE_POSE_META[recognizedState.matchedAngle].label}`
                             : ''}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-300 mt-0.5 font-mono">
+                      <div className="text-xs text-slate-700 dark:text-slate-300 mt-0.5 font-mono">
                         {recognizedState.staff.employeeId} · Bộ phận{' '}
-                        <span className="text-cyan-300 font-bold">
+                        <span className="text-sky-700 dark:text-cyan-300 font-bold">
                           {recognizedState.punch.departmentLabel}
                         </span>
                       </div>
-                      <div className="text-[11px] text-emerald-300 mt-1 flex items-center gap-2 font-mono">
+                      <div className="text-[11px] text-emerald-700 dark:text-emerald-300 mt-1 flex items-center gap-2 font-mono">
                         <span>
                           Vào: <strong>{recognizedState.punch.inTime || '--:--'}</strong>
                         </span>
@@ -1173,23 +1171,23 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                     <div className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold uppercase">
                       {recognizedState.punch.mode === 'IN' ? 'ĐÃ GHI GIỜ VÀO' : 'ĐÃ GHI GIỜ RA'}
                     </div>
-                    <div className="text-[11px] text-slate-400 font-mono mt-1">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 font-mono mt-1">
                       Lúc {recognizedState.recordedAtText}
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 flex items-center gap-3 text-xs text-slate-400">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
                   <Users className="w-5 h-5 text-sky-400 shrink-0" />
                   <div>
-                    <div className="font-bold text-slate-200">
+                    <div className="font-bold text-slate-800 dark:text-slate-200">
                       {enrolledFaceStaff.length > 0
                         ? `Sẵn sàng nhận diện ${enrolledFaceStaff.length} nhân viên đã đồng bộ.`
                         : 'Chưa có nhân viên nào cài đặt khuôn mặt.'}
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                       Cài đặt khuôn mặt từng nhân viên tại mục{' '}
-                      <strong className="text-cyan-300">Danh sách nhân viên → Cài đặt khuôn mặt</strong>.
+                      <strong className="text-sky-700 dark:text-cyan-300">Danh sách nhân viên → Cài đặt khuôn mặt</strong>.
                       Giờ Vào / Ra sẽ tự động cập nhật vào cột Khuôn mặt trong Dữ liệu công.
                     </div>
                   </div>
@@ -1197,7 +1195,7 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
               )}
 
               {enrolledFaceStaff.length === 0 && (
-                <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs flex items-start gap-2">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <span>
                     Hiện chưa có mẫu khuôn mặt nào trong hệ thống. Quản trị / HC&amp;NS vui lòng vào Danh sách nhân viên để chụp hoặc tải ảnh cài đặt khuôn mặt cho từng nhân viên.
@@ -1206,14 +1204,14 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
               )}
 
               {/* Today's Recent Face Punches Feed */}
-              <div className="rounded-2xl bg-slate-950/75 border border-slate-800 overflow-hidden">
-                <div className="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div className="px-4 py-2.5 bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                     Lịch Sử Chấm Công Khuôn Mặt Hôm Nay ({todayFacePunches.length})
                   </span>
                   <span className="text-[11px] font-mono text-sky-400">{isoDateString}</span>
                 </div>
-                <div className="max-h-56 overflow-y-auto divide-y divide-slate-800/70">
+                <div className="max-h-56 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800/70">
                   {todayFacePunches.length === 0 ? (
                     <div className="p-4 text-center text-xs text-slate-500">
                       Chưa có lượt chấm công khuôn mặt nào hôm nay.
@@ -1222,21 +1220,21 @@ export const AttendanceQRKiosk: React.FC<AttendanceQRKioskProps> = ({
                     todayFacePunches.map((item) => (
                       <div
                         key={item.id}
-                        className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-slate-900/50"
+                        className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-slate-100 dark:hover:bg-slate-900/50"
                       >
                         <div className="min-w-0">
-                          <div className="font-bold text-slate-100 truncate">
+                          <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
                             {item.fullName}
                           </div>
-                          <div className="text-[11px] text-slate-400 font-mono">
+                          <div className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
                             {item.employeeId} · {item.department}
                           </div>
                         </div>
                         <div className="flex items-center gap-3 font-mono shrink-0">
-                          <span className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/40 text-emerald-300">
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-700/40 text-emerald-700 dark:text-emerald-300">
                             Vào: {item.rawInTime || '--:--'}
                           </span>
-                          <span className="px-2 py-0.5 rounded bg-cyan-950/70 border border-cyan-700/40 text-cyan-300">
+                          <span className="px-2 py-0.5 rounded bg-cyan-50 dark:bg-cyan-950/70 border border-cyan-700/40 text-sky-700 dark:text-cyan-300">
                             Ra: {item.rawOutTime || '--:--'}
                           </span>
                         </div>

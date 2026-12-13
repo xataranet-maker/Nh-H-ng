@@ -164,10 +164,10 @@ const MagneticDockButton: React.FC<MagneticDockButtonProps> = ({
       onBlur={onHoverEnd}
       className={`relative w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 transition-colors duration-150 ${
         isActive
-          ? 'text-white'
+          ? 'text-sky-900 dark:text-white'
           : isHovered
-          ? 'text-white'
-          : accentClass || 'text-slate-300/80 hover:text-white'
+          ? 'text-slate-900 dark:text-white'
+          : accentClass || 'text-slate-600 hover:text-slate-900 dark:text-slate-300/80 dark:hover:text-white'
       }`}
       title={label}
       aria-label={label}
@@ -176,7 +176,7 @@ const MagneticDockButton: React.FC<MagneticDockButtonProps> = ({
         <motion.span
           layoutId="dockHoverGlass"
           transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-          className="absolute inset-0 rounded-xl bg-white/[0.1] border border-white/[0.15]"
+          className="absolute inset-0 rounded-xl bg-slate-200/80 dark:bg-white/[0.1] border border-slate-300/80 dark:border-white/[0.15]"
           aria-hidden="true"
         />
       )}
@@ -185,7 +185,7 @@ const MagneticDockButton: React.FC<MagneticDockButtonProps> = ({
         <motion.span
           layoutId="dockActiveGlass"
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-          className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/[0.2] via-amber-300/[0.14] to-cyan-400/[0.1] border border-white/[0.28] shadow-[0_4px_16px_rgba(245,158,11,0.2),inset_0_1px_0_rgba(255,255,255,0.32)]"
+          className="absolute inset-0 rounded-xl bg-gradient-to-br from-sky-100 via-sky-200/75 to-amber-100/70 dark:from-white/[0.2] dark:via-amber-300/[0.14] dark:to-cyan-400/[0.1] border border-sky-300 dark:border-white/[0.28] shadow-sm dark:shadow-[0_4px_16px_rgba(245,158,11,0.2),inset_0_1px_0_rgba(255,255,255,0.32)]"
           aria-hidden="true"
         />
       )}
@@ -423,7 +423,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ref={asideRef}
           onMouseMove={handleSidebarMouseMove}
           onMouseLeave={handleSidebarMouseLeave}
-          className={`relative flex flex-col overflow-hidden select-none safe-area-top safe-area-bottom transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none bg-[#0b1220]/66 backdrop-blur-2xl border-r md:border border-white/[0.13] shadow-[0_20px_50px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] ${
+          className={`relative flex flex-col overflow-hidden select-none safe-area-top safe-area-bottom transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none bg-white/95 dark:bg-[#0b1220]/90 backdrop-blur-2xl border-r md:border border-slate-200/90 dark:border-white/[0.13] shadow-[0_12px_36px_rgba(15,23,42,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] ${
             effectiveCollapsed
               ? 'h-full md:h-auto md:max-h-[calc(100dvh-24px)] w-[252px] md:w-[54px] md:rounded-[26px]'
               : 'h-full w-[252px] md:w-[244px] md:rounded-[24px]'
@@ -431,20 +431,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           {/* Cursor-following glass radial spotlight (GPU-composited) */}
           <motion.div
-            className="pointer-events-none absolute inset-0 z-0 opacity-90"
+            className="pointer-events-none absolute inset-0 z-0 opacity-0 dark:opacity-90"
             style={{ background: spotlightBackground }}
             aria-hidden="true"
           />
 
           {/* Top glass rim specular glaze */}
           <div
-            className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent z-10"
+            className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/50 dark:via-white/30 to-transparent z-10"
             aria-hidden="true"
           />
 
           {/* Header: Brand + Collapse / Expand toggle */}
           <div
-            className={`relative z-10 flex items-center shrink-0 border-b border-white/[0.08] transition-all duration-300 ${
+            className={`relative z-10 flex items-center shrink-0 border-b border-slate-200 dark:border-white/[0.08] transition-all duration-300 ${
               effectiveCollapsed ? 'h-12 justify-center px-1.5' : 'h-14 justify-between px-3.5'
             }`}
           >
@@ -462,14 +462,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <img
                 src="/app-logo.png"
                 alt="QUỲNH TEA · Bistro, Tea & Cafe"
-                className={`${effectiveCollapsed ? 'w-8 h-8' : 'w-9 h-9'} object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] transition-transform group-hover:scale-105`}
+                className={`${effectiveCollapsed ? 'w-8 h-8' : 'w-9 h-9'} object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.25)] transition-transform group-hover:scale-105`}
               />
               {!effectiveCollapsed && (
                 <div className="text-left min-w-0">
-                  <div className="font-bold text-white text-[13px] tracking-tight whitespace-nowrap truncate">
+                  <div className="font-bold text-slate-900 dark:text-white text-[13px] tracking-tight whitespace-nowrap truncate">
                     QUỲNH TEA
                   </div>
-                  <div className="text-[10px] text-amber-300/80 font-medium whitespace-nowrap truncate">
+                  <div className="text-[10px] text-amber-600 dark:text-amber-300/80 font-medium whitespace-nowrap truncate">
                     Bistro · Tea · Cafe
                   </div>
                 </div>
@@ -483,7 +483,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setIsCollapsed(true)}
-                className="hidden md:flex w-7 h-7 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.14] text-slate-300 hover:text-white items-center justify-center cursor-pointer shrink-0 transition-colors"
+                className="hidden md:flex w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.07] dark:hover:bg-white/[0.14] border border-slate-200 dark:border-white/[0.14] text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white items-center justify-center cursor-pointer shrink-0 transition-colors"
                 title="Thu gọn menu (phím M)"
                 aria-label="Thu gọn menu"
               >
@@ -495,7 +495,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="md:hidden w-7 h-7 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0"
+              className="md:hidden w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.08] dark:hover:bg-white/[0.15] border border-slate-200 dark:border-white/[0.14] text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center cursor-pointer shrink-0"
               aria-label="Đóng menu"
             >
               <X className="w-3.5 h-3.5" />
@@ -527,7 +527,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }}
                   onHoverEnd={() => setHoveredDockId((p) => (p === '__expand' ? null : p))}
                 >
-                  <PanelLeftOpen className="w-4 h-4 text-amber-300" />
+                  <PanelLeftOpen className="w-4 h-4 text-amber-600 dark:text-amber-300" />
                 </MagneticDockButton>
 
                 <MagneticDockButton
@@ -542,27 +542,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }}
                   onHoverEnd={() => setHoveredDockId((p) => (p === '__search' ? null : p))}
                 >
-                  <Search className="w-4 h-4 text-slate-300" />
+                  <Search className="w-4 h-4 text-slate-600 dark:text-slate-300" />
                 </MagneticDockButton>
 
-                <div className="w-5 h-px bg-white/[0.1] my-0.5" aria-hidden="true" />
+                <div className="w-5 h-px bg-slate-200 dark:bg-white/[0.1] my-0.5" aria-hidden="true" />
               </>
             ) : (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/30 border border-white/[0.1] focus-within:border-amber-300/45 focus-within:bg-black/45 transition-all duration-200">
-                <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/[0.1] focus-within:border-sky-400 dark:focus-within:border-amber-300/45 focus-within:bg-white dark:focus-within:bg-black/45 transition-all duration-200">
+                <Search className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm kiếm chức năng..."
-                  className="w-full bg-transparent text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none min-w-0"
+                  className="w-full bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none min-w-0"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="text-slate-400 hover:text-white cursor-pointer shrink-0"
+                    className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer shrink-0"
                     aria-label="Xóa tìm kiếm"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -574,9 +574,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Section Heading (Expanded mode) */}
           {!effectiveCollapsed && (
-            <div className="relative z-10 px-4 pt-1 pb-1 text-[10.5px] font-semibold text-slate-400/80 shrink-0 flex items-center justify-between">
+            <div className="relative z-10 px-4 pt-1 pb-1 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400/80 shrink-0 flex items-center justify-between">
               <span>Danh mục điều hướng</span>
-              <span className="text-[10px] font-mono text-slate-500">M</span>
+              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">M</span>
             </div>
           )}
 
@@ -609,14 +609,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     >
                       <Icon
                         className={`w-[17px] h-[17px] transition-colors ${
-                          isTabActive ? 'text-amber-300' : 'text-slate-300'
+                          isTabActive ? 'text-sky-700 dark:text-amber-300' : 'text-slate-600 dark:text-slate-300'
                         }`}
                       />
                     </MagneticDockButton>
                   );
                 })
               ) : filteredTabs.length === 0 ? (
-                <div className="px-3 py-6 text-center text-xs text-slate-400">
+                <div className="px-3 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                   Không tìm thấy chức năng phù hợp.
                 </div>
               ) : (
@@ -643,12 +643,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         onClick={() => handleToggleTabDropdown(tab)}
                         className={`relative w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-2xl text-[13px] font-medium cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 ${
                           highlightParentRow
-                            ? 'text-white font-semibold'
+                            ? 'text-sky-950 dark:text-white font-semibold'
                             : isDropdownOpen
-                            ? 'text-white bg-white/[0.06] border border-white/[0.09]'
+                            ? 'text-slate-900 dark:text-white bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.09]'
                             : isTabActive
-                            ? 'text-amber-200'
-                            : 'text-slate-300 hover:text-white'
+                            ? 'text-sky-700 dark:text-amber-200'
+                            : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                         }`}
                         aria-expanded={isDropdownOpen}
                       >
@@ -656,7 +656,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <motion.span
                             layoutId="expandedTabHoverGlass"
                             transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                            className="absolute inset-0 rounded-2xl bg-white/[0.07] border border-white/[0.1]"
+                            className="absolute inset-0 rounded-2xl bg-slate-100/90 dark:bg-white/[0.07] border border-slate-200 dark:border-white/[0.1]"
                             aria-hidden="true"
                           />
                         )}
@@ -665,7 +665,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <motion.span
                             layoutId="expandedTabActiveGlass"
                             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                            className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/[0.16] via-amber-400/[0.12] to-transparent border border-white/[0.2] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+                            className="absolute inset-0 rounded-2xl bg-gradient-to-r from-sky-100 via-sky-50 to-transparent dark:from-white/[0.16] dark:via-amber-400/[0.12] dark:to-transparent border border-sky-300 dark:border-white/[0.2] shadow-xs dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
                             aria-hidden="true"
                           />
                         )}
@@ -674,8 +674,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <span
                             className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                               isTabActive || isDropdownOpen
-                                ? 'bg-white/[0.12] text-amber-300 border border-white/[0.16]'
-                                : 'bg-white/[0.04] text-slate-300'
+                                ? 'bg-sky-100 text-sky-700 border border-sky-200 dark:bg-white/[0.12] dark:text-amber-300 dark:border-white/[0.16]'
+                                : 'bg-slate-100 text-slate-600 dark:bg-white/[0.04] dark:text-slate-300'
                             }`}
                           >
                             <Icon className="w-4 h-4" />
@@ -685,7 +685,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                         <ChevronDown
                           className={`relative z-10 w-3.5 h-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                            isDropdownOpen ? 'rotate-180 text-amber-300' : 'text-slate-400'
+                            isDropdownOpen ? 'rotate-180 text-sky-600 dark:text-amber-300' : 'text-slate-400'
                           }`}
                         />
                       </motion.button>
@@ -705,13 +705,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           >
                             <div className="relative pl-4 pr-0.5 py-1 space-y-1">
                               <span
-                                className="absolute left-[22px] top-1.5 bottom-1.5 w-px bg-white/[0.1]"
+                                className="absolute left-[22px] top-1.5 bottom-1.5 w-px bg-slate-200 dark:bg-white/[0.1]"
                                 aria-hidden="true"
                               />
                               {tab.groups.map((group) => (
                                 <div key={group.id} className="space-y-0.5">
                                   {hasMultipleGroups && (
-                                    <div className="pl-5 pr-2 pt-1.5 pb-0.5 text-[10.5px] font-semibold text-slate-400/80 whitespace-nowrap truncate">
+                                    <div className="pl-5 pr-2 pt-1.5 pb-0.5 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400/80 whitespace-nowrap truncate">
                                       {formatMenuLabel(tr[group.label] || group.label)}
                                     </div>
                                   )}
@@ -734,8 +734,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         onClick={() => handleSelectItem(tab.id, item.id)}
                                         className={`relative w-full min-h-[38px] flex items-center gap-2.5 pl-5 pr-2.5 py-1.5 rounded-xl text-[12.5px] cursor-pointer text-left focus:outline-none ${
                                           isItemActive
-                                            ? 'text-white font-semibold'
-                                            : 'text-slate-300/85 hover:text-white font-medium'
+                                            ? 'text-sky-950 dark:text-white font-semibold'
+                                            : 'text-slate-700 hover:text-slate-950 dark:text-slate-300/85 dark:hover:text-white font-medium'
                                         }`}
                                         title={itemLabel}
                                       >
@@ -743,7 +743,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                           <motion.span
                                             layoutId="expandedLeafHoverGlass"
                                             transition={{ type: 'spring', stiffness: 480, damping: 34 }}
-                                            className="absolute inset-0 rounded-xl bg-white/[0.07] border border-white/[0.09]"
+                                            className="absolute inset-0 rounded-xl bg-slate-100 dark:bg-white/[0.07] border border-slate-200 dark:border-white/[0.09]"
                                             aria-hidden="true"
                                           />
                                         )}
@@ -752,7 +752,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                           <motion.span
                                             layoutId="expandedLeafActiveGlass"
                                             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                                            className="absolute inset-0 rounded-xl bg-gradient-to-r from-white/[0.16] via-amber-300/[0.11] to-transparent border border-white/[0.2] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
+                                            className="absolute inset-0 rounded-xl bg-gradient-to-r from-sky-100 via-sky-50 to-transparent dark:from-white/[0.16] dark:via-amber-300/[0.11] dark:to-transparent border border-sky-300 dark:border-white/[0.2] shadow-xs dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
                                             aria-hidden="true"
                                           />
                                         )}
@@ -761,7 +761,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                           <motion.span
                                             layoutId="expandedLeafPip"
                                             transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                                            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.85)]"
+                                            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full bg-sky-600 dark:bg-amber-300 shadow-[0_0_8px_rgba(2,132,199,0.5)] dark:shadow-[0_0_10px_rgba(251,191,36,0.85)]"
                                             aria-hidden="true"
                                           />
                                         )}
@@ -769,8 +769,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                         <ItemIcon
                                           className={`relative z-10 w-3.5 h-3.5 shrink-0 ${
                                             isItemActive
-                                              ? 'text-amber-300'
-                                              : item.color || 'text-slate-400'
+                                              ? 'text-sky-700 dark:text-amber-300'
+                                              : item.color || 'text-slate-500 dark:text-slate-400'
                                           }`}
                                         />
                                         <span className="relative z-10 truncate whitespace-nowrap">
@@ -795,7 +795,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Bottom Utility Dock Actions */}
           {(onOpenDownload || (onLogout && userRole !== 'qrcode')) && (
             <div
-              className={`relative z-10 border-t border-white/[0.08] shrink-0 bg-black/20 ${
+              className={`relative z-10 border-t border-slate-200 dark:border-white/[0.08] shrink-0 bg-slate-50/90 dark:bg-black/20 ${
                 effectiveCollapsed
                   ? 'p-1.5 flex flex-col items-center gap-1'
                   : 'p-2.5 space-y-1'
@@ -820,7 +820,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }}
                       onHoverEnd={() => setHoveredDockId((p) => (p === '__download' ? null : p))}
                     >
-                      <Download className="w-4 h-4 text-cyan-300" />
+                      <Download className="w-4 h-4 text-sky-600 dark:text-cyan-300" />
                     </MagneticDockButton>
                   )}
 
@@ -837,7 +837,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }}
                       onHoverEnd={() => setHoveredDockId((p) => (p === '__logout' ? null : p))}
                     >
-                      <LogOut className="w-4 h-4 text-rose-400" />
+                      <LogOut className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                     </MagneticDockButton>
                   )}
                 </>
@@ -853,10 +853,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         setIsCollapsed(true);
                         onOpenDownload();
                       }}
-                      className="w-full min-h-[38px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
+                      className="w-full min-h-[38px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-200/70 dark:text-slate-200 dark:hover:text-white dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
                       title="Tải ứng dụng (Windows / Android / Apple)"
                     >
-                      <Download className="w-4 h-4 text-cyan-300 shrink-0" />
+                      <Download className="w-4 h-4 text-sky-600 dark:text-cyan-300 shrink-0" />
                       <span className="truncate whitespace-nowrap">Tải ứng dụng</span>
                     </motion.button>
                   )}
@@ -867,10 +867,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       whileHover={{ x: 3 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={onLogout}
-                      className="w-full min-h-[38px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-slate-300 hover:text-rose-200 hover:bg-rose-500/15 transition-colors cursor-pointer"
+                      className="w-full min-h-[38px] flex items-center gap-3 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-slate-300 dark:hover:text-rose-200 dark:hover:bg-rose-500/15 transition-colors cursor-pointer"
                       title="Đăng xuất"
                     >
-                      <LogOut className="w-4 h-4 text-rose-400 shrink-0" />
+                      <LogOut className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" />
                       <span className="truncate whitespace-nowrap">Đăng xuất</span>
                     </motion.button>
                   )}
@@ -896,16 +896,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             onMouseEnter={cancelFlyoutClose}
             onMouseLeave={scheduleFlyoutClose}
-            className="hidden md:flex fixed z-[60] w-56 max-h-[75dvh] flex-col rounded-2xl bg-[#0d1628]/88 backdrop-blur-2xl border border-white/[0.15] shadow-[0_20px_54px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden"
+            className="hidden md:flex fixed z-[60] w-56 max-h-[75dvh] flex-col rounded-2xl bg-white/95 dark:bg-[#0d1628]/92 backdrop-blur-2xl border border-slate-200 dark:border-white/[0.15] shadow-[0_20px_54px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_54px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden"
           >
             {/* Header of Flyout */}
-            <div className="px-3.5 py-2.5 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-white/[0.03]">
+            <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-2 bg-slate-50 dark:bg-white/[0.03]">
               <div className="flex items-center gap-2 min-w-0">
                 {(() => {
                   const TabIcon = TAB_ICONS[flyoutState.tab.id] || LayoutGrid;
-                  return <TabIcon className="w-3.5 h-3.5 text-amber-300 shrink-0" />;
+                  return <TabIcon className="w-3.5 h-3.5 text-sky-600 dark:text-amber-300 shrink-0" />;
                 })()}
-                <span className="text-xs font-bold text-white truncate">
+                <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                   {formatMenuLabel(tr[flyoutState.tab.label] || flyoutState.tab.label)}
                 </span>
               </div>
@@ -917,7 +917,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {flyoutState.tab.groups.map((group) => (
                 <div key={group.id} className="space-y-0.5">
                   {flyoutState.tab.groups.length > 1 && (
-                    <div className="px-2.5 pt-1 pb-0.5 text-[10px] font-semibold text-slate-400/80 truncate">
+                    <div className="px-2.5 pt-1 pb-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400/80 truncate">
                       {formatMenuLabel(tr[group.label] || group.label)}
                     </div>
                   )}
@@ -937,13 +937,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         onClick={() => handleSelectItem(flyoutState.tab.id, item.id)}
                         className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs text-left cursor-pointer transition-colors ${
                           isItemActive
-                            ? 'bg-gradient-to-r from-white/[0.16] to-amber-400/[0.1] border border-white/[0.2] text-white font-semibold'
-                            : 'text-slate-200/85 hover:text-white hover:bg-white/[0.08] font-medium'
+                            ? 'bg-sky-50 dark:bg-gradient-to-r dark:from-white/[0.16] dark:to-amber-400/[0.1] border border-sky-200 dark:border-white/[0.2] text-sky-950 dark:text-white font-semibold'
+                            : 'text-slate-700 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-200/85 dark:hover:text-white dark:hover:bg-white/[0.08] font-medium'
                         }`}
                       >
                         <ItemIcon
                           className={`w-3.5 h-3.5 shrink-0 ${
-                            isItemActive ? 'text-amber-300' : item.color || 'text-slate-400'
+                            isItemActive ? 'text-sky-700 dark:text-amber-300' : item.color || 'text-slate-500 dark:text-slate-400'
                           }`}
                         />
                         <span className="truncate whitespace-nowrap">{itemLabel}</span>

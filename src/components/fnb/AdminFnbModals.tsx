@@ -114,15 +114,15 @@ export const AdminAddTableModal: React.FC<AdminAddTableModalProps> = ({
         className="w-full max-w-md rounded-2xl bg-[#0b1324] border border-amber-500/40 shadow-2xl overflow-hidden text-xs"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+        <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <UtensilsCrossed className="w-4 h-4 text-amber-400" />
             <span>Thêm Bàn Mới (Admin)</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -130,7 +130,7 @@ export const AdminAddTableModal: React.FC<AdminAddTableModalProps> = ({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Tên bàn / Số bàn *
             </label>
             <input
@@ -138,20 +138,20 @@ export const AdminAddTableModal: React.FC<AdminAddTableModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="VD: Bàn VIP 01, Bàn Sân Thượng 02..."
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-amber-400"
+              className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-400"
               required
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Khu vực
               </label>
               <select
                 value={zone}
                 onChange={(e) => setZone(e.target.value as FnbTableZone)}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-amber-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-400"
               >
                 <option value="SÂN VƯỜN">SÂN VƯỜN</option>
                 <option value="MÁY LẠNH">MÁY LẠNH</option>
@@ -160,7 +160,7 @@ export const AdminAddTableModal: React.FC<AdminAddTableModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Số chỗ ngồi
               </label>
               <input
@@ -170,19 +170,19 @@ export const AdminAddTableModal: React.FC<AdminAddTableModalProps> = ({
                 disabled={zone === 'MANG VỀ'}
                 value={zone === 'MANG VỀ' ? 0 : seats}
                 onChange={(e) => setSeats(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 font-mono text-white disabled:opacity-50 focus:outline-none focus:border-amber-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 font-mono text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-amber-400"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Nhân viên phụ trách bàn (tùy chọn)
             </label>
             <select
               value={assignedStaffId}
               onChange={(e) => setAssignedStaffId(e.target.value)}
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-amber-400"
+              className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-400"
             >
               <option value="">-- Khách vãng lai / Tự do --</option>
               {staffList.map((s) => (
@@ -193,11 +193,11 @@ export const AdminAddTableModal: React.FC<AdminAddTableModalProps> = ({
             </select>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
             >
               Hủy
             </button>
@@ -265,10 +265,10 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
   const safePreview = sanitizeMenuImageUrl(value);
 
   return (
-    <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-3 space-y-2.5">
+    <div className="rounded-xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 p-3 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-          <ImageIcon className="w-3.5 h-3.5 text-cyan-400" />
+        <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+          <ImageIcon className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
           <span>Ảnh minh họa món ăn / đồ uống</span>
         </span>
         {safePreview && (
@@ -278,7 +278,7 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
               setUrlDraft('');
               onChange(undefined);
             }}
-            className="text-[11px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+            className="text-[11px] text-rose-600 dark:text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
           >
             Xóa ảnh
           </button>
@@ -286,7 +286,7 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 items-start">
-        <div className="w-full sm:w-28 h-24 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
+        <div className="w-full sm:w-28 h-24 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
           {safePreview ? (
             <img
               src={safePreview}
@@ -315,7 +315,7 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-sky-800 dark:text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>{uploading ? 'Đang xử lý ảnh...' : 'Tải ảnh từ máy'}</span>
@@ -323,7 +323,7 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
             <span className="text-[10px] text-slate-500">Hỗ trợ JPG, PNG, WebP (tự nén nhẹ)</span>
           </div>
 
-          <div className="relative flex items-center bg-slate-900 border border-slate-800 focus-within:border-cyan-400 rounded-lg">
+          <div className="relative flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus-within:border-cyan-400 rounded-lg">
             <Link2 className="w-3.5 h-3.5 text-slate-500 ml-2.5 shrink-0" />
             <input
               type="text"
@@ -334,7 +334,7 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
                   ? 'Đã chọn ảnh tải lên từ máy (hoặc dán link ảnh khác)'
                   : 'Hoặc dán đường dẫn URL ảnh (https://...)'
               }
-              className="w-full bg-transparent px-2.5 py-1.5 text-[11px] text-white placeholder:text-slate-500 focus:outline-none"
+              className="w-full bg-transparent px-2.5 py-1.5 text-[11px] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
             />
           </div>
 
@@ -353,8 +353,8 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
                   }}
                   className={`inline-flex items-center gap-1 pr-2 pl-0.5 py-0.5 rounded-lg border text-[10px] font-semibold cursor-pointer transition-colors ${
                     active
-                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-800 dark:text-amber-200'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <img
@@ -372,7 +372,7 @@ export const MenuImagePicker: React.FC<MenuImagePickerProps> = ({ value, onChang
       </div>
 
       {imgError && (
-        <div className="text-[11px] text-rose-300 font-medium">{imgError}</div>
+        <div className="text-[11px] text-rose-700 dark:text-rose-300 font-medium">{imgError}</div>
       )}
     </div>
   );
@@ -447,27 +447,27 @@ export const AdminManageCategoriesModal: React.FC<AdminManageCategoriesModalProp
         className="w-full max-w-md rounded-2xl bg-[#0b1324] border border-amber-500/40 shadow-2xl overflow-hidden text-xs max-h-[90dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+        <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <FolderPlus className="w-4 h-4 text-amber-400" />
             <span>Quản Lý Nhóm Món Thực Đơn (Admin)</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar">
-          <form onSubmit={handleCreate} className="space-y-3 rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
-            <div className="font-bold text-amber-300 text-[11px] uppercase tracking-wider">
+          <form onSubmit={handleCreate} className="space-y-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 p-3.5">
+            <div className="font-bold text-amber-700 dark:text-amber-300 text-[11px] uppercase tracking-wider">
               Tạo nhóm món mới
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Tên nhóm món *
               </label>
               <input
@@ -475,12 +475,12 @@ export const AdminManageCategoriesModal: React.FC<AdminManageCategoriesModalProp
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="VD: Sinh Tố & Nước Ép, Đá Xay, Ăn Vặt..."
-                className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400"
+                className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-400"
                 required
               />
             </div>
 
-            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={supportsDrinkOptions}
@@ -490,7 +490,7 @@ export const AdminManageCategoriesModal: React.FC<AdminManageCategoriesModalProp
               <span>Mặc định bật chọn Size (S/M/L), % Đường &amp; Đá</span>
             </label>
 
-            {error && <div className="text-[11px] text-rose-300 font-medium">{error}</div>}
+            {error && <div className="text-[11px] text-rose-700 dark:text-rose-300 font-medium">{error}</div>}
 
             <button
               type="submit"
@@ -502,7 +502,7 @@ export const AdminManageCategoriesModal: React.FC<AdminManageCategoriesModalProp
           </form>
 
           <div className="space-y-2">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
               Danh sách nhóm món hiện có ({categories.length})
             </div>
             <div className="space-y-1.5 max-h-60 overflow-y-auto custom-scrollbar pr-1">
@@ -513,11 +513,11 @@ export const AdminManageCategoriesModal: React.FC<AdminManageCategoriesModalProp
                 return (
                   <div
                     key={cat.id}
-                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800"
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
                   >
                     <div className="min-w-0">
-                      <div className="font-bold text-white truncate">{cat.name}</div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="font-bold text-slate-900 dark:text-white truncate">{cat.name}</div>
+                      <div className="text-[10px] text-slate-600 dark:text-slate-400">
                         {cat.supportsDrinkOptions ? 'Có Size/Đường/Đá' : 'Món ăn / Bánh'} ·{' '}
                         {isCustom ? 'Admin tạo' : 'Mặc định'}
                       </div>
@@ -526,7 +526,7 @@ export const AdminManageCategoriesModal: React.FC<AdminManageCategoriesModalProp
                       <button
                         type="button"
                         onClick={() => onDeleteCategory(cat.id)}
-                        className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-950 text-slate-400 hover:text-rose-300 cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-600 dark:text-slate-400 hover:text-rose-300 cursor-pointer shrink-0"
                         title="Xóa nhóm món tùy chỉnh"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -682,15 +682,15 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
         className="w-full max-w-lg rounded-2xl bg-[#0b1324] border border-cyan-500/40 shadow-2xl overflow-hidden text-xs max-h-[92dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Coffee className="w-4 h-4 text-cyan-400" />
+        <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Coffee className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
             <span>Thêm Món Mới Vào Thực Đơn (Admin)</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -699,18 +699,18 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5 overflow-y-auto custom-scrollbar">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Mã món
               </label>
               <input
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 font-mono text-white focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Tên món / Đồ uống *
               </label>
               <input
@@ -718,7 +718,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="VD: Matcha Latte Kem Muối, Cơm Tấm Sườn Bì..."
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
                 required
               />
             </div>
@@ -727,14 +727,14 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="col-span-2 sm:col-span-1">
               <div className="flex items-center justify-between gap-1 mb-1">
-                <label className="block text-[11px] font-semibold text-slate-300">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                   Nhóm món
                 </label>
                 {onAddMenuCategory && (
                   <button
                     type="button"
                     onClick={() => setShowNewCatForm((v) => !v)}
-                    className="text-[10px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer"
+                    className="text-[10px] font-bold text-amber-700 dark:text-amber-300 hover:text-amber-200 cursor-pointer"
                   >
                     + Nhóm mới
                   </button>
@@ -743,7 +743,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
               <select
                 value={category}
                 onChange={(e) => handleCategoryChange(e.target.value as MenuCategory)}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -754,7 +754,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Đơn giá (VNĐ) *
               </label>
               <input
@@ -763,13 +763,13 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
                 step={1000}
                 value={price}
                 onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 font-mono font-bold text-amber-300 focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 font-mono font-bold text-amber-700 dark:text-amber-300 focus:outline-none focus:border-cyan-400"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Số lượng bán *
               </label>
               <input
@@ -777,13 +777,13 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
                 min={0}
                 value={stockQuantity}
                 onChange={(e) => setStockQuantity(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 font-mono font-bold text-emerald-300 focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 font-mono font-bold text-emerald-700 dark:text-emerald-300 focus:outline-none focus:border-cyan-400"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Thời gian (phút)
               </label>
               <input
@@ -792,14 +792,14 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
                 max={60}
                 value={prepMinutes}
                 onChange={(e) => setPrepMinutes(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 font-mono text-white focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
               />
             </div>
           </div>
 
           {showNewCatForm && onAddMenuCategory && (
             <div className="rounded-xl bg-amber-500/10 border border-amber-500/35 p-3 space-y-2">
-              <div className="text-[11px] font-bold text-amber-200">
+              <div className="text-[11px] font-bold text-amber-800 dark:text-amber-200">
                 Tạo nhanh nhóm món mới
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -808,9 +808,9 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="Tên nhóm (VD: Sinh Tố, Đá Xay, Ăn Vặt...)"
-                  className="flex-1 min-w-[160px] rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="flex-1 min-w-[160px] rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-400"
                 />
-                <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-800 dark:text-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={newCatIsDrink}
@@ -833,7 +833,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
           <MenuImagePicker value={imageUrl} onChange={setImageUrl} />
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Mô tả thành phần / hương vị
             </label>
             <textarea
@@ -841,12 +841,12 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Mô tả ngắn hiển thị trên Menu khách chọn món..."
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+              className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
             />
           </div>
 
           <div className="flex flex-wrap gap-4 pt-1">
-            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={supportsDrinkOptions}
@@ -855,7 +855,7 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
               />
               <span>Hỗ trợ chọn Size (S/M/L), % Đường &amp; Đá</span>
             </label>
-            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isSignature}
@@ -866,11 +866,11 @@ export const AdminAddMenuItemModal: React.FC<AdminAddMenuItemModalProps> = ({
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
             >
               Hủy
             </button>
@@ -999,15 +999,15 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
         className="w-full max-w-2xl rounded-2xl bg-[#0b1324] border border-emerald-500/40 shadow-2xl overflow-hidden text-xs max-h-[92dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Landmark className="w-4 h-4 text-emerald-400" />
+        <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Landmark className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>Cấu Hình Tài Khoản Ngân Hàng Nhận VietQR (Admin)</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1017,13 +1017,13 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
             <div className="sm:col-span-7 space-y-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Ngân hàng nhận tiền *
                 </label>
                 <select
                   value={isCustomBank ? 'CUSTOM' : selectedBin}
                   onChange={(e) => handleSelectBankChange(e.target.value)}
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-emerald-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-400"
                 >
                   {BANK_DIRECTORY.map((b) => (
                     <option key={b.bin} value={b.bin}>
@@ -1037,7 +1037,7 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
               {isCustomBank && (
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Tên viết tắt ngân hàng *
                     </label>
                     <input
@@ -1045,12 +1045,12 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
                       value={bankShortName}
                       onChange={(e) => setBankShortName(e.target.value)}
                       placeholder="VD: TPBank, VIB..."
-                      className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-emerald-400"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-400"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Mã BIN NAPAS (6 số) *
                     </label>
                     <input
@@ -1058,7 +1058,7 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
                       value={customBin}
                       onChange={(e) => setCustomBin(e.target.value.replace(/\D/g, '').slice(0, 8))}
                       placeholder="VD: 970423"
-                      className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 font-mono text-white focus:outline-none focus:border-emerald-400"
+                      className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-400"
                       required
                     />
                   </div>
@@ -1066,7 +1066,7 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
               )}
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Số tài khoản ngân hàng *
                 </label>
                 <input
@@ -1074,13 +1074,13 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value.replace(/\s+/g, ''))}
                   placeholder="Nhập số tài khoản nhận thanh toán..."
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm font-mono font-bold text-cyan-300 focus:outline-none focus:border-emerald-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm font-mono font-bold text-sky-700 dark:text-cyan-300 focus:outline-none focus:border-emerald-400"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Tên chủ tài khoản (IN HOA KHÔNG DẤU) *
                 </label>
                 <input
@@ -1088,14 +1088,14 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
                   value={accountName}
                   onChange={(e) => setAccountName(e.target.value.toUpperCase())}
                   placeholder="VD: NGUYEN VAN A hoặc LA VA CA PHE"
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 font-semibold text-white focus:outline-none focus:border-emerald-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-400"
                   required
                 />
               </div>
             </div>
 
-            <div className="sm:col-span-5 rounded-xl bg-slate-950 border border-slate-800 p-4 flex flex-col items-center text-center space-y-2">
-              <div className="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">
+            <div className="sm:col-span-5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 flex flex-col items-center text-center space-y-2">
+              <div className="text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-bold">
                 Xem Trước Mã VietQR
               </div>
               <div className="p-2 rounded-xl bg-white border-2 border-emerald-400/50">
@@ -1107,17 +1107,17 @@ export const AdminBankSettingsModal: React.FC<AdminBankSettingsModalProps> = ({
                   </div>
                 )}
               </div>
-              <div className="text-[11px] font-bold text-white">{bankShortName}</div>
-              <div className="text-[11px] font-mono text-cyan-300">{accountNumber || '---'}</div>
-              <div className="text-[10px] text-slate-400">{accountName || '---'}</div>
+              <div className="text-[11px] font-bold text-slate-900 dark:text-white">{bankShortName}</div>
+              <div className="text-[11px] font-mono text-sky-700 dark:text-cyan-300">{accountNumber || '---'}</div>
+              <div className="text-[10px] text-slate-600 dark:text-slate-400">{accountName || '---'}</div>
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
             >
               Hủy
             </button>
@@ -1214,26 +1214,26 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
         className="w-full max-w-2xl rounded-2xl bg-[#0b1324] border border-amber-500/40 shadow-2xl overflow-hidden text-xs max-h-[88dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Plus className="w-4 h-4 text-amber-400" />
               <span>Thêm Món Vào {tableName}</span>
             </h3>
             {addedToast && (
-              <p className="text-[11px] text-emerald-400 font-semibold mt-0.5">{addedToast}</p>
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">{addedToast}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 border-b border-slate-800 flex flex-wrap items-center gap-2 shrink-0 bg-slate-950/60">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 shrink-0 bg-slate-50 dark:bg-slate-950/60">
           <div className="relative flex-1 min-w-[180px]">
             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
             <input
@@ -1241,7 +1241,7 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm tên món, mã món..."
-              className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-8 pr-3 py-1.5 text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+              className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 pl-8 pr-3 py-1.5 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
             />
           </div>
           <div className="flex flex-wrap gap-1">
@@ -1256,7 +1256,7 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                 className={`px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer ${
                   catFilter === cat.id
                     ? 'bg-amber-500 text-slate-950 border-amber-400'
-                    : 'bg-slate-900 text-slate-300 border-slate-800 hover:text-white'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {cat.label}
@@ -1283,32 +1283,32 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                   key={item.id}
                   className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
                     soldOut
-                      ? 'bg-slate-950/45 border-rose-500/25 opacity-75'
-                      : 'bg-slate-950/90 border-slate-800'
+                      ? 'bg-slate-50 dark:bg-slate-950/45 border-rose-500/25 opacity-75'
+                      : 'bg-slate-50 dark:bg-slate-950/90 border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-white flex items-center gap-2 flex-wrap">
+                    <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
                       <span className="truncate">{item.name}</span>
                       <span className="text-[10px] font-mono text-slate-500">{item.code}</span>
                       {soldOut ? (
-                        <span className="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-[10px] font-bold">
                           Đã bán hết
                         </span>
                       ) : typeof maxQty === 'number' ? (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono">
                           Còn {maxQty}
                         </span>
                       ) : null}
                     </div>
-                    <div className="text-[11px] font-mono font-bold text-amber-300 mt-0.5">
+                    <div className="text-[11px] font-mono font-bold text-amber-700 dark:text-amber-300 mt-0.5">
                       {formatVnd(price)}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     {!soldOut && item.supportsDrinkOptions && (
-                      <div className="flex items-center gap-0.5 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+                      <div className="flex items-center gap-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5">
                         {(['S', 'M', 'L'] as const).map((sz) => (
                           <button
                             key={sz}
@@ -1317,7 +1317,7 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                             className={`px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
                               (size || 'M') === sz
                                 ? 'bg-cyan-500 text-slate-950'
-                                : 'text-slate-400 hover:text-white'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             {sz}
@@ -1327,7 +1327,7 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                     )}
 
                     {!soldOut && (
-                      <div className="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+                      <div className="inline-flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5">
                         <button
                           type="button"
                           onClick={() =>
@@ -1336,11 +1336,11 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                               [item.id]: Math.max(1, (p[item.id] || 1) - 1),
                             }))
                           }
-                          className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                          className="w-6 h-6 rounded flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="w-5 text-center font-mono font-bold text-white">{qty}</span>
+                        <span className="w-5 text-center font-mono font-bold text-slate-900 dark:text-white">{qty}</span>
                         <button
                           type="button"
                           onClick={() =>
@@ -1349,7 +1349,7 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                               [item.id]: Math.min(maxQty ?? 99, (p[item.id] || 1) + 1),
                             }))
                           }
-                          className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                          className="w-6 h-6 rounded flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
@@ -1361,7 +1361,7 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
                       onClick={() => handleQuickAdd(item)}
                       className={`px-3 py-1.5 rounded-lg font-extrabold inline-flex items-center gap-1 cursor-pointer ${
                         soldOut
-                          ? 'bg-rose-950/70 border border-rose-500/40 text-rose-300'
+                          ? 'bg-rose-50 dark:bg-rose-950/70 border border-rose-500/40 text-rose-700 dark:text-rose-300'
                           : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
                       }`}
                     >
@@ -1375,11 +1375,11 @@ export const AdminAddItemToTableModal: React.FC<AdminAddItemToTableModalProps> =
           )}
         </div>
 
-        <div className="px-5 py-3 bg-slate-950 border-t border-slate-800 flex justify-end shrink-0">
+        <div className="px-5 py-3 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold cursor-pointer"
           >
             Xong
           </button>
@@ -1582,37 +1582,37 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="px-4 sm:px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <UserCog className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <UserCog className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
               <span>Cấu Hình Nhân Viên Phụ Trách Theo Bàn (Admin)</span>
             </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
               Phân công nhân viên chịu trách nhiệm phục vụ và tính tiền cho từng bàn trong quán.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tabs + Filters */}
-        <div className="p-3.5 sm:p-4 border-b border-slate-800 bg-slate-950/60 space-y-2.5 shrink-0">
+        <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2.5 shrink-0">
           {hasDashboardTab && (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-xl bg-slate-900 border border-slate-800 p-1 gap-1">
+              <div className="inline-flex rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 gap-1">
                 <button
                   type="button"
                   onClick={() => setActiveTab('POS')}
                   className={`px-3 py-1.5 rounded-lg font-bold text-[11px] cursor-pointer transition-colors ${
                     activeTab === 'POS'
                       ? 'bg-cyan-500 text-slate-950'
-                      : 'text-slate-300 hover:text-white'
+                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Bàn Nhà Hàng &amp; Bar ({posTables.length})
@@ -1623,14 +1623,14 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
                   className={`px-3 py-1.5 rounded-lg font-bold text-[11px] cursor-pointer transition-colors ${
                     activeTab === 'DASHBOARD'
                       ? 'bg-amber-500 text-slate-950'
-                      : 'text-slate-300 hover:text-white'
+                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Bàn Trang Chủ ({dashboardTables.length})
                 </button>
               </div>
 
-              <div className="text-[11px] font-mono text-cyan-300">
+              <div className="text-[11px] font-mono text-sky-700 dark:text-cyan-300">
                 Đã phân công: <strong>{assignedCount}</strong> / {currentRows.length} bàn
               </div>
             </div>
@@ -1644,7 +1644,7 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm tên bàn, khu vực hoặc nhân viên..."
-                className="w-full rounded-xl bg-slate-900 border border-slate-800 pl-8 pr-3 py-1.5 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 pl-8 pr-3 py-1.5 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
               />
             </div>
 
@@ -1653,7 +1653,7 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
                 type="button"
                 onClick={handleAutoDistribute}
                 disabled={sortedStaff.length === 0}
-                className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 disabled:opacity-40 border border-cyan-500/40 text-cyan-200 font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 disabled:opacity-40 border border-cyan-500/40 text-sky-800 dark:text-cyan-200 font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
                 title="Tự động chia đều nhân viên lần lượt cho các bàn"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -1662,7 +1662,7 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
               <button
                 type="button"
                 onClick={handleClearTabAssignments}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-200 font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-rose-100 dark:hover:bg-rose-950/60 border border-slate-300 dark:border-slate-700 hover:border-rose-500/40 text-slate-700 dark:text-slate-300 hover:text-rose-200 font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                 title="Xóa toàn bộ phân công ở danh sách đang xem"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -1681,8 +1681,8 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
                     onClick={() => setZoneFilter(z)}
                     className={`px-2 py-1 rounded-lg border text-[10.5px] font-semibold cursor-pointer ${
                       zoneFilter === z
-                        ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                        ? 'bg-amber-500/20 border-amber-400 text-amber-800 dark:text-amber-200'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     {z === 'ALL' ? 'Tất cả khu' : z}
@@ -1690,12 +1690,12 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
                 ))}
               </div>
             ) : (
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-slate-600 dark:text-slate-400">
                 Chọn nhân viên phụ trách cho từng thẻ bàn hiển thị trên Trang chủ
               </span>
             )}
 
-            <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5 text-[10.5px]">
+            <div className="flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5 text-[10.5px]">
               {(
                 [
                   { id: 'ALL', label: 'Tất cả' },
@@ -1710,7 +1710,7 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
                   className={`px-2 py-1 rounded-md font-semibold cursor-pointer ${
                     assignFilter === f.id
                       ? 'bg-cyan-500 text-slate-950'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {f.label}
@@ -1736,28 +1736,28 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
                   key={row.id}
                   className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${
                     selectedStaff
-                      ? 'bg-slate-950/90 border-cyan-500/35'
-                      : 'bg-slate-950/60 border-slate-800'
+                      ? 'bg-slate-50 dark:bg-slate-950/90 border-cyan-500/35'
+                      : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono font-bold text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 font-mono font-bold text-[11px]">
                         {row.name}
                       </span>
-                      <span className="text-[11px] text-slate-400">{row.subLabel}</span>
+                      <span className="text-[11px] text-slate-600 dark:text-slate-400">{row.subLabel}</span>
                       <span
                         className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
                           row.isOccupied
-                            ? 'bg-amber-500/15 border-amber-500/35 text-amber-300'
-                            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                            ? 'bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300'
+                            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                         }`}
                       >
                         {row.statusLabel}
                       </span>
                     </div>
                     {selectedStaff ? (
-                      <div className="text-[11px] text-cyan-300 mt-1">
+                      <div className="text-[11px] text-sky-700 dark:text-cyan-300 mt-1">
                         Đang phụ trách: <strong>{selectedStaff.fullName}</strong> (
                         {selectedStaff.employeeId}
                         {selectedStaff.workUnit ? ` · ${selectedStaff.workUnit}` : ''})
@@ -1773,7 +1773,7 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
                     <select
                       value={selectedStaffId}
                       onChange={(e) => handleSetRowStaff(row.id, e.target.value)}
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
+                      className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
                     >
                       <option value="">-- Chưa phân công (Tự do) --</option>
                       {sortedStaff.map((s) => (
@@ -1791,16 +1791,16 @@ export const AdminAssignTableStaffModal: React.FC<AdminAssignTableStaffModalProp
         </div>
 
         {/* Footer */}
-        <div className="px-4 sm:px-5 py-3 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="text-[11px] text-slate-400">
-            Đã phân công <strong className="text-cyan-300">{assignedCount}</strong> /{' '}
+        <div className="px-4 sm:px-5 py-3 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="text-[11px] text-slate-600 dark:text-slate-400">
+            Đã phân công <strong className="text-sky-700 dark:text-cyan-300">{assignedCount}</strong> /{' '}
             {currentRows.length} bàn
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
             >
               Hủy
             </button>
@@ -1890,15 +1890,15 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
         className="w-full max-w-xl rounded-2xl bg-[#0b1324] border border-pink-500/40 shadow-2xl overflow-hidden text-xs max-h-[92dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+        <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Share2 className="w-4 h-4 text-pink-400" />
             <span>Cấu Hình Chia Sẻ Trang Giảm Giá Đơn (Admin)</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1906,13 +1906,13 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
           {/* Enable/Disable Switch */}
-          <div className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-bold text-white flex items-center gap-1.5">
+              <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Gift className="w-4 h-4 text-pink-400" />
                 <span>Bật ưu đãi chia sẻ trang lên mạng xã hội</span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                 Mỗi lần khách chia sẻ lên Facebook, Zalo, Threads, Telegram sẽ được trừ tiền trực tiếp vào hóa đơn.
               </p>
             </div>
@@ -1922,7 +1922,7 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
               className={`px-3.5 py-1.5 rounded-full font-extrabold text-[11px] transition-colors cursor-pointer shrink-0 border ${
                 enabled
                   ? 'bg-emerald-500 border-emerald-400 text-slate-950'
-                  : 'bg-slate-800 border-slate-700 text-slate-300'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
               {enabled ? 'ĐANG BẬT' : 'ĐANG TẮT'}
@@ -1931,7 +1931,7 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
 
           {/* Discount Amount Per Share */}
           <div className="space-y-2">
-            <label className="block text-[11px] font-semibold text-slate-300">
+            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
               Số tiền giảm mỗi lần chia sẻ lên mạng xã hội (VNĐ) *
             </label>
             <input
@@ -1940,11 +1940,11 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
               value={discountInput}
               onChange={(e) => setDiscountInput(e.target.value.replace(/\D/g, ''))}
               placeholder="VD: 10000"
-              className="w-full rounded-xl bg-slate-950 border border-pink-500/40 px-3.5 py-2.5 text-base font-mono font-extrabold text-amber-300 focus:outline-none focus:border-pink-400"
+              className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-pink-500/40 px-3.5 py-2.5 text-base font-mono font-extrabold text-amber-700 dark:text-amber-300 focus:outline-none focus:border-pink-400"
               required
             />
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] text-slate-400 mr-1">Chọn nhanh:</span>
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 mr-1">Chọn nhanh:</span>
               {[5000, 10000, 15000, 20000, 30000, 50000].map((amt) => (
                 <button
                   key={amt}
@@ -1952,8 +1952,8 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
                   onClick={() => setDiscountInput(String(amt))}
                   className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
                     parsedDiscount === amt
-                      ? 'bg-pink-500/20 border-pink-400 text-pink-200'
-                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-pink-500/20 border-pink-400 text-pink-800 dark:text-pink-200'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   -{formatVnd(amt)}
@@ -1964,7 +1964,7 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
 
           {/* Max Shares Per Order */}
           <div className="space-y-2">
-            <label className="block text-[11px] font-semibold text-slate-300">
+            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
               Số lượt chia sẻ được giảm tối đa trên mỗi đơn (0 = Không giới hạn)
             </label>
             <input
@@ -1973,7 +1973,7 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
               value={maxSharesInput}
               onChange={(e) => setMaxSharesInput(e.target.value.replace(/\D/g, '').slice(0, 2))}
               placeholder="VD: 3"
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2 text-sm font-mono font-bold text-cyan-300 focus:outline-none focus:border-cyan-400"
+              className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm font-mono font-bold text-sky-700 dark:text-cyan-300 focus:outline-none focus:border-cyan-400"
             />
             <div className="flex flex-wrap items-center gap-1.5">
               {[
@@ -1989,8 +1989,8 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
                   onClick={() => setMaxSharesInput(String(opt.val))}
                   className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
                     parsedMaxShares === opt.val
-                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-cyan-500/20 border-cyan-400 text-sky-800 dark:text-cyan-200'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   {opt.label}
@@ -2002,7 +2002,7 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
           {/* Title & Message */}
           <div className="grid grid-cols-1 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Tiêu đề hiển thị cho khách
               </label>
               <input
@@ -2010,11 +2010,11 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
                 value={promoTitle}
                 onChange={(e) => setPromoTitle(e.target.value)}
                 placeholder="VD: Chia sẻ trang QUỲNH TEA lên Mạng Xã Hội"
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-pink-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-pink-400"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Nội dung đính kèm khi khách chia sẻ link quán
               </label>
               <textarea
@@ -2022,36 +2022,36 @@ export const AdminShareDiscountModal: React.FC<AdminShareDiscountModalProps> = (
                 value={shareMessage}
                 onChange={(e) => setShareMessage(e.target.value)}
                 placeholder="Nội dung giới thiệu quán khi khách bấm chia sẻ..."
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-pink-400 resize-none"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-pink-400 resize-none"
               />
             </div>
           </div>
 
           {/* Live Customer Preview */}
           <div className="rounded-xl bg-gradient-to-r from-pink-950/50 via-slate-900 to-amber-950/40 border border-pink-500/35 p-3.5 space-y-1">
-            <div className="text-[10px] uppercase tracking-wider font-extrabold text-pink-300">
+            <div className="text-[10px] uppercase tracking-wider font-extrabold text-pink-700 dark:text-pink-300">
               Xem trước trên Menu &amp; Hóa đơn khách hàng
             </div>
             {enabled && parsedDiscount > 0 ? (
-              <div className="text-xs text-slate-100 leading-relaxed">
+              <div className="text-xs text-slate-900 dark:text-slate-100 leading-relaxed">
                 <strong>{promoTitle || 'Chia sẻ trang lên Mạng Xã Hội'}</strong>: Mỗi lần chia sẻ giảm{' '}
-                <strong className="text-amber-300">-{formatVnd(parsedDiscount)}</strong> trực tiếp vào hóa đơn
+                <strong className="text-amber-700 dark:text-amber-300">-{formatVnd(parsedDiscount)}</strong> trực tiếp vào hóa đơn
                 {parsedMaxShares > 0
                   ? ` (Tối đa ${parsedMaxShares} lần/đơn · Giảm tới ${formatVnd(maxTotalPreview)}).`
                   : ' (Không giới hạn số lượt chia sẻ).'}
               </div>
             ) : (
-              <div className="text-xs text-slate-400 italic">
+              <div className="text-xs text-slate-600 dark:text-slate-400 italic">
                 Chương trình giảm giá khi chia sẻ hiện đang tắt hoặc mức giảm = 0đ.
               </div>
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
             >
               Hủy
             </button>

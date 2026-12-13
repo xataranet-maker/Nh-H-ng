@@ -301,20 +301,20 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md p-4 sm:p-5 shadow-2xl text-slate-100 space-y-4 max-h-[94dvh] overflow-y-auto custom-scrollbar"
+        className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl w-full max-w-md p-4 sm:p-5 shadow-2xl text-slate-900 dark:text-slate-100 space-y-4 max-h-[94dvh] overflow-y-auto custom-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-400/40 flex items-center justify-center text-teal-300">
+            <div className="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-400/40 flex items-center justify-center text-teal-700 dark:text-teal-300">
               <ScanLine className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-white">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                 Quét Mã QR Truy Cập Nhanh
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
                 Đưa Mã QR hồ sơ nhân viên vào khung hình để vào thẳng hồ sơ
               </p>
             </div>
@@ -322,7 +322,7 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             title="Đóng trình quét QR"
           >
             <X className="w-5 h-5" />
@@ -330,7 +330,7 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
         </div>
 
         {/* Camera Viewport */}
-        <div className="relative w-full aspect-square max-h-[320px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center">
+        <div className="relative w-full aspect-square max-h-[320px] rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center">
           <video
             ref={videoRef}
             playsInline
@@ -357,22 +357,22 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
 
           {/* Starting / Camera Error States */}
           {cameraState === 'starting' && !matchedPreview && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-300 text-xs p-4 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-700 dark:text-slate-300 text-xs p-4 text-center">
               <Camera className="w-8 h-8 text-teal-400 animate-pulse" />
               <span className="font-semibold">Đang mở Camera quét mã QR...</span>
             </div>
           )}
 
           {cameraState === 'error' && !matchedPreview && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center bg-slate-950/95">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center bg-slate-50 dark:bg-slate-950/95">
               <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
                 <Camera className="w-6 h-6" />
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">{cameraError}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{cameraError}</p>
               <button
                 type="button"
                 onClick={() => startCamera(facingMode)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-sky-700 dark:text-cyan-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Thử mở lại Camera</span>
@@ -382,14 +382,14 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
 
           {/* Success State */}
           {matchedPreview && (
-            <div className="absolute inset-0 bg-emerald-950/90 backdrop-blur-xs flex flex-col items-center justify-center gap-2 p-5 text-center animate-in fade-in duration-150">
-              <div className="w-14 h-14 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-300">
+            <div className="absolute inset-0 bg-emerald-50 dark:bg-emerald-950/90 backdrop-blur-xs flex flex-col items-center justify-center gap-2 p-5 text-center animate-in fade-in duration-150">
+              <div className="w-14 h-14 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <div className="text-sm font-extrabold text-white uppercase tracking-wide">
+              <div className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wide">
                 {matchedPreview.fullName}
               </div>
-              <div className="text-xs font-mono text-emerald-300">
+              <div className="text-xs font-mono text-emerald-700 dark:text-emerald-300">
                 {matchedPreview.employeeId} · Đang mở hồ sơ...
               </div>
             </div>
@@ -398,8 +398,8 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
 
         {/* Scan Error Feedback */}
         {scanError && (
-          <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-700/70 text-rose-200 text-xs flex items-start gap-2">
-            <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-700/70 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
+            <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <span>{scanError}</span>
           </div>
         )}
@@ -411,18 +411,18 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
             onClick={() =>
               setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
             }
-            className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <SwitchCamera className="w-4 h-4 text-cyan-400" />
+            <SwitchCamera className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
             <span>{facingMode === 'environment' ? 'Camera Sau' : 'Camera Trước'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="py-2.5 px-3 rounded-xl bg-teal-600/20 hover:bg-teal-600/35 border border-teal-500/50 text-teal-200 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="py-2.5 px-3 rounded-xl bg-teal-600/20 hover:bg-teal-600/35 border border-teal-500/50 text-teal-800 dark:text-teal-200 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <ImagePlus className="w-4 h-4 text-teal-300" />
+            <ImagePlus className="w-4 h-4 text-teal-700 dark:text-teal-300" />
             <span>Chọn Ảnh Mã QR</span>
           </button>
 
@@ -435,7 +435,7 @@ export const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
           />
         </div>
 
-        <p className="text-[11px] text-slate-400 text-center leading-relaxed">
+        <p className="text-[11px] text-slate-600 dark:text-slate-400 text-center leading-relaxed">
           Mẹo: Bạn có thể quét trực tiếp bằng camera hoặc chọn ảnh thẻ QR nhân viên đã lưu trên điện thoại / máy tính.
         </p>
       </div>

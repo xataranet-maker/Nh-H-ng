@@ -242,7 +242,7 @@ export const AppUpdateNotifier: React.FC<AppUpdateNotifierProps> = ({ installerL
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-3 right-3 left-3 sm:left-auto sm:top-16 sm:right-5 z-[120] sm:max-w-sm bg-slate-900/95 backdrop-blur-md border border-emerald-500/45 p-3.5 sm:p-4 rounded-2xl shadow-2xl shadow-emerald-950/50 flex flex-col gap-3 text-xs text-slate-200 animate-in fade-in slide-in-from-top-4 duration-300"
+          className="fixed top-3 right-3 left-3 sm:left-auto sm:top-16 sm:right-5 z-[120] sm:max-w-sm bg-white dark:bg-slate-900/95 backdrop-blur-md border border-emerald-500/45 p-3.5 sm:p-4 rounded-2xl shadow-2xl shadow-emerald-950/50 flex flex-col gap-3 text-xs text-slate-800 dark:text-slate-200 animate-in fade-in slide-in-from-top-4 duration-300"
         >
           <div className="flex items-start gap-3">
             <img
@@ -252,15 +252,15 @@ export const AppUpdateNotifier: React.FC<AppUpdateNotifierProps> = ({ installerL
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-bold text-white text-sm flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>Có Bản Cập Nhật Mới</span>
                 </span>
-                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[10px] font-mono font-semibold">
+                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 text-[10px] font-mono font-semibold">
                   v{displayVersion.replace(/^v/i, '')}
                 </span>
               </div>
-              <p className="text-slate-300 text-[11px] mt-1 leading-snug">
+              <p className="text-slate-700 dark:text-slate-300 text-[11px] mt-1 leading-snug">
                 {packagedShell
                   ? 'Hệ thống vừa phát hành phiên bản mới. Tải bản cài đặt mới nhất để đồng bộ tính năng và tối ưu hiệu năng.'
                   : 'Ứng dụng vừa được nâng cấp tính năng mới. Nhấn cập nhật để tải lại phiên bản mới nhất ngay.'}
@@ -269,7 +269,7 @@ export const AppUpdateNotifier: React.FC<AppUpdateNotifierProps> = ({ installerL
             <button
               type="button"
               onClick={handleDismiss}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
               title="Để sau"
               aria-label="Đóng thông báo cập nhật"
             >
@@ -277,11 +277,11 @@ export const AppUpdateNotifier: React.FC<AppUpdateNotifierProps> = ({ installerL
             </button>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-800/80">
+          <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-200 dark:border-slate-800/80">
             <button
               type="button"
               onClick={handleDismiss}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium transition-colors cursor-pointer"
             >
               Để sau
             </button>

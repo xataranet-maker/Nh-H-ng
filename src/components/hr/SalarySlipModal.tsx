@@ -31,13 +31,13 @@ export const SalarySlipModal: React.FC<SalarySlipModalProps> = ({ data, onClose 
       onClick={onClose}
     >
       <div
-        className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-[660px] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+        className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl w-full max-w-[660px] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Modal Action Bar */}
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-950 border-b border-slate-800 shrink-0 print:hidden">
-          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-white">
-            <Banknote className="w-4 h-4 text-emerald-400" />
+        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 shrink-0 print:hidden">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+            <Banknote className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>
               Phiếu Lương Tháng {data.month}/{data.year} · {data.fullName} ({data.employeeId})
             </span>
@@ -54,7 +54,7 @@ export const SalarySlipModal: React.FC<SalarySlipModalProps> = ({ data, onClose 
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
               title="Đóng"
             >
               <X className="w-4 h-4" />
@@ -63,7 +63,7 @@ export const SalarySlipModal: React.FC<SalarySlipModalProps> = ({ data, onClose 
         </div>
 
         {/* Scrollable Official Slip Sheet */}
-        <div className="flex-1 overflow-y-auto overflow-x-auto p-3 sm:p-5 bg-slate-900/60 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto overflow-x-auto p-3 sm:p-5 bg-white dark:bg-slate-900/60 custom-scrollbar">
           <div className="bg-white text-black mx-auto w-full min-w-[490px] border-2 border-black shadow-xl font-times text-[12px] leading-snug print:shadow-none">
             <table className="w-full border-collapse table-fixed">
               <colgroup>

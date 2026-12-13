@@ -336,19 +336,19 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-3 bg-slate-50 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-500 to-cyan-500 flex items-center justify-center text-slate-950">
               <Camera className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <span>Quét QR Chọn Bàn</span>
-                <span className="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">
+                <span className="px-1.5 py-0.2 rounded bg-cyan-500/20 text-sky-700 dark:text-cyan-300 font-mono text-[10px]">
                   Tự động lưu
                 </span>
               </h3>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[10px] text-slate-600 dark:text-slate-400">
                 Hướng camera vào mã QR dán trên mặt bàn
               </p>
             </div>
@@ -356,14 +356,14 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab switch between Camera Scanner and Manual Table Picker */}
-        <div className="px-3 pt-2 bg-slate-950/60 flex items-center gap-1 border-b border-slate-800">
+        <div className="px-3 pt-2 bg-slate-50 dark:bg-slate-950/60 flex items-center gap-1 border-b border-slate-200 dark:border-slate-800">
           <button
             type="button"
             onClick={() => {
@@ -372,8 +372,8 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
             }}
             className={`flex-1 py-1.5 text-center font-bold text-xs rounded-t-lg transition-colors cursor-pointer ${
               activeTab === 'camera'
-                ? 'bg-slate-900 text-cyan-300 border-t border-x border-slate-700'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-white dark:bg-slate-900 text-sky-700 dark:text-cyan-300 border-t border-x border-slate-300 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Camera Quét QR
@@ -383,8 +383,8 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
             onClick={() => setActiveTab('manual')}
             className={`flex-1 py-1.5 text-center font-bold text-xs rounded-t-lg transition-colors cursor-pointer ${
               activeTab === 'manual'
-                ? 'bg-slate-900 text-amber-300 border-t border-x border-slate-700'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300 border-t border-x border-slate-300 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Chọn Bàn Thủ Công
@@ -427,8 +427,8 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
                 {/* Camera Starting Spinner */}
                 {cameraState === 'starting' && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 gap-2">
-                    <RefreshCw className="w-7 h-7 text-cyan-400 animate-spin" />
-                    <span className="text-xs text-slate-300 font-semibold">
+                    <RefreshCw className="w-7 h-7 text-sky-600 dark:text-cyan-400 animate-spin" />
+                    <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                       Đang bật Camera...
                     </span>
                   </div>
@@ -436,9 +436,9 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
 
                 {/* Camera Error / Permission Denied */}
                 {cameraState === 'error' && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 p-4 text-center space-y-2.5">
-                    <AlertCircle className="w-8 h-8 text-rose-400" />
-                    <p className="text-xs text-rose-200 leading-relaxed font-semibold">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950/95 p-4 text-center space-y-2.5">
+                    <AlertCircle className="w-8 h-8 text-rose-600 dark:text-rose-400" />
+                    <p className="text-xs text-rose-800 dark:text-rose-200 leading-relaxed font-semibold">
                       {cameraError || 'Không thể mở Camera'}
                     </p>
                     <div className="flex items-center gap-2 pt-1">
@@ -464,17 +464,17 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
 
                 {/* Success Recognition Overlay */}
                 {scanSuccessTable && (
-                  <div className="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-4 text-center space-y-2 animate-in fade-in zoom-in-95 duration-200">
-                    <div className="w-12 h-12 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.5)]">
+                  <div className="absolute inset-0 bg-slate-50 dark:bg-slate-950/95 flex flex-col items-center justify-center p-4 text-center space-y-2 animate-in fade-in zoom-in-95 duration-200">
+                    <div className="w-12 h-12 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.5)]">
                       <CheckCircle2 className="w-7 h-7" />
                     </div>
-                    <div className="text-sm font-black text-white">
+                    <div className="text-sm font-black text-slate-900 dark:text-white">
                       Đã Nhận Diện {scanSuccessTable.name}
                     </div>
-                    <div className="text-xs text-emerald-300 font-mono">
+                    <div className="text-xs text-emerald-700 dark:text-emerald-300 font-mono">
                       {scanSuccessTable.zone} · {scanSuccessTable.seats > 0 ? `${scanSuccessTable.seats} chỗ` : 'Takeaway'}
                     </div>
-                    <p className="text-[11px] text-slate-300 pt-1">
+                    <p className="text-[11px] text-slate-700 dark:text-slate-300 pt-1">
                       Đã tự động lưu bàn! Đang chuyển đến thực đơn...
                     </p>
                   </div>
@@ -483,7 +483,7 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
 
               {/* Status Message */}
               {scanMessage && !scanSuccessTable && (
-                <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px] text-center">
+                <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-[11px] text-center">
                   {scanMessage}
                 </div>
               )}
@@ -497,10 +497,10 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
                     setFacingMode(nextMode);
                     startCamera(nextMode);
                   }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   title="Đổi camera trước / sau"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+                  <RefreshCw className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                   <span>Đổi Camera</span>
                 </button>
 
@@ -514,7 +514,7 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
                   <span>Tải ảnh QR</span>
@@ -524,7 +524,7 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
           ) : (
             /* Manual Table Picker Tab */
             <div className="space-y-2.5">
-              <p className="text-slate-300 text-[11px]">
+              <p className="text-slate-700 dark:text-slate-300 text-[11px]">
                 Chọn bàn bạn đang ngồi để hệ thống gán vào đơn gọi món:
               </p>
               <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
@@ -538,14 +538,14 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
                       className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer flex flex-col justify-between ${
                         isCur
                           ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
-                          : 'bg-slate-900/90 border-slate-800 text-slate-200 hover:border-slate-700 hover:bg-slate-850'
+                          : 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-850'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span>{t.name}</span>
                         {isCur && <CheckCircle2 className="w-3.5 h-3.5" />}
                       </div>
-                      <div className={`text-[10px] ${isCur ? 'text-slate-900' : 'text-slate-400'}`}>
+                      <div className={`text-[10px] ${isCur ? 'text-slate-900' : 'text-slate-600 dark:text-slate-400'}`}>
                         {t.zone} · {t.seats > 0 ? `${t.seats} chỗ` : 'Mang về'}
                       </div>
                     </button>
@@ -557,15 +557,15 @@ export const CustomerTableQrScannerModal: React.FC<CustomerTableQrScannerModalPr
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 bg-slate-950/80 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
-          <div className="text-[10px] text-slate-400 flex items-center gap-1">
+        <div className="px-4 py-3 bg-slate-50 dark:bg-slate-950/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span>Mã QR đã quét sẽ được tự động lưu cho các lần đặt</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs cursor-pointer"
           >
             Đóng
           </button>

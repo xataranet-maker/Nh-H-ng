@@ -41,26 +41,26 @@ export const ProductionPlanningHub: React.FC<ProductionPlanningHubProps> = ({
 
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-6">
-      <div className="pb-4 border-b border-slate-800 px-7 sm:px-0 text-center sm:text-left">
-        <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <CalendarRange className="w-5 h-5 text-cyan-400 shrink-0" />
+      <div className="pb-4 border-b border-slate-200 dark:border-slate-800 px-7 sm:px-0 text-center sm:text-left">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <CalendarRange className="w-5 h-5 text-sky-600 dark:text-cyan-400 shrink-0" />
           <span>Trung Tâm Điều Phối Kế Hoạch</span>
         </h2>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
           Ban hành kế hoạch, thực đơn theo ngày và chỉ thị công việc cho bộ phận Bếp &amp; Quầy Bar và HC &amp; NS.
         </p>
       </div>
 
       {submitted && (
-        <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-800 text-emerald-300 text-xs flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>Kế hoạch đã được ban hành thành công!</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4 bg-slate-900/90 border border-slate-800 rounded-xl p-5 text-xs">
+      <form onSubmit={handleSubmit} className="space-y-4 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl p-5 text-xs">
         <div>
-          <label className="block text-slate-300 font-semibold mb-1">1. Bộ phận tiếp nhận</label>
+          <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">1. Bộ phận tiếp nhận</label>
           <div className="grid grid-cols-2 gap-2">
             {['Bếp & Quầy Bar', 'HC & NS'].map((dept) => (
               <button
@@ -69,8 +69,8 @@ export const ProductionPlanningHub: React.FC<ProductionPlanningHubProps> = ({
                 onClick={() => setSelectedDept(dept)}
                 className={`py-2 px-3 rounded-lg font-medium border text-center transition-all cursor-pointer ${
                   selectedDept === dept
-                    ? 'bg-cyan-600/20 border-cyan-500 text-cyan-300'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-cyan-600/20 border-cyan-500 text-sky-700 dark:text-cyan-300'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {dept}
@@ -80,49 +80,49 @@ export const ProductionPlanningHub: React.FC<ProductionPlanningHubProps> = ({
         </div>
 
         <div>
-          <label className="block text-slate-300 font-semibold mb-1">2. Tiêu đề / Mã kế hoạch</label>
+          <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">2. Tiêu đề / Mã kế hoạch</label>
           <input
             type="text"
             value={planTitle}
             onChange={(e) => setPlanTitle(e.target.value)}
             placeholder="Ví dụ: Kế hoạch tăng ca tuần 3 / Lịch trực ngày lễ..."
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-slate-800 dark:text-slate-200"
             required
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">3. Quân số / Chỉ tiêu</label>
+            <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">3. Quân số / Chỉ tiêu</label>
             <input
               type="number"
               value={targetCount}
               onChange={(e) => setTargetCount(Number(e.target.value))}
               min={1}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono"
               required
             />
           </div>
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">4. Hạn hoàn thành</label>
+            <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">4. Hạn hoàn thành</label>
             <input
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono"
               required
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-slate-300 font-semibold mb-1">5. Ghi chú & Yêu cầu</label>
+          <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">5. Ghi chú & Yêu cầu</label>
           <textarea
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Nội dung chi tiết, ca làm việc, lưu ý..."
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
           />
         </div>
 

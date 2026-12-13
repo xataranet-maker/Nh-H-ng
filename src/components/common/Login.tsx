@@ -30,7 +30,8 @@ import { getEffectiveStaffPin } from '../../lib/staffPin';
 import { InstallerDownloadLinks } from '../../lib/installerLinks';
 import { isPackagedAppShell } from '../../lib/apiBase';
 import { normalizePhoneUsername, verifyCustomerPassword } from '../../lib/storeLocation';
-import { FruitSplashLoginBackdrop } from './FruitSplashLoginBackdrop';
+import { HeaderSkyBackdrop } from './HeaderSkyBackdrop';
+import { ThemeWeatherTogglePill } from './ThemeWeatherTogglePill';
 import { BrandLogoBadge } from './BrandLogoBadge';
 import { DEFAULT_STORE_DEPARTMENT } from '../../lib/departments';
 
@@ -134,7 +135,7 @@ const GlassyChamferShell: React.FC<GlassyChamferShellProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative w-full drop-shadow-[0_32px_72px_rgba(0,0,0,0.88)]"
+      className="relative w-full drop-shadow-[0_22px_48px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_32px_72px_rgba(0,0,0,0.88)]"
     >
       {/* Ambient Cyan Glows behind the Two Chamfered Corners */}
       <div
@@ -148,7 +149,7 @@ const GlassyChamferShell: React.FC<GlassyChamferShellProps> = ({
 
       {/* Frosted Chamfered Glass Card Body clipped cleanly to match SVG border */}
       <div
-        className="relative bg-[#06111c]/58 backdrop-blur-xl px-7 py-8 sm:px-9 sm:py-8 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
+        className="relative bg-white/95 dark:bg-[#06111c]/82 backdrop-blur-xl px-7 py-8 sm:px-9 sm:py-8 overflow-hidden shadow-[0_18px_46px_rgba(15,23,42,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]"
         style={{
           clipPath: `polygon(${c}px 1px, calc(100% - ${r}px) 1px, calc(100% - 7px) 4px, calc(100% - 2px) 10px, calc(100% - 1px) ${r}px, calc(100% - 1px) calc(100% - ${c}px), calc(100% - ${c}px) calc(100% - 1px), ${r}px calc(100% - 1px), 7px calc(100% - 4px), 2px calc(100% - 10px), 1px calc(100% - ${r}px), 1px ${c}px)`,
         }}
@@ -613,31 +614,31 @@ export const Login: React.FC<LoginProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#02070f] flex flex-col justify-between gap-4 safe-area-page select-none text-slate-100 relative overflow-x-hidden">
-      {/* Liquid-Metal Cyan Wave & Video Backdrop */}
-      <FruitSplashLoginBackdrop />
+    <div className="min-h-screen bg-slate-100 dark:bg-[#090f1a] flex flex-col justify-between gap-4 safe-area-page select-none text-slate-900 dark:text-slate-100 relative overflow-x-hidden">
+      {/* Slim Single-Row Header with Dynamic Sky Backdrop */}
+      <header className="relative z-10 max-w-6xl mx-auto w-full rounded-2xl border border-sky-200/90 dark:border-slate-800/90 bg-[#e8f4fe] dark:bg-[#07111e] px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-3 overflow-hidden shadow-sm">
+        <HeaderSkyBackdrop />
 
-      {/* Slim Single-Row Header */}
-      <header className="relative z-10 flex items-center justify-between gap-4 max-w-6xl mx-auto w-full">
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="relative z-10 flex items-center gap-2.5 shrink-0">
           <BrandLogoBadge size="sm" />
           <div className="whitespace-nowrap">
-            <div className="font-bold text-sm tracking-tight text-white leading-tight">
+            <div className="font-bold text-sm tracking-tight text-slate-900 dark:text-white leading-tight">
               QUỲNH TEA
             </div>
-            <div className="text-[10px] text-cyan-300/85 font-mono tracking-wider leading-tight">
+            <div className="text-[10px] text-sky-700 dark:text-cyan-300/85 font-mono tracking-wider leading-tight">
               Bistro, Tea &amp; Cafe
             </div>
           </div>
         </div>
 
         {/* Mobile Quick Controls */}
-        <div className="flex md:hidden items-center gap-1.5 shrink-0">
+        <div className="relative z-10 flex md:hidden items-center gap-1.5 shrink-0">
+          <ThemeWeatherTogglePill showWeather={false} />
           {onOpenCustomerMenu && (
             <button
               type="button"
               onClick={onOpenCustomerMenu}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/85 dark:bg-cyan-500/20 border border-sky-300 dark:border-cyan-400/45 text-sky-800 dark:text-cyan-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
             >
               <Coffee className="w-3 h-3" />
               <span>Menu</span>
@@ -645,15 +646,16 @@ export const Login: React.FC<LoginProps> = ({
           )}
         </div>
 
-        {/* Desktop Single-Line Actions */}
-        <nav className="hidden md:flex items-center gap-2 shrink-0">
+        {/* Desktop Single-Line Actions + Weather/Theme Toggle */}
+        <nav className="relative z-10 hidden md:flex items-center gap-2 shrink-0">
+          <ThemeWeatherTogglePill />
           {onOpenCustomerMenu && (
             <button
               type="button"
               onClick={onOpenCustomerMenu}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-cyan-300/30 text-cyan-200 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/85 hover:bg-white dark:bg-[#081523]/75 dark:hover:bg-cyan-500/20 border border-sky-300 dark:border-cyan-300/30 text-sky-800 dark:text-cyan-200 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Coffee className="w-3.5 h-3.5 text-cyan-300" />
+              <Coffee className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-300" />
               <span>Menu Chọn Món</span>
             </button>
           )}
@@ -661,9 +663,9 @@ export const Login: React.FC<LoginProps> = ({
             <button
               type="button"
               onClick={onOpenQrcodeGate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-white/12 hover:border-cyan-300/40 text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/85 hover:bg-white dark:bg-[#081523]/75 dark:hover:bg-cyan-500/20 border border-sky-200 dark:border-white/12 hover:border-sky-400 dark:hover:border-cyan-300/40 text-slate-800 dark:text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <QrCode className="w-3.5 h-3.5 text-emerald-400" />
+              <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Trạm QRCODE</span>
             </button>
           )}
@@ -671,9 +673,9 @@ export const Login: React.FC<LoginProps> = ({
             <button
               type="button"
               onClick={onOpenCatalog}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-white/12 hover:border-cyan-300/40 text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/85 hover:bg-white dark:bg-[#081523]/75 dark:hover:bg-cyan-500/20 border border-sky-200 dark:border-white/12 hover:border-sky-400 dark:hover:border-cyan-300/40 text-slate-800 dark:text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <FileText className="w-3.5 h-3.5 text-amber-400" />
+              <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>Catalog App</span>
             </button>
           )}
@@ -681,18 +683,18 @@ export const Login: React.FC<LoginProps> = ({
             <button
               type="button"
               onClick={() => setShowDownloadModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-white/12 hover:border-cyan-300/40 text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/85 hover:bg-white dark:bg-[#081523]/75 dark:hover:bg-cyan-500/20 border border-sky-200 dark:border-white/12 hover:border-sky-400 dark:hover:border-cyan-300/40 text-slate-800 dark:text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Download className="w-3.5 h-3.5 text-sky-400" />
+              <Download className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
               <span>Tải App</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setShowQRModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#081523]/75 hover:bg-cyan-500/20 border border-white/12 hover:border-cyan-300/40 text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/85 hover:bg-white dark:bg-[#081523]/75 dark:hover:bg-cyan-500/20 border border-sky-200 dark:border-white/12 hover:border-sky-400 dark:hover:border-cyan-300/40 text-slate-800 dark:text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <QrCode className="w-3.5 h-3.5 text-cyan-400" />
+            <QrCode className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
             <span>Mã QR App</span>
           </button>
         </nav>
@@ -749,36 +751,36 @@ export const Login: React.FC<LoginProps> = ({
                   {/* Centered Two-Tone Heading */}
                   <div className="text-center space-y-1.5 pt-2 px-4 sm:px-6">
                     <h1 className="text-[25px] sm:text-[28px] font-bold tracking-tight leading-tight text-balance">
-                      <span className="text-white">Đăng Nhập </span>
-                      <span className="text-[#22d3ee] drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
+                      <span className="text-slate-900 dark:text-white">Đăng Nhập </span>
+                      <span className="text-sky-600 dark:text-[#22d3ee] dark:drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
                         Hệ Thống
                       </span>
                     </h1>
-                    <p className="text-xs text-slate-400 max-w-[30ch] mx-auto leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 max-w-[30ch] mx-auto leading-relaxed">
                       Nhập thông tin tài khoản để truy cập hệ thống QUỲNH TEA
                     </p>
                   </div>
 
                   <form onSubmit={handleSubmit} className="space-y-3.5">
                     {error && (
-                      <div className="p-2.5 rounded-xl bg-rose-950/65 border border-rose-500/45 text-rose-200 text-xs text-center">
+                      <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/65 border border-rose-300 dark:border-rose-500/45 text-rose-700 dark:text-rose-200 text-xs text-center">
                         {error}
                       </div>
                     )}
 
                     {/* Account / Employee ID / Phone */}
                     <div className="space-y-1.5">
-                      <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                      <label className="block text-[11.5px] font-medium text-slate-700 dark:text-slate-300/90 pl-0.5">
                         Tài khoản / Mã NV / SĐT khách
                       </label>
-                      <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 hover:border-cyan-300/35 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_22px_rgba(34,211,238,0.22)] rounded-xl transition-all duration-200">
-                        <User className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
+                      <div className="relative flex items-center bg-slate-50 dark:bg-[#040b14]/78 border border-slate-300 dark:border-white/12 hover:border-sky-400 dark:hover:border-cyan-300/35 focus-within:border-sky-500 dark:focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_16px_rgba(14,165,233,0.18)] rounded-xl transition-all duration-200">
+                        <User className="w-4 h-4 text-slate-500 dark:text-slate-400 ml-3.5 shrink-0" />
                         <input
                           type="text"
                           value={username}
                           onChange={(e) => setUsername(e.target.value)}
                           placeholder="Mã nhân viên, tài khoản hoặc SĐT"
-                          className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-[13px] text-white placeholder:text-slate-500 focus:outline-none"
+                          className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                           required
                         />
                       </div>
@@ -786,23 +788,23 @@ export const Login: React.FC<LoginProps> = ({
 
                     {/* Password / PIN */}
                     <div className="space-y-1.5">
-                      <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                      <label className="block text-[11.5px] font-medium text-slate-700 dark:text-slate-300/90 pl-0.5">
                         Mật khẩu / Mã PIN
                       </label>
-                      <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 hover:border-cyan-300/35 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_22px_rgba(34,211,238,0.22)] rounded-xl transition-all duration-200">
-                        <Lock className="w-4 h-4 text-slate-400 ml-3.5 shrink-0" />
+                      <div className="relative flex items-center bg-slate-50 dark:bg-[#040b14]/78 border border-slate-300 dark:border-white/12 hover:border-sky-400 dark:hover:border-cyan-300/35 focus-within:border-sky-500 dark:focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_16px_rgba(14,165,233,0.18)] rounded-xl transition-all duration-200">
+                        <Lock className="w-4 h-4 text-slate-500 dark:text-slate-400 ml-3.5 shrink-0" />
                         <input
                           type={showPassword ? 'text' : 'password'}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-[13px] text-white placeholder:text-slate-500 focus:outline-none"
+                          className="w-full bg-transparent px-3 py-2.5 text-xs sm:text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                           required
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
-                          className="p-2 mr-1 text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
+                          className="p-2 mr-1 text-slate-500 hover:text-sky-700 dark:text-slate-400 dark:hover:text-cyan-300 transition-colors cursor-pointer"
                           aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -812,7 +814,7 @@ export const Login: React.FC<LoginProps> = ({
 
                     {/* Remember me & PIN / Tools link */}
                     <div className="flex items-center justify-between gap-2 text-[11.5px] pt-0.5">
-                      <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer group">
+                      <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 cursor-pointer group">
                         <button
                           type="button"
                           role="checkbox"
@@ -820,8 +822,8 @@ export const Login: React.FC<LoginProps> = ({
                           onClick={() => setRememberMe((prev) => !prev)}
                           className={`w-4 h-4 rounded flex items-center justify-center border transition-all cursor-pointer ${
                             rememberMe
-                              ? 'bg-cyan-400 border-cyan-300 text-slate-950 shadow-[0_0_10px_rgba(34,211,238,0.5)]'
-                              : 'bg-[#040b14]/80 border-white/25 group-hover:border-cyan-400/60'
+                              ? 'bg-sky-500 dark:bg-cyan-400 border-sky-500 dark:border-cyan-300 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(14,165,233,0.35)]'
+                              : 'bg-white dark:bg-[#040b14]/80 border-slate-300 dark:border-white/25 group-hover:border-sky-400 dark:group-hover:border-cyan-400/60'
                           }`}
                         >
                           {rememberMe && <Check className="w-3 h-3 stroke-[3]" />}
@@ -831,7 +833,7 @@ export const Login: React.FC<LoginProps> = ({
                       <button
                         type="button"
                         onClick={() => triggerFlip(true, 'tools')}
-                        className="text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
+                        className="text-slate-600 hover:text-sky-700 dark:text-slate-400 dark:hover:text-cyan-300 transition-colors cursor-pointer"
                       >
                         Mở Tiện Ích &amp; Trạm?
                       </button>
@@ -843,7 +845,7 @@ export const Login: React.FC<LoginProps> = ({
                       whileHover={{ scale: 1.015 }}
                       whileTap={{ scale: 0.98 }}
                       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                      className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.45)] hover:shadow-[0_10px_36px_rgba(34,211,238,0.58)] transition-all cursor-pointer"
+                      className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.35)] hover:shadow-[0_10px_36px_rgba(34,211,238,0.5)] transition-all cursor-pointer"
                     >
                       <span
                         aria-hidden="true"
@@ -855,14 +857,14 @@ export const Login: React.FC<LoginProps> = ({
 
                     {/* Divider */}
                     <div className="relative flex items-center py-1">
-                      <div className="flex-grow border-t border-white/12" />
-                      <span className="shrink mx-3 text-[11px] text-slate-400">
+                      <div className="flex-grow border-t border-slate-200 dark:border-white/12" />
+                      <span className="shrink mx-3 text-[11px] text-slate-500 dark:text-slate-400">
                         Hoặc truy cập nhanh
                       </span>
-                      <div className="flex-grow border-t border-white/12" />
+                      <div className="flex-grow border-t border-slate-200 dark:border-white/12" />
                     </div>
 
-                    {/* Symmetrical 2-Button Dark Glass Row */}
+                    {/* Symmetrical 2-Button Glass Row */}
                     <div className="grid grid-cols-2 gap-3">
                       <motion.button
                         type="button"
@@ -871,9 +873,9 @@ export const Login: React.FC<LoginProps> = ({
                         onClick={() =>
                           onOpenCustomerMenu ? onOpenCustomerMenu() : setShowQRModal(true)
                         }
-                        className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071321]/82 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/50 text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-sky-50 dark:bg-[#071321]/82 dark:hover:bg-cyan-500/15 border border-slate-200 dark:border-white/14 hover:border-sky-300 dark:hover:border-cyan-300/50 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
                       >
-                        <Coffee className="w-4 h-4 text-amber-300 shrink-0" />
+                        <Coffee className="w-4 h-4 text-amber-600 dark:text-amber-300 shrink-0" />
                         <span className="whitespace-nowrap">
                           {onOpenCustomerMenu ? 'Menu Chọn Món' : 'Mã QR App'}
                         </span>
@@ -884,23 +886,23 @@ export const Login: React.FC<LoginProps> = ({
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.97 }}
                         onClick={() => setShowQRScanner(true)}
-                        className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#071321]/82 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/50 text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-sky-50 dark:bg-[#071321]/82 dark:hover:bg-cyan-500/15 border border-slate-200 dark:border-white/14 hover:border-sky-300 dark:hover:border-cyan-300/50 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
                       >
-                        <ScanLine className="w-4 h-4 text-cyan-300 shrink-0" />
+                        <ScanLine className="w-4 h-4 text-sky-600 dark:text-cyan-300 shrink-0" />
                         <span className="whitespace-nowrap">Quét Mã QR</span>
                       </motion.button>
                     </div>
                   </form>
 
                   {/* Bottom 3D Flip Trigger ("Don't have an account? Sign Up") */}
-                  <div className="pt-1 text-center text-xs text-slate-400">
+                  <div className="pt-1 text-center text-xs text-slate-600 dark:text-slate-400">
                     {onRegisterCustomer ? 'Khách hàng mới đặt món?' : 'Cần mở trạm & tải app?'}{' '}
                     <button
                       type="button"
                       onClick={() =>
                         triggerFlip(true, onRegisterCustomer ? 'register' : 'tools')
                       }
-                      className="inline-flex items-center gap-1 text-[#22d3ee] hover:text-cyan-200 font-semibold underline-offset-4 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-sky-600 hover:text-sky-800 dark:text-[#22d3ee] dark:hover:text-cyan-200 font-semibold underline-offset-4 hover:underline cursor-pointer"
                     >
                       <span>{onRegisterCustomer ? 'Đăng Ký Ngay' : 'Mở Tiện Ích'}</span>
                     </button>
@@ -921,14 +923,14 @@ export const Login: React.FC<LoginProps> = ({
                   {/* Centered Header + Clean Mode Switcher */}
                   <div className="flex flex-col items-center text-center gap-3 pt-2 px-4 sm:px-6">
                     {onRegisterCustomer && (
-                      <div className="inline-flex items-center gap-1 bg-[#040b14]/85 border border-white/12 rounded-lg p-0.5 text-[11px]">
+                      <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-[#040b14]/85 border border-slate-200 dark:border-white/12 rounded-lg p-0.5 text-[11px]">
                         <button
                           type="button"
                           onClick={() => setBackTab('register')}
                           className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                             backTab === 'register'
-                              ? 'bg-cyan-500 text-slate-950'
-                              : 'text-slate-400 hover:text-white'
+                              ? 'bg-sky-600 dark:bg-cyan-500 text-white dark:text-slate-950'
+                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                           }`}
                         >
                           Đăng Ký
@@ -938,8 +940,8 @@ export const Login: React.FC<LoginProps> = ({
                           onClick={() => setBackTab('tools')}
                           className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                             backTab === 'tools'
-                              ? 'bg-cyan-500 text-slate-950'
-                              : 'text-slate-400 hover:text-white'
+                              ? 'bg-sky-600 dark:bg-cyan-500 text-white dark:text-slate-950'
+                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                           }`}
                         >
                           Tiện Ích
@@ -951,21 +953,21 @@ export const Login: React.FC<LoginProps> = ({
                       <h2 className="text-[24px] sm:text-[26px] font-bold tracking-tight leading-tight text-balance">
                         {backTab === 'register' && onRegisterCustomer ? (
                           <>
-                            <span className="text-white">Tạo </span>
-                            <span className="text-[#22d3ee] drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
+                            <span className="text-slate-900 dark:text-white">Tạo </span>
+                            <span className="text-sky-600 dark:text-[#22d3ee] dark:drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
                               Tài Khoản
                             </span>
                           </>
                         ) : (
                           <>
-                            <span className="text-white">Tiện Ích </span>
-                            <span className="text-[#22d3ee] drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
+                            <span className="text-slate-900 dark:text-white">Tiện Ích </span>
+                            <span className="text-sky-600 dark:text-[#22d3ee] dark:drop-shadow-[0_0_18px_rgba(34,211,238,0.5)]">
                               Hệ Thống
                             </span>
                           </>
                         )}
                       </h2>
-                      <p className="text-xs text-slate-400 max-w-[32ch] mx-auto leading-relaxed">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 max-w-[32ch] mx-auto leading-relaxed">
                         {backTab === 'register' && onRegisterCustomer
                           ? 'Đăng ký tài khoản khách hàng đặt đồ uống & giao hàng'
                           : 'Truy cập Trạm QR, Thanh Toán, Bộ Cài & Catalog'}
@@ -976,24 +978,24 @@ export const Login: React.FC<LoginProps> = ({
                   {backTab === 'register' && onRegisterCustomer ? (
                     <form onSubmit={handleRegisterSubmit} className="space-y-3">
                       {regError && (
-                        <div className="p-2 rounded-xl bg-rose-950/65 border border-rose-500/45 text-rose-200 text-xs text-center">
+                        <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/65 border border-rose-300 dark:border-rose-500/45 text-rose-700 dark:text-rose-200 text-xs text-center">
                           {regError}
                         </div>
                       )}
 
                       {/* Full Name */}
                       <div className="space-y-1">
-                        <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                        <label className="block text-[11.5px] font-medium text-slate-700 dark:text-slate-300/90 pl-0.5">
                           Họ và tên
                         </label>
-                        <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
-                          <UserPlus className="w-4 h-4 text-slate-400 ml-3 shrink-0" />
+                        <div className="relative flex items-center bg-slate-50 dark:bg-[#040b14]/78 border border-slate-300 dark:border-white/12 focus-within:border-sky-500 dark:focus-within:border-[#22d3ee]/85 rounded-xl transition-all">
+                          <UserPlus className="w-4 h-4 text-slate-500 dark:text-slate-400 ml-3 shrink-0" />
                           <input
                             type="text"
                             value={regFullName}
                             onChange={(e) => setRegFullName(e.target.value)}
                             placeholder="Nguyễn Văn A"
-                            className="w-full bg-transparent px-2.5 py-2 text-xs sm:text-[13px] text-white placeholder:text-slate-500 focus:outline-none"
+                            className="w-full bg-transparent px-2.5 py-2 text-xs sm:text-[13px] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                             required
                           />
                         </div>
@@ -1002,77 +1004,77 @@ export const Login: React.FC<LoginProps> = ({
                       {/* Phone & Address */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div className="space-y-1">
-                          <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                          <label className="block text-[11.5px] font-medium text-slate-700 dark:text-slate-300/90 pl-0.5">
                             Số điện thoại
                           </label>
-                          <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
-                            <Phone className="w-3.5 h-3.5 text-slate-400 ml-3 shrink-0" />
+                          <div className="relative flex items-center bg-slate-50 dark:bg-[#040b14]/78 border border-slate-300 dark:border-white/12 focus-within:border-sky-500 dark:focus-within:border-[#22d3ee]/85 rounded-xl transition-all">
+                            <Phone className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 ml-3 shrink-0" />
                             <input
                               type="tel"
                               value={regPhone}
                               onChange={(e) => setRegPhone(e.target.value)}
                               placeholder="09xx xxx xxx"
-                              className="w-full bg-transparent px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                              className="w-full bg-transparent px-2.5 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                               required
                             />
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                          <label className="block text-[11.5px] font-medium text-slate-700 dark:text-slate-300/90 pl-0.5">
                             Địa chỉ giao hàng
                           </label>
-                          <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400 ml-3 shrink-0" />
+                          <div className="relative flex items-center bg-slate-50 dark:bg-[#040b14]/78 border border-slate-300 dark:border-white/12 focus-within:border-sky-500 dark:focus-within:border-[#22d3ee]/85 rounded-xl transition-all">
+                            <MapPin className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 ml-3 shrink-0" />
                             <input
                               type="text"
                               value={regAddress}
                               onChange={(e) => setRegAddress(e.target.value)}
                               placeholder="Số nhà, đường..."
-                              className="w-full bg-transparent px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                              className="w-full bg-transparent px-2.5 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                               required
                             />
                           </div>
                         </div>
                       </div>
 
-                      {/* 2-Column Password & Confirm Password (exact video Create Account symmetry) */}
+                      {/* 2-Column Password & Confirm Password */}
                       <div className="grid grid-cols-2 gap-2.5">
                         <div className="space-y-1">
-                          <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                          <label className="block text-[11.5px] font-medium text-slate-700 dark:text-slate-300/90 pl-0.5">
                             Mật khẩu
                           </label>
-                          <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
-                            <Lock className="w-3.5 h-3.5 text-slate-400 ml-3 shrink-0" />
+                          <div className="relative flex items-center bg-slate-50 dark:bg-[#040b14]/78 border border-slate-300 dark:border-white/12 focus-within:border-sky-500 dark:focus-within:border-[#22d3ee]/85 rounded-xl transition-all">
+                            <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 ml-3 shrink-0" />
                             <input
                               type={showRegPassword ? 'text' : 'password'}
                               value={regPassword}
                               onChange={(e) => setRegPassword(e.target.value)}
                               placeholder="••••••••"
-                              className="w-full bg-transparent px-2 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                              className="w-full bg-transparent px-2 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                               required
                             />
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[11.5px] font-medium text-slate-300/90 pl-0.5">
+                          <label className="block text-[11.5px] font-medium text-slate-700 dark:text-slate-300/90 pl-0.5">
                             Xác nhận MK
                           </label>
-                          <div className="relative flex items-center bg-[#040b14]/78 border border-white/12 focus-within:border-[#22d3ee]/85 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.2)] rounded-xl transition-all">
-                            <Lock className="w-3.5 h-3.5 text-slate-400 ml-3 shrink-0" />
+                          <div className="relative flex items-center bg-slate-50 dark:bg-[#040b14]/78 border border-slate-300 dark:border-white/12 focus-within:border-sky-500 dark:focus-within:border-[#22d3ee]/85 rounded-xl transition-all">
+                            <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 ml-3 shrink-0" />
                             <input
                               type={showRegPassword ? 'text' : 'password'}
                               value={regConfirmPassword}
                               onChange={(e) => setRegConfirmPassword(e.target.value)}
                               placeholder="••••••••"
-                              className="w-full bg-transparent px-2 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                              className="w-full bg-transparent px-2 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                               required
                             />
                             <button
                               type="button"
                               onClick={() => setShowRegPassword((p) => !p)}
-                              className="p-1.5 mr-1 text-slate-400 hover:text-cyan-300 cursor-pointer"
+                              className="p-1.5 mr-1 text-slate-500 hover:text-sky-700 dark:text-slate-400 dark:hover:text-cyan-300 cursor-pointer"
                               aria-label="Hiện mật khẩu đăng ký"
                             >
                               {showRegPassword ? (
@@ -1086,7 +1088,7 @@ export const Login: React.FC<LoginProps> = ({
                       </div>
 
                       {/* Terms Checkbox */}
-                      <label className="inline-flex items-center gap-2 text-[11.5px] text-slate-300 cursor-pointer pt-0.5">
+                      <label className="inline-flex items-center gap-2 text-[11.5px] text-slate-700 dark:text-slate-300 cursor-pointer pt-0.5">
                         <button
                           type="button"
                           role="checkbox"
@@ -1094,15 +1096,15 @@ export const Login: React.FC<LoginProps> = ({
                           onClick={() => setRegAgreed((prev) => !prev)}
                           className={`w-4 h-4 rounded flex items-center justify-center border transition-all cursor-pointer ${
                             regAgreed
-                              ? 'bg-cyan-400 border-cyan-300 text-slate-950 shadow-[0_0_10px_rgba(34,211,238,0.5)]'
-                              : 'bg-[#040b14]/80 border-white/25'
+                              ? 'bg-sky-500 dark:bg-cyan-400 border-sky-500 dark:border-cyan-300 text-white dark:text-slate-950'
+                              : 'bg-white dark:bg-[#040b14]/80 border-slate-300 dark:border-white/25'
                           }`}
                         >
                           {regAgreed && <Check className="w-3 h-3 stroke-[3]" />}
                         </button>
                         <span>
                           Tôi đồng ý{' '}
-                          <span className="text-[#22d3ee] font-medium">
+                          <span className="text-sky-600 dark:text-[#22d3ee] font-medium">
                             Điều khoản &amp; Chính sách QUỲNH TEA
                           </span>
                         </span>
@@ -1114,7 +1116,7 @@ export const Login: React.FC<LoginProps> = ({
                         disabled={regLoading}
                         whileHover={{ scale: 1.015 }}
                         whileTap={{ scale: 0.98 }}
-                        className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.45)] transition-all cursor-pointer disabled:opacity-60"
+                        className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.35)] transition-all cursor-pointer disabled:opacity-60"
                       >
                         <span
                           aria-hidden="true"
@@ -1133,28 +1135,28 @@ export const Login: React.FC<LoginProps> = ({
 
                       {/* Divider + Quick 2-Button Glass Row */}
                       <div className="relative flex items-center py-0.5">
-                        <div className="flex-grow border-t border-white/12" />
-                        <span className="shrink mx-3 text-[11px] text-slate-400">
+                        <div className="flex-grow border-t border-slate-200 dark:border-white/12" />
+                        <span className="shrink mx-3 text-[11px] text-slate-500 dark:text-slate-400">
                           Hoặc truy cập ngay
                         </span>
-                        <div className="flex-grow border-t border-white/12" />
+                        <div className="flex-grow border-t border-slate-200 dark:border-white/12" />
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
                         <button
                           type="button"
                           onClick={() => onOpenCustomerMenu?.()}
-                          className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#071321]/82 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/50 text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+                          className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-sky-50 dark:bg-[#071321]/82 dark:hover:bg-cyan-500/15 border border-slate-200 dark:border-white/14 hover:border-sky-300 dark:hover:border-cyan-300/50 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
                         >
-                          <Coffee className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                          <Coffee className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300 shrink-0" />
                           <span>Menu Chọn Món</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setBackTab('tools')}
-                          className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#071321]/82 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/50 text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
+                          className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-sky-50 dark:bg-[#071321]/82 dark:hover:bg-cyan-500/15 border border-slate-200 dark:border-white/14 hover:border-sky-300 dark:hover:border-cyan-300/50 text-slate-800 dark:text-slate-100 text-xs font-semibold transition-colors cursor-pointer"
                         >
-                          <ChefHat className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                          <ChefHat className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-300 shrink-0" />
                           <span>Trạm &amp; Bộ Cài</span>
                         </button>
                       </div>
@@ -1167,33 +1169,33 @@ export const Login: React.FC<LoginProps> = ({
                           <button
                             type="button"
                             onClick={onOpenCustomerMenu}
-                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-amber-400/35 hover:border-amber-400/70 text-left space-y-1 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-[#05101c]/85 dark:hover:bg-amber-500/15 border border-amber-300 dark:border-amber-400/35 hover:border-amber-500 dark:hover:border-amber-400/70 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <Coffee className="w-4 h-4 text-amber-300" />
-                            <div className="text-xs font-bold text-white">Menu Chọn Món</div>
-                            <div className="text-[11px] text-slate-400">Đặt đồ uống tại bàn</div>
+                            <Coffee className="w-4 h-4 text-amber-600 dark:text-amber-300" />
+                            <div className="text-xs font-bold text-slate-900 dark:text-white">Menu Chọn Món</div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-400">Đặt đồ uống tại bàn</div>
                           </button>
                         )}
 
                         <button
                           type="button"
                           onClick={() => setShowQRScanner(true)}
-                          className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-300/60 text-left space-y-1 transition-all cursor-pointer"
+                          className="p-3 rounded-xl bg-slate-50 hover:bg-sky-50 dark:bg-[#05101c]/85 dark:hover:bg-cyan-500/15 border border-slate-200 dark:border-white/14 hover:border-sky-400 dark:hover:border-cyan-300/60 text-left space-y-1 transition-all cursor-pointer"
                         >
-                          <ScanLine className="w-4 h-4 text-cyan-300" />
-                          <div className="text-xs font-bold text-white">Quét QR Cá Nhân</div>
-                          <div className="text-[11px] text-slate-400">Vào nhanh bằng thẻ QR</div>
+                          <ScanLine className="w-4 h-4 text-sky-600 dark:text-cyan-300" />
+                          <div className="text-xs font-bold text-slate-900 dark:text-white">Quét QR Cá Nhân</div>
+                          <div className="text-[11px] text-slate-600 dark:text-slate-400">Vào nhanh bằng thẻ QR</div>
                         </button>
 
                         {onOpenQrcodeGate && (
                           <button
                             type="button"
                             onClick={onOpenQrcodeGate}
-                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-emerald-500/15 border border-white/14 hover:border-emerald-400/60 text-left space-y-1 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 dark:bg-[#05101c]/85 dark:hover:bg-emerald-500/15 border border-slate-200 dark:border-white/14 hover:border-emerald-400 dark:hover:border-emerald-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <QrCode className="w-4 h-4 text-emerald-400" />
-                            <div className="text-xs font-bold text-white">Trạm QRCODE</div>
-                            <div className="text-[11px] text-slate-400">Điểm danh &amp; khuôn mặt</div>
+                            <QrCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                            <div className="text-xs font-bold text-slate-900 dark:text-white">Trạm QRCODE</div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-400">Điểm danh &amp; khuôn mặt</div>
                           </button>
                         )}
 
@@ -1201,11 +1203,11 @@ export const Login: React.FC<LoginProps> = ({
                           <button
                             type="button"
                             onClick={onOpenPaymentStation}
-                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-white/14 hover:border-amber-400/60 text-left space-y-1 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-slate-50 hover:bg-amber-50 dark:bg-[#05101c]/85 dark:hover:bg-amber-500/15 border border-slate-200 dark:border-white/14 hover:border-amber-400 dark:hover:border-amber-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <CreditCard className="w-4 h-4 text-amber-400" />
-                            <div className="text-xs font-bold text-white">Trạm Thanh Toán</div>
-                            <div className="text-[11px] text-slate-400">Hóa đơn &amp; QR thu tiền</div>
+                            <CreditCard className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                            <div className="text-xs font-bold text-slate-900 dark:text-white">Trạm Thanh Toán</div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-400">Hóa đơn &amp; QR thu tiền</div>
                           </button>
                         )}
 
@@ -1213,11 +1215,11 @@ export const Login: React.FC<LoginProps> = ({
                           <button
                             type="button"
                             onClick={() => setShowDownloadModal(true)}
-                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-sky-500/15 border border-white/14 hover:border-sky-400/60 text-left space-y-1 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-slate-50 hover:bg-sky-50 dark:bg-[#05101c]/85 dark:hover:bg-sky-500/15 border border-slate-200 dark:border-white/14 hover:border-sky-400 dark:hover:border-sky-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <Download className="w-4 h-4 text-sky-400" />
-                            <div className="text-xs font-bold text-white">Tải Bộ Cài App</div>
-                            <div className="text-[11px] text-slate-400">Windows, Android &amp; iOS</div>
+                            <Download className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                            <div className="text-xs font-bold text-slate-900 dark:text-white">Tải Bộ Cài App</div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-400">Windows, Android &amp; iOS</div>
                           </button>
                         )}
 
@@ -1225,21 +1227,21 @@ export const Login: React.FC<LoginProps> = ({
                           <button
                             type="button"
                             onClick={onOpenCatalog}
-                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-amber-500/15 border border-white/14 hover:border-amber-400/60 text-left space-y-1 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-slate-50 hover:bg-amber-50 dark:bg-[#05101c]/85 dark:hover:bg-amber-500/15 border border-slate-200 dark:border-white/14 hover:border-amber-400 dark:hover:border-amber-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <FileText className="w-4 h-4 text-amber-400" />
-                            <div className="text-xs font-bold text-white">Catalog QUỲNH TEA</div>
-                            <div className="text-[11px] text-slate-400">Giới thiệu chi tiết tab</div>
+                            <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                            <div className="text-xs font-bold text-slate-900 dark:text-white">Catalog QUỲNH TEA</div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-400">Giới thiệu chi tiết tab</div>
                           </button>
                         ) : (
                           <button
                             type="button"
                             onClick={() => setShowQRModal(true)}
-                            className="p-3 rounded-xl bg-[#05101c]/85 hover:bg-cyan-500/15 border border-white/14 hover:border-cyan-400/60 text-left space-y-1 transition-all cursor-pointer"
+                            className="p-3 rounded-xl bg-slate-50 hover:bg-sky-50 dark:bg-[#05101c]/85 dark:hover:bg-cyan-500/15 border border-slate-200 dark:border-white/14 hover:border-sky-400 dark:hover:border-cyan-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
-                            <QrCode className="w-4 h-4 text-cyan-300" />
-                            <div className="text-xs font-bold text-white">Mã QR Ứng Dụng</div>
-                            <div className="text-[11px] text-slate-400">Quét chia sẻ link web</div>
+                            <QrCode className="w-4 h-4 text-sky-600 dark:text-cyan-300" />
+                            <div className="text-xs font-bold text-slate-900 dark:text-white">Mã QR Ứng Dụng</div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-400">Quét chia sẻ link web</div>
                           </button>
                         )}
                       </div>
@@ -1249,7 +1251,7 @@ export const Login: React.FC<LoginProps> = ({
                         whileHover={{ scale: 1.015 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={() => triggerFlip(false)}
-                        className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.45)] transition-all cursor-pointer"
+                        className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22d3ee] via-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:via-[#0ea5e9] hover:to-[#0369a1] border-t border-white/35 text-white text-xs sm:text-sm font-bold shadow-[0_8px_28px_rgba(14,165,233,0.35)] transition-all cursor-pointer"
                       >
                         <RotateCw className="w-4 h-4" />
                         <span>Quay Lại Đăng Nhập</span>
@@ -1258,12 +1260,12 @@ export const Login: React.FC<LoginProps> = ({
                   )}
 
                   {/* Bottom 3D Flip Prompt ("Already have an account? Sign In") */}
-                  <div className="pt-0.5 text-center text-xs text-slate-400">
+                  <div className="pt-0.5 text-center text-xs text-slate-600 dark:text-slate-400">
                     Đã có tài khoản?{' '}
                     <button
                       type="button"
                       onClick={() => triggerFlip(false)}
-                      className="text-[#22d3ee] hover:text-cyan-200 font-semibold underline-offset-4 hover:underline cursor-pointer"
+                      className="text-sky-600 hover:text-sky-800 dark:text-[#22d3ee] dark:hover:text-cyan-200 font-semibold underline-offset-4 hover:underline cursor-pointer"
                     >
                       Đăng Nhập
                     </button>

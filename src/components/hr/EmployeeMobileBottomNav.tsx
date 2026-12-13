@@ -102,7 +102,7 @@ export const EmployeeMobileBottomNav: React.FC<EmployeeMobileBottomNavProps> = (
             className="absolute -top-[18px] -translate-x-1/2 w-[48px] h-[48px] rounded-full flex items-center justify-center bg-gradient-to-br from-teal-300 via-teal-500 to-emerald-700 border border-teal-200/75 shadow-[0_0_24px_rgba(45,212,191,0.72)] transition-[left] duration-300 ease-out pointer-events-none z-20"
           >
             <div className="w-[34px] h-[34px] rounded-full border-2 border-white/85 flex items-center justify-center bg-teal-400/15">
-              <ActiveIcon className="w-[18px] h-[18px] text-white" strokeWidth={2.2} />
+              <ActiveIcon className="w-[18px] h-[18px] text-slate-900 dark:text-white" strokeWidth={2.2} />
             </div>
           </div>
 
@@ -122,7 +122,7 @@ export const EmployeeMobileBottomNav: React.FC<EmployeeMobileBottomNavProps> = (
                     className={`mb-1 transition-all duration-200 ${
                       isActive
                         ? 'opacity-0 scale-50 pointer-events-none'
-                        : 'opacity-100 scale-100 text-slate-300/85 hover:text-white'
+                        : 'opacity-100 scale-100 text-slate-700 dark:text-slate-300/85 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <Icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
@@ -130,8 +130,8 @@ export const EmployeeMobileBottomNav: React.FC<EmployeeMobileBottomNavProps> = (
                   <span
                     className={`text-[9.5px] leading-none tracking-tight whitespace-nowrap transition-colors ${
                       isActive
-                        ? 'font-extrabold text-teal-300'
-                        : 'font-medium text-slate-300/80'
+                        ? 'font-extrabold text-teal-700 dark:text-teal-300'
+                        : 'font-medium text-slate-700 dark:text-slate-300/80'
                     }`}
                   >
                     {tab.label}

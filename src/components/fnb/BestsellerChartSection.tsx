@@ -260,26 +260,26 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
   }, [hoveredCatId, categoryBreakdown]);
 
   return (
-    <section className="rounded-2xl bg-[#0a1222]/90 backdrop-blur-md border border-slate-800 overflow-hidden">
+    <section className="rounded-2xl bg-white/95 dark:bg-[#0a1222]/90 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 overflow-hidden">
       {/* Top Header + Controls */}
-      <div className="p-3 sm:p-5 border-b border-slate-800 flex flex-col gap-3.5 sm:gap-4">
+      <div className="p-3 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col gap-3.5 sm:gap-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="space-y-1 text-center lg:text-left">
-            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
               <BarChart3 className="w-4 h-4 text-amber-400 shrink-0" />
               <span>Biểu Đồ Chỉ Số Bán Chạy Theo Từng Món</span>
             </h2>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-600 dark:text-slate-400">
               <span>
                 Tổng bán:{' '}
-                <strong className="font-mono tabular-nums text-cyan-300">
+                <strong className="font-mono tabular-nums text-sky-700 dark:text-cyan-300">
                   {summary.totalUnits.toLocaleString('vi-VN')} phần
                 </strong>
               </span>
               <span aria-hidden="true">·</span>
               <span>
                 Doanh thu ước tính:{' '}
-                <strong className="font-mono tabular-nums text-amber-300">
+                <strong className="font-mono tabular-nums text-amber-700 dark:text-amber-300">
                   {formatFullVnd(summary.totalRevenue)}
                 </strong>
               </span>
@@ -288,8 +288,8 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                   <span aria-hidden="true">·</span>
                   <span>
                     Dẫn đầu:{' '}
-                    <strong className="text-emerald-300">{summary.topDish.name}</strong>{' '}
-                    <span className="font-mono tabular-nums text-slate-300">
+                    <strong className="text-emerald-700 dark:text-emerald-300">{summary.topDish.name}</strong>{' '}
+                    <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
                       ({summary.topDish.unitsSold} đã bán)
                     </span>
                   </span>
@@ -300,14 +300,14 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
 
           <div className="flex flex-wrap items-center justify-center gap-2">
             {/* Metric Switch */}
-            <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px]">
+            <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px]">
               <button
                 type="button"
                 onClick={() => setMetricMode('UNITS')}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   metricMode === 'UNITS'
                     ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Số lượng bán
@@ -318,7 +318,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   metricMode === 'REVENUE'
                     ? 'bg-cyan-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Doanh thu
@@ -326,14 +326,14 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
             </div>
 
             {/* Chart Style Switch */}
-            <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px]">
+            <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px]">
               <button
                 type="button"
                 onClick={() => setChartStyle('COLUMN')}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   chartStyle === 'COLUMN'
-                    ? 'bg-slate-800 text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Biểu đồ cột
@@ -343,8 +343,8 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                 onClick={() => setChartStyle('RANKING')}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   chartStyle === 'RANKING'
-                    ? 'bg-slate-800 text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Thanh ngang
@@ -355,10 +355,10 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('fnb_menu_inventory')}
-                className="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>Thực đơn &amp; Kho</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-cyan-400" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
               </button>
             )}
           </div>
@@ -371,8 +371,8 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
             onClick={() => setCategoryFilter('ALL')}
             className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
               categoryFilter === 'ALL'
-                ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
-                : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white'
+                ? 'bg-amber-500/20 border-amber-400/60 text-amber-800 dark:text-amber-200'
+                : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Tất cả món ({allDishStats.length})
@@ -387,8 +387,8 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                 onClick={() => setCategoryFilter(cat.id)}
                 className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
                   active
-                    ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
-                    : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-cyan-500/20 border-cyan-400/60 text-sky-800 dark:text-cyan-200'
+                    : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {cat.name} ({count})
@@ -403,9 +403,9 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
         {/* Left: Primary Chart Canvas */}
         <div className="xl:col-span-8 p-3 sm:p-5 flex flex-col justify-between gap-4">
           {chartDishes.length === 0 ? (
-            <div className="py-14 text-center space-y-3 border border-dashed border-slate-800 rounded-xl">
+            <div className="py-14 text-center space-y-3 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
               <Coffee className="w-9 h-9 text-slate-600 mx-auto" />
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-slate-600 dark:text-slate-400">
                 Nhóm món này chưa có dữ liệu bán hàng.
               </div>
               <button
@@ -420,9 +420,9 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
             <>
               {/* Active / Hovered Dish Spotlight Strip */}
               {activeDish && (
-                <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/85 border border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
                       {activeDish.imageUrl ? (
                         <img
                           src={activeDish.imageUrl}
@@ -435,10 +435,10 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-white text-xs truncate">
+                      <div className="font-bold text-slate-900 dark:text-white text-xs truncate">
                         {activeDish.name}
                       </div>
-                      <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2">
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2">
                         <span>{activeDish.categoryLabel}</span>
                         <span aria-hidden="true">·</span>
                         <span className="font-mono tabular-nums">
@@ -448,8 +448,8 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                         <span
                           className={
                             activeDish.isSoldOut
-                              ? 'text-rose-400 font-semibold'
-                              : 'text-emerald-400'
+                              ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                              : 'text-emerald-600 dark:text-emerald-400'
                           }
                         >
                           {activeDish.isSoldOut
@@ -464,14 +464,14 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
 
                   <div className="flex items-center gap-4 shrink-0">
                     <div className="text-right">
-                      <div className="text-[10px] text-slate-400">Số lượng đã bán</div>
-                      <div className="text-sm font-extrabold font-mono tabular-nums text-cyan-300">
+                      <div className="text-[10px] text-slate-600 dark:text-slate-400">Số lượng đã bán</div>
+                      <div className="text-sm font-extrabold font-mono tabular-nums text-sky-700 dark:text-cyan-300">
                         {activeDish.unitsSold.toLocaleString('vi-VN')} phần
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[10px] text-slate-400">Doanh thu món</div>
-                      <div className="text-sm font-extrabold font-mono tabular-nums text-amber-300">
+                      <div className="text-[10px] text-slate-600 dark:text-slate-400">Doanh thu món</div>
+                      <div className="text-sm font-extrabold font-mono tabular-nums text-amber-700 dark:text-amber-300">
                         {formatFullVnd(activeDish.revenue)}
                       </div>
                     </div>
@@ -517,7 +517,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                           y1={y}
                           x2={svgWidth - padRight}
                           y2={y}
-                          stroke={ratio === 0 ? '#334155' : '#1e293b'}
+                          className={ratio === 0 ? 'stroke-slate-300 dark:stroke-slate-700' : 'stroke-slate-200 dark:stroke-slate-800'}
                           strokeWidth={ratio === 0 ? 1.2 : 1}
                           strokeDasharray={ratio === 0 ? undefined : '4 4'}
                         />
@@ -525,7 +525,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                           x={padLeft - 8}
                           y={y + 3.5}
                           textAnchor="end"
-                          fill="#94a3b8"
+                          className="fill-slate-500 dark:fill-slate-400"
                           fontSize="10"
                           fontFamily="ui-monospace, SFMono-Regular, monospace"
                         >
@@ -554,7 +554,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                         x={svgWidth - padRight}
                         y={Math.max(padTop + 10, avgLineY - 5)}
                         textAnchor="end"
-                        fill="#34d399"
+                        className="fill-emerald-600 dark:fill-emerald-400"
                         fontSize="9.5"
                         fontWeight="600"
                         fontFamily="ui-monospace, SFMono-Regular, monospace"
@@ -619,8 +619,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                             width={barW + 8}
                             height={plotH}
                             rx={8}
-                            fill="#f8fafc"
-                            fillOpacity="0.04"
+                            className="fill-slate-900/5 dark:fill-slate-50/5"
                           />
                         )}
 
@@ -632,7 +631,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                           height={barH}
                           rx={6}
                           fill={fillId}
-                          stroke={isHovered ? '#fde68a' : 'none'}
+                          stroke={isHovered ? '#f59e0b' : 'none'}
                           strokeWidth={isHovered ? 1.2 : 0}
                           style={{ transition: 'opacity 150ms ease' }}
                         />
@@ -642,7 +641,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                           x={cx}
                           y={Math.max(12, y - 6)}
                           textAnchor="middle"
-                          fill={isHovered ? '#fef08a' : '#e2e8f0'}
+                          className={isHovered ? 'fill-amber-700 dark:fill-amber-200' : 'fill-slate-800 dark:fill-slate-200'}
                           fontSize="10.5"
                           fontWeight="700"
                           fontFamily="ui-monospace, SFMono-Regular, monospace"
@@ -657,7 +656,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                           x={cx}
                           y={padTop + plotH + 16}
                           textAnchor="middle"
-                          fill={idx === 0 ? '#fbbf24' : '#94a3b8'}
+                          className={idx === 0 ? 'fill-amber-600 dark:fill-amber-400' : 'fill-slate-500 dark:fill-slate-400'}
                           fontSize="9.5"
                           fontWeight="700"
                           fontFamily="ui-monospace, SFMono-Regular, monospace"
@@ -668,7 +667,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                           x={cx}
                           y={padTop + plotH + 31}
                           textAnchor="middle"
-                          fill={isHovered ? '#ffffff' : '#cbd5e1'}
+                          className={isHovered ? 'fill-slate-900 dark:fill-white' : 'fill-slate-700 dark:fill-slate-300'}
                           fontSize="10"
                           fontWeight={isHovered ? '700' : '500'}
                         >
@@ -678,7 +677,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                           x={cx}
                           y={padTop + plotH + 45}
                           textAnchor="middle"
-                          fill="#64748b"
+                          className="fill-slate-500 dark:fill-slate-500"
                           fontSize="9"
                           fontFamily="ui-monospace, SFMono-Regular, monospace"
                         >
@@ -709,14 +708,14 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                   <div
                     key={dish.id}
                     onMouseEnter={() => setHoveredDishId(dish.id)}
-                    className="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800/90 hover:border-slate-700 transition-colors space-y-2"
+                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700 transition-colors space-y-2"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-6 text-center font-mono text-[11px] font-bold text-slate-400 tabular-nums shrink-0">
+                        <span className="w-6 text-center font-mono text-[11px] font-bold text-slate-600 dark:text-slate-400 tabular-nums shrink-0">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
-                        <div className="w-9 h-9 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
                           {dish.imageUrl ? (
                             <img
                               src={dish.imageUrl}
@@ -729,22 +728,22 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-bold text-white text-xs truncate">
+                          <div className="font-bold text-slate-900 dark:text-white text-xs truncate">
                             {dish.name}
                           </div>
-                          <div className="text-[10px] text-slate-400 truncate">
+                          <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">
                             {dish.categoryLabel} · {formatFullVnd(dish.price)}
                           </div>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="font-mono font-extrabold text-xs tabular-nums text-amber-300">
+                        <div className="font-mono font-extrabold text-xs tabular-nums text-amber-700 dark:text-amber-300">
                           {metricMode === 'UNITS'
                             ? `${dish.unitsSold} đã bán`
                             : formatFullVnd(dish.revenue)}
                         </div>
-                        <div className="text-[10px] font-mono tabular-nums text-slate-400">
+                        <div className="text-[10px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
                           {metricMode === 'UNITS'
                             ? formatFullVnd(dish.revenue)
                             : `${dish.unitsSold} phần`}
@@ -752,7 +751,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                       </div>
                     </div>
 
-                    <div className="h-2 rounded-full bg-slate-900 overflow-hidden">
+                    <div className="h-2 rounded-full bg-white dark:bg-slate-900 overflow-hidden">
                       <div
                         className={`h-full rounded-full bg-gradient-to-r ${barGradient}`}
                         style={{ width: `${Math.max(3, pctOfTop)}%` }}
@@ -766,15 +765,15 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
         </div>
 
         {/* Right: Category Breakdown Donut + Top 3 Spotlight */}
-        <div className="xl:col-span-4 border-t xl:border-t-0 xl:border-l border-slate-800 p-4 sm:p-5 flex flex-col justify-between gap-5 bg-slate-950/35">
+        <div className="xl:col-span-4 border-t xl:border-t-0 xl:border-l border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col justify-between gap-5 bg-slate-50 dark:bg-slate-950/35">
           {/* Category Donut */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-cyan-400" />
+              <h3 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                 <span>Tỷ Trọng Theo Nhóm Món</span>
               </h3>
-              <span className="text-[11px] font-mono tabular-nums text-slate-400">
+              <span className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
                 {categoryBreakdown.length} nhóm
               </span>
             </div>
@@ -792,7 +791,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                     cy={donutCenter}
                     r={donutRadius}
                     fill="none"
-                    stroke="#1e293b"
+                    className="stroke-slate-200 dark:stroke-slate-800"
                     strokeWidth={16}
                   />
                   {donutSegments.map((seg) => {
@@ -822,12 +821,12 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                 </svg>
 
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-3">
-                  <span className="text-[10px] text-slate-400 truncate max-w-[92px]">
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400 truncate max-w-[92px]">
                     {activeCategorySegment
                       ? activeCategorySegment.name
                       : 'Tổng cộng'}
                   </span>
-                  <span className="text-sm font-extrabold font-mono tabular-nums text-white mt-0.5">
+                  <span className="text-sm font-extrabold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
                     {activeCategorySegment
                       ? metricMode === 'UNITS'
                         ? `${activeCategorySegment.units}`
@@ -853,8 +852,8 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                     }
                     className={`w-full flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-left text-[11px] transition-colors cursor-pointer ${
                       categoryFilter === cat.id
-                        ? 'bg-slate-800 text-white'
-                        : 'hover:bg-slate-900 text-slate-300'
+                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
@@ -864,7 +863,7 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                       />
                       <span className="truncate font-medium">{cat.name}</span>
                     </span>
-                    <span className="font-mono tabular-nums text-slate-400 shrink-0">
+                    <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400 shrink-0">
                       {cat.pct}%
                     </span>
                   </button>
@@ -874,9 +873,9 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
           </div>
 
           {/* Top 3 Bestsellers List */}
-          <div className="pt-4 border-t border-slate-800 space-y-2.5">
-            <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+            <h3 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Top 3 Món Bán Chạy Nhất</span>
             </h3>
             <div className="space-y-2">
@@ -887,21 +886,21 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                     setCategoryFilter('ALL');
                     setHoveredDishId(dish.id);
                   }}
-                  className="flex items-center justify-between gap-2.5 py-1.5 border-b border-slate-800/70 last:border-b-0"
+                  className="flex items-center justify-between gap-2.5 py-1.5 border-b border-slate-200 dark:border-slate-800/70 last:border-b-0"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className={`w-5 h-5 rounded-md font-mono text-[10px] font-bold flex items-center justify-center shrink-0 ${
                         idx === 0
-                          ? 'bg-amber-500/20 text-amber-300'
+                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
                           : idx === 1
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-cyan-500/20 text-cyan-300'
+                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300'
                       }`}
                     >
                       {idx + 1}
                     </span>
-                    <div className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
                       {dish.imageUrl ? (
                         <img
                           src={dish.imageUrl}
@@ -914,15 +913,15 @@ export const BestsellerChartSection: React.FC<BestsellerChartSectionProps> = ({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-100 truncate">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                         {dish.name}
                       </div>
-                      <div className="text-[10px] text-slate-400 truncate">
+                      <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">
                         {dish.categoryLabel} · {formatFullVnd(dish.revenue)}
                       </div>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-xs tabular-nums text-amber-300 shrink-0">
+                  <span className="font-mono font-bold text-xs tabular-nums text-amber-700 dark:text-amber-300 shrink-0">
                     {dish.unitsSold} bán
                   </span>
                 </div>

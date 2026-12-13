@@ -1883,20 +1883,20 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
   return (
     <div className="p-3 sm:p-6 max-w-[100vw] space-y-4">
       {/* Top Header Controls */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="w-full xl:w-auto px-7 sm:px-4 xl:px-0">
           <div className="flex flex-col sm:flex-row items-center justify-center xl:justify-start gap-2.5 text-center sm:text-left">
-            <div className="w-9 h-9 rounded-lg bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center text-sky-600 dark:text-cyan-400 shrink-0">
               <CalendarDays className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2 uppercase tracking-wide">
+              <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center sm:justify-start gap-2 uppercase tracking-wide">
                 <span>Bảng Chấm Công Ma Trận ({departmentTitle})</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-sky-700 dark:text-cyan-300 font-mono">
                   T{selectedMonth}/{selectedYear}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1 sm:mt-0.5 text-center sm:text-left">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 sm:mt-0.5 text-center sm:text-left">
                 Lưới ma trận chi tiết từ ngày 1 đến ngày {daysInMonth} theo năm {selectedYear} · Giờ vào, giờ ra, tăng ca ngày, đêm, chủ nhật & ngày lễ.
               </p>
             </div>
@@ -1905,7 +1905,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
 
         {/* Date Selector & Action Buttons */}
         <div className="w-full max-w-md mx-auto xl:max-w-none xl:w-auto xl:mx-0 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center xl:justify-end gap-2">
-          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-center bg-slate-900 border border-slate-800 rounded-lg p-1 text-xs">
+          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-1 text-xs">
             <button
               onClick={() => {
                 if (selectedMonth === 1) {
@@ -1915,20 +1915,20 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                   setSelectedMonth((m) => m - 1);
                 }
               }}
-              className="p-1.5 sm:p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1.5 sm:p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Tháng trước"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center justify-center gap-1 px-2 font-mono font-bold text-slate-200">
+            <div className="flex items-center justify-center gap-1 px-2 font-mono font-bold text-slate-800 dark:text-slate-200">
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="bg-transparent text-cyan-400 font-bold focus:outline-hidden cursor-pointer"
+                className="bg-transparent text-sky-600 dark:text-cyan-400 font-bold focus:outline-hidden cursor-pointer"
               >
                 {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                  <option key={m} value={m} className="bg-slate-900 text-white">
+                  <option key={m} value={m} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                     Tháng {m}
                   </option>
                 ))}
@@ -1937,10 +1937,10 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="bg-transparent text-white font-bold focus:outline-hidden cursor-pointer"
+                className="bg-transparent text-slate-900 dark:text-white font-bold focus:outline-hidden cursor-pointer"
               >
                 {[2024, 2025, 2026, 2027, 2028].map((y) => (
-                  <option key={y} value={y} className="bg-slate-900 text-white">
+                  <option key={y} value={y} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                     {y}
                   </option>
                 ))}
@@ -1956,7 +1956,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                   setSelectedMonth((m) => m + 1);
                 }
               }}
-              className="p-1.5 sm:p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1.5 sm:p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Tháng sau"
             >
               <ChevronRight className="w-4 h-4" />
@@ -1971,14 +1971,14 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm theo tên, mã NV..."
-                className="w-full sm:w-48 bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:border-cyan-500 focus:outline-hidden"
+                className="w-full sm:w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-hidden"
               />
             </div>
 
             <select
               value={filterShift}
               onChange={(e) => setFilterShift(e.target.value as 'ALL' | 'DAY' | 'NIGHT')}
-              className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 cursor-pointer shrink-0"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer shrink-0"
             >
               <option value="ALL">Tất cả ca</option>
               <option value="DAY">Ca Ngày</option>
@@ -1988,14 +1988,14 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
 
           <div className="w-full sm:w-auto flex flex-wrap items-center justify-center gap-2">
             {/* Chuyển chế độ: Bảng Công Thường vs Đối Chiếu Quẹt Thẻ / QR */}
-            <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-900 border border-slate-700/80">
+            <div className="inline-flex items-center p-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80">
               <button
                 type="button"
                 onClick={() => setViewMode('MATRIX')}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   viewMode === 'MATRIX'
                     ? 'bg-cyan-600 text-white shadow'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Bảng Công Thường
@@ -2006,7 +2006,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   viewMode === 'COMPARE'
                     ? 'bg-blue-600 text-white shadow'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <QrCode className="w-3 h-3" />
@@ -2018,7 +2018,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               <>
                 <button
                   onClick={handleAutoFillStandard}
-                  className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-950/60 hover:bg-indigo-900/60 text-indigo-200 border border-indigo-700/60 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                  className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-950/60 hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 border border-indigo-700/60 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
                   title="Điền tự động công chuẩn 8h cho các ngày trong tuần"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
@@ -2055,10 +2055,10 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                  className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
                   title="Nhập bảng chấm công từ Excel"
                 >
-                  <Upload className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <Upload className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400 shrink-0" />
                   <span>Nhập Excel</span>
                 </button>
 
@@ -2088,8 +2088,8 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
       </div>
 
       {saveToast && (
-        <div className="bg-emerald-950/80 border border-emerald-700/80 p-3 rounded-xl text-emerald-200 text-xs flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-700/80 p-3 rounded-xl text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
+          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{saveToast}</span>
         </div>
       )}
@@ -2097,12 +2097,12 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
       {viewMode === 'COMPARE' ? (
         <div className="space-y-4">
           {/* Sub-controls + Info banner for Đối chiếu QR / Quẹt thẻ vs Chấm công thường */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs">
-              <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-              <div className="text-slate-300 space-y-0.5">
+              <Info className="w-4 h-4 text-sky-600 dark:text-cyan-400 shrink-0 mt-0.5" />
+              <div className="text-slate-700 dark:text-slate-300 space-y-0.5">
                 <div>
-                  <strong className="text-white">
+                  <strong className="text-slate-900 dark:text-white">
                     Đối Chiếu Dữ Liệu{' '}
                     {compareSource === 'QR'
                       ? 'Quét QR'
@@ -2111,18 +2111,18 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                       : 'Máy Quẹt Thẻ'}{' '}
                     vs Chấm Công Thường (BC)
                   </strong>{' '}
-                  — Phòng <strong className="text-cyan-300">{departmentTitle}</strong>
+                  — Phòng <strong className="text-sky-700 dark:text-cyan-300">{departmentTitle}</strong>
                 </div>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   Khi nhân viên quét mã QR hoặc chấm công Khuôn mặt, giờ vào/ra được lưu riêng (không ghi đè ô chấm công thường). Chuyển nhanh giữa{' '}
-                  <strong className="text-blue-300">Quẹt thẻ</strong>, <strong className="text-cyan-300">QR</strong> và{' '}
-                  <strong className="text-sky-300">Khuôn mặt</strong> ngay tại tiêu đề cột nhóm 2 để đối chiếu với bảng chấm công thường.
+                  <strong className="text-blue-700 dark:text-blue-300">Quẹt thẻ</strong>, <strong className="text-sky-700 dark:text-cyan-300">QR</strong> và{' '}
+                  <strong className="text-sky-700 dark:text-sky-300">Khuôn mặt</strong> ngay tại tiêu đề cột nhóm 2 để đối chiếu với bảng chấm công thường.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-950 border border-slate-800">
+              <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => {
@@ -2132,7 +2132,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                     compareSource === 'MQT'
                       ? 'bg-blue-600 text-white shadow'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Quẹt thẻ ({deptSourceCounts.mqtCount})
@@ -2146,7 +2146,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 ${
                     compareSource === 'QR'
                       ? 'bg-cyan-600 text-white shadow'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <QrCode className="w-3.5 h-3.5" />
@@ -2161,7 +2161,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 ${
                     compareSource === 'FACE'
                       ? 'bg-sky-600 text-white shadow'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <ScanFace className="w-3.5 h-3.5" />
@@ -2172,7 +2172,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               <select
                 value={compareDayFilter}
                 onChange={(e) => setCompareDayFilter(e.target.value)}
-                className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 cursor-pointer"
+                className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 cursor-pointer"
               >
                 <option value="ALL">Tất cả ngày ({daysInMonth} ngày)</option>
                 {monthDaysMeta.map((m) => (
@@ -2187,7 +2187,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 onChange={(e) =>
                   setCompareStatusFilter(e.target.value as 'ALL' | 'ERRORS_ONLY' | 'MATCH')
                 }
-                className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 cursor-pointer"
+                className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 cursor-pointer"
               >
                 <option value="ALL">Tất cả trạng thái</option>
                 <option value="ERRORS_ONLY">Chỉ ngày lệch / thiếu giờ</option>
@@ -2198,48 +2198,48 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
 
           {/* Summary KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Ngày Có Lịch BC</div>
-              <div className="text-lg font-bold font-mono text-white mt-0.5">{deptCompareStats.workDays}</div>
+            <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
+              <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-semibold">Ngày Có Lịch BC</div>
+              <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-0.5">{deptCompareStats.workDays}</div>
             </div>
-            <div className="bg-emerald-950/30 border border-emerald-700/50 p-3 rounded-xl">
-              <div className="text-[10px] text-emerald-300 uppercase font-semibold">Khớp Chuẩn</div>
-              <div className="text-lg font-bold font-mono text-emerald-400 mt-0.5">{deptCompareStats.matchCount}</div>
+            <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-700/50 p-3 rounded-xl">
+              <div className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold">Khớp Chuẩn</div>
+              <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{deptCompareStats.matchCount}</div>
             </div>
-            <div className="bg-rose-950/30 border border-rose-700/50 p-3 rounded-xl">
-              <div className="text-[10px] text-rose-300 uppercase font-semibold">
+            <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-700/50 p-3 rounded-xl">
+              <div className="text-[10px] text-rose-700 dark:text-rose-300 uppercase font-semibold">
                 {compareSource === 'QR'
                   ? 'Thiếu Giờ Quét QR'
                   : compareSource === 'FACE'
                   ? 'Thiếu Giờ Khuôn Mặt'
                   : 'Thiếu Giờ Quẹt Thẻ'}
               </div>
-              <div className="text-lg font-bold font-mono text-rose-400 mt-0.5">{deptCompareStats.missingCount}</div>
+              <div className="text-lg font-bold font-mono text-rose-600 dark:text-rose-400 mt-0.5">{deptCompareStats.missingCount}</div>
             </div>
-            <div className="bg-amber-950/30 border border-amber-700/50 p-3 rounded-xl">
-              <div className="text-[10px] text-amber-300 uppercase font-semibold">Muộn / Sớm / Lệch TC</div>
+            <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-700/50 p-3 rounded-xl">
+              <div className="text-[10px] text-amber-700 dark:text-amber-300 uppercase font-semibold">Muộn / Sớm / Lệch TC</div>
               <div className="text-lg font-bold font-mono text-amber-400 mt-0.5">{deptCompareStats.mismatchCount}</div>
             </div>
           </div>
 
           {/* Comparison Table with [Quẹt thẻ | QR | Khuôn mặt] inside Group 2 header */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+          <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xl">
             <div className="overflow-auto custom-scrollbar max-h-[68vh]">
               <table className="w-full min-w-[1440px] text-left border-collapse text-xs whitespace-nowrap">
-                <thead className="bg-slate-950 text-[10px] uppercase tracking-wider text-slate-300 font-semibold sticky top-0 z-30">
-                  <tr className="border-b border-slate-800">
-                    <th rowSpan={2} className="py-2.5 px-3 border-r border-slate-800 min-w-[190px] sticky left-0 z-40 bg-slate-950">
+                <thead className="bg-slate-50 dark:bg-slate-950 text-[10px] uppercase tracking-wider text-slate-700 dark:text-slate-300 font-semibold sticky top-0 z-30">
+                  <tr className="border-b border-slate-200 dark:border-slate-800">
+                    <th rowSpan={2} className="py-2.5 px-3 border-r border-slate-200 dark:border-slate-800 min-w-[190px] sticky left-0 z-40 bg-slate-50 dark:bg-slate-950">
                       Nhân Viên
                     </th>
-                    <th rowSpan={2} className="py-2.5 px-2.5 text-center border-r border-slate-800 min-w-[95px]">
+                    <th rowSpan={2} className="py-2.5 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 min-w-[95px]">
                       Ngày / Thứ
                     </th>
-                    <th rowSpan={2} className="py-2.5 px-2.5 text-center border-r border-slate-800 min-w-[85px]">
+                    <th rowSpan={2} className="py-2.5 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 min-w-[85px]">
                       Ca
                     </th>
                     <th
                       colSpan={3}
-                      className="py-1.5 px-3 text-center border-r border-slate-800 bg-amber-950/35 text-amber-300 font-bold border-b border-amber-800/40"
+                      className="py-1.5 px-3 text-center border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/35 text-amber-700 dark:text-amber-300 font-bold border-b border-amber-200 dark:border-amber-800/40"
                     >
                       1. CHẤM CÔNG THƯỜNG (BC)
                     </th>
@@ -2247,10 +2247,10 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                       colSpan={3}
                       className={`py-1.5 px-3 text-center border-r border-slate-800 font-bold border-b ${
                         compareSource === 'QR'
-                          ? 'bg-cyan-950/35 text-cyan-300 border-cyan-800/40'
+                          ? 'bg-cyan-50 dark:bg-cyan-950/35 text-sky-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/40'
                           : compareSource === 'FACE'
-                          ? 'bg-sky-950/35 text-sky-300 border-sky-800/40'
-                          : 'bg-blue-950/35 text-blue-300 border-blue-800/40'
+                          ? 'bg-sky-50 dark:bg-sky-950/35 text-sky-700 dark:text-sky-300 border-sky-800/40'
+                          : 'bg-blue-50 dark:bg-blue-950/35 text-blue-700 dark:text-blue-300 border-blue-800/40'
                       }`}
                     >
                       <div className="flex items-center justify-center gap-2">
@@ -2261,7 +2261,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             ? '2. CHẤM CÔNG KHUÔN MẶT'
                             : '2. MÁY QUẸT THẺ (MQT)'}
                         </span>
-                        <span className="inline-flex items-center p-0.5 rounded bg-slate-950/90 border border-slate-700/80">
+                        <span className="inline-flex items-center p-0.5 rounded bg-slate-50 dark:bg-slate-950/90 border border-slate-300 dark:border-slate-700/80">
                           <button
                             type="button"
                             onClick={() => {
@@ -2271,7 +2271,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             className={`px-2 py-0.5 rounded text-[9px] font-bold transition-colors cursor-pointer ${
                               compareSource === 'MQT'
                                 ? 'bg-blue-600 text-white'
-                                : 'text-slate-400 hover:text-white'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             Quẹt thẻ
@@ -2285,7 +2285,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             className={`px-2 py-0.5 rounded text-[9px] font-bold transition-colors cursor-pointer ${
                               compareSource === 'QR'
                                 ? 'bg-cyan-600 text-white'
-                                : 'text-slate-400 hover:text-white'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             QR
@@ -2299,7 +2299,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             className={`px-2 py-0.5 rounded text-[9px] font-bold transition-colors cursor-pointer ${
                               compareSource === 'FACE'
                                 ? 'bg-sky-600 text-white'
-                                : 'text-slate-400 hover:text-white'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             Khuôn mặt
@@ -2307,33 +2307,33 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         </span>
                       </div>
                     </th>
-                    <th rowSpan={2} className="py-2.5 px-3 text-center border-r border-slate-800 min-w-[130px] text-white font-bold">
+                    <th rowSpan={2} className="py-2.5 px-3 text-center border-r border-slate-200 dark:border-slate-800 min-w-[130px] text-slate-900 dark:text-white font-bold">
                       Trạng Thái
                     </th>
-                    <th rowSpan={2} className="py-2.5 px-3 border-r border-slate-800 min-w-[300px] text-white font-bold">
+                    <th rowSpan={2} className="py-2.5 px-3 border-r border-slate-200 dark:border-slate-800 min-w-[300px] text-slate-900 dark:text-white font-bold">
                       Chi Tiết Đối Chiếu ({compareSource === 'QR' ? 'QR vs BC' : compareSource === 'FACE' ? 'Khuôn Mặt vs BC' : 'MQT vs BC'})
                     </th>
                     <th rowSpan={2} className="py-2.5 px-3 text-right min-w-[105px]">
                       Thao Tác
                     </th>
                   </tr>
-                  <tr className="border-b border-slate-800 text-[10px] text-slate-400">
-                    <th className="py-2 px-2.5 text-center border-r border-slate-800 bg-amber-950/15 text-amber-300">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-600 dark:text-slate-400">
+                    <th className="py-2 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/15 text-amber-700 dark:text-amber-300">
                       Giờ Vào (BC)
                     </th>
-                    <th className="py-2 px-2.5 text-center border-r border-slate-800 bg-amber-950/15 text-amber-300">
+                    <th className="py-2 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/15 text-amber-700 dark:text-amber-300">
                       Giờ Ra (BC)
                     </th>
-                    <th className="py-2 px-2.5 text-center border-r border-slate-800 bg-amber-950/15 text-amber-400 font-bold">
+                    <th className="py-2 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/15 text-amber-400 font-bold">
                       Tăng Ca (BC)
                     </th>
                     <th
                       className={`py-2 px-2.5 text-center border-r border-slate-800 ${
                         compareSource === 'QR'
-                          ? 'bg-cyan-950/15 text-cyan-300'
+                          ? 'bg-cyan-50 dark:bg-cyan-950/15 text-sky-700 dark:text-cyan-300'
                           : compareSource === 'FACE'
-                          ? 'bg-sky-950/15 text-sky-300'
-                          : 'bg-blue-950/15 text-blue-300'
+                          ? 'bg-sky-50 dark:bg-sky-950/15 text-sky-700 dark:text-sky-300'
+                          : 'bg-blue-50 dark:bg-blue-950/15 text-blue-700 dark:text-blue-300'
                       }`}
                     >
                       {compareSource === 'QR'
@@ -2345,10 +2345,10 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     <th
                       className={`py-2 px-2.5 text-center border-r border-slate-800 ${
                         compareSource === 'QR'
-                          ? 'bg-cyan-950/15 text-cyan-300'
+                          ? 'bg-cyan-50 dark:bg-cyan-950/15 text-sky-700 dark:text-cyan-300'
                           : compareSource === 'FACE'
-                          ? 'bg-sky-950/15 text-sky-300'
-                          : 'bg-blue-950/15 text-blue-300'
+                          ? 'bg-sky-50 dark:bg-sky-950/15 text-sky-700 dark:text-sky-300'
+                          : 'bg-blue-50 dark:bg-blue-950/15 text-blue-700 dark:text-blue-300'
                       }`}
                     >
                       {compareSource === 'QR'
@@ -2357,7 +2357,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         ? 'Giờ Ra (Khuôn Mặt)'
                         : 'Giờ Ra (MQT)'}
                     </th>
-                    <th className="py-2 px-2.5 text-center border-r border-slate-800 bg-blue-950/15 text-cyan-300 font-bold">
+                    <th className="py-2 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 bg-blue-50 dark:bg-blue-950/15 text-sky-700 dark:text-cyan-300 font-bold">
                       {compareSource === 'QR'
                         ? 'Tăng Ca (QR)'
                         : compareSource === 'FACE'
@@ -2366,7 +2366,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                   {filteredDeptComparisonRows.length === 0 ? (
                     <tr>
                       <td colSpan={12} className="py-10 text-center text-slate-500">
@@ -2376,70 +2376,70 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                   ) : (
                     filteredDeptComparisonRows.map((row) => {
                       const t = row.discrepancyType;
-                      let badgeCls = 'bg-slate-900 text-slate-300 border-slate-700';
-                      if (t === 'MATCH') badgeCls = 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40';
+                      let badgeCls = 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700';
+                      if (t === 'MATCH') badgeCls = 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-500/40';
                       else if (t === 'MISSING_IN' || t === 'MISSING_BOTH')
-                        badgeCls = 'bg-rose-950/80 text-rose-300 border-rose-500/50';
+                        badgeCls = 'bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-500/50';
                       else if (t === 'MISSING_OUT' || t === 'LATE_IN' || t === 'EARLY_OUT')
-                        badgeCls = 'bg-amber-950/80 text-amber-300 border-amber-500/50';
+                        badgeCls = 'bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border-amber-500/50';
                       else if (t === 'LATE_AND_EARLY')
-                        badgeCls = 'bg-rose-950/70 text-rose-300 border-rose-500/40';
+                        badgeCls = 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border-rose-500/40';
                       else if (t === 'OT_MISMATCH')
-                        badgeCls = 'bg-purple-950/70 text-purple-300 border-purple-500/40';
+                        badgeCls = 'bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border-purple-500/40';
                       else if (t === 'UNSCHEDULED_SWIPE')
-                        badgeCls = 'bg-sky-950/70 text-sky-300 border-sky-500/40';
+                        badgeCls = 'bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border-sky-500/40';
 
                       const dayMeta = monthDaysMeta.find((m) => m.day === row.day);
 
                       return (
-                        <tr key={row.rowId} className="hover:bg-slate-800/40 transition-colors">
-                          <td className="py-2 px-3 border-r border-slate-800 sticky left-0 z-20 bg-slate-900">
-                            <div className="font-semibold text-white truncate max-w-[170px]">{row.staff.fullName}</div>
-                            <div className="text-[10px] font-mono text-cyan-400">{row.staff.employeeId}</div>
+                        <tr key={row.rowId} className="hover:bg-slate-200 dark:hover:bg-slate-800/40 transition-colors">
+                          <td className="py-2 px-3 border-r border-slate-200 dark:border-slate-800 sticky left-0 z-20 bg-white dark:bg-slate-900">
+                            <div className="font-semibold text-slate-900 dark:text-white truncate max-w-[170px]">{row.staff.fullName}</div>
+                            <div className="text-[10px] font-mono text-sky-600 dark:text-cyan-400">{row.staff.employeeId}</div>
                           </td>
-                          <td className="py-2 px-2.5 text-center border-r border-slate-800 font-mono">
-                            <span className="font-bold text-slate-200">{row.dateStr}</span>{' '}
-                            <span className={row.isSunday ? 'text-rose-400 font-bold' : 'text-slate-400'}>
+                          <td className="py-2 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 font-mono">
+                            <span className="font-bold text-slate-800 dark:text-slate-200">{row.dateStr}</span>{' '}
+                            <span className={row.isSunday ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-600 dark:text-slate-400'}>
                               ({row.dayOfWeek})
                             </span>
                           </td>
-                          <td className="py-2 px-2.5 text-center border-r border-slate-800">
+                          <td className="py-2 px-2.5 text-center border-r border-slate-200 dark:border-slate-800">
                             <span
                               className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
                                 row.shift === 'NIGHT'
-                                  ? 'bg-purple-950/80 text-purple-300 border border-purple-500/40'
-                                  : 'bg-amber-950/60 text-amber-300 border border-amber-500/40'
+                                  ? 'bg-purple-50 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-500/40'
+                                  : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-500/40'
                               }`}
                             >
                               {row.shift === 'NIGHT' ? 'Ca Đêm' : 'Ca Ngày'}
                             </span>
                           </td>
-                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-800 bg-amber-950/5">
+                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/5">
                             {row.bcInTime ? (
-                              <span className="font-semibold text-amber-200">{row.bcInTime}</span>
+                              <span className="font-semibold text-amber-800 dark:text-amber-200">{row.bcInTime}</span>
                             ) : (
                               <span className="text-slate-600">-</span>
                             )}
                           </td>
-                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-800 bg-amber-950/5">
+                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/5">
                             {row.bcOutTime ? (
-                              <span className="font-semibold text-amber-200">{row.bcOutTime}</span>
+                              <span className="font-semibold text-amber-800 dark:text-amber-200">{row.bcOutTime}</span>
                             ) : (
                               <span className="text-slate-600">-</span>
                             )}
                           </td>
-                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-800 bg-amber-950/10">
-                            <strong className={row.bcOtHours > 0 ? 'text-amber-300' : 'text-slate-500'}>
+                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/10">
+                            <strong className={row.bcOtHours > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-slate-500'}>
                               {row.bcOtHours > 0 ? `+${row.bcOtHours}h` : '0h'}
                             </strong>
                           </td>
-                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-800 bg-blue-950/5">
+                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-blue-50 dark:bg-blue-950/5">
                             {row.mqtInTime ? (
-                              <span className={row.isClampedIn ? 'text-cyan-300 font-semibold' : 'text-emerald-400 font-semibold'}>
+                              <span className={row.isClampedIn ? 'text-sky-700 dark:text-cyan-300 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>
                                 {row.mqtInTime}
                               </span>
                             ) : row.hasBcWork ? (
-                              <span className="text-[10px] text-rose-400 font-sans font-bold">
+                              <span className="text-[10px] text-rose-600 dark:text-rose-400 font-sans font-bold">
                                 {compareSource === 'QR'
                                   ? 'Chưa quét'
                                   : compareSource === 'FACE'
@@ -2450,9 +2450,9 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                               <span className="text-slate-600">-</span>
                             )}
                           </td>
-                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-800 bg-blue-950/5">
+                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-blue-50 dark:bg-blue-950/5">
                             {row.mqtOutTime ? (
-                              <span className={row.isClampedOut ? 'text-cyan-300 font-semibold' : 'text-emerald-400 font-semibold'}>
+                              <span className={row.isClampedOut ? 'text-sky-700 dark:text-cyan-300 font-semibold' : 'text-emerald-600 dark:text-emerald-400 font-semibold'}>
                                 {row.mqtOutTime}
                               </span>
                             ) : row.hasBcWork ? (
@@ -2467,17 +2467,17 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                               <span className="text-slate-600">-</span>
                             )}
                           </td>
-                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-800 bg-blue-950/10">
-                            <strong className={row.mqtOtHours > 0 ? 'text-emerald-400' : 'text-slate-500'}>
+                          <td className="py-2 px-2.5 text-center font-mono border-r border-slate-200 dark:border-slate-800 bg-blue-50 dark:bg-blue-950/10">
+                            <strong className={row.mqtOtHours > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}>
                               {row.mqtOtHours > 0 ? `+${row.mqtOtHours}h` : '0h'}
                             </strong>
                           </td>
-                          <td className="py-2 px-3 text-center border-r border-slate-800">
+                          <td className="py-2 px-3 text-center border-r border-slate-200 dark:border-slate-800">
                             <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${badgeCls}`}>
                               {row.discrepancyLabel}
                             </span>
                           </td>
-                          <td className="py-2 px-3 border-r border-slate-800 text-[11px] text-slate-300 font-sans">
+                          <td className="py-2 px-3 border-r border-slate-200 dark:border-slate-800 text-[11px] text-slate-700 dark:text-slate-300 font-sans">
                             {row.discrepancyDetail}
                           </td>
                           <td className="py-2 px-3 text-right">
@@ -2485,7 +2485,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                               <button
                                 type="button"
                                 onClick={() => openEditCell(row.staff, dayMeta)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px] font-semibold cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-sky-700 dark:text-cyan-300 text-[11px] font-semibold cursor-pointer"
                               >
                                 <Edit3 className="w-3 h-3" />
                                 <span>Sửa BC</span>
@@ -2506,25 +2506,25 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
 
       {/* 8 Aggregate KPI Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-          <div className="text-[10px] text-slate-400 uppercase font-semibold">Quân Số Đang Xem</div>
-          <div className="text-xl font-bold font-mono text-white mt-1">
-            {displayedStaff.length} <span className="text-xs font-sans font-normal text-slate-300">nhân viên</span>
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-semibold">Quân Số Đang Xem</div>
+          <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
+            {displayedStaff.length} <span className="text-xs font-sans font-normal text-slate-700 dark:text-slate-300">nhân viên</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5 uppercase">{departmentTitle}</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 uppercase">{departmentTitle}</div>
         </div>
 
-        <div className="bg-emerald-950/30 border border-emerald-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-emerald-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Giờ Làm Tháng</span>
-            <Clock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-400 mt-1">{deptSummary.grandWorkHours}h</div>
+          <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">{deptSummary.grandWorkHours}h</div>
           <div className="text-[10px] text-emerald-400/80 mt-0.5">Bao gồm công + tăng ca</div>
         </div>
 
-        <div className="bg-amber-950/25 border border-amber-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-amber-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-amber-50 dark:bg-amber-950/25 border border-amber-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-amber-700 dark:text-amber-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Tăng Ca Ngày</span>
             <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           </div>
@@ -2532,8 +2532,8 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
           <div className="text-[10px] text-amber-400/80 mt-0.5">T2 - T7 ban ngày</div>
         </div>
 
-        <div className="bg-purple-950/25 border border-purple-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-purple-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-purple-50 dark:bg-purple-950/25 border border-purple-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-purple-700 dark:text-purple-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Tăng Ca Đêm</span>
             <Moon className="w-3.5 h-3.5 text-purple-400 shrink-0" />
           </div>
@@ -2541,8 +2541,8 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
           <div className="text-[10px] text-purple-400/80 mt-0.5">Sau 22:00 hoặc ca đêm</div>
         </div>
 
-        <div className="bg-pink-950/25 border border-pink-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-pink-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-pink-50 dark:bg-pink-950/25 border border-pink-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-pink-700 dark:text-pink-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Ngày Chủ Nhật</span>
             <Sun className="w-3.5 h-3.5 text-pink-400 shrink-0" />
           </div>
@@ -2559,8 +2559,8 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
           <div className="text-[10px] text-fuchsia-400/80 mt-0.5">Ca đêm Chủ Nhật</div>
         </div>
 
-        <div className="bg-red-950/30 border border-red-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-red-300 uppercase font-semibold flex items-center justify-between">
+        <div className="bg-red-50 dark:bg-red-950/30 border border-red-700/50 p-3 rounded-xl">
+          <div className="text-[10px] text-red-700 dark:text-red-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng Ngày Lễ</span>
             <Sun className="w-3.5 h-3.5 text-red-400 shrink-0" />
           </div>
@@ -2569,7 +2569,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
         </div>
 
         <div className="bg-orange-950/30 border border-orange-700/50 p-3 rounded-xl">
-          <div className="text-[10px] text-orange-300 uppercase font-semibold flex items-center justify-between">
+          <div className="text-[10px] text-orange-700 dark:text-orange-300 uppercase font-semibold flex items-center justify-between">
             <span>Tổng TC Đêm Lễ</span>
             <Moon className="w-3.5 h-3.5 text-orange-400 shrink-0" />
           </div>
@@ -2579,41 +2579,41 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
       </div>
 
       {/* Main Matrix Table Container */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xl">
         <div className="overflow-auto custom-scrollbar max-h-[72vh]">
           <table className="w-full text-left text-xs border-collapse">
             {/* Header: 2 Rows */}
-            <thead className="bg-slate-950 text-slate-300 uppercase text-[10px] tracking-wider sticky top-0 z-30 shadow-md">
+            <thead className="bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 uppercase text-[10px] tracking-wider sticky top-0 z-30 shadow-md">
               {/* Row 1 */}
-              <tr className="border-b border-slate-800">
-                <th className="py-2.5 px-2 sm:px-3 bg-slate-950 sticky left-0 z-40 w-[144px] min-w-[144px] max-w-[144px] sm:w-[210px] sm:min-w-[210px] sm:max-w-[210px] border-r border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)]">
+              <tr className="border-b border-slate-200 dark:border-slate-800">
+                <th className="py-2.5 px-2 sm:px-3 bg-slate-50 dark:bg-slate-950 sticky left-0 z-40 w-[144px] min-w-[144px] max-w-[144px] sm:w-[210px] sm:min-w-[210px] sm:max-w-[210px] border-r border-slate-300 dark:border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)]">
                   Tên Nhân Viên
                 </th>
-                <th className="py-2.5 px-2 bg-slate-950 min-w-[44px] w-[44px] text-center border-r border-slate-800">
+                <th className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 min-w-[44px] w-[44px] text-center border-r border-slate-200 dark:border-slate-800">
                   STT
                 </th>
-                <th className="py-2.5 px-2.5 bg-slate-950 min-w-[85px] w-[85px] border-r border-slate-800">
+                <th className="py-2.5 px-2.5 bg-slate-50 dark:bg-slate-950 min-w-[85px] w-[85px] border-r border-slate-200 dark:border-slate-800">
                   Mã NV
                 </th>
-                <th className="py-2.5 px-2 bg-slate-950 text-center min-w-[78px] border-r border-slate-800 text-emerald-400 font-bold">
+                <th className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 text-center min-w-[78px] border-r border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 font-bold">
                   Tổng Giờ Làm
                 </th>
-                <th className="py-2.5 px-2 bg-slate-950 text-center min-w-[66px] border-r border-slate-800 text-amber-400 font-bold">
+                <th className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 text-center min-w-[66px] border-r border-slate-200 dark:border-slate-800 text-amber-400 font-bold">
                   TC Ngày
                 </th>
-                <th className="py-2.5 px-2 bg-slate-950 text-center min-w-[66px] border-r border-slate-800 text-purple-400 font-bold">
+                <th className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 text-center min-w-[66px] border-r border-slate-200 dark:border-slate-800 text-purple-400 font-bold">
                   TC Đêm
                 </th>
-                <th className="py-2.5 px-2 bg-slate-950 text-center min-w-[68px] border-r border-slate-800 text-pink-400 font-bold">
+                <th className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 text-center min-w-[68px] border-r border-slate-200 dark:border-slate-800 text-pink-400 font-bold">
                   Ngày CN
                 </th>
-                <th className="py-2.5 px-2 bg-slate-950 text-center min-w-[68px] border-r border-slate-800 text-fuchsia-400 font-bold">
+                <th className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 text-center min-w-[68px] border-r border-slate-200 dark:border-slate-800 text-fuchsia-400 font-bold">
                   Đêm CN
                 </th>
-                <th className="py-2.5 px-2 bg-slate-950 text-center min-w-[68px] border-r border-slate-800 text-red-400 font-bold">
+                <th className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 text-center min-w-[68px] border-r border-slate-200 dark:border-slate-800 text-red-400 font-bold">
                   Ngày Lễ
                 </th>
-                <th className="py-2.5 px-2 bg-slate-950 text-center min-w-[72px] border-r border-slate-700 text-orange-400 font-bold">
+                <th className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 text-center min-w-[72px] border-r border-slate-300 dark:border-slate-700 text-orange-400 font-bold">
                   TC Đêm Lễ
                 </th>
 
@@ -2626,10 +2626,10 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                       m.isHoliday
                         ? 'bg-red-950/80 text-red-200 hover:bg-red-900/80 border-b-2 border-b-red-500'
                         : m.isSunday
-                        ? 'bg-rose-950/60 text-rose-300 hover:bg-rose-900/60'
+                        ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60'
                         : m.isSaturday
-                        ? 'bg-slate-900 text-amber-300 hover:bg-slate-800'
-                        : 'bg-slate-950/90 text-slate-300 hover:bg-slate-800/90'
+                        ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                        : 'bg-slate-50 dark:bg-slate-950/90 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800/90'
                     }`}
                     title={`Kích để chọn Ngày Lễ / Ngày Thường cho Ngày ${m.day}/${selectedMonth}/${selectedYear}`}
                   >
@@ -2642,12 +2642,12 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     <div
                       className={`text-[9px] font-bold ${
                         m.isHoliday
-                          ? 'text-red-300'
+                          ? 'text-red-700 dark:text-red-300'
                           : m.isSunday
-                          ? 'text-rose-400'
+                          ? 'text-rose-600 dark:text-rose-400'
                           : m.isSaturday
                           ? 'text-amber-400'
-                          : 'text-slate-400'
+                          : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {m.isHoliday ? `NGÀY LỄ (${m.dayOfWeek})` : m.isSunday ? `${m.dayOfWeek} (CHỦ NHẬT)` : m.dayOfWeek}
@@ -2657,17 +2657,17 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               </tr>
 
               {/* Row 2: Sub-labels */}
-              <tr className="border-b border-slate-800 bg-slate-950/95 text-[9px] text-slate-400 font-mono">
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/95 text-[9px] text-slate-600 dark:text-slate-400 font-mono">
                 <th
                   colSpan={1}
-                  className="py-1 px-2 sm:px-3 sticky left-0 z-40 bg-slate-950 border-r border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] text-slate-400"
+                  className="py-1 px-2 sm:px-3 sticky left-0 z-40 bg-slate-50 dark:bg-slate-950 border-r border-slate-300 dark:border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] text-slate-600 dark:text-slate-400"
                 >
                   HỌ TÊN · CHẤM CÔNG
                 </th>
-                <th colSpan={2} className="py-1 px-2 text-center bg-slate-950 border-r border-slate-800 text-slate-400">
+                <th colSpan={2} className="py-1 px-2 text-center bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
                   STT · MÃ NV
                 </th>
-                <th colSpan={7} className="py-1 px-2 text-center border-r border-slate-700 bg-slate-950 text-cyan-300">
+                <th colSpan={7} className="py-1 px-2 text-center border-r border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sky-700 dark:text-cyan-300">
                   TỔNG HỢP CÔNG & TĂNG CA CẢ THÁNG
                 </th>
                 {monthDaysMeta.map((m) => (
@@ -2676,10 +2676,10 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     onClick={() => setDayTypeModal(m)}
                     className={`py-1 px-1 text-center border-r border-slate-800 text-[9px] cursor-pointer ${
                       m.isHoliday
-                        ? 'bg-red-950/50 text-red-300'
+                        ? 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300'
                         : m.isSunday
-                        ? 'bg-rose-950/40 text-rose-400'
-                        : 'bg-slate-950 text-slate-400 hover:text-cyan-300'
+                        ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400'
+                        : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:text-cyan-300'
                     }`}
                   >
                     {m.isHoliday ? 'Lễ · Vào · Ra' : 'Vào · Ra · Tăng Ca'}
@@ -2689,7 +2689,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
             </thead>
 
             {/* Table Body */}
-            <tbody className="divide-y divide-slate-800/60 text-slate-200">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200">
               {displayedStaff.map((staff, idx) => {
                 const record = matrixData[staff.employeeId] || {
                   employeeId: staff.employeeId,
@@ -2713,15 +2713,15 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 const days = record.days || {};
 
                 return (
-                  <tr key={staff.employeeId} className="hover:bg-slate-800/40 transition-colors group">
+                  <tr key={staff.employeeId} className="hover:bg-slate-200 dark:hover:bg-slate-800/40 transition-colors group">
                     {/* Tên Nhân Viên + Lock + Chấm công button (ONLY sticky left column) */}
-                    <td className="py-2 px-2 sm:px-3 sticky left-0 z-20 bg-slate-950 group-hover:bg-slate-900 border-r border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] w-[144px] min-w-[144px] max-w-[144px] sm:w-[210px] sm:min-w-[210px] sm:max-w-[210px]">
+                    <td className="py-2 px-2 sm:px-3 sticky left-0 z-20 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900 border-r border-slate-300 dark:border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] w-[144px] min-w-[144px] max-w-[144px] sm:w-[210px] sm:min-w-[210px] sm:max-w-[210px]">
                       <div className="flex items-center justify-between gap-1">
                         <button
                           type="button"
                           onClick={() => onViewProfile?.(staff)}
                           title="Nhấn để xem hồ sơ nhân viên"
-                          className="font-bold text-cyan-300 hover:text-cyan-200 hover:underline text-[11px] sm:text-xs truncate flex-1 min-w-0 text-left cursor-pointer"
+                          className="font-bold text-sky-700 dark:text-cyan-300 hover:text-cyan-200 hover:underline text-[11px] sm:text-xs truncate flex-1 min-w-0 text-left cursor-pointer"
                         >
                           {staff.fullName}
                         </button>
@@ -2738,8 +2738,8 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                                 }}
                                 className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9px] font-bold cursor-pointer transition-colors shadow-xs shrink-0 ${
                                   isRegime
-                                    ? 'bg-indigo-950/80 hover:bg-indigo-900 border-indigo-600/70 text-indigo-300'
-                                    : 'bg-amber-950/80 hover:bg-amber-900 border-amber-600/70 text-amber-300'
+                                    ? 'bg-indigo-950/80 hover:bg-indigo-900 border-indigo-600/70 text-indigo-700 dark:text-indigo-300'
+                                    : 'bg-amber-50 dark:bg-amber-950/80 hover:bg-amber-900 border-amber-600/70 text-amber-700 dark:text-amber-300'
                                 }`}
                                 title={
                                   isRegime
@@ -2765,7 +2765,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                               e.stopPropagation();
                               openLockModal(staff);
                             }}
-                            className="p-1 rounded text-slate-500 hover:text-amber-400 hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                            className="p-1 rounded text-slate-500 hover:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
                             title="Nhấn để khóa nhân viên (nghỉ chế độ / thôi việc)"
                           >
                             <Unlock className="w-3 h-3" />
@@ -2774,7 +2774,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                       </div>
 
                       <div className="flex items-center justify-between gap-1 mt-1">
-                        <div className="text-[9px] sm:text-[10px] text-slate-400 truncate flex-1 min-w-0">
+                        <div className="text-[9px] sm:text-[10px] text-slate-600 dark:text-slate-400 truncate flex-1 min-w-0">
                           <span className="hidden sm:inline">{staff.position} · </span>
                           <span className={staff.shift === 'DAY' ? 'text-amber-400 font-semibold' : 'text-purple-400 font-semibold'}>
                             {staff.shift === 'DAY' ? 'Ca Ngày' : 'Ca Đêm'}
@@ -2786,7 +2786,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             e.stopPropagation();
                             handleQuickTimekeepingClick(staff);
                           }}
-                          className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded bg-teal-950/70 hover:bg-teal-900/80 text-teal-300 border border-teal-700/60 text-[9px] sm:text-[10px] font-semibold cursor-pointer transition-colors shrink-0"
+                          className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded bg-teal-950/70 hover:bg-teal-900/80 text-teal-700 dark:text-teal-300 border border-teal-700/60 text-[9px] sm:text-[10px] font-semibold cursor-pointer transition-colors shrink-0"
                         >
                           <Clock className="w-2.5 h-2.5" />
                           <span>Chấm công</span>
@@ -2795,7 +2795,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     </td>
 
                     {/* STT (scrolls under Tên Nhân Viên) */}
-                    <td className="py-2.5 px-2 border-r border-slate-800 text-center font-mono text-slate-400 text-xs">
+                    <td className="py-2.5 px-2 border-r border-slate-200 dark:border-slate-800 text-center font-mono text-slate-600 dark:text-slate-400 text-xs">
                       {idx + 1}
                     </td>
 
@@ -2803,47 +2803,47 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     <td
                       onClick={() => onViewProfile?.(staff)}
                       title="Nhấn để xem hồ sơ nhân viên"
-                      className="py-2.5 px-2.5 border-r border-slate-800 font-mono text-cyan-400 hover:text-cyan-200 hover:underline font-semibold text-xs cursor-pointer whitespace-nowrap"
+                      className="py-2.5 px-2.5 border-r border-slate-200 dark:border-slate-800 font-mono text-sky-600 dark:text-cyan-400 hover:text-cyan-200 hover:underline font-semibold text-xs cursor-pointer whitespace-nowrap"
                     >
                       {staff.employeeId}
                     </td>
 
                     {/* Tổng Giờ Làm */}
-                    <td className="py-2.5 px-2 text-center border-r border-slate-800 font-mono font-bold text-emerald-400 bg-emerald-950/20 text-xs">
+                    <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 text-xs">
                       {record.totalWorkHours}h
                     </td>
 
                     {/* TC Ngày */}
-                    <td className="py-2.5 px-2 text-center border-r border-slate-800 font-mono font-bold text-amber-400 bg-amber-950/15 text-xs">
+                    <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 font-mono font-bold text-amber-400 bg-amber-50 dark:bg-amber-950/15 text-xs">
                       {record.totalDayOt > 0 ? `${record.totalDayOt}h` : '—'}
                     </td>
 
                     {/* TC Đêm */}
-                    <td className="py-2.5 px-2 text-center border-r border-slate-800 font-mono font-bold text-purple-400 bg-purple-950/15 text-xs">
+                    <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 font-mono font-bold text-purple-400 bg-purple-50 dark:bg-purple-950/15 text-xs">
                       {record.totalNightOt > 0 ? `${record.totalNightOt}h` : '—'}
                     </td>
 
                     {/* Ngày CN */}
-                    <td className="py-2.5 px-2 text-center border-r border-slate-800 font-mono font-bold text-pink-400 bg-pink-950/15 text-xs">
+                    <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 font-mono font-bold text-pink-400 bg-pink-50 dark:bg-pink-950/15 text-xs">
                       {(record.totalSundayDayHours ?? record.totalSundayOt ?? 0) > 0
                         ? `${record.totalSundayDayHours ?? record.totalSundayOt}h`
                         : '—'}
                     </td>
 
                     {/* Đêm CN */}
-                    <td className="py-2.5 px-2 text-center border-r border-slate-800 font-mono font-bold text-fuchsia-400 bg-fuchsia-950/15 text-xs">
+                    <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 font-mono font-bold text-fuchsia-400 bg-fuchsia-950/15 text-xs">
                       {(record.totalSundayNightHours || 0) > 0 ? `${record.totalSundayNightHours}h` : '—'}
                     </td>
 
                     {/* Ngày Lễ */}
-                    <td className="py-2.5 px-2 text-center border-r border-slate-800 font-mono font-bold text-red-400 bg-red-950/20 text-xs">
+                    <td className="py-2.5 px-2 text-center border-r border-slate-200 dark:border-slate-800 font-mono font-bold text-red-400 bg-red-50 dark:bg-red-950/20 text-xs">
                       {(record.totalHolidayDayHours ?? (staff.shift === 'NIGHT' ? 0 : record.totalHolidayOt ?? 0)) > 0
                         ? `${record.totalHolidayDayHours ?? record.totalHolidayOt}h`
                         : '—'}
                     </td>
 
                     {/* TC Đêm Lễ */}
-                    <td className="py-2.5 px-2 text-center border-r border-slate-700 font-mono font-bold text-orange-400 bg-orange-950/20 text-xs">
+                    <td className="py-2.5 px-2 text-center border-r border-slate-300 dark:border-slate-700 font-mono font-bold text-orange-400 bg-orange-950/20 text-xs">
                       {(record.totalHolidayNightHours ?? (staff.shift === 'NIGHT' ? record.totalHolidayOt ?? 0 : 0)) > 0
                         ? `${record.totalHolidayNightHours ?? record.totalHolidayOt}h`
                         : '—'}
@@ -2920,18 +2920,18 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                           onClick={() => openEditCell(staff, m)}
                           className={`py-1.5 px-1.5 text-center border-r border-slate-800/80 cursor-pointer transition-colors relative hover:ring-1 hover:ring-cyan-400 ${
                             hideAsBeforeJoin
-                              ? 'bg-slate-950/70 hover:bg-slate-900/60'
+                              ? 'bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-900/60'
                               : isRegimeLeave
                               ? 'bg-indigo-950/30 hover:bg-indigo-900/40'
                               : isResigned
-                              ? 'bg-slate-950/60 hover:bg-slate-900/60'
+                              ? 'bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-900/60'
                               : isHolidayCell
-                              ? 'bg-red-950/25 hover:bg-red-950/45'
+                              ? 'bg-red-50 dark:bg-red-950/25 hover:bg-red-950/45'
                               : isSunday
-                              ? 'bg-rose-950/20 hover:bg-rose-950/40'
+                              ? 'bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/40'
                               : m.isSaturday
-                              ? 'bg-amber-950/10 hover:bg-amber-950/30'
-                              : 'hover:bg-slate-800'
+                              ? 'bg-amber-50 dark:bg-amber-950/10 hover:bg-amber-100 dark:hover:bg-amber-950/30'
+                              : 'hover:bg-slate-200 dark:hover:bg-slate-800'
                           }`}
                           title={
                             hideAsBeforeJoin
@@ -2952,7 +2952,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                               <div className="text-[10px] font-mono py-1 select-none">&nbsp;</div>
                             ) : (
                               <div className="py-0.5">
-                                <span className="px-1.5 py-0.5 rounded bg-indigo-950/70 text-indigo-300 border border-indigo-600/50 font-mono text-[9px] font-semibold whitespace-nowrap">
+                                <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-600/50 font-mono text-[9px] font-semibold whitespace-nowrap">
                                   Nghỉ chế độ
                                 </span>
                               </div>
@@ -2962,7 +2962,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                               <div className="text-[10px] font-mono py-1 select-none">&nbsp;</div>
                             ) : (
                               <div className="py-0.5">
-                                <span className="px-1.5 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-700/50 font-mono text-[9px] font-semibold whitespace-nowrap">
+                                <span className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-700/50 font-mono text-[9px] font-semibold whitespace-nowrap">
                                   Đã thôi việc
                                 </span>
                               </div>
@@ -2979,7 +2979,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                                   : entry.status}
                               </div>
                               <div className="flex justify-center">
-                                <span className="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-mono text-[9px] font-semibold">
+                                <span className="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40 font-mono text-[9px] font-semibold">
                                   {entry.status === 'FAMILY' ? 'Hiếu hỷ' : entry.status}
                                 </span>
                               </div>
@@ -2988,30 +2988,30 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             <div className="space-y-0.5">
                               {/* Top Line */}
                               {isHolidayCell ? (
-                                <div className="font-mono text-[10px] text-red-300 font-bold">
+                                <div className="font-mono text-[10px] text-red-700 dark:text-red-300 font-bold">
                                   {entry.inTime && entry.outTime ? `${entry.inTime} - ${entry.outTime}` : 'NGÀY LỄ'}
                                 </div>
                               ) : isSunday ? (
                                 entry.inTime || entry.outTime ? (
-                                  <div className="font-mono text-[10px] text-slate-200 font-medium">
-                                    <span className={entry.status === 'Đi muộn' ? 'text-amber-400 font-bold' : 'text-slate-200'}>
+                                  <div className="font-mono text-[10px] text-slate-800 dark:text-slate-200 font-medium">
+                                    <span className={entry.status === 'Đi muộn' ? 'text-amber-400 font-bold' : 'text-slate-800 dark:text-slate-200'}>
                                       {entry.inTime || '--:--'}
                                     </span>
                                     <span className="text-slate-500 mx-0.5">-</span>
-                                    <span className={entry.status === 'Về sớm' ? 'text-teal-300 font-bold' : 'text-slate-200'}>
+                                    <span className={entry.status === 'Về sớm' ? 'text-teal-700 dark:text-teal-300 font-bold' : 'text-slate-800 dark:text-slate-200'}>
                                       {entry.outTime || '--:--'}
                                     </span>
                                   </div>
                                 ) : (
-                                  <div className="font-mono text-[10px] text-rose-400 font-bold">CN</div>
+                                  <div className="font-mono text-[10px] text-rose-600 dark:text-rose-400 font-bold">CN</div>
                                 )
                               ) : (
-                                <div className="font-mono text-[10px] text-slate-200 font-medium">
-                                  <span className={entry.status === 'Đi muộn' ? 'text-amber-400 font-bold' : 'text-slate-200'}>
+                                <div className="font-mono text-[10px] text-slate-800 dark:text-slate-200 font-medium">
+                                  <span className={entry.status === 'Đi muộn' ? 'text-amber-400 font-bold' : 'text-slate-800 dark:text-slate-200'}>
                                     {entry.inTime || '--:--'}
                                   </span>
                                   <span className="text-slate-500 mx-0.5">-</span>
-                                  <span className={entry.status === 'Về sớm' ? 'text-teal-300 font-bold' : 'text-slate-200'}>
+                                  <span className={entry.status === 'Về sớm' ? 'text-teal-700 dark:text-teal-300 font-bold' : 'text-slate-800 dark:text-slate-200'}>
                                     {entry.outTime || '--:--'}
                                   </span>
                                 </div>
@@ -3027,21 +3027,21 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                                       </span>
                                     )}
                                     {holNight > 0 && (
-                                      <span className="px-1.5 rounded font-bold bg-orange-500/30 text-orange-200 border border-orange-500/50">
+                                      <span className="px-1.5 rounded font-bold bg-orange-500/30 text-orange-800 dark:text-orange-200 border border-orange-500/50">
                                         +{holNight}h Đêm Lễ
                                       </span>
                                     )}
                                   </>
                                 ) : entry.status === 'Đi muộn' && entry.inTime ? (
-                                  <span className="px-1.5 rounded font-bold bg-amber-500/25 text-amber-300 border border-amber-500/40">
+                                  <span className="px-1.5 rounded font-bold bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40">
                                     Vào: {entry.inTime}
                                   </span>
                                 ) : entry.status === 'Về sớm' && entry.inTime ? (
-                                  <span className="px-1.5 rounded font-bold bg-teal-500/25 text-teal-300 border border-teal-500/40">
+                                  <span className="px-1.5 rounded font-bold bg-teal-500/25 text-teal-700 dark:text-teal-300 border border-teal-500/40">
                                     SỚM: {entry.inTime}
                                   </span>
                                 ) : sunDay > 0 ? (
-                                  <span className="px-1.5 rounded font-bold bg-pink-500/25 text-pink-200 border border-pink-500/40">
+                                  <span className="px-1.5 rounded font-bold bg-pink-500/25 text-pink-800 dark:text-pink-200 border border-pink-500/40">
                                     +{sunDay}h Ngày CN
                                   </span>
                                 ) : sunNight > 0 ? (
@@ -3049,19 +3049,19 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                                     +{sunNight}h Đêm CN
                                   </span>
                                 ) : otNight > 0 ? (
-                                  <span className="px-1.5 rounded font-bold bg-purple-500/30 text-purple-200 border border-purple-500/40">
+                                  <span className="px-1.5 rounded font-bold bg-purple-500/30 text-purple-800 dark:text-purple-200 border border-purple-500/40">
                                     +{otNight}h TC Đêm
                                   </span>
                                 ) : otDay > 0 ? (
-                                  <span className="px-1.5 rounded font-bold bg-amber-500/25 text-amber-300 border border-amber-500/40">
+                                  <span className="px-1.5 rounded font-bold bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40">
                                     +{otDay}h TC
                                   </span>
                                 ) : entry.status === 'Nghỉ phép' ? (
-                                  <span className="px-1.5 rounded font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                                  <span className="px-1.5 rounded font-bold bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40">
                                     Nửa phép · {entry.regularHours || 4}h
                                   </span>
                                 ) : (
-                                  <span className="px-1.5 rounded font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40">
+                                  <span className="px-1.5 rounded font-bold bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/40">
                                     {entry.regularHours || 8}h công
                                   </span>
                                 )}
@@ -3076,7 +3076,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                                 </div>
                               ) : isSunday ? (
                                 <div className="space-y-0.5">
-                                  <div className="text-rose-400 font-bold">CN</div>
+                                  <div className="text-rose-600 dark:text-rose-400 font-bold">CN</div>
                                 </div>
                               ) : (
                                 '·'
@@ -3092,19 +3092,19 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
             </tbody>
 
             {/* 3 Footer Summary Rows: Day Shift / Night Shift / Total Working Staff per Day */}
-            <tfoot className="sticky bottom-0 z-30 bg-slate-950 border-t-2 border-slate-700 font-mono text-xs shadow-2xl">
+            <tfoot className="sticky bottom-0 z-30 bg-slate-50 dark:bg-slate-950 border-t-2 border-slate-300 dark:border-slate-700 font-mono text-xs shadow-2xl">
               {/* Row 1: SỐ NV ĐI LÀM CA NGÀY */}
-              <tr className="border-b border-slate-800/80 bg-slate-950">
+              <tr className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950">
                 <td
                   colSpan={1}
-                  className="py-2 px-2 sm:px-3 sticky left-0 z-40 bg-slate-950 border-r border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] font-sans font-bold text-[10px] sm:text-[11px] text-amber-300 uppercase"
+                  className="py-2 px-2 sm:px-3 sticky left-0 z-40 bg-slate-50 dark:bg-slate-950 border-r border-slate-300 dark:border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] font-sans font-bold text-[10px] sm:text-[11px] text-amber-700 dark:text-amber-300 uppercase"
                 >
                   <div className="flex items-center gap-1.5 sm:gap-2">
                     <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span className="leading-tight">Số NV Đi Làm Ca Ngày</span>
                   </div>
                 </td>
-                <td colSpan={9} className="py-2 px-2 bg-slate-950 border-r border-slate-700 text-center text-[10px] text-slate-500">
+                <td colSpan={9} className="py-2 px-2 bg-slate-50 dark:bg-slate-950 border-r border-slate-300 dark:border-slate-700 text-center text-[10px] text-slate-500">
                   Ca Ngày / ngày
                 </td>
                 {monthDaysMeta.map((m) => {
@@ -3113,7 +3113,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     <td
                       key={`cnt_day_${m.day}`}
                       className={`py-2 px-1 text-center border-r border-slate-800 font-bold ${
-                        m.isHoliday ? 'bg-red-950/30' : m.isSunday ? 'bg-rose-950/20' : 'bg-slate-950'
+                        m.isHoliday ? 'bg-red-50 dark:bg-red-950/30' : m.isSunday ? 'bg-rose-50 dark:bg-rose-950/20' : 'bg-slate-50 dark:bg-slate-950'
                       } ${cnt > 0 ? 'text-amber-400' : 'text-slate-600'}`}
                     >
                       {cnt > 0 ? cnt : '-'}
@@ -3123,17 +3123,17 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               </tr>
 
               {/* Row 2: SỐ NV ĐI LÀM CA ĐÊM */}
-              <tr className="border-b border-slate-800/80 bg-slate-950">
+              <tr className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950">
                 <td
                   colSpan={1}
-                  className="py-2 px-2 sm:px-3 sticky left-0 z-40 bg-slate-950 border-r border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] font-sans font-bold text-[10px] sm:text-[11px] text-purple-300 uppercase"
+                  className="py-2 px-2 sm:px-3 sticky left-0 z-40 bg-slate-50 dark:bg-slate-950 border-r border-slate-300 dark:border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] font-sans font-bold text-[10px] sm:text-[11px] text-purple-700 dark:text-purple-300 uppercase"
                 >
                   <div className="flex items-center gap-1.5 sm:gap-2">
                     <Moon className="w-3.5 h-3.5 text-purple-400 shrink-0" />
                     <span className="leading-tight">Số NV Đi Làm Ca Đêm</span>
                   </div>
                 </td>
-                <td colSpan={9} className="py-2 px-2 bg-slate-950 border-r border-slate-700 text-center text-[10px] text-slate-500">
+                <td colSpan={9} className="py-2 px-2 bg-slate-50 dark:bg-slate-950 border-r border-slate-300 dark:border-slate-700 text-center text-[10px] text-slate-500">
                   Ca Đêm / ngày
                 </td>
                 {monthDaysMeta.map((m) => {
@@ -3142,7 +3142,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     <td
                       key={`cnt_night_${m.day}`}
                       className={`py-2 px-1 text-center border-r border-slate-800 font-bold ${
-                        m.isHoliday ? 'bg-red-950/30' : m.isSunday ? 'bg-rose-950/20' : 'bg-slate-950'
+                        m.isHoliday ? 'bg-red-50 dark:bg-red-950/30' : m.isSunday ? 'bg-rose-50 dark:bg-rose-950/20' : 'bg-slate-50 dark:bg-slate-950'
                       } ${cnt > 0 ? 'text-purple-400' : 'text-slate-600'}`}
                     >
                       {cnt > 0 ? cnt : '-'}
@@ -3152,10 +3152,10 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               </tr>
 
               {/* Row 3: TỔNG NV ĐI LÀM TRONG NGÀY */}
-              <tr className="bg-slate-950">
+              <tr className="bg-slate-50 dark:bg-slate-950">
                 <td
                   colSpan={1}
-                  className="py-2.5 px-2 sm:px-3 sticky left-0 z-40 bg-slate-950 border-r border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] font-sans font-bold text-[10px] sm:text-[11px] text-teal-300 uppercase"
+                  className="py-2.5 px-2 sm:px-3 sticky left-0 z-40 bg-slate-50 dark:bg-slate-950 border-r border-slate-300 dark:border-slate-700 shadow-[4px_0_12px_rgba(0,0,0,0.75)] font-sans font-bold text-[10px] sm:text-[11px] text-teal-700 dark:text-teal-300 uppercase"
                 >
                   <div className="flex items-center gap-1.5 sm:gap-2">
                     <Users className="w-3.5 h-3.5 text-teal-400 shrink-0" />
@@ -3165,7 +3165,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     </span>
                   </div>
                 </td>
-                <td colSpan={9} className="py-2.5 px-2 bg-slate-950 border-r border-slate-700 text-center text-[10px] text-teal-400/80 font-bold">
+                <td colSpan={9} className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950 border-r border-slate-300 dark:border-slate-700 text-center text-[10px] text-teal-400/80 font-bold">
                   Tổng quân số
                 </td>
                 {monthDaysMeta.map((m) => {
@@ -3174,11 +3174,11 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     <td
                       key={`cnt_total_${m.day}`}
                       className={`py-2 px-1 text-center border-r border-slate-800 ${
-                        m.isHoliday ? 'bg-red-950/30' : m.isSunday ? 'bg-rose-950/20' : 'bg-slate-950'
+                        m.isHoliday ? 'bg-red-50 dark:bg-red-950/30' : m.isSunday ? 'bg-rose-50 dark:bg-rose-950/20' : 'bg-slate-50 dark:bg-slate-950'
                       }`}
                     >
                       {total > 0 ? (
-                        <span className="inline-block min-w-[26px] px-1.5 py-0.5 rounded bg-teal-950/80 text-teal-300 border border-teal-600/60 font-bold text-xs">
+                        <span className="inline-block min-w-[26px] px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-600/60 font-bold text-xs">
                           {total}
                         </span>
                       ) : (
@@ -3194,9 +3194,9 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
       </div>
 
       {/* Legend & Instructions Footer */}
-      <div className="p-3 bg-slate-900/60 border border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <div className="p-3 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
         <div className="flex flex-wrap items-center gap-3.5">
-          <span className="font-bold text-slate-300 uppercase tracking-wider text-[10px]">Chú Thích Màu:</span>
+          <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[10px]">Chú Thích Màu:</span>
           <span className="flex items-center gap-1.5 text-[11px]">
             <span className="w-2.5 h-2.5 rounded-full bg-teal-400" />
             <span>Giờ công chuẩn (8h)</span>
@@ -3215,15 +3215,15 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
           </span>
           <span className="flex items-center gap-1.5 text-[11px]">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
-            <span className="text-red-300 font-medium">Ngày Lễ</span>
+            <span className="text-red-700 dark:text-red-300 font-medium">Ngày Lễ</span>
           </span>
           <span className="flex items-center gap-1.5 text-[11px]">
             <span className="w-2.5 h-2.5 rounded-full bg-orange-400" />
-            <span className="text-orange-300 font-medium">TC Đêm Lễ</span>
+            <span className="text-orange-700 dark:text-orange-300 font-medium">TC Đêm Lễ</span>
           </span>
         </div>
 
-        <div className="text-[11px] text-cyan-400 font-medium italic">
+        <div className="text-[11px] text-sky-600 dark:text-cyan-400 font-medium italic">
           * Kích chuột vào tiêu đề ngày (NGÀY 1..{daysInMonth}) để chọn/hủy Ngày Lễ · Kích vào ô ngày để sửa giờ vào/ra & tăng ca.
         </div>
       </div>
@@ -3233,37 +3233,37 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
       {/* Day Header Modal: Chọn Ngày Lễ / Ngày Thường */}
       {dayTypeModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-sm w-full p-4 sm:p-5 space-y-4 text-xs shadow-2xl max-h-[90dvh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl max-w-sm w-full p-4 sm:p-5 space-y-4 text-xs shadow-2xl max-h-[90dvh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div
                   className={`w-9 h-9 rounded-lg border flex items-center justify-center font-bold font-mono text-sm ${
                     dayTypeModal.isHoliday
-                      ? 'bg-red-600/20 border-red-500/50 text-red-300'
-                      : 'bg-cyan-600/20 border-cyan-500/40 text-cyan-300'
+                      ? 'bg-red-600/20 border-red-500/50 text-red-700 dark:text-red-300'
+                      : 'bg-cyan-600/20 border-cyan-500/40 text-sky-700 dark:text-cyan-300'
                   }`}
                 >
                   {dayTypeModal.day}
                 </div>
                 <div>
-                  <h3 className="font-bold text-white text-sm">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">
                     Phân Loại Ngày {dayTypeModal.fullDateStr}
                   </h3>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400">
                     Thứ: {dayTypeModal.dayOfWeek} · Hiện tại:{' '}
-                    <span className={dayTypeModal.isHoliday ? 'text-red-400 font-bold' : 'text-cyan-400 font-bold'}>
+                    <span className={dayTypeModal.isHoliday ? 'text-red-400 font-bold' : 'text-sky-600 dark:text-cyan-400 font-bold'}>
                       {dayTypeModal.isHoliday ? 'NGÀY LỄ' : dayTypeModal.isSunday ? 'CHỦ NHẬT (NGÀY THƯỜNG)' : 'NGÀY THƯỜNG'}
                     </span>
                   </div>
                 </div>
               </div>
-              <button onClick={() => setDayTypeModal(null)} className="text-slate-400 hover:text-white cursor-pointer">
+              <button onClick={() => setDayTypeModal(null)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-slate-300 text-xs leading-relaxed">
-              Chọn chế độ cho <strong className="text-white">Ngày {dayTypeModal.day}/{selectedMonth}/{selectedYear}</strong>:
+            <p className="text-slate-700 dark:text-slate-300 text-xs leading-relaxed">
+              Chọn chế độ cho <strong className="text-slate-900 dark:text-white">Ngày {dayTypeModal.day}/{selectedMonth}/{selectedYear}</strong>:
             </p>
 
             <div className="grid grid-cols-2 gap-3">
@@ -3272,15 +3272,15 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 onClick={() => applyDayClassificationToColumn(dayTypeModal.day, dayTypeModal.isSunday, false)}
                 className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                   !dayTypeModal.isHoliday
-                    ? 'bg-cyan-950/60 border-cyan-500 text-cyan-200 ring-1 ring-cyan-500/50'
-                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'
+                    ? 'bg-cyan-50 dark:bg-cyan-950/60 border-cyan-500 text-sky-800 dark:text-cyan-200 ring-1 ring-cyan-500/50'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600'
                 }`}
               >
                 <div className="font-bold text-xs flex items-center gap-1.5">
-                  <CalendarDays className="w-4 h-4 text-cyan-400" />
+                  <CalendarDays className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
                   <span>Ngày Thường</span>
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1">
+                <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">
                   Tính giờ công chuẩn, TC ngày/đêm hoặc Chủ Nhật bình thường.
                 </div>
               </button>
@@ -3290,26 +3290,26 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 onClick={() => applyDayClassificationToColumn(dayTypeModal.day, dayTypeModal.isSunday, true)}
                 className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                   dayTypeModal.isHoliday
-                    ? 'bg-red-950/70 border-red-500 text-red-200 ring-1 ring-red-500/50'
-                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-red-700/70'
+                    ? 'bg-red-50 dark:bg-red-950/70 border-red-500 text-red-200 ring-1 ring-red-500/50'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-red-700/70'
                 }`}
               >
-                <div className="font-bold text-xs flex items-center gap-1.5 text-red-300">
+                <div className="font-bold text-xs flex items-center gap-1.5 text-red-700 dark:text-red-300">
                   <CalendarHeart className="w-4 h-4 text-red-400" />
                   <span>Ngày Lễ</span>
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1">
-                  Tự động phân loại ca ngày vào <span className="text-red-300 font-semibold">Ngày Lễ</span> &amp; ca đêm vào{' '}
-                  <span className="text-orange-300 font-semibold">TC Đêm Lễ</span>.
+                <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">
+                  Tự động phân loại ca ngày vào <span className="text-red-700 dark:text-red-300 font-semibold">Ngày Lễ</span> &amp; ca đêm vào{' '}
+                  <span className="text-orange-700 dark:text-orange-300 font-semibold">TC Đêm Lễ</span>.
                 </div>
               </button>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-800">
+            <div className="flex justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setDayTypeModal(null)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer"
               >
                 Đóng
               </button>
@@ -3321,26 +3321,26 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
       {/* Quick Edit Cell Modal */}
       {editingCell && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-4 sm:p-5 space-y-4 text-xs shadow-2xl max-h-[90dvh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-lg w-full p-4 sm:p-5 space-y-4 text-xs shadow-2xl max-h-[90dvh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div
                   className={`w-9 h-9 rounded-lg border flex items-center justify-center font-bold font-mono ${
                     editingCell.entry.isHoliday
-                      ? 'bg-red-600/20 border-red-500/40 text-red-300'
-                      : 'bg-cyan-600/20 border-cyan-500/40 text-cyan-400'
+                      ? 'bg-red-600/20 border-red-500/40 text-red-700 dark:text-red-300'
+                      : 'bg-cyan-600/20 border-cyan-500/40 text-sky-600 dark:text-cyan-400'
                   }`}
                 >
                   {editingCell.day}
                 </div>
                 <div>
-                  <h3 className="font-bold text-white text-sm">{editingCell.staff.fullName}</h3>
-                  <div className="text-[10px] text-slate-400 font-mono">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">{editingCell.staff.fullName}</h3>
+                  <div className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">
                     Ngày {editingCell.dateStr} ({editingCell.dayOfWeek}) · Mã: {editingCell.staff.employeeId}
                   </div>
                 </div>
               </div>
-              <button onClick={() => setEditingCell(null)} className="text-slate-400 hover:text-white cursor-pointer">
+              <button onClick={() => setEditingCell(null)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -3353,14 +3353,14 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               className="space-y-3.5"
             >
               {/* Day Classification Selector: Ngày Thường vs Ngày Lễ */}
-              <div className="p-3 bg-slate-950/90 border border-slate-800 rounded-lg space-y-2">
+              <div className="p-3 bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-200">Loại Ngày (Ngày Thường / Ngày Lễ):</span>
+                  <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">Loại Ngày (Ngày Thường / Ngày Lễ):</span>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                       editingCell.entry.isHoliday
-                        ? 'bg-red-500/20 text-red-300 border border-red-500/40'
-                        : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                        ? 'bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/40'
+                        : 'bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
                     }`}
                   >
                     {editingCell.entry.isHoliday ? 'Đang chọn: NGÀY LỄ' : 'Đang chọn: NGÀY THƯỜNG'}
@@ -3373,8 +3373,8 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     onClick={() => handleCellModalDayTypeChange(false)}
                     className={`py-2 px-3 rounded-lg border font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                       !editingCell.entry.isHoliday
-                        ? 'bg-cyan-600/25 border-cyan-500 text-cyan-200'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                        ? 'bg-cyan-600/25 border-cyan-500 text-sky-800 dark:text-cyan-200'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <CalendarDays className="w-3.5 h-3.5" />
@@ -3387,7 +3387,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     className={`py-2 px-3 rounded-lg border font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                       editingCell.entry.isHoliday
                         ? 'bg-red-600/30 border-red-500 text-red-200'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-red-300'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-red-300'
                     }`}
                   >
                     <CalendarHeart className="w-3.5 h-3.5" />
@@ -3395,14 +3395,14 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                   </button>
                 </div>
 
-                <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer pt-0.5">
+                <label className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300 cursor-pointer pt-0.5">
                   <input
                     type="checkbox"
                     checked={editingCell.applyDayTypeToColumn}
                     onChange={(e) =>
                       setEditingCell({ ...editingCell, applyDayTypeToColumn: e.target.checked })
                     }
-                    className="rounded border-slate-700 bg-slate-900 text-cyan-500"
+                    className="rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-cyan-500"
                   />
                   <span>Áp dụng loại ngày (Ngày Lễ / Ngày Thường) cho toàn bộ Ngày {editingCell.day}/{selectedMonth}</span>
                 </label>
@@ -3416,8 +3416,8 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 const mqtRec = swipeRecords[punchKey];
                 if (!qrRec && !faceRec && !mqtRec) return null;
                 return (
-                  <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5 text-[11px]">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5 text-[11px]">
+                    <div className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400">
                       Dữ liệu ghi nhận để đối chiếu / áp dụng nhanh:
                     </div>
                     {qrRec && (qrRec.rawInTime || qrRec.rawOutTime) && (
@@ -3431,10 +3431,10 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             outTime: normalizeTimeString(qrRec.rawOutTime) || defOut,
                           });
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-cyan-950/40 hover:bg-cyan-950/80 border border-cyan-600/40 text-cyan-300 flex items-center justify-between cursor-pointer transition-colors"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-950/80 border border-cyan-600/40 text-sky-700 dark:text-cyan-300 flex items-center justify-between cursor-pointer transition-colors"
                       >
                         <span className="flex items-center gap-1.5">
-                          <QrCode className="w-3.5 h-3.5 text-cyan-400" />
+                          <QrCode className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                           <span>
                             <strong>Giờ Quét QR:</strong>{' '}
                             <span className="font-mono">{qrRec.rawInTime || '--:--'} - {qrRec.rawOutTime || '--:--'}</span>
@@ -3454,7 +3454,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             outTime: normalizeTimeString(faceRec.rawOutTime) || defOut,
                           });
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-sky-950/40 hover:bg-sky-950/80 border border-sky-600/40 text-sky-300 flex items-center justify-between cursor-pointer transition-colors"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-950/80 border border-sky-600/40 text-sky-700 dark:text-sky-300 flex items-center justify-between cursor-pointer transition-colors"
                       >
                         <span className="flex items-center gap-1.5">
                           <ScanFace className="w-3.5 h-3.5 text-sky-400" />
@@ -3477,7 +3477,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             outTime: normalizeTimeString(mqtRec.rawOutTime) || defOut,
                           });
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-blue-950/40 hover:bg-blue-950/80 border border-blue-600/40 text-blue-300 flex items-center justify-between cursor-pointer transition-colors"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-950/80 border border-blue-600/40 text-blue-700 dark:text-blue-300 flex items-center justify-between cursor-pointer transition-colors"
                       >
                         <span>
                           <strong>Máy Quẹt Thẻ:</strong>{' '}
@@ -3493,21 +3493,21 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               {/* Check-in & Check-out Time Inputs */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Thời Gian Vào (In)</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Thời Gian Vào (In)</label>
                   <input
                     type="time"
                     value={editingCell.entry.inTime || ''}
                     onChange={(e) => handleTimeOrShiftChange({ inTime: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-hidden"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Thời Gian Ra (Out)</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Thời Gian Ra (Out)</label>
                   <input
                     type="time"
                     value={editingCell.entry.outTime || ''}
                     onChange={(e) => handleTimeOrShiftChange({ outTime: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-hidden"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono text-sm focus:border-cyan-500 focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -3515,7 +3515,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
               {/* Ca làm việc & Giờ làm chuẩn */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Ca Làm Việc</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Ca Làm Việc</label>
                   <select
                     value={
                       (editingCell.entry.shift || editingCell.staff.shift) === 'NIGHT'
@@ -3529,7 +3529,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                     onChange={(e) =>
                       handleTimeOrShiftChange({ presetKey: e.target.value })
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-semibold focus:border-cyan-500 focus:outline-hidden"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-semibold focus:border-cyan-500 focus:outline-hidden"
                   >
                     <option value="DAY_NORMAL">Ca ngày (8:00~17:00)</option>
                     <option value="DAY_OT">Ca ngày (8:00~20:00)+3h</option>
@@ -3538,7 +3538,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Giờ Làm Chuẩn (Tối đa 8h)</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Giờ Làm Chuẩn (Tối đa 8h)</label>
                   <input
                     type="number"
                     min={0}
@@ -3551,17 +3551,17 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         entry: { ...editingCell.entry, regularHours: Number(e.target.value) },
                       })
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono"
                   />
                 </div>
               </div>
 
               {/* Breakdown Overtime Inputs: TC Ngày, TC Đêm, Ngày CN, Đêm CN, Ngày Lễ, TC Đêm Lễ */}
-              <div className="p-3 bg-slate-950/80 border border-slate-800/80 rounded-lg space-y-2.5">
-                <div className="text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+              <div className="p-3 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 rounded-lg space-y-2.5">
+                <div className="text-[11px] font-bold text-sky-700 dark:text-cyan-300 flex items-center justify-between">
                   <span>Phân Loại Giờ Tăng Ca / Chủ Nhật / Ngày Lễ:</span>
                   {editingCell.dayOfWeek === 'CN' && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 font-bold">
                       Chủ Nhật
                     </span>
                   )}
@@ -3569,7 +3569,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
 
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                   <div>
-                    <label className="text-[10px] text-amber-300 block mb-0.5">TC Ngày:</label>
+                    <label className="text-[10px] text-amber-700 dark:text-amber-300 block mb-0.5">TC Ngày:</label>
                     <input
                       type="number"
                       min={0}
@@ -3583,12 +3583,12 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         })
                       }
                       placeholder="0"
-                      className="w-full bg-slate-900 border border-amber-700/60 rounded p-1.5 text-xs text-amber-200 font-mono text-center"
+                      className="w-full bg-white dark:bg-slate-900 border border-amber-700/60 rounded p-1.5 text-xs text-amber-800 dark:text-amber-200 font-mono text-center"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-purple-300 block mb-0.5">TC Đêm:</label>
+                    <label className="text-[10px] text-purple-700 dark:text-purple-300 block mb-0.5">TC Đêm:</label>
                     <input
                       type="number"
                       min={0}
@@ -3602,12 +3602,12 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         })
                       }
                       placeholder="0"
-                      className="w-full bg-slate-900 border border-purple-700/60 rounded p-1.5 text-xs text-purple-200 font-mono text-center"
+                      className="w-full bg-white dark:bg-slate-900 border border-purple-700/60 rounded p-1.5 text-xs text-purple-800 dark:text-purple-200 font-mono text-center"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-pink-300 block mb-0.5">Ngày CN:</label>
+                    <label className="text-[10px] text-pink-700 dark:text-pink-300 block mb-0.5">Ngày CN:</label>
                     <input
                       type="number"
                       min={0}
@@ -3621,7 +3621,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         })
                       }
                       placeholder="0"
-                      className="w-full bg-slate-900 border border-pink-700/60 rounded p-1.5 text-xs text-pink-200 font-mono text-center"
+                      className="w-full bg-white dark:bg-slate-900 border border-pink-700/60 rounded p-1.5 text-xs text-pink-800 dark:text-pink-200 font-mono text-center"
                     />
                   </div>
 
@@ -3640,12 +3640,12 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         })
                       }
                       placeholder="0"
-                      className="w-full bg-slate-900 border border-fuchsia-700/60 rounded p-1.5 text-xs text-fuchsia-200 font-mono text-center"
+                      className="w-full bg-white dark:bg-slate-900 border border-fuchsia-700/60 rounded p-1.5 text-xs text-fuchsia-200 font-mono text-center"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-red-300 block mb-0.5 font-bold">Ngày Lễ:</label>
+                    <label className="text-[10px] text-red-700 dark:text-red-300 block mb-0.5 font-bold">Ngày Lễ:</label>
                     <input
                       type="number"
                       min={0}
@@ -3659,12 +3659,12 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         })
                       }
                       placeholder="0"
-                      className="w-full bg-slate-900 border border-red-700/60 rounded p-1.5 text-xs text-red-200 font-mono text-center font-bold"
+                      className="w-full bg-white dark:bg-slate-900 border border-red-700/60 rounded p-1.5 text-xs text-red-200 font-mono text-center font-bold"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-orange-300 block mb-0.5 font-bold">Đêm Lễ:</label>
+                    <label className="text-[10px] text-orange-700 dark:text-orange-300 block mb-0.5 font-bold">Đêm Lễ:</label>
                     <input
                       type="number"
                       min={0}
@@ -3678,14 +3678,14 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         })
                       }
                       placeholder="0"
-                      className="w-full bg-slate-900 border border-orange-700/60 rounded p-1.5 text-xs text-orange-200 font-mono text-center font-bold"
+                      className="w-full bg-white dark:bg-slate-900 border border-orange-700/60 rounded p-1.5 text-xs text-orange-800 dark:text-orange-200 font-mono text-center font-bold"
                     />
                   </div>
                 </div>
 
                 {/* Quick Presets */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[9px] text-slate-400">Chọn nhanh:</span>
+                  <span className="text-[9px] text-slate-600 dark:text-slate-400">Chọn nhanh:</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -3697,7 +3697,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         status: 'Đúng giờ',
                       })
                     }
-                    className="px-2 py-0.5 rounded text-[9px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
+                    className="px-2 py-0.5 rounded text-[9px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 cursor-pointer"
                   >
                     Ca ngày (8:00~17:00)
                   </button>
@@ -3713,7 +3713,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         status: 'Đúng giờ',
                       })
                     }
-                    className="px-2 py-0.5 rounded text-[9px] font-semibold bg-amber-950 hover:bg-amber-900 text-amber-300 border border-amber-800/40 cursor-pointer"
+                    className="px-2 py-0.5 rounded text-[9px] font-semibold bg-amber-50 dark:bg-amber-950 hover:bg-amber-900 text-amber-700 dark:text-amber-300 border border-amber-800/40 cursor-pointer"
                   >
                     Ca ngày (8:00~20:00)+3h
                   </button>
@@ -3729,7 +3729,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         status: 'Đúng giờ',
                       })
                     }
-                    className="px-2 py-0.5 rounded text-[9px] font-semibold bg-indigo-950 hover:bg-indigo-900 text-indigo-300 border border-indigo-800/40 cursor-pointer"
+                    className="px-2 py-0.5 rounded text-[9px] font-semibold bg-indigo-950 hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 border border-indigo-800/40 cursor-pointer"
                   >
                     Ca đêm (20:00~5:00)
                   </button>
@@ -3745,7 +3745,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         status: 'Đúng giờ',
                       })
                     }
-                    className="px-2 py-0.5 rounded text-[9px] font-semibold bg-purple-950 hover:bg-purple-900 text-purple-300 border border-purple-800/40 cursor-pointer"
+                    className="px-2 py-0.5 rounded text-[9px] font-semibold bg-purple-950 hover:bg-purple-900 text-purple-700 dark:text-purple-300 border border-purple-800/40 cursor-pointer"
                   >
                     Ca đêm (20:00~8:00)+3h
                   </button>
@@ -3772,7 +3772,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         },
                       })
                     }
-                    className="px-1.5 py-0.5 rounded text-[9px] bg-pink-950 hover:bg-pink-900 text-pink-300 border border-pink-800/40 cursor-pointer"
+                    className="px-1.5 py-0.5 rounded text-[9px] bg-pink-950 hover:bg-pink-900 text-pink-700 dark:text-pink-300 border border-pink-800/40 cursor-pointer"
                   >
                     +11h Ngày CN
                   </button>
@@ -3826,7 +3826,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         },
                       })
                     }
-                    className="px-1.5 py-0.5 rounded text-[9px] bg-red-950 hover:bg-red-900 text-red-300 border border-red-800/50 cursor-pointer"
+                    className="px-1.5 py-0.5 rounded text-[9px] bg-red-950 hover:bg-red-900 text-red-700 dark:text-red-300 border border-red-800/50 cursor-pointer"
                   >
                     +11h Ngày Lễ
                   </button>
@@ -3853,7 +3853,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         },
                       })
                     }
-                    className="px-1.5 py-0.5 rounded text-[9px] bg-orange-950 hover:bg-orange-900 text-orange-300 border border-orange-800/50 cursor-pointer"
+                    className="px-1.5 py-0.5 rounded text-[9px] bg-orange-950 hover:bg-orange-900 text-orange-700 dark:text-orange-300 border border-orange-800/50 cursor-pointer"
                   >
                     +11h Đêm Lễ
                   </button>
@@ -3882,7 +3882,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                         },
                       })
                     }
-                    className="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 hover:bg-slate-700 text-rose-300 cursor-pointer"
+                    className="px-1.5 py-0.5 rounded text-[9px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-300 cursor-pointer"
                   >
                     Nghỉ ngày này
                   </button>
@@ -3895,7 +3895,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                       setEditingCell(null);
                       openLockModal(st, d);
                     }}
-                    className="px-2 py-0.5 rounded text-[9px] bg-amber-950 hover:bg-amber-900 text-amber-300 border border-amber-600/70 font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-2 py-0.5 rounded text-[9px] bg-amber-50 dark:bg-amber-950 hover:bg-amber-900 text-amber-700 dark:text-amber-300 border border-amber-600/70 font-bold flex items-center gap-1 cursor-pointer"
                     title="Mở hộp thoại chọn Khóa nghỉ chế độ hoặc Khóa thôi việc từ ngày này"
                   >
                     <Lock className="w-2.5 h-2.5 text-amber-400" />
@@ -3906,7 +3906,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
 
               {/* Attendance Status */}
               <div>
-                <label className="block text-slate-300 font-medium mb-1">Trạng Thái Điểm Danh</label>
+                <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Trạng Thái Điểm Danh</label>
                 <select
                   value={editingCell.entry.status || 'Đúng giờ'}
                   onChange={(e) => {
@@ -3951,7 +3951,7 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                             },
                     });
                   }}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-semibold"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-semibold"
                 >
                   <option value="Đúng giờ">Đúng giờ</option>
                   <option value="Đi muộn">Đi muộn</option>
@@ -3969,11 +3969,11 @@ export const DepartmentTimekeepingMatrix: React.FC<DepartmentTimekeepingMatrixPr
                 </select>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setEditingCell(null)}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer"
                 >
                   Đóng
                 </button>

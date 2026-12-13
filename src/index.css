@@ -10,28 +10,45 @@
 input[type="date"],
 input[type="time"],
 input[type="month"] {
+  color-scheme: light;
+}
+.dark input[type="date"],
+.dark input[type="time"],
+.dark input[type="month"] {
   color-scheme: dark;
 }
 
 /* Custom Scrollbar */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.85) rgba(15, 23, 42, 0.6);
+  scrollbar-color: rgba(148, 163, 184, 0.7) rgba(241, 245, 249, 0.7);
   -webkit-overflow-scrolling: touch;
+}
+.dark .custom-scrollbar {
+  scrollbar-color: rgba(100, 116, 139, 0.85) rgba(15, 23, 42, 0.6);
 }
 .custom-scrollbar::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(226, 232, 240, 0.7);
   border-radius: 4px;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.65);
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.85);
+  background: rgba(148, 163, 184, 0.85);
   border-radius: 4px;
 }
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.85);
+}
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 1);
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 1);
 }
 
@@ -479,13 +496,127 @@ input[type="month"] {
   animation: teaAuraSpin 32s linear infinite;
 }
 
-/* Smooth System-wide Light & Dark Theme Transitions */
-body, div, span, header, footer, section, article, nav, aside, button, input, select, textarea, card {
-  transition: background-color 1.2s cubic-bezier(0.4, 0, 0.2, 1),
-              color 1.2s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 1.2s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+/* View Transitions API Circular Radial Ripple Theme Switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+.theme-fallback-transition *,
+.theme-fallback-transition *::before,
+.theme-fallback-transition *::after {
+  transition: background-color 1s cubic-bezier(0.22, 1, 0.36, 1),
+              color 1s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 1s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Header & Switch Sky Animations (Stars, Shooting Stars, Drifting Clouds, Rain) */
+@keyframes headerStarTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes headerShootingStar {
+  0% {
+    transform: translate3d(-40px, -14px, 0) rotate(14deg) scaleX(0.4);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+    transform: translate3d(40px, 4px, 0) rotate(14deg) scaleX(1);
+  }
+  42% {
+    opacity: 0.95;
+    transform: translate3d(380px, 48px, 0) rotate(14deg) scaleX(1.1);
+  }
+  50%, 100% {
+    opacity: 0;
+    transform: translate3d(460px, 58px, 0) rotate(14deg) scaleX(0.6);
+  }
+}
+
+@keyframes pillShootingStar {
+  0%, 55% {
+    transform: translate3d(-12px, -6px, 0) rotate(20deg);
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  85% {
+    transform: translate3d(32px, 12px, 0) rotate(20deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(40px, 16px, 0) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes headerCloudDrift {
+  0% {
+    transform: translate3d(-120px, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 140px), 0, 0);
+  }
+}
+
+@keyframes pillCloudFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(4px, -1px, 0);
+  }
+}
+
+@keyframes headerRainDrop {
+  0% {
+    transform: translate3d(0, -14px, 0) rotate(16deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(-14px, 64px, 0) rotate(16deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pillRainDrop {
+  0% {
+    transform: translate3d(0, -4px, 0) rotate(18deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-6px, 24px, 0) rotate(18deg);
+    opacity: 0;
+  }
+}
+
 
 
 

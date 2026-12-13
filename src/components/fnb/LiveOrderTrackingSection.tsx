@@ -640,28 +640,28 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
   }, [selectedOrder]);
 
   return (
-    <section className="rounded-2xl bg-[#0a1222]/90 backdrop-blur-md border border-cyan-500/35 p-4 sm:p-5 space-y-4 shadow-xl">
+    <section className="rounded-2xl bg-white/95 dark:bg-[#0a1222]/90 shadow-sm backdrop-blur-md border border-cyan-500/35 p-4 sm:p-5 space-y-4 shadow-xl">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/25 to-cyan-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/25 to-cyan-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
             <Navigation className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-white tracking-tight flex flex-wrap items-center gap-2">
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight flex flex-wrap items-center gap-2">
               <span>
                 {mode === 'customer'
                   ? 'Quản Lý & Theo Dõi Đơn Hàng Trực Tiếp'
                   : 'Theo Dõi Đơn Hàng & Vị Trí Giao Hàng Trực Tiếp'}
               </span>
               {resolvedDriverTelemetry && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-300">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                   <Radio className="w-3 h-3 animate-pulse" />
                   GPS Trực Tiếp
                 </span>
               )}
             </h2>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
               Xem tiến độ Bếp tiếp nhận, vị trí giao hàng theo thời gian thực trên bản đồ và gọi điện thoại trực tiếp cho Khách hàng / Giao hàng.
             </p>
           </div>
@@ -672,7 +672,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
             <button
               type="button"
               onClick={onOpenKitchenTab}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-400/45 text-emerald-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-400/45 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <ChefHat className="w-3.5 h-3.5" />
               <span>Bàn &amp; Bếp</span>
@@ -682,7 +682,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
             <button
               type="button"
               onClick={onOpenDeliveryTab}
-              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-400/45 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-400/45 text-sky-800 dark:text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Truck className="w-3.5 h-3.5" />
               <span>Mở Tab Giao Đơn</span>
@@ -708,7 +708,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
               className={`px-2.5 py-1 rounded-lg border font-bold cursor-pointer transition-colors ${
                 filterKind === f.id
                   ? 'bg-cyan-500 text-slate-950 border-cyan-400'
-                  : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:text-white'
+                  : 'bg-slate-50 dark:bg-slate-950/80 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {f.label}
@@ -723,15 +723,15 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm mã đơn, tên, SĐT, địa chỉ..."
-            className="w-full rounded-lg bg-slate-950 border border-slate-800 pl-8 pr-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+            className="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
           />
         </div>
       </div>
 
       {orders.length === 0 ? (
-        <div className="py-10 text-center rounded-xl border border-dashed border-slate-800 bg-slate-950/50 space-y-2 text-xs text-slate-400">
+        <div className="py-10 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 space-y-2 text-xs text-slate-600 dark:text-slate-400">
           <Truck className="w-8 h-8 text-slate-600 mx-auto" />
-          <div className="font-semibold text-slate-300">
+          <div className="font-semibold text-slate-700 dark:text-slate-300">
             {mode === 'customer'
               ? 'Bạn chưa có đơn hàng nào. Hãy chọn món và gửi đơn để theo dõi trực tiếp tại đây.'
               : 'Chưa có đơn hàng nào phù hợp bộ lọc.'}
@@ -742,7 +742,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
           {/* Order Selector List */}
           <div className="xl:col-span-4 space-y-2 max-h-[420px] overflow-y-auto custom-scrollbar pr-0.5">
             {filteredOrders.length === 0 ? (
-              <div className="p-6 text-center rounded-xl border border-dashed border-slate-800 text-xs text-slate-400">
+              <div className="p-6 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
                 Không có đơn hàng nào khớp bộ lọc.
               </div>
             ) : (
@@ -756,12 +756,12 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                     onClick={() => setSelectedOrderId(ord.id)}
                     className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer space-y-1.5 ${
                       isSelected
-                        ? 'bg-cyan-950/40 border-cyan-400/80 shadow-lg'
-                        : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                        ? 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-400/80 shadow-lg'
+                        : 'bg-slate-50 dark:bg-slate-950/80 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-extrabold text-white">
+                      <span className="text-xs font-mono font-extrabold text-slate-900 dark:text-white">
                         {ord.orderNumber} · {ord.tableName}
                       </span>
                       <span
@@ -771,25 +771,25 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-slate-300 truncate">
+                    <div className="text-[11px] text-slate-700 dark:text-slate-300 truncate">
                       {ord.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                     </div>
 
                     {ord.customerName && (
-                      <div className="text-[11px] text-amber-200 flex items-center justify-between gap-2">
+                      <div className="text-[11px] text-amber-800 dark:text-amber-200 flex items-center justify-between gap-2">
                         <span className="truncate inline-flex items-center gap-1">
                           <User className="w-3 h-3 text-amber-400 shrink-0" />
                           {ord.customerName}
                         </span>
-                        <span className="font-mono font-bold text-amber-300 tabular-nums shrink-0">
+                        <span className="font-mono font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
                           {formatVnd(ord.total)}
                         </span>
                       </div>
                     )}
 
                     {ord.customerAddress && (
-                      <div className="text-[10.5px] text-slate-400 truncate flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-rose-400 shrink-0" />
+                      <div className="text-[10.5px] text-slate-600 dark:text-slate-400 truncate flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
                         <span className="truncate">{ord.customerAddress}</span>
                       </div>
                     )}
@@ -801,19 +801,19 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
 
           {/* Selected Order Details: Kitchen Status + Live Map + Phone Call Controls */}
           {selectedOrder && kitchenMeta && (
-            <div className="xl:col-span-8 rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 sm:p-4 space-y-4">
+            <div className="xl:col-span-8 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 space-y-4">
               {/* Top Kitchen Acceptance Banner + 4-step Progress */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono font-extrabold">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-xs font-mono font-extrabold">
                         {selectedOrder.orderNumber}
                       </span>
-                      <span className="text-xs font-bold text-white">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white">
                         {selectedOrder.tableName}
                       </span>
-                      <span className="text-[11px] text-slate-400 font-mono">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
                         {selectedOrder.createdAt}
                       </span>
                     </div>
@@ -829,15 +829,15 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                       )}
                       <span>{kitchenMeta.label}</span>
                     </div>
-                    <p className="text-[11px] text-slate-300">{kitchenMeta.detail}</p>
+                    <p className="text-[11px] text-slate-700 dark:text-slate-300">{kitchenMeta.detail}</p>
                   </div>
 
                   <div className="text-right">
-                    <div className="text-[11px] text-slate-400">Tổng hóa đơn</div>
-                    <div className="text-lg font-extrabold font-mono text-amber-300 tabular-nums">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400">Tổng hóa đơn</div>
+                    <div className="text-lg font-extrabold font-mono text-amber-700 dark:text-amber-300 tabular-nums">
                       {formatVnd(selectedOrder.total)}
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-slate-600 dark:text-slate-400">
                       {selectedOrder.status === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán'}
                     </div>
                   </div>
@@ -850,10 +850,10 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                       key={step.id}
                       className={`rounded-xl border px-2 py-1.5 text-center transition-colors ${
                         step.active
-                          ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-200'
+                          ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-800 dark:text-emerald-200'
                           : step.done
-                          ? 'bg-cyan-500/15 border-cyan-500/45 text-cyan-200'
-                          : 'bg-slate-900/70 border-slate-800 text-slate-500'
+                          ? 'bg-cyan-500/15 border-cyan-500/45 text-sky-800 dark:text-cyan-200'
+                          : 'bg-white dark:bg-slate-900/70 border-slate-200 dark:border-slate-800 text-slate-500'
                       }`}
                     >
                       <div className="text-[10px] font-mono font-bold">
@@ -869,24 +869,24 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
 
               {/* Phone Call + Update Controls (Customer & Delivery) */}
               {phoneNotice && (
-                <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-emerald-200 text-xs font-semibold">
+                <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
                   {phoneNotice}
                 </div>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {/* Card 1: Delivery Driver Phone & Direct Call Button */}
-                <div className="rounded-xl bg-slate-900/85 border border-emerald-500/30 p-3 space-y-2.5">
+                <div className="rounded-xl bg-white dark:bg-slate-900/85 border border-emerald-500/30 p-3 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
                         <Truck className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">
+                        <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                           Nhân Viên Giao Hàng
                         </div>
-                        <div className="text-xs font-bold text-white truncate">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
                           {selectedOrder.deliveryDriverName ||
                             globalDriver?.driverName ||
                             'Đang điều phối giao hàng'}
@@ -898,7 +898,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                       <button
                         type="button"
                         onClick={() => setEditingDriverPhone((v) => !v)}
-                        className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-cyan-300 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-[11px] font-bold text-sky-700 dark:text-cyan-300 inline-flex items-center gap-1 cursor-pointer shrink-0"
                       >
                         <Edit3 className="w-3 h-3" />
                         <span>Cập nhật SĐT</span>
@@ -913,7 +913,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                         value={driverNameDraft}
                         onChange={(e) => setDriverNameDraft(e.target.value)}
                         placeholder="Tên shipper / tài xế..."
-                        className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-white focus:outline-none focus:border-emerald-400"
+                        className="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-400"
                       />
                       <div className="flex items-center gap-1.5">
                         <input
@@ -921,7 +921,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                           value={driverPhoneDraft}
                           onChange={(e) => setDriverPhoneDraft(e.target.value)}
                           placeholder="Nhập SĐT giao hàng (VD: 09...)"
-                          className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-emerald-400"
+                          className="flex-1 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-emerald-400"
                         />
                         <button
                           type="submit"
@@ -935,11 +935,11 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                   ) : (
                     <div className="flex items-center justify-between gap-2 pt-0.5">
                       <div className="text-xs min-w-0">
-                        <div className="font-mono font-bold text-slate-200 truncate">
+                        <div className="font-mono font-bold text-slate-800 dark:text-slate-200 truncate">
                           {activeDriverPhone || 'Chưa có SĐT tài xế'}
                         </div>
                         {isUsingStoreHotlineFallback && (
-                          <div className="text-[10px] text-amber-300">
+                          <div className="text-[10px] text-amber-700 dark:text-amber-300">
                             Hotline cửa hàng (chờ shipper nhận SĐT)
                           </div>
                         )}
@@ -962,7 +962,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                               showNotice('Đơn chưa có số điện thoại tài xế.');
                             }
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                         >
                           <Phone className="w-3.5 h-3.5" />
                           <span>Chưa có SĐT</span>
@@ -973,17 +973,17 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                 </div>
 
                 {/* Card 2: Customer Phone & Direct Call Button */}
-                <div className="rounded-xl bg-slate-900/85 border border-cyan-500/30 p-3 space-y-2.5">
+                <div className="rounded-xl bg-white dark:bg-slate-900/85 border border-cyan-500/30 p-3 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-sky-700 dark:text-cyan-300 shrink-0">
                         <User className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider">
+                        <div className="text-[11px] font-bold text-sky-700 dark:text-cyan-300 uppercase tracking-wider">
                           Khách Hàng Đặt Đơn
                         </div>
-                        <div className="text-xs font-bold text-white truncate">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
                           {selectedOrder.customerName || 'Khách hàng'}
                         </div>
                       </div>
@@ -993,7 +993,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                       <button
                         type="button"
                         onClick={() => setEditingCustomerPhone((v) => !v)}
-                        className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-cyan-300 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-[11px] font-bold text-sky-700 dark:text-cyan-300 inline-flex items-center gap-1 cursor-pointer shrink-0"
                       >
                         <Edit3 className="w-3 h-3" />
                         <span>Cập nhật SĐT</span>
@@ -1008,7 +1008,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                         value={customerPhoneDraft}
                         onChange={(e) => setCustomerPhoneDraft(e.target.value)}
                         placeholder="Nhập SĐT khách hàng..."
-                        className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-cyan-400"
+                        className="flex-1 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-cyan-400"
                       />
                       <button
                         type="submit"
@@ -1020,7 +1020,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                     </form>
                   ) : (
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <div className="text-xs font-mono font-bold text-slate-200 truncate">
+                      <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 truncate">
                         {activeCustomerPhone || 'Chưa có SĐT khách'}
                       </div>
                       {mode === 'dashboard' && activeCustomerTelHref ? (
@@ -1032,8 +1032,8 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                           <span>Gọi Khách Hàng</span>
                         </a>
                       ) : mode === 'customer' && activeCustomerPhone ? (
-                        <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-bold text-cyan-200 inline-flex items-center gap-1 shrink-0">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                        <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-bold text-sky-800 dark:text-cyan-200 inline-flex items-center gap-1 shrink-0">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                           SĐT nhận hàng
                         </span>
                       ) : (
@@ -1046,7 +1046,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                               showNotice('Đơn chưa có số điện thoại khách hàng.');
                             }
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                         >
                           <Phone className="w-3.5 h-3.5" />
                           <span>Chưa có SĐT</span>
@@ -1059,12 +1059,12 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
 
               {/* Live GPS Telemetry Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2.5">
-                  <div className="text-[10.5px] text-slate-400 flex items-center gap-1">
-                    <Radio className="w-3 h-3 text-emerald-400" />
+                <div className="rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-2.5">
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                    <Radio className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                     <span>Vị trí giao hàng (GPS)</span>
                   </div>
-                  <div className="text-xs font-bold text-emerald-300 mt-0.5 truncate">
+                  <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 mt-0.5 truncate">
                     {resolvedDriverTelemetry
                       ? `Đang cập nhật (${resolvedDriverTelemetry.updatedAt || 'Trực tiếp'})`
                       : effectiveDelivery === 'DELIVERING'
@@ -1072,7 +1072,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                       : 'Chưa xuất phát giao'}
                   </div>
                   {resolvedDriverTelemetry && (
-                    <div className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">
+                    <div className="text-[10px] font-mono text-slate-600 dark:text-slate-400 mt-0.5 truncate">
                       {resolvedDriverTelemetry.lat.toFixed(5)}, {resolvedDriverTelemetry.lng.toFixed(5)}
                       {resolvedDriverTelemetry.accuracy
                         ? ` (±${Math.round(resolvedDriverTelemetry.accuracy)}m)`
@@ -1081,12 +1081,12 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                   )}
                 </div>
 
-                <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2.5">
-                  <div className="text-[10.5px] text-slate-400 flex items-center gap-1">
-                    <Truck className="w-3 h-3 text-cyan-400" />
+                <div className="rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-2.5">
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                    <Truck className="w-3 h-3 text-sky-600 dark:text-cyan-400" />
                     <span>Khoảng cách còn lại</span>
                   </div>
-                  <div className="text-sm font-extrabold font-mono text-cyan-300 mt-0.5 tabular-nums">
+                  <div className="text-sm font-extrabold font-mono text-sky-700 dark:text-cyan-300 mt-0.5 tabular-nums">
                     {remainingDistanceKm !== null
                       ? `${remainingDistanceKm} km`
                       : selectedOrder.deliveryDistanceKm !== undefined
@@ -1095,12 +1095,12 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2.5">
-                  <div className="text-[10.5px] text-slate-400 flex items-center gap-1">
+                <div className="rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-2.5">
+                  <div className="text-[10.5px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
                     <Store className="w-3 h-3 text-amber-400" />
                     <span>Địa chỉ giao</span>
                   </div>
-                  <div className="text-[11px] font-semibold text-slate-200 mt-0.5 line-clamp-2">
+                  <div className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 mt-0.5 line-clamp-2">
                     {selectedOrder.customerAddress || `${selectedOrder.tableName} · Tại quán`}
                   </div>
                 </div>
@@ -1124,9 +1124,9 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
               />
 
               {/* Ordered Items Summary */}
-              <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="text-slate-300">
-                  <span className="font-bold text-white">Món đã đặt: </span>
+              <div className="rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="text-slate-700 dark:text-slate-300">
+                  <span className="font-bold text-slate-900 dark:text-white">Món đã đặt: </span>
                   {selectedOrder.items
                     .map((it) => `${it.quantity}x ${it.name}${it.size ? ` (${it.size})` : ''}`)
                     .join(', ')}
@@ -1139,7 +1139,7 @@ export const LiveOrderTrackingSection: React.FC<LiveOrderTrackingSectionProps> =
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 shrink-0"
+                      className="text-[11px] font-bold text-sky-700 dark:text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 shrink-0"
                     >
                       <ExternalLink className="w-3 h-3" />
                       <span>Mở chỉ đường lớn</span>

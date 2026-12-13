@@ -423,21 +423,21 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl text-slate-100 space-y-4 max-h-[92dvh] overflow-y-auto custom-scrollbar"
+        className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl text-slate-900 dark:text-slate-100 space-y-4 max-h-[92dvh] overflow-y-auto custom-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-sky-600 dark:text-cyan-400">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Mã QR Hồ Sơ Nhân Viên</span>
               </h3>
-              <p className="text-xs text-slate-400">
-                <strong className="text-cyan-300">{staff.fullName}</strong> · Mã:{' '}
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                <strong className="text-sky-700 dark:text-cyan-300">{staff.fullName}</strong> · Mã:{' '}
                 <span className="font-mono">{staff.employeeId}</span>
               </p>
             </div>
@@ -445,7 +445,7 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -455,15 +455,15 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
         <div
           className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${
             qrEnabled
-              ? 'bg-emerald-950/30 border-emerald-700/50 text-emerald-200'
-              : 'bg-rose-950/40 border-rose-700/60 text-rose-200'
+              ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-700/50 text-emerald-800 dark:text-emerald-200'
+              : 'bg-rose-50 dark:bg-rose-950/40 border-rose-700/60 text-rose-800 dark:text-rose-200'
           }`}
         >
           <div className="flex items-start sm:items-center gap-2">
             {qrEnabled ? (
-              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
             ) : (
-              <ShieldOff className="w-4 h-4 text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
+              <ShieldOff className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
             )}
             <div>
               <div className="font-bold">
@@ -497,7 +497,7 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
         {/* QR Code Preview */}
         <div className="flex flex-col items-center">
           <div
-            className={`relative p-4 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border shadow-xl ${
+            className={`relative p-4 rounded-2xl bg-gradient-to-br from-white via-slate-50 to-sky-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border shadow-xl ${
               qrEnabled ? 'border-cyan-500/35' : 'border-rose-600/40 opacity-85'
             }`}
           >
@@ -505,10 +505,10 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
               <EmployeeQRCodeSvg staff={staff} value={qrUrl} size={248} theme={theme} svgRef={svgRef} />
             </div>
             <div className="mt-3 text-center">
-              <div className="text-xs font-bold tracking-wider text-white uppercase">
+              <div className="text-xs font-bold tracking-wider text-slate-900 dark:text-white uppercase">
                 {staff.fullName} · {staff.employeeId}
               </div>
-              <div className="text-[10px] text-cyan-400 font-mono mt-0.5 flex items-center justify-center gap-1">
+              <div className="text-[10px] text-sky-600 dark:text-cyan-400 font-mono mt-0.5 flex items-center justify-center gap-1">
                 <Smartphone className="w-3 h-3" />
                 <span>Quét để vào thẳng hồ sơ nhân viên</span>
               </div>
@@ -518,8 +518,8 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
 
         {/* Theme Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
             <span>Kiểu hiển thị mã QR:</span>
           </label>
           <div className="grid grid-cols-3 gap-2 text-xs">
@@ -528,8 +528,8 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
               onClick={() => setTheme('quynhtea')}
               className={`p-2 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
                 theme === 'quynhtea'
-                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-cyan-500/20 border-cyan-400 text-sky-800 dark:text-cyan-200'
+                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               QUỲNH TEA
@@ -540,7 +540,7 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
               className={`p-2 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
                 theme === 'classic'
                   ? 'bg-slate-100 text-slate-950 border-white'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Đen Trắng
@@ -550,8 +550,8 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
               onClick={() => setTheme('industrial')}
               className={`p-2 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
                 theme === 'industrial'
-                  ? 'bg-sky-500/20 border-sky-400 text-sky-200'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-sky-500/20 border-sky-400 text-sky-800 dark:text-sky-200'
+                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Công Nghiệp
@@ -562,8 +562,8 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
         {/* Direct Link & Token Management */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-              <Link2 className="w-3.5 h-3.5 text-cyan-400" />
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <Link2 className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
               <span>Link truy cập thẳng hồ sơ:</span>
             </label>
             <div className="flex items-center gap-1.5">
@@ -572,8 +572,8 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
                 onClick={() => setBaseMode('AUTO')}
                 className={`px-2 py-0.5 rounded text-[10px] border cursor-pointer ${
                   baseMode === 'AUTO'
-                    ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 font-bold'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-cyan-500/20 border-cyan-500/50 text-sky-700 dark:text-cyan-300 font-bold'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Link Hiện Tại
@@ -583,8 +583,8 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
                 onClick={() => setBaseMode('SHARED')}
                 className={`px-2 py-0.5 rounded text-[10px] border cursor-pointer ${
                   baseMode === 'SHARED'
-                    ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 font-bold'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-cyan-500/20 border-cyan-500/50 text-sky-700 dark:text-cyan-300 font-bold'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Link Chia Sẻ
@@ -597,28 +597,28 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
               type="text"
               readOnly
               value={qrUrl}
-              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-[11px] text-slate-300 font-mono focus:outline-hidden"
+              className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-[11px] text-slate-700 dark:text-slate-300 font-mono focus:outline-hidden"
             />
             <button
               type="button"
               onClick={handleCopy}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-300">Đã chép</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-emerald-700 dark:text-emerald-300">Đã chép</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-cyan-400" />
+                  <Copy className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                   <span>Copy</span>
                 </>
               )}
             </button>
           </div>
 
-          <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+          <div className="flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 font-mono">
             <span>Mã xác thực QR: {token}</span>
             {canManage && onRegenerateQrToken && (
               <button
@@ -635,7 +635,7 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
         </div>
 
         {/* Download Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
           <button
             type="button"
             onClick={() => handleDownloadPng(false)}
@@ -648,18 +648,18 @@ export const EmployeeQRModal: React.FC<EmployeeQRModalProps> = ({
           <button
             type="button"
             onClick={() => handleDownloadPng(true)}
-            className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-cyan-500/40 text-sky-800 dark:text-cyan-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <ImageIcon className="w-4 h-4 text-cyan-400" />
+            <ImageIcon className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
             <span>Tải Thẻ NV (PNG)</span>
           </button>
 
           <button
             type="button"
             onClick={handleDownloadSvg}
-            className="px-3 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Download className="w-4 h-4 text-slate-400" />
+            <Download className="w-4 h-4 text-slate-600 dark:text-slate-400" />
             <span>Tải Vector (SVG)</span>
           </button>
         </div>

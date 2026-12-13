@@ -264,33 +264,33 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
   };
 
   return (
-    <div className="min-h-full bg-transparent text-slate-100 p-4 sm:p-6 flex flex-col items-center">
+    <div className="min-h-full bg-transparent text-slate-900 dark:text-slate-100 p-4 sm:p-6 flex flex-col items-center">
       <div className="w-full max-w-4xl space-y-4">
         {/* Header Card */}
-        <div className="bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+        <div className="bg-white dark:bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xl">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-sky-600 dark:text-cyan-400 shrink-0">
               <ScanLine className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide">
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white uppercase tracking-wide">
                 Quét QR Mở / Thoát Trạm QRCODE Chấm Công
               </h2>
-              <p className="text-xs text-slate-400">
-                Admin <strong className="text-cyan-300">{currentUser.fullName}</strong> · Quét mã QR trên thiết bị kia để tự động mở hoặc thoát <strong className="text-emerald-300">tab QRCODE</strong> (không đăng nhập Admin lên thiết bị đó)
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Admin <strong className="text-sky-700 dark:text-cyan-300">{currentUser.fullName}</strong> · Quét mã QR trên thiết bị kia để tự động mở hoặc thoát <strong className="text-emerald-700 dark:text-emerald-300">tab QRCODE</strong> (không đăng nhập Admin lên thiết bị đó)
               </p>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Quyền Quản Trị Viên</span>
           </div>
         </div>
 
         {/* Action Mode Choice */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Chế độ thực thi sau khi quét mã QR:
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -299,18 +299,18 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               onClick={() => setScanMode('AUTO')}
               className={`p-3 rounded-xl border text-left flex items-start gap-2.5 cursor-pointer transition-all ${
                 scanMode === 'AUTO'
-                  ? 'bg-emerald-500/15 border-emerald-400 text-white shadow-md'
-                  : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-emerald-500/15 border-emerald-400 text-slate-900 dark:text-white shadow-md'
+                  : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <Sparkles
                 className={`w-4 h-4 mt-0.5 shrink-0 ${
-                  scanMode === 'AUTO' ? 'text-emerald-400' : 'text-slate-500'
+                  scanMode === 'AUTO' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'
                 }`}
               />
               <div>
                 <div className="text-xs font-bold">Tự động theo mã QR</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   Tự nhận diện Trạm QRCODE hoặc Trạm Thanh Toán
                 </div>
               </div>
@@ -321,18 +321,18 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               onClick={() => setScanMode('LOGIN_QRCODE')}
               className={`p-3 rounded-xl border text-left flex items-start gap-2.5 cursor-pointer transition-all ${
                 scanMode === 'LOGIN_QRCODE'
-                  ? 'bg-cyan-500/15 border-cyan-400 text-white shadow-md'
-                  : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-cyan-500/15 border-cyan-400 text-slate-900 dark:text-white shadow-md'
+                  : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <LogIn
                 className={`w-4 h-4 mt-0.5 shrink-0 ${
-                  scanMode === 'LOGIN_QRCODE' ? 'text-cyan-400' : 'text-slate-500'
+                  scanMode === 'LOGIN_QRCODE' ? 'text-sky-600 dark:text-cyan-400' : 'text-slate-500'
                 }`}
               />
               <div>
                 <div className="text-xs font-bold">Đăng nhập Trạm QRCODE</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   Mở tab QRCODE chấm công trên thiết bị kia
                 </div>
               </div>
@@ -343,8 +343,8 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               onClick={() => setScanMode('LOGIN_PAYMENT_KIOSK')}
               className={`p-3 rounded-xl border text-left flex items-start gap-2.5 cursor-pointer transition-all ${
                 scanMode === 'LOGIN_PAYMENT_KIOSK'
-                  ? 'bg-amber-500/15 border-amber-400 text-white shadow-md'
-                  : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-amber-500/15 border-amber-400 text-slate-900 dark:text-white shadow-md'
+                  : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <CreditCard
@@ -354,7 +354,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               />
               <div>
                 <div className="text-xs font-bold">Đăng nhập Trạm Thanh Toán</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   Mở tab Trạm Thanh Toán (?payment=1) trên máy phụ
                 </div>
               </div>
@@ -365,8 +365,8 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               onClick={() => setScanMode('LOGOUT_TO_LOGIN')}
               className={`p-3 rounded-xl border text-left flex items-start gap-2.5 cursor-pointer transition-all ${
                 scanMode === 'LOGOUT_TO_LOGIN'
-                  ? 'bg-amber-500/15 border-amber-400 text-white shadow-md'
-                  : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-amber-500/15 border-amber-400 text-slate-900 dark:text-white shadow-md'
+                  : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <LogOut
@@ -376,7 +376,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               />
               <div>
                 <div className="text-xs font-bold">Thoát Trạm QRCODE</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   Đưa thiết bị về màn hình đăng nhập
                 </div>
               </div>
@@ -387,9 +387,9 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
         {/* Scanner Area or Success Card */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Left: Live Camera */}
-          <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-cyan-300 flex items-center gap-1.5">
                 <Camera className="w-4 h-4" />
                 <span>Camera Quét Mã QR</span>
               </span>
@@ -402,9 +402,9 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
                       stopCamera();
                       setCameraState('stopped');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                   >
-                    <CameraOff className="w-3.5 h-3.5 text-rose-400" />
+                    <CameraOff className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                     <span>Tắt Cam</span>
                   </button>
                 ) : (
@@ -427,9 +427,9 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
                   onClick={() =>
                     setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
                   }
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                 >
-                  <SwitchCamera className="w-3.5 h-3.5 text-cyan-400" />
+                  <SwitchCamera className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                   <span>Đổi Cam</span>
                 </button>
 
@@ -443,7 +443,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5 text-amber-400" />
                   <span>Quét Ảnh</span>
@@ -451,7 +451,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               </div>
             </div>
 
-            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center">
+            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center">
               <video
                 ref={videoRef}
                 playsInline
@@ -476,18 +476,18 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
 
               {approvedSummary && (
                 <div className="p-6 text-center space-y-3">
-                  <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-400">
+                  <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="w-9 h-9" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-base font-extrabold text-white">
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
                       {approvedSummary.targetAction === 'LOGOUT_TO_LOGIN'
                         ? 'Đã Thoát Trạm QRCODE Thành Công!'
                         : 'Đã Mở Trạm Chấm Công QRCODE Thành Công!'}
                     </h3>
-                    <p className="text-xs text-emerald-300">
+                    <p className="text-xs text-emerald-700 dark:text-emerald-300">
                       Thiết bị kia đã nhận xác thực từ{' '}
-                      <strong className="text-white">{currentUser.fullName}</strong> lúc{' '}
+                      <strong className="text-slate-900 dark:text-white">{currentUser.fullName}</strong> lúc{' '}
                       {approvedSummary.approvedAt}.
                     </p>
                   </div>
@@ -505,14 +505,14 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               {cameraState !== 'active' && !approvedSummary && (
                 <div className="p-6 text-center space-y-2.5 max-w-xs">
                   <CameraOff className="w-10 h-10 text-slate-500 mx-auto" />
-                  <p className="text-xs text-slate-400">{cameraError || 'Camera đang tạm tắt.'}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">{cameraError || 'Camera đang tạm tắt.'}</p>
                 </div>
               )}
             </div>
 
             {scanError && (
-              <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-700/60 text-rose-200 text-xs flex items-start gap-2">
-                <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-700/60 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <span>{scanError}</span>
               </div>
             )}
@@ -520,16 +520,16 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
 
           {/* Right: Dedicated QRCODE Station Link + Manual Session Code + Instructions */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-4 space-y-2.5">
-              <div className="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+            <div className="bg-white dark:bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-4 space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                 <Link2 className="w-4 h-4" />
                 <span>Đường Link Riêng Cho Trạm QRCODE</span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                 Mở link này trên máy chấm công tại xưởng để hiện sẵn mã QR chờ Admin quét đăng nhập vào tab QRCODE:
               </p>
-              <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-                <span className="text-[11px] font-mono text-cyan-300 truncate flex-1">
+              <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
+                <span className="text-[11px] font-mono text-sky-700 dark:text-cyan-300 truncate flex-1">
                   {dedicatedQrcodeUrl}
                 </span>
                 <button
@@ -543,13 +543,13 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               </div>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                 <KeyRound className="w-4 h-4" />
                 <span>Hoặc Nhập Mã Phiên Thủ Công</span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                Nếu thiết bị này không có camera, sao chép chuỗi mã phiên bên dưới mã QR trên màn hình Trạm QRCODE (dạng <code className="text-cyan-300">qrl_...</code>) và dán vào đây.
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Nếu thiết bị này không có camera, sao chép chuỗi mã phiên bên dưới mã QR trên màn hình Trạm QRCODE (dạng <code className="text-sky-700 dark:text-cyan-300">qrl_...</code>) và dán vào đây.
               </p>
               <div className="flex gap-2">
                 <input
@@ -557,7 +557,7 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
                   value={manualCode}
                   onChange={(e) => setManualCode(e.target.value)}
                   placeholder="Dán mã phiên qrl_..."
-                  className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-cyan-500"
+                  className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-cyan-500"
                 />
                 <button
                   type="button"
@@ -570,16 +570,16 @@ export const AdminQRLoginScanner: React.FC<AdminQRLoginScannerProps> = ({
               </div>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs text-slate-300">
-              <div className="font-bold text-white uppercase text-[11px] tracking-wider">
+            <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2 text-xs text-slate-700 dark:text-slate-300">
+              <div className="font-bold text-slate-900 dark:text-white uppercase text-[11px] tracking-wider">
                 Quy Trình Hoạt Động
               </div>
-              <div className="space-y-1.5 text-[11px] leading-relaxed text-slate-300">
+              <div className="space-y-1.5 text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
                 <p>
-                  1. <strong className="text-emerald-300">Vào Trạm QRCODE:</strong> Trên máy chấm công mở nút <em>Đăng Nhập Trạm QRCODE</em> hoặc link <code className="text-cyan-300">?qrcode=1</code> → Dùng máy Admin quét QR đó để tự động mở tab chấm công QRCODE.
+                  1. <strong className="text-emerald-700 dark:text-emerald-300">Vào Trạm QRCODE:</strong> Trên máy chấm công mở nút <em>Đăng Nhập Trạm QRCODE</em> hoặc link <code className="text-sky-700 dark:text-cyan-300">?qrcode=1</code> → Dùng máy Admin quét QR đó để tự động mở tab chấm công QRCODE.
                 </p>
                 <p>
-                  2. <strong className="text-amber-300">Thoát Trạm QRCODE:</strong> Nhấn nút <em>QR Thoát Trạm</em> trong màn hình chấm công → Dùng máy Admin quét QR để thoát trạm về màn hình đăng nhập.
+                  2. <strong className="text-amber-700 dark:text-amber-300">Thoát Trạm QRCODE:</strong> Nhấn nút <em>QR Thoát Trạm</em> trong màn hình chấm công → Dùng máy Admin quét QR để thoát trạm về màn hình đăng nhập.
                 </p>
               </div>
             </div>

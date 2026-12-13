@@ -285,13 +285,13 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="w-full lg:w-auto px-7 sm:px-4 lg:px-0 text-center lg:text-left">
-          <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
-            <Users className="w-5 h-5 text-cyan-400 shrink-0" />
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
+            <Users className="w-5 h-5 text-sky-600 dark:text-cyan-400 shrink-0" />
             <span>Quản Lý Nhân Viên &amp; Điểm Danh (QUỲNH TEA)</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1 text-center lg:text-left">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 text-center lg:text-left">
             Theo dõi trạng thái có mặt, ghi nhận thời gian đi muộn / về sớm và đăng ký tăng ca cho nhân viên các bộ phận QUỲNH TEA.
           </p>
         </div>
@@ -299,17 +299,17 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
         <div className="w-full max-w-md mx-auto lg:max-w-none lg:w-auto lg:mx-0 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center lg:justify-end gap-2">
           <div className="w-full sm:w-auto grid grid-cols-[auto_minmax(0,1fr)] sm:flex items-center gap-2">
             {/* View Mode Toggle */}
-            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 shrink-0">
+            <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5 shrink-0">
               <button
                 onClick={() => setViewMode('CARDS')}
-                className={`p-1.5 rounded-md transition-colors cursor-pointer ${viewMode === 'CARDS' ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-400 hover:text-white'}`}
+                className={`p-1.5 rounded-md transition-colors cursor-pointer ${viewMode === 'CARDS' ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
                 title="Dạng thẻ"
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setViewMode('TABLE')}
-                className={`p-1.5 rounded-md transition-colors cursor-pointer ${viewMode === 'TABLE' ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-400 hover:text-white'}`}
+                className={`p-1.5 rounded-md transition-colors cursor-pointer ${viewMode === 'TABLE' ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
                 title="Dạng bảng điểm danh"
               >
                 <Table className="w-4 h-4" />
@@ -323,7 +323,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="Tìm tên, mã NV..."
-                className="w-full sm:w-44 bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:border-cyan-500 focus:outline-hidden"
+                className="w-full sm:w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-hidden"
               />
             </div>
           </div>
@@ -332,7 +332,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
             <select
               value={filterShift}
               onChange={e => setFilterShift(e.target.value as any)}
-              className="w-full sm:w-auto bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300"
+              className="w-full sm:w-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300"
             >
               <option value="ALL">Tất cả ca</option>
               <option value="DAY">Ca Ngày</option>
@@ -342,7 +342,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
             <select
               value={filterStatus}
               onChange={e => setFilterStatus(e.target.value)}
-              className="w-full sm:w-auto bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300"
+              className="w-full sm:w-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300"
             >
               <option value="ALL">Tất cả trạng thái</option>
               <option value="Đúng giờ">Đúng giờ</option>
@@ -359,7 +359,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
             <select
               value={filterFace}
               onChange={e => setFilterFace(e.target.value as 'ALL' | 'ENROLLED' | 'UNENROLLED')}
-              className="col-span-2 sm:col-span-1 w-full sm:w-auto bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300"
+              className="col-span-2 sm:col-span-1 w-full sm:w-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300"
             >
               <option value="ALL">Khuôn mặt: Tất cả</option>
               <option value="ENROLLED">Khuôn mặt: Đã cài đặt</option>
@@ -381,25 +381,25 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
 
       {/* Attendance KPI Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-          <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Tổng Quân Số</div>
-          <div className="text-xl font-bold font-mono text-white mt-1">{totalStaff}</div>
-          <div className="text-[10px] text-slate-400 mt-0.5">Bộ phận QUỲNH TEA</div>
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">Tổng Quân Số</div>
+          <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">{totalStaff}</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Bộ phận QUỲNH TEA</div>
         </div>
 
-        <div className="bg-emerald-950/30 border border-emerald-800/40 p-3 rounded-xl">
-          <div className="text-[10px] text-emerald-300 uppercase tracking-wider font-semibold flex items-center justify-between">
+        <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 p-3 rounded-xl">
+          <div className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Đúng Giờ</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-400 mt-1">{onTimeCount}</div>
+          <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">{onTimeCount}</div>
           <div className="text-[10px] text-emerald-400/80 mt-0.5">
             {totalStaff > 0 ? `${Math.round((onTimeCount / totalStaff) * 100)}% quân số` : '0%'}
           </div>
         </div>
 
-        <div className="bg-amber-950/30 border border-amber-800/40 p-3 rounded-xl">
-          <div className="text-[10px] text-amber-300 uppercase tracking-wider font-semibold flex items-center justify-between">
+        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 p-3 rounded-xl">
+          <div className="text-[10px] text-amber-700 dark:text-amber-300 uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Đi Muộn</span>
             <Clock className="w-3.5 h-3.5 text-amber-400" />
           </div>
@@ -410,7 +410,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
         </div>
 
         <div className="bg-orange-950/30 border border-orange-800/40 p-3 rounded-xl">
-          <div className="text-[10px] text-orange-300 uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[10px] text-orange-700 dark:text-orange-300 uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Về Sớm</span>
             <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />
           </div>
@@ -420,10 +420,10 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
           </div>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 p-3 rounded-xl">
-          <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Nghỉ Phép / Vắng</div>
-          <div className="text-xl font-bold font-mono text-rose-400 mt-1">{leaveCount}</div>
-          <div className="text-[10px] text-slate-400 mt-0.5">Vắng có/không phép</div>
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">Nghỉ Phép / Vắng</div>
+          <div className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400 mt-1">{leaveCount}</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Vắng có/không phép</div>
         </div>
       </div>
 
@@ -439,12 +439,12 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                 key={staff.id}
                 onClick={() => onViewProfile?.(staff)}
                 title="Nhấn để xem hồ sơ nhân viên"
-                className={`bg-slate-900/90 border rounded-xl p-4 space-y-3 text-xs transition-all cursor-pointer hover:border-cyan-500/50 ${
+                className={`bg-white dark:bg-slate-900/90 border rounded-xl p-4 space-y-3 text-xs transition-all cursor-pointer hover:border-cyan-500/50 ${
                   isLate
                     ? 'border-amber-700/60 shadow-xs shadow-amber-950/30'
                     : isEarly
                     ? 'border-orange-700/60 shadow-xs shadow-orange-950/30'
-                    : 'border-slate-800'
+                    : 'border-slate-200 dark:border-slate-800'
                 }`}
               >
                 {/* Card Top */}
@@ -452,35 +452,35 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                   <div className="flex items-center gap-2.5">
                     <StaffAvatarBadge staff={staff} sizeClass="w-9 h-9 rounded-xl" />
                     <div>
-                      <div className="font-bold text-white text-sm hover:text-cyan-300 transition-colors">{staff.fullName}</div>
-                      <div className="text-[10px] text-cyan-400 font-mono">Mã: {staff.employeeId} · {staff.department || DEFAULT_STORE_DEPARTMENT}</div>
+                      <div className="font-bold text-slate-900 dark:text-white text-sm hover:text-cyan-300 transition-colors">{staff.fullName}</div>
+                      <div className="text-[10px] text-sky-600 dark:text-cyan-400 font-mono">Mã: {staff.employeeId} · {staff.department || DEFAULT_STORE_DEPARTMENT}</div>
                     </div>
                   </div>
 
                   <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${
-                    staff.shift === 'DAY' ? 'bg-amber-950/60 text-amber-300 border border-amber-800/40' : 'bg-indigo-950/60 text-indigo-300 border border-indigo-800/40'
+                    staff.shift === 'DAY' ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40' : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40'
                   }`}>
                     {staff.shift === 'DAY' ? 'Ca Ngày' : 'Ca Đêm'}
                   </span>
                 </div>
 
                 {/* Info Box */}
-                <div className="space-y-1.5 text-slate-300 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
+                <div className="space-y-1.5 text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800/80">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Bộ phận / Vị trí:</span>
-                    <span className="font-medium text-slate-200">{staff.department || DEFAULT_STORE_DEPARTMENT} · {staff.position}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{staff.department || DEFAULT_STORE_DEPARTMENT} · {staff.position}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Số ĐT:</span>
-                    <span className="font-mono text-slate-300">{staff.phone || '0987-xxx-xxx'}</span>
+                    <span className="font-mono text-slate-700 dark:text-slate-300">{staff.phone || '0987-xxx-xxx'}</span>
                   </div>
 
                   {/* Attendance Selector */}
                   <div
                     onClick={e => e.stopPropagation()}
-                    className="flex justify-between items-center pt-1 border-t border-slate-800/60"
+                    className="flex justify-between items-center pt-1 border-t border-slate-200 dark:border-slate-800/60"
                   >
-                    <span className="text-slate-400 font-semibold flex items-center gap-1">
+                    <span className="text-slate-600 dark:text-slate-400 font-semibold flex items-center gap-1">
                       <span>Điểm danh:</span>
                     </span>
                     <select
@@ -488,16 +488,16 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                       onChange={e => handleUpdateAttendance(staff.id, e.target.value as AttendanceStatus)}
                       className={`font-semibold rounded px-2 py-1 text-xs border cursor-pointer ${
                         staff.attendance === 'Đúng giờ'
-                          ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-700/60'
                           : staff.attendance === 'Đi muộn'
-                          ? 'bg-amber-950/70 text-amber-300 border-amber-600'
+                          ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-600'
                           : staff.attendance === 'Về sớm'
-                          ? 'bg-orange-950/70 text-orange-300 border-orange-600'
+                          ? 'bg-orange-950/70 text-orange-700 dark:text-orange-300 border-orange-600'
                           : (staff.attendance as string) === 'Nghỉ chế độ'
-                          ? 'bg-indigo-950/80 text-indigo-300 border-indigo-600'
+                          ? 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border-indigo-600'
                           : staff.attendance === 'Đã nghỉ việc'
-                          ? 'bg-rose-950/80 text-rose-300 border-rose-600'
-                          : 'bg-slate-900 text-slate-300 border-slate-700'
+                          ? 'bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-600'
+                          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                       }`}
                     >
                       <option value="Đúng giờ">Đúng giờ</option>
@@ -515,14 +515,14 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                   {isLate && (
                     <div
                       onClick={e => e.stopPropagation()}
-                      className="mt-2 pt-2 border-t border-amber-800/50 bg-amber-950/40 p-2.5 rounded-lg space-y-2 animate-in fade-in"
+                      className="mt-2 pt-2 border-t border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-lg space-y-2 animate-in fade-in"
                     >
-                      <div className="flex items-center justify-between text-amber-300 font-semibold text-[11px]">
+                      <div className="flex items-center justify-between text-amber-700 dark:text-amber-300 font-semibold text-[11px]">
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-amber-400" />
                           <span>Thời gian đi muộn:</span>
                         </span>
-                        <span className="text-amber-300 font-mono font-bold">
+                        <span className="text-amber-700 dark:text-amber-300 font-mono font-bold">
                           {staff.lateMinutes ? `${staff.lateMinutes} phút` : ''} 
                           {staff.lateIn ? ` (vào ${staff.lateIn})` : ''}
                         </span>
@@ -538,7 +538,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                             value={staff.lateMinutes || ''}
                             onChange={e => handleUpdateLateEarly(staff.id, 'lateMinutes', parseInt(e.target.value) || 0)}
                             placeholder="VD: 30"
-                            className="w-full bg-slate-900 border border-amber-700 rounded px-2 py-1 text-xs text-amber-200 font-mono focus:border-amber-400 focus:outline-hidden"
+                            className="w-full bg-white dark:bg-slate-900 border border-amber-700 rounded px-2 py-1 text-xs text-amber-800 dark:text-amber-200 font-mono focus:border-amber-400 focus:outline-hidden"
                           />
                         </div>
                         <div>
@@ -547,13 +547,13 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                             type="time"
                             value={staff.lateIn || ''}
                             onChange={e => handleUpdateLateEarly(staff.id, 'lateIn', e.target.value)}
-                            className="w-full bg-slate-900 border border-amber-700 rounded px-2 py-1 text-xs text-amber-200 font-mono focus:border-amber-400 focus:outline-hidden"
+                            className="w-full bg-white dark:bg-slate-900 border border-amber-700 rounded px-2 py-1 text-xs text-amber-800 dark:text-amber-200 font-mono focus:border-amber-400 focus:outline-hidden"
                           />
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1 pt-0.5">
-                        <span className="text-[9px] text-slate-400">Chọn nhanh:</span>
+                        <span className="text-[9px] text-slate-600 dark:text-slate-400">Chọn nhanh:</span>
                         {[15, 30, 45, 60, 90].map(mins => (
                           <button
                             key={mins}
@@ -567,7 +567,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                             className={`px-1.5 py-0.5 rounded text-[9px] font-mono cursor-pointer transition-colors ${
                               staff.lateMinutes === mins
                                 ? 'bg-amber-400 text-black font-bold'
-                                : 'bg-slate-800 text-amber-300 hover:bg-slate-700'
+                                : 'bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                             }`}
                           >
                             {mins}p
@@ -582,12 +582,12 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                       onClick={e => e.stopPropagation()}
                       className="mt-2 pt-2 border-t border-orange-800/50 bg-orange-950/40 p-2.5 rounded-lg space-y-2 animate-in fade-in"
                     >
-                      <div className="flex items-center justify-between text-orange-300 font-semibold text-[11px]">
+                      <div className="flex items-center justify-between text-orange-700 dark:text-orange-300 font-semibold text-[11px]">
                         <span className="flex items-center gap-1">
                           <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />
                           <span>Thời gian về sớm:</span>
                         </span>
-                        <span className="text-orange-300 font-mono font-bold">
+                        <span className="text-orange-700 dark:text-orange-300 font-mono font-bold">
                           {staff.earlyMinutes ? `${staff.earlyMinutes} phút` : ''} 
                           {staff.earlyOut ? ` (về ${staff.earlyOut})` : ''}
                         </span>
@@ -603,7 +603,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                             value={staff.earlyMinutes || ''}
                             onChange={e => handleUpdateLateEarly(staff.id, 'earlyMinutes', parseInt(e.target.value) || 0)}
                             placeholder="VD: 30"
-                            className="w-full bg-slate-900 border border-orange-700 rounded px-2 py-1 text-xs text-orange-200 font-mono focus:border-orange-400 focus:outline-hidden"
+                            className="w-full bg-white dark:bg-slate-900 border border-orange-700 rounded px-2 py-1 text-xs text-orange-800 dark:text-orange-200 font-mono focus:border-orange-400 focus:outline-hidden"
                           />
                         </div>
                         <div>
@@ -612,13 +612,13 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                             type="time"
                             value={staff.earlyOut || ''}
                             onChange={e => handleUpdateLateEarly(staff.id, 'earlyOut', e.target.value)}
-                            className="w-full bg-slate-900 border border-orange-700 rounded px-2 py-1 text-xs text-orange-200 font-mono focus:border-orange-400 focus:outline-hidden"
+                            className="w-full bg-white dark:bg-slate-900 border border-orange-700 rounded px-2 py-1 text-xs text-orange-800 dark:text-orange-200 font-mono focus:border-orange-400 focus:outline-hidden"
                           />
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1 pt-0.5">
-                        <span className="text-[9px] text-slate-400">Chọn nhanh:</span>
+                        <span className="text-[9px] text-slate-600 dark:text-slate-400">Chọn nhanh:</span>
                         {[15, 30, 45, 60, 120].map(mins => (
                           <button
                             key={mins}
@@ -633,7 +633,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                             className={`px-1.5 py-0.5 rounded text-[9px] font-mono cursor-pointer transition-colors ${
                               staff.earlyMinutes === mins
                                 ? 'bg-orange-400 text-black font-bold'
-                                : 'bg-slate-800 text-orange-300 hover:bg-slate-700'
+                                : 'bg-slate-100 dark:bg-slate-800 text-orange-700 dark:text-orange-300 hover:bg-slate-300 dark:hover:bg-slate-700'
                             }`}
                           >
                             {mins}p
@@ -667,9 +667,9 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                         className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
                           staffLocked
                             ? isRegime
-                              ? 'bg-indigo-950/70 hover:bg-indigo-900 text-indigo-300 border-indigo-600/70'
-                              : 'bg-amber-950/70 hover:bg-amber-900 text-amber-300 border-amber-600/70'
-                            : 'bg-slate-800 hover:bg-amber-950/60 text-slate-300 hover:text-amber-300 border-slate-700'
+                              ? 'bg-indigo-950/70 hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 border-indigo-600/70'
+                              : 'bg-amber-50 dark:bg-amber-950/70 hover:bg-amber-900 text-amber-700 dark:text-amber-300 border-amber-600/70'
+                            : 'bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-slate-700 dark:text-slate-300 hover:text-amber-300 border-slate-300 dark:border-slate-700'
                         }`}
                       >
                         {staffLocked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
@@ -683,8 +683,8 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                     title={isStaffQrEnabled(staff) ? 'Nhấn để khóa quyền QR' : 'Nhấn để cấp quyền QR'}
                     className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
                       isStaffQrEnabled(staff)
-                        ? 'bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-300 border-emerald-700/60'
-                        : 'bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border-rose-700/60'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border-emerald-700/60'
+                        : 'bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 border-rose-700/60'
                     }`}
                   >
                     {isStaffQrEnabled(staff) ? (
@@ -702,7 +702,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                   <button
                     type="button"
                     onClick={() => setIdCardModalStaff(staff)}
-                    className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-700 text-cyan-200 hover:text-white border border-slate-700 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-700 text-sky-800 dark:text-cyan-200 hover:text-white border border-slate-300 dark:border-slate-700 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                     title="Xem thẻ nhân viên"
                   >
                     <CreditCard className="w-3.5 h-3.5" />
@@ -711,7 +711,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                   <button
                     type="button"
                     onClick={() => printEmployeeIdCard(staff)}
-                    className="px-2 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/50 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    className="px-2 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600 text-sky-700 dark:text-cyan-300 hover:text-white border border-cyan-500/50 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                     title="In thẻ nhân viên"
                   >
                     <Printer className="w-3.5 h-3.5" />
@@ -720,7 +720,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                   <button
                     type="button"
                     onClick={() => setQrModalStaff(staff)}
-                    className="px-2.5 py-1.5 rounded-lg bg-cyan-950/50 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-700/60 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    className="px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-cyan-950/50 hover:bg-cyan-600 text-sky-700 dark:text-cyan-300 hover:text-white border border-cyan-700/60 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                     title="Xem & Tải mã QR hồ sơ"
                   >
                     <QrCode className="w-3.5 h-3.5" />
@@ -731,10 +731,10 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                     onClick={() => setFaceModalStaff(staff)}
                     className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
                       isStaffFaceEnabled(staff)
-                        ? 'bg-sky-950/70 hover:bg-sky-600 text-sky-300 hover:text-white border-sky-600/60'
+                        ? 'bg-sky-950/70 hover:bg-sky-600 text-sky-700 dark:text-sky-300 hover:text-white border-sky-600/60'
                         : isStaffFaceEnrolled(staff)
-                        ? 'bg-amber-950/60 hover:bg-amber-700 text-amber-300 hover:text-white border-amber-700/60'
-                        : 'bg-slate-800 hover:bg-sky-700 text-slate-300 hover:text-white border-slate-700'
+                        ? 'bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-700 text-amber-700 dark:text-amber-300 hover:text-white border-amber-700/60'
+                        : 'bg-slate-100 dark:bg-slate-800 hover:bg-sky-700 text-slate-700 dark:text-slate-300 hover:text-white border-slate-300 dark:border-slate-700'
                     }`}
                     title="Cài đặt chấm công khuôn mặt & đồng bộ"
                   >
@@ -743,7 +743,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                   </button>
                   <button
                     onClick={() => { setSelectedStaff(staff); setShowOtModal(true); }}
-                    className="flex-1 py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300 font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                    className="flex-1 py-1.5 px-2 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-sky-700 dark:text-cyan-300 font-semibold cursor-pointer transition-colors whitespace-nowrap"
                   >
                     + Tăng Ca
                   </button>
@@ -754,10 +754,10 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
         </div>
       ) : (
         /* TABLE VIEW FOR ATTENDANCE MANAGEMENT */
-        <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xl">
           <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+              <thead className="bg-slate-50 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
                 <tr>
                   <th className="py-2.5 px-3">Mã NV</th>
                   <th className="py-2.5 px-3">Họ và Tên</th>
@@ -769,7 +769,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                   <th className="py-2.5 px-3 text-right">Thao Tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-200">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200">
                 {filtered.map(staff => {
                   const isLate = staff.attendance === 'Đi muộn';
                   const isEarly = staff.attendance === 'Về sớm';
@@ -779,21 +779,21 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                       key={staff.id}
                       onClick={() => onViewProfile?.(staff)}
                       title="Nhấn để xem hồ sơ nhân viên"
-                      className="hover:bg-slate-800/40 transition-colors cursor-pointer"
+                      className="hover:bg-slate-200 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
                     >
-                      <td className="py-2.5 px-3 font-mono text-cyan-400 font-semibold">{staff.employeeId}</td>
-                      <td className="py-2.5 px-3 font-bold text-white hover:text-cyan-300">
+                      <td className="py-2.5 px-3 font-mono text-sky-600 dark:text-cyan-400 font-semibold">{staff.employeeId}</td>
+                      <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white hover:text-cyan-300">
                         <div className="flex items-center gap-2">
                           <StaffAvatarBadge staff={staff} sizeClass="w-7 h-7 rounded-md" />
                           <span>{staff.fullName}</span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-300">
+                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">
                         <div>{staff.department || DEFAULT_STORE_DEPARTMENT}</div>
-                        <div className="text-[10px] text-slate-400">{staff.position}</div>
+                        <div className="text-[10px] text-slate-600 dark:text-slate-400">{staff.position}</div>
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${staff.shift === 'DAY' ? 'bg-amber-950/60 text-amber-300' : 'bg-indigo-950/60 text-indigo-300'}`}>
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${staff.shift === 'DAY' ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300' : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'}`}>
                           {staff.shift === 'DAY' ? 'Ca Ngày' : 'Ca Đêm'}
                         </span>
                       </td>
@@ -803,16 +803,16 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                           onChange={e => handleUpdateAttendance(staff.id, e.target.value as AttendanceStatus)}
                           className={`font-semibold rounded px-2 py-1 text-xs border cursor-pointer ${
                             staff.attendance === 'Đúng giờ'
-                              ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60'
+                              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-700/60'
                               : staff.attendance === 'Đi muộn'
-                              ? 'bg-amber-950/70 text-amber-300 border-amber-600'
+                              ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-600'
                               : staff.attendance === 'Về sớm'
-                              ? 'bg-orange-950/70 text-orange-300 border-orange-600'
+                              ? 'bg-orange-950/70 text-orange-700 dark:text-orange-300 border-orange-600'
                               : (staff.attendance as string) === 'Nghỉ chế độ'
-                              ? 'bg-indigo-950/80 text-indigo-300 border-indigo-600'
+                              ? 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border-indigo-600'
                               : staff.attendance === 'Đã nghỉ việc'
-                              ? 'bg-rose-950/80 text-rose-300 border-rose-600'
-                              : 'bg-slate-900 text-slate-300 border-slate-700'
+                              ? 'bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-600'
+                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                           }`}
                         >
                           <option value="Đúng giờ">Đúng giờ</option>
@@ -828,7 +828,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                       </td>
                       <td className="py-2.5 px-3" onClick={e => e.stopPropagation()}>
                         {isLate ? (
-                          <div className="flex items-center gap-1.5 bg-amber-950/40 border border-amber-800/40 px-2 py-1 rounded-md">
+                          <div className="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 px-2 py-1 rounded-md">
                             <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                             <input
                               type="number"
@@ -837,14 +837,14 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                               value={staff.lateMinutes || ''}
                               onChange={e => handleUpdateLateEarly(staff.id, 'lateMinutes', parseInt(e.target.value) || 0)}
                               placeholder="Phút"
-                              className="w-14 bg-slate-900 border border-amber-700/60 rounded px-1.5 py-0.5 text-xs text-amber-200 font-mono text-center"
+                              className="w-14 bg-white dark:bg-slate-900 border border-amber-700/60 rounded px-1.5 py-0.5 text-xs text-amber-800 dark:text-amber-200 font-mono text-center"
                             />
-                            <span className="text-[10px] text-amber-300">phút</span>
+                            <span className="text-[10px] text-amber-700 dark:text-amber-300">phút</span>
                             <input
                               type="time"
                               value={staff.lateIn || ''}
                               onChange={e => handleUpdateLateEarly(staff.id, 'lateIn', e.target.value)}
-                              className="w-18 bg-slate-900 border border-amber-700/60 rounded px-1.5 py-0.5 text-xs text-amber-200 font-mono text-center ml-1"
+                              className="w-18 bg-white dark:bg-slate-900 border border-amber-700/60 rounded px-1.5 py-0.5 text-xs text-amber-800 dark:text-amber-200 font-mono text-center ml-1"
                             />
                           </div>
                         ) : (
@@ -862,14 +862,14 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                               value={staff.earlyMinutes || ''}
                               onChange={e => handleUpdateLateEarly(staff.id, 'earlyMinutes', parseInt(e.target.value) || 0)}
                               placeholder="Phút"
-                              className="w-14 bg-slate-900 border border-orange-700/60 rounded px-1.5 py-0.5 text-xs text-orange-200 font-mono text-center"
+                              className="w-14 bg-white dark:bg-slate-900 border border-orange-700/60 rounded px-1.5 py-0.5 text-xs text-orange-800 dark:text-orange-200 font-mono text-center"
                             />
-                            <span className="text-[10px] text-orange-300">phút</span>
+                            <span className="text-[10px] text-orange-700 dark:text-orange-300">phút</span>
                             <input
                               type="time"
                               value={staff.earlyOut || ''}
                               onChange={e => handleUpdateLateEarly(staff.id, 'earlyOut', e.target.value)}
-                              className="w-18 bg-slate-900 border border-orange-700/60 rounded px-1.5 py-0.5 text-xs text-orange-200 font-mono text-center ml-1"
+                              className="w-18 bg-white dark:bg-slate-900 border border-orange-700/60 rounded px-1.5 py-0.5 text-xs text-orange-800 dark:text-orange-200 font-mono text-center ml-1"
                             />
                           </div>
                         ) : (
@@ -900,9 +900,9 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                                 className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors ${
                                   staffLocked
                                     ? isRegime
-                                      ? 'bg-indigo-950/70 text-indigo-300 border-indigo-600/70'
-                                      : 'bg-amber-950/70 text-amber-300 border-amber-600/70'
-                                    : 'bg-slate-800 hover:bg-amber-950/60 text-slate-300 hover:text-amber-300 border-slate-700'
+                                      ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border-indigo-600/70'
+                                      : 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-600/70'
+                                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-slate-700 dark:text-slate-300 hover:text-amber-300 border-slate-300 dark:border-slate-700'
                                 }`}
                               >
                                 {staffLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
@@ -916,8 +916,8 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                             title={isStaffQrEnabled(staff) ? 'Khóa quyền QR' : 'Cấp quyền QR'}
                             className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors ${
                               isStaffQrEnabled(staff)
-                                ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60'
-                                : 'bg-rose-950/60 text-rose-300 border-rose-700/60'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-700/60'
+                                : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-700/60'
                             }`}
                           >
                             {isStaffQrEnabled(staff) ? <ShieldCheck className="w-3 h-3" /> : <ShieldOff className="w-3 h-3" />}
@@ -925,7 +925,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                           <button
                             type="button"
                             onClick={() => setIdCardModalStaff(staff)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-cyan-700 text-cyan-200 hover:text-white border border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-cyan-700 text-sky-800 dark:text-cyan-200 hover:text-white border border-slate-300 dark:border-slate-700 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
                             title="Xem thẻ nhân viên"
                           >
                             <CreditCard className="w-3 h-3" />
@@ -934,7 +934,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                           <button
                             type="button"
                             onClick={() => printEmployeeIdCard(staff)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/50 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-600/20 hover:bg-cyan-600 text-sky-700 dark:text-cyan-300 hover:text-white border border-cyan-500/50 text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
                             title="In thẻ nhân viên"
                           >
                             <Printer className="w-3 h-3" />
@@ -943,7 +943,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                           <button
                             type="button"
                             onClick={() => setQrModalStaff(staff)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-950/50 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-700/60 text-[11px] font-semibold cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-50 dark:bg-cyan-950/50 hover:bg-cyan-600 text-sky-700 dark:text-cyan-300 hover:text-white border border-cyan-700/60 text-[11px] font-semibold cursor-pointer transition-colors"
                           >
                             <QrCode className="w-3 h-3" />
                             <span>QR</span>
@@ -954,10 +954,10 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                             title="Cài đặt chấm công khuôn mặt & đồng bộ"
                             className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                               isStaffFaceEnabled(staff)
-                                ? 'bg-sky-950/70 hover:bg-sky-600 text-sky-300 hover:text-white border-sky-600/60'
+                                ? 'bg-sky-950/70 hover:bg-sky-600 text-sky-700 dark:text-sky-300 hover:text-white border-sky-600/60'
                                 : isStaffFaceEnrolled(staff)
-                                ? 'bg-amber-950/60 hover:bg-amber-700 text-amber-300 hover:text-white border-amber-700/60'
-                                : 'bg-slate-800 hover:bg-sky-700 text-slate-300 hover:text-white border-slate-700'
+                                ? 'bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-700 text-amber-700 dark:text-amber-300 hover:text-white border-amber-700/60'
+                                : 'bg-slate-100 dark:bg-slate-800 hover:bg-sky-700 text-slate-700 dark:text-slate-300 hover:text-white border-slate-300 dark:border-slate-700'
                             }`}
                           >
                             <ScanFace className="w-3 h-3" />
@@ -965,7 +965,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                           </button>
                           <button
                             onClick={() => { setSelectedStaff(staff); setShowOtModal(true); }}
-                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[11px] font-medium transition-colors cursor-pointer"
+                            className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sky-700 dark:text-cyan-300 text-[11px] font-medium transition-colors cursor-pointer"
                           >
                             + Tăng ca
                           </button>
@@ -983,60 +983,60 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
       {/* Modal Thêm Nhân Viên Mới */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-5 space-y-4 text-xs shadow-2xl animate-in zoom-in-95">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Users className="w-4 h-4 text-cyan-400" />
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-5 space-y-4 text-xs shadow-2xl animate-in zoom-in-95">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Users className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
                 <span>Thêm Nhân Viên QUỲNH TEA Mới</span>
               </h3>
-              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setShowAddModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleAddStaff} className="space-y-3">
               <div>
-                <label className="block text-slate-300 font-medium mb-1">Họ Và Tên</label>
+                <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Họ Và Tên</label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={e => setFullName(e.target.value)}
                   placeholder="VD: Nguyễn Văn Quân"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:border-cyan-500 focus:outline-hidden"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-hidden"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Mã Nhân Viên</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Mã Nhân Viên</label>
                   <input
                     type="text"
                     value={employeeId}
                     onChange={e => setEmployeeId(e.target.value)}
                     placeholder="VD: NV012"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono focus:border-cyan-500 focus:outline-hidden"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono focus:border-cyan-500 focus:outline-hidden"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Số Điện Thoại</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Số Điện Thoại</label>
                   <input
                     type="text"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
                     placeholder="VD: 0987-xxx-xxx"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono focus:border-cyan-500 focus:outline-hidden"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono focus:border-cyan-500 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-300 font-medium mb-1">Bộ Phận QUỲNH TEA</label>
+                <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Bộ Phận QUỲNH TEA</label>
                 <select
                   value={department}
                   onChange={e => handleDepartmentChange(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                 >
                   {QUYNH_TEA_DEPARTMENTS.map((deptOption) => (
                     <option key={deptOption} value={deptOption}>
@@ -1048,7 +1048,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Vị Trí Công Việc</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Vị Trí Công Việc</label>
                   <select
                     value={
                       isCustomPosition || !departmentPositions.includes(position)
@@ -1067,7 +1067,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                         setPosition(val);
                       }
                     }}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                   >
                     {departmentPositions.map((posOption) => (
                       <option key={posOption} value={posOption}>
@@ -1082,17 +1082,17 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                       value={position}
                       onChange={e => setPosition(e.target.value)}
                       placeholder="VD: Nhân viên phục vụ, Barista..."
-                      className="w-full mt-2 bg-slate-950 border border-cyan-500/50 rounded-lg p-2 text-slate-200"
+                      className="w-full mt-2 bg-slate-50 dark:bg-slate-950 border border-cyan-500/50 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                       required
                     />
                   )}
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Ca Làm Việc</label>
+                  <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Ca Làm Việc</label>
                   <select
                     value={shift}
                     onChange={e => setShift(e.target.value as any)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                   >
                     <option value="DAY">Ca Ngày (08:00 - 20:00)</option>
                     <option value="NIGHT">Ca Đêm (20:00 - 08:00)</option>
@@ -1101,22 +1101,22 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-300 font-medium mb-1">Ngày Vào Làm (Ngày Tạo)</label>
+                <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Ngày Vào Làm (Ngày Tạo)</label>
                 <input
                   type="date"
                   value={joinDateIso}
                   onChange={e => setJoinDateIso(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono"
                   required
                 />
               </div>
 
-              <div className="pt-2 border-t border-slate-800">
-                <label className="block text-slate-300 font-medium mb-1">Trạng Thái Điểm Danh Ban Đầu</label>
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+                <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Trạng Thái Điểm Danh Ban Đầu</label>
                 <select
                   value={newAttendance}
                   onChange={e => setNewAttendance(e.target.value as AttendanceStatus)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-semibold"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-semibold"
                 >
                   <option value="Đúng giờ">Đúng giờ</option>
                   <option value="Đi muộn">Đi muộn (Muộn giờ)</option>
@@ -1129,8 +1129,8 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
               </div>
 
               {newAttendance === 'Đi muộn' && (
-                <div className="bg-amber-950/40 border border-amber-800/60 p-3 rounded-lg space-y-2 animate-in fade-in">
-                  <div className="flex items-center gap-1.5 text-amber-300 font-semibold text-xs">
+                <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 p-3 rounded-lg space-y-2 animate-in fade-in">
+                  <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-semibold text-xs">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
                     <span>Thời gian đi muộn:</span>
                   </div>
@@ -1143,7 +1143,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                         max="480"
                         value={newLateMinutes}
                         onChange={e => setNewLateMinutes(parseInt(e.target.value) || 0)}
-                        className="w-full bg-slate-900 border border-amber-700 rounded p-1.5 text-xs text-amber-200 font-mono"
+                        className="w-full bg-white dark:bg-slate-900 border border-amber-700 rounded p-1.5 text-xs text-amber-800 dark:text-amber-200 font-mono"
                       />
                     </div>
                     <div>
@@ -1152,7 +1152,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                         type="time"
                         value={newLateIn}
                         onChange={e => setNewLateIn(e.target.value)}
-                        className="w-full bg-slate-900 border border-amber-700 rounded p-1.5 text-xs text-amber-200 font-mono"
+                        className="w-full bg-white dark:bg-slate-900 border border-amber-700 rounded p-1.5 text-xs text-amber-800 dark:text-amber-200 font-mono"
                       />
                     </div>
                   </div>
@@ -1161,7 +1161,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
 
               {newAttendance === 'Về sớm' && (
                 <div className="bg-orange-950/40 border border-orange-800/60 p-3 rounded-lg space-y-2 animate-in fade-in">
-                  <div className="flex items-center gap-1.5 text-orange-300 font-semibold text-xs">
+                  <div className="flex items-center gap-1.5 text-orange-700 dark:text-orange-300 font-semibold text-xs">
                     <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />
                     <span>Thời gian về sớm:</span>
                   </div>
@@ -1174,7 +1174,7 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                         max="480"
                         value={newEarlyMinutes}
                         onChange={e => setNewEarlyMinutes(parseInt(e.target.value) || 0)}
-                        className="w-full bg-slate-900 border border-orange-700 rounded p-1.5 text-xs text-orange-200 font-mono"
+                        className="w-full bg-white dark:bg-slate-900 border border-orange-700 rounded p-1.5 text-xs text-orange-800 dark:text-orange-200 font-mono"
                       />
                     </div>
                     <div>
@@ -1183,32 +1183,32 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                         type="time"
                         value={newEarlyOut}
                         onChange={e => setNewEarlyOut(e.target.value)}
-                        className="w-full bg-slate-900 border border-orange-700 rounded p-1.5 text-xs text-orange-200 font-mono"
+                        className="w-full bg-white dark:bg-slate-900 border border-orange-700 rounded p-1.5 text-xs text-orange-800 dark:text-orange-200 font-mono"
                       />
                     </div>
                   </div>
                 </div>
               )}
 
-              <div className="pt-2 border-t border-slate-800">
-                <label className="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+                <label className="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={newQrEnabled}
                     onChange={e => setNewQrEnabled(e.target.checked)}
                     className="w-4 h-4 accent-cyan-500 rounded cursor-pointer"
                   />
-                  <span className="text-slate-200 font-medium">
+                  <span className="text-slate-800 dark:text-slate-200 font-medium">
                     Tự động tạo &amp; cấp quyền Mã QR truy cập nhanh hồ sơ
                   </span>
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer"
                 >
                   Hủy
                 </button>
@@ -1227,14 +1227,14 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
       {/* Modal Đăng Ký Tăng Ca */}
       {showOtModal && selectedStaff && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-sm w-full p-5 space-y-4 text-xs shadow-2xl">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-cyan-400" />
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-sm w-full p-5 space-y-4 text-xs shadow-2xl">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Clock className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
               <span>Đăng Ký Tăng Ca: {selectedStaff.fullName}</span>
             </h3>
 
             <div>
-              <label className="block text-slate-300 font-medium mb-1">Số giờ tăng ca</label>
+              <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Số giờ tăng ca</label>
               <input
                 type="number"
                 value={otHours}
@@ -1242,25 +1242,25 @@ export const QuynhTeaStaff: React.FC<QuynhTeaStaffProps> = ({
                 min={0.5}
                 max={12}
                 step={0.5}
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono"
+                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-slate-300 font-medium mb-1">Lý do tăng ca</label>
+              <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">Lý do tăng ca</label>
               <input
                 type="text"
                 value={otReason}
                 onChange={e => setOtReason(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setShowOtModal(false)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer"
               >
                 Hủy
               </button>

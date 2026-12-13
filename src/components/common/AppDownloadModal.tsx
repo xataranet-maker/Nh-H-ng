@@ -54,8 +54,8 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
       fileHint: 'File .exe cài đặt & bản Portable (.zip)',
       installNote: 'Giải nén rồi chạy file Setup.exe để cài đặt hoặc mở bản chạy ngay.',
       url: sanitizeDownloadUrl(resolved.windowsUrl),
-      accentClass: 'border-sky-500/35 bg-sky-950/20',
-      badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      accentClass: 'border-sky-500/35 bg-sky-50 dark:bg-sky-950/20',
+      badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
       icon: <Monitor className="w-5 h-5 text-sky-400" />,
     },
     {
@@ -65,9 +65,9 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
       fileHint: 'File .apk / .zip cài đặt trực tiếp',
       installNote: 'Giải nén (nếu là .zip), chạm file .apk và cho phép "Cài đặt ứng dụng không rõ nguồn gốc".',
       url: sanitizeDownloadUrl(resolved.androidUrl),
-      accentClass: 'border-emerald-500/35 bg-emerald-950/20',
-      badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-      icon: <Smartphone className="w-5 h-5 text-emerald-400" />,
+      accentClass: 'border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/20',
+      badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+      icon: <Smartphone className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
     },
     {
       id: 'macos',
@@ -76,8 +76,8 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
       fileHint: 'File .dmg / .zip cho macOS',
       installNote: 'Mở file .dmg rồi kéo ứng dụng vào thư mục Applications (Ứng dụng).',
       url: sanitizeDownloadUrl(resolved.macosUrl),
-      accentClass: 'border-indigo-500/35 bg-indigo-950/20',
-      badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+      accentClass: 'border-indigo-500/35 bg-indigo-50 dark:bg-indigo-950/20',
+      badgeClass: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
       icon: <Laptop className="w-5 h-5 text-indigo-400" />,
     },
     {
@@ -87,19 +87,19 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
       fileHint: 'Gói .ipa / PWA Safari',
       installNote: 'Nếu dùng file .ipa chưa ký cần cài qua AltStore/Sideloadly/MDM, hoặc cài nhanh bằng Safari PWA bên dưới.',
       url: sanitizeDownloadUrl(resolved.iosUrl),
-      accentClass: 'border-amber-500/35 bg-amber-950/20',
-      badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-      icon: <Apple className="w-5 h-5 text-amber-300" />,
+      accentClass: 'border-amber-500/35 bg-amber-50 dark:bg-amber-950/20',
+      badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+      icon: <Apple className="w-5 h-5 text-amber-700 dark:text-amber-300" />,
     },
   ];
 
   const configuredCount = platforms.filter((p) => Boolean(p.url)).length;
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
-      <div className="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl text-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-50 dark:bg-slate-950/85 backdrop-blur-sm p-4">
+      <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 shadow-2xl text-slate-900 dark:text-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900/95">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-slate-900/95">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="/app-logo.png"
@@ -108,16 +108,16 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-bold text-white truncate">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
                   Tải Ứng Dụng QUỲNH TEA · F&amp;B &amp; HRM
                 </h3>
                 {resolved.releaseVersion && (
-                  <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px] font-mono font-semibold">
+                  <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-sky-700 dark:text-cyan-300 text-[10px] font-mono font-semibold">
                     {resolved.releaseVersion}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Chọn phiên bản phù hợp cho Windows, Android hoặc thiết bị Apple của bạn.
               </p>
             </div>
@@ -126,7 +126,7 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
             title="Đóng"
           >
             <X className="w-5 h-5" />
@@ -136,7 +136,7 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
         {/* Body */}
         <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar">
           {configuredCount === 0 && (
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-950/35 border border-amber-500/30 text-xs text-amber-200">
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200">
               <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Quản trị viên chưa gắn link file cài đặt trực tiếp.</p>
@@ -156,14 +156,14 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-2 rounded-lg bg-slate-900/90 border border-slate-700/70 shrink-0">
+                      <div className="p-2 rounded-lg bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/70 shrink-0">
                         {item.icon}
                       </div>
                       <div>
-                        <h4 className="text-xs sm:text-sm font-bold text-white leading-tight">
+                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
                           {item.title}
                         </h4>
-                        <p className="text-[11px] text-slate-400">{item.subtitle}</p>
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400">{item.subtitle}</p>
                       </div>
                     </div>
                   </div>
@@ -172,7 +172,7 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
                     {item.fileHint}
                   </span>
 
-                  <p className="text-[11px] text-slate-300/90 leading-relaxed">
+                  <p className="text-[11px] text-slate-700 dark:text-slate-300/90 leading-relaxed">
                     {item.installNote}
                   </p>
                 </div>
@@ -191,7 +191,7 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
                       <ExternalLink className="w-3 h-3 opacity-80" />
                     </a>
                   ) : (
-                    <div className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-800/80 border border-slate-700/70 text-slate-400 text-[11px] font-medium">
+                    <div className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700/70 text-slate-600 dark:text-slate-400 text-[11px] font-medium">
                       <span>Chưa cập nhật link tải</span>
                     </div>
                   )}
@@ -201,17 +201,17 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
           </div>
 
           {/* Instant PWA Install Option */}
-          <div className="rounded-xl bg-slate-800/60 border border-slate-700/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <div className="p-2 rounded-lg bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shrink-0">
+              <div className="p-2 rounded-lg bg-cyan-500/15 text-sky-600 dark:text-cyan-400 border border-cyan-500/30 shrink-0">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <span>Cài Nhanh Trực Tiếp (Web App / PWA)</span>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   Không cần tải bộ cài nặng, tự động cập nhật bản mới nhất cho Chrome, Edge và Safari iOS.
                 </p>
               </div>
@@ -224,7 +224,7 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
                   onClose();
                   onTriggerPwaInstall();
                 }}
-                className="shrink-0 px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="shrink-0 px-3.5 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-600 text-slate-900 dark:text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cài Bản Web/PWA
               </button>

@@ -124,25 +124,25 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
 
   return (
     <div className="p-6 max-w-xl mx-auto space-y-6">
-      <div className="pb-4 border-b border-slate-800 px-7 sm:px-0 text-center sm:text-left">
-        <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <UserPlus className="w-5 h-5 text-emerald-400 shrink-0" />
+      <div className="pb-4 border-b border-slate-200 dark:border-slate-800 px-7 sm:px-0 text-center sm:text-left">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <UserPlus className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>Thêm Nhân Viên Mới Vào Quỳnh Tea</span>
         </h2>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
           Tạo hồ sơ, gán bộ phận Quỳnh Tea và hệ thống tự động sinh Mã QR truy cập nhanh hồ sơ nhân viên.
         </p>
       </div>
 
       {success && (
-        <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800 text-emerald-300 text-xs flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+          <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>Đã tạo hồ sơ nhân viên &amp; tự động khởi tạo Mã QR cá nhân thành công!</span>
         </div>
       )}
 
       {createdStaff && (
-        <div className="bg-slate-900/95 border border-cyan-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4 shadow-xl">
+        <div className="bg-white dark:bg-slate-900/95 border border-cyan-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4 shadow-xl">
           <div className="bg-white p-2 rounded-xl shrink-0">
             <EmployeeQRCodeSvg
               staff={createdStaff}
@@ -152,19 +152,19 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
           </div>
           <div className="flex-1 text-center sm:text-left space-y-2 text-xs">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-cyan-400">
                 Mã QR Tự Động Cho Nhân Viên Mới
               </div>
-              <div className="text-sm font-bold text-white mt-0.5">
+              <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                 {createdStaff.fullName} ({createdStaff.employeeId})
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
+              <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                 Trạng thái:{' '}
                 <span
                   className={
                     createdStaff.qrAccessEnabled !== false
-                      ? 'text-emerald-400 font-semibold'
-                      : 'text-rose-400 font-semibold'
+                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                      : 'text-rose-600 dark:text-rose-400 font-semibold'
                   }
                 >
                   {createdStaff.qrAccessEnabled !== false
@@ -172,7 +172,7 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
                     : 'Đang khóa truy cập QR'}
                 </span>
               </div>
-              <div className="text-[11px] text-amber-300 mt-0.5">
+              <div className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
                 Mã PIN đăng nhập &amp; QR mặc định: <strong className="font-mono">123</strong> (yêu cầu đổi ở lần đầu).
               </div>
             </div>
@@ -193,8 +193,8 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
                 }
                 className={`px-3 py-1.5 rounded-lg border font-semibold cursor-pointer flex items-center gap-1 ${
                   createdStaff.qrAccessEnabled !== false
-                    ? 'bg-rose-950/50 border-rose-700/60 text-rose-300 hover:bg-rose-900/60'
-                    : 'bg-emerald-950/50 border-emerald-700/60 text-emerald-300 hover:bg-emerald-900/60'
+                    ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-700/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60'
+                    : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-700/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-900/60'
                 }`}
               >
                 {createdStaff.qrAccessEnabled !== false ? (
@@ -214,13 +214,13 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 text-xs">
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
         <div>
-          <label className="block text-slate-300 mb-1">Bộ Phận (Quỳnh Tea)</label>
+          <label className="block text-slate-700 dark:text-slate-300 mb-1">Bộ Phận (Quỳnh Tea)</label>
           <select
             value={department}
             onChange={e => handleDepartmentChange(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
           >
             {QUYNH_TEA_DEPARTMENTS.map((deptOption) => (
               <option key={deptOption} value={deptOption}>
@@ -231,36 +231,36 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
         </div>
 
         <div>
-          <label className="block text-slate-300 mb-1">Họ Và Tên</label>
+          <label className="block text-slate-700 dark:text-slate-300 mb-1">Họ Và Tên</label>
           <input
             type="text"
             value={fullName}
             onChange={e => setFullName(e.target.value)}
             placeholder="VD: Trần Văn Nam"
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
             required
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-slate-300 mb-1">Mã Nhân Viên</label>
+            <label className="block text-slate-700 dark:text-slate-300 mb-1">Mã Nhân Viên</label>
             <input
               type="text"
               value={employeeId}
               onChange={e => setEmployeeId(e.target.value)}
               placeholder="VD: NV025"
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono"
               required
             />
           </div>
           <div>
-            <label className="block text-slate-300 mb-1">Ngày Vào Làm (Ngày Tạo)</label>
+            <label className="block text-slate-700 dark:text-slate-300 mb-1">Ngày Vào Làm (Ngày Tạo)</label>
             <input
               type="date"
               value={joinDateIso}
               onChange={e => setJoinDateIso(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono"
               required
             />
           </div>
@@ -268,7 +268,7 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-slate-300 mb-1">Vị Trí / Chức Vụ</label>
+            <label className="block text-slate-700 dark:text-slate-300 mb-1">Vị Trí / Chức Vụ</label>
             <select
               value={
                 isCustomPosition || !departmentPositions.includes(position)
@@ -287,7 +287,7 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
                   setPosition(val);
                 }
               }}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
             >
               {departmentPositions.map((posOption) => (
                 <option key={posOption} value={posOption}>
@@ -302,17 +302,17 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
                 value={position}
                 onChange={(e) => setPosition(e.target.value)}
                 placeholder="VD: Nhân viên phục vụ, Barista..."
-                className="w-full mt-2 bg-slate-950 border border-cyan-500/50 rounded-lg p-2 text-slate-200"
+                className="w-full mt-2 bg-slate-50 dark:bg-slate-950 border border-cyan-500/50 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                 required
               />
             )}
           </div>
           <div>
-            <label className="block text-slate-300 mb-1">Ca Làm Việc</label>
+            <label className="block text-slate-700 dark:text-slate-300 mb-1">Ca Làm Việc</label>
             <select
               value={shift}
               onChange={e => setShift(e.target.value as any)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
             >
               <option value="DAY">Ca Ngày (08:00 - 20:00)</option>
               <option value="NIGHT">Ca Đêm (20:00 - 08:00)</option>
@@ -321,25 +321,25 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
         </div>
 
         <div>
-          <label className="block text-slate-300 mb-1">Số Điện Thoại</label>
+          <label className="block text-slate-700 dark:text-slate-300 mb-1">Số Điện Thoại</label>
           <input
             type="tel"
             value={phone}
             onChange={e => setPhone(e.target.value)}
             placeholder="VD: 0987123456"
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 font-mono"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 font-mono"
           />
         </div>
 
         {/* Auto QR Access Toggle */}
-        <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
+        <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 cursor-pointer">
           <div className="flex items-center gap-2.5">
-            <QrCode className="w-4 h-4 text-cyan-400 shrink-0" />
+            <QrCode className="w-4 h-4 text-sky-600 dark:text-cyan-400 shrink-0" />
             <div>
-              <div className="font-semibold text-slate-200">
+              <div className="font-semibold text-slate-800 dark:text-slate-200">
                 Tự động tạo &amp; cấp quyền Mã QR hồ sơ
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-600 dark:text-slate-400">
                 Cho phép quét mã QR để vào thẳng hồ sơ nhân viên không cần đăng nhập
               </div>
             </div>
@@ -348,7 +348,7 @@ export const HRAddStaff: React.FC<HRAddStaffProps> = ({
             type="checkbox"
             checked={qrAccessEnabled}
             onChange={(e) => setQrAccessEnabled(e.target.checked)}
-            className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-cyan-500 cursor-pointer"
+            className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-cyan-500 cursor-pointer"
           />
         </label>
 

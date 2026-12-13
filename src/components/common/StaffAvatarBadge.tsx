@@ -24,7 +24,7 @@ export const StaffAvatarBadge: React.FC<StaffAvatarBadgeProps> = ({
   if (avatarSrc && !imgError) {
     return (
       <div
-        className={`${sizeClass} shrink-0 overflow-hidden border border-cyan-500/50 bg-slate-950 shadow-inner`}
+        className={`${sizeClass} shrink-0 overflow-hidden border border-cyan-500/50 bg-slate-50 dark:bg-slate-950 shadow-inner`}
       >
         <img
           src={avatarSrc}

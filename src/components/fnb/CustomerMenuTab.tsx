@@ -66,6 +66,7 @@ import { CustomerMobileBottomNav, CustomerMobileNavTab } from './CustomerMobileB
 import { FlyingCartItemData, FlyingCartItemOverlay } from './FlyingCartItemOverlay';
 import { resolveApiUrl } from '../../lib/apiBase';
 import { ThemeWeatherTogglePill } from '../common/ThemeWeatherTogglePill';
+import { HeaderSkyBackdrop } from '../common/HeaderSkyBackdrop';
 import {
   buildSocialShareUrl,
   getShareableMenuUrl,
@@ -163,27 +164,27 @@ const getCategoryIcon = (categoryId: string, supportsDrink?: boolean): React.Com
 const ORDER_STATUS_LABEL: Record<FnbOrderStatus, { text: string; className: string }> = {
   PENDING: {
     text: 'Chờ bếp/bar nhận',
-    className: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    className: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
   },
   PREPARING: {
     text: 'Đang pha chế / nấu',
-    className: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+    className: 'bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border-cyan-500/30',
   },
   READY: {
     text: 'Sẵn sàng phục vụ',
-    className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    className: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
   },
   SERVED: {
     text: 'Đã lên món',
-    className: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+    className: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
   },
   PAID: {
     text: 'Đã thanh toán',
-    className: 'bg-slate-700/60 text-slate-300 border-slate-600/40',
+    className: 'bg-slate-200 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 border-slate-600/40',
   },
   CANCELLED: {
     text: 'Đã hủy',
-    className: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    className: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
   },
 };
 
@@ -1020,7 +1021,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             <ShoppingBag className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-white truncate">Đơn Chọn Món</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">Đơn Chọn Món</h3>
             <p className="text-[11px] text-emerald-200/80 truncate">
               {selectedTable?.name || 'Mang Về'} · {cartCount} món
             </p>
@@ -1030,7 +1031,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           <button
             type="button"
             onClick={() => setCart([])}
-            className="text-[11px] text-rose-400 hover:text-rose-300 font-medium cursor-pointer whitespace-nowrap shrink-0"
+            className="text-[11px] text-rose-600 dark:text-rose-400 hover:text-rose-300 font-medium cursor-pointer whitespace-nowrap shrink-0"
           >
             Xóa hết
           </button>
@@ -1043,7 +1044,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         {cart.length === 0 ? (
           <div className="py-6 text-center space-y-2">
             <Coffee className="w-8 h-8 text-slate-600 mx-auto" />
-            <p className="text-xs font-medium text-slate-400">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               Chưa có món nào trong đơn của bạn.
             </p>
             <p className="text-[11px] text-slate-500">
@@ -1058,7 +1059,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="p-2.5 rounded-xl bg-slate-950/75 border border-emerald-500/20 space-y-2"
+                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/75 border border-emerald-500/20 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     {thumbUrl && (
@@ -1066,15 +1067,15 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                         src={thumbUrl}
                         alt={item.name}
                         referrerPolicy="no-referrer"
-                        className="w-10 h-10 rounded-lg object-cover border border-slate-700/80 shrink-0"
+                        className="w-10 h-10 rounded-lg object-cover border border-slate-300 dark:border-slate-700/80 shrink-0"
                       />
                     )}
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-white leading-snug">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
                         {item.name}
                       </div>
                       {(item.size || item.sugar || item.ice) && (
-                        <div className="text-[11px] text-slate-400 mt-0.5">
+                        <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                           {[
                             item.size ? `Size ${item.size}` : null,
                             item.sugar ? `Đường ${item.sugar}` : null,
@@ -1112,27 +1113,27 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
-                    <div className="inline-flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg p-0.5">
+                    <div className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-0.5">
                       <button
                         type="button"
                         onClick={() => updateCartItemQty(item.id, -1)}
-                        className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                        className="w-6 h-6 rounded flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
-                      <span className="w-6 text-center text-xs font-bold text-white tabular-nums">
+                      <span className="w-6 text-center text-xs font-bold text-slate-900 dark:text-white tabular-nums">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateCartItemQty(item.id, 1)}
-                        className="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer"
+                        className="w-6 h-6 rounded flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
 
-                    <div className="text-xs font-bold text-amber-300 tabular-nums">
+                    <div className="text-xs font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                       {formatVnd(item.unitPrice * item.quantity)}
                     </div>
                   </div>
@@ -1143,12 +1144,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
         )}
 
         {/* Table Selector & Customer Info */}
-        <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+        <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2.5">
           <div>
-            <label className="block text-[11px] font-medium text-slate-400 mb-1.5">
+            <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               Hình thức phục vụ
             </label>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 text-[11px]">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px]">
               {(
                 [
                   { id: 'DINE_IN', label: 'Tại Bàn' },
@@ -1163,7 +1164,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   className={`py-1.5 px-2 rounded-lg font-bold transition-colors cursor-pointer whitespace-nowrap ${
                     serviceMode === opt.id
                       ? 'bg-amber-500 text-slate-950 shadow'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -1180,12 +1181,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   onSelectTableId(e.target.value);
                   setHasScannedTable(true);
                 }}
-                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer"
+                className="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 cursor-pointer"
               >
                 {tables
                   .filter((t) => t.id !== 'TAKEAWAY' && t.id !== 'DELIVERY')
                   .map((t) => (
-                    <option key={t.id} value={t.id} className="bg-slate-900 text-white">
+                    <option key={t.id} value={t.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                       {t.name} ({t.zone})
                       {t.status === 'OCCUPIED'
                         ? ' · Đang có khách'
@@ -1204,14 +1205,14 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder={serviceMode === 'DELIVERY' ? 'Họ tên người nhận *' : 'Tên khách (tuỳ chọn)'}
-              className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+              className="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
             />
             <input
               type="tel"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder={serviceMode === 'DELIVERY' ? 'SĐT nhận hàng *' : 'SĐT (nếu mang về)'}
-              className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+              className="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
             />
           </div>
 
@@ -1222,10 +1223,10 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 value={customerAddress}
                 onChange={(e) => setCustomerAddress(e.target.value)}
                 placeholder="Địa chỉ giao hàng chi tiết (số nhà, tên đường, quận/huyện...) *"
-                className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"
+                className="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"
               />
-              <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 text-[10.5px]">
-                <span className="text-slate-300 truncate font-mono tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-[10.5px]">
+                <span className="text-slate-700 dark:text-slate-300 truncate font-mono tabular-nums">
                   {typeof customerLat === 'number' && typeof customerLng === 'number'
                     ? `GPS: ${customerLat.toFixed(4)}, ${customerLng.toFixed(4)}`
                     : 'Chưa ghim vị trí GPS'}
@@ -1275,7 +1276,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                         { enableHighAccuracy: true, timeout: 10000 }
                       );
                     }}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold cursor-pointer disabled:opacity-50"
                   >
                     {isLocatingCartGps ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -1288,7 +1289,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowCustomerProfileModal(true)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-sky-700 dark:text-cyan-300 font-bold cursor-pointer"
                     >
                       <MapPin className="w-3 h-3" />
                       <span>Bản đồ</span>
@@ -1298,7 +1299,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               </div>
               {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px]">
-                  <span className="text-amber-200 truncate">Đăng ký tài khoản để lưu địa chỉ:</span>
+                  <span className="text-amber-800 dark:text-amber-200 truncate">Đăng ký tài khoản để lưu địa chỉ:</span>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
@@ -1310,7 +1311,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                     <button
                       type="button"
                       onClick={() => setCustomerModalMode('login')}
-                      className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-sky-700 dark:text-cyan-300 font-bold cursor-pointer"
                     >
                       Đăng nhập
                     </button>
@@ -1323,9 +1324,9 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       </div>
 
       {/* Footer Checkout */}
-      <div className="p-3.5 border-t border-slate-800 space-y-2.5 shrink-0 bg-slate-950/85">
+      <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 space-y-2.5 shrink-0 bg-slate-50 dark:bg-slate-950/85">
         {cartError && (
-          <div className="p-2 rounded-lg bg-rose-950/75 border border-rose-500/50 text-rose-200 text-[11px] font-medium">
+          <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/75 border border-rose-500/50 text-rose-800 dark:text-rose-200 text-[11px] font-medium">
             {cartError}
           </div>
         )}
@@ -1335,17 +1336,17 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           value={orderNote}
           onChange={(e) => setOrderNote(e.target.value)}
           placeholder="Ghi chú chung cho bếp / bar (ít ngọt, ra món cùng lúc...)"
-          className="w-full rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+          className="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
         />
 
         {isSharePromoActive && (
-          <div className="p-2.5 rounded-xl bg-gradient-to-r from-pink-950/60 via-slate-900 to-amber-950/40 border border-pink-500/35 space-y-2">
+          <div className="p-2.5 rounded-xl bg-gradient-to-r from-pink-50 via-white to-amber-50 dark:from-pink-950/60 dark:via-slate-900 dark:to-amber-950/40 border border-pink-300 dark:border-pink-500/35 space-y-2">
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-bold text-pink-200 flex items-center gap-1">
-                <Gift className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+              <span className="font-bold text-pink-800 dark:text-pink-200 flex items-center gap-1">
+                <Gift className="w-3.5 h-3.5 text-pink-600 dark:text-pink-400 shrink-0" />
                 <span>Chia sẻ MXH giảm -{formatVnd(shareConfig.discountPerShare)}/lần</span>
               </span>
-              <span className="text-[10px] font-mono text-amber-300 font-bold shrink-0">
+              <span className="text-[10px] font-mono text-amber-700 dark:text-amber-300 font-bold shrink-0">
                 {shareCount > 0
                   ? `Đã dùng ${shareCount}${maxSharesLimit > 0 ? `/${maxSharesLimit}` : ''} lượt`
                   : maxSharesLimit > 0
@@ -1358,7 +1359,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 [
                   { id: 'facebook', label: 'FB', name: 'Facebook', cls: 'bg-blue-600/80 hover:bg-blue-500 text-white' },
                   { id: 'zalo', label: 'Zalo', name: 'Zalo', cls: 'bg-sky-600/80 hover:bg-sky-500 text-white' },
-                  { id: 'threads', label: 'Threads', name: 'Threads', cls: 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600' },
+                  { id: 'threads', label: 'Threads', name: 'Threads', cls: 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-600' },
                   { id: 'telegram', label: 'Tele', name: 'Telegram', cls: 'bg-cyan-600/80 hover:bg-cyan-500 text-white' },
                 ] as const
               ).map((p) => (
@@ -1378,7 +1379,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               <button
                 type="button"
                 onClick={() => void handleNativeOrCopyShare()}
-                className="py-1.5 rounded-lg text-[10px] font-extrabold text-center bg-pink-500/25 hover:bg-pink-500 hover:text-slate-950 border border-pink-400/50 text-pink-200 cursor-pointer transition-colors"
+                className="py-1.5 rounded-lg text-[10px] font-extrabold text-center bg-pink-500/25 hover:bg-pink-500 hover:text-slate-950 border border-pink-400/50 text-pink-800 dark:text-pink-200 cursor-pointer transition-colors"
                 title="Chia sẻ qua ứng dụng điện thoại hoặc sao chép link"
               >
                 App ĐT
@@ -1389,22 +1390,22 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
         <div className="space-y-1">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">Tổng tạm tính ({cartCount} món)</span>
-            <span className="text-sm font-bold text-slate-200 tabular-nums">
+            <span className="text-slate-600 dark:text-slate-400">Tổng tạm tính ({cartCount} món)</span>
+            <span className="text-sm font-bold text-slate-800 dark:text-slate-200 tabular-nums">
               {formatVnd(cartSubtotal)}
             </span>
           </div>
           {cartShareDiscount > 0 && (
-            <div className="flex items-center justify-between text-xs text-pink-300 font-semibold">
+            <div className="flex items-center justify-between text-xs text-pink-700 dark:text-pink-300 font-semibold">
               <span>Giảm chia sẻ MXH ({shareCount} lần)</span>
               <span className="font-mono font-bold tabular-nums">
                 -{formatVnd(cartSubtotal > 0 ? Math.min(cartSubtotal, cartShareDiscount) : cartShareDiscount)}
               </span>
             </div>
           )}
-          <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-800/80">
-            <span className="font-bold text-slate-200">Thành tiền thanh toán</span>
-            <span className="text-base font-extrabold text-amber-300 tabular-nums">
+          <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200 dark:border-slate-800/80">
+            <span className="font-bold text-slate-800 dark:text-slate-200">Thành tiền thanh toán</span>
+            <span className="text-base font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
               {formatVnd(cartNetTotal)}
             </span>
           </div>
@@ -1423,7 +1424,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
   );
 
   return (
-    <div className="min-h-full text-slate-100 pb-24 xl:pb-8 relative">
+    <div className="min-h-full text-slate-900 dark:text-slate-100 pb-24 xl:pb-8 relative">
       {/* Floating Sold-Out Notification */}
       {soldOutAlert && (
         <div
@@ -1533,94 +1534,97 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       )}
 
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-6 pb-32 sm:pb-16">
-        {/* Universal Menu Header with Quỳnh Tea Logo & Theme/Weather Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/app-logo.png"
-              alt="QUỲNH TEA"
-              referrerPolicy="no-referrer"
-              className="w-9 h-9 object-contain rounded-xl bg-slate-950/60 p-1 border border-amber-400/30 shadow-md"
-            />
-            <div>
-              <div className="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                <span>QUỲNH TEA · BISTRO, TEA &amp; CAFE</span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-extrabold uppercase">
-                  Menu Điện Tử
-                </span>
-              </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-300">
-                Thực đơn chọn món trực tiếp tại bàn, mang về &amp; giao tận nơi
+        {/* Universal Menu Header with Quỳnh Tea Logo, Sky Backdrop & Theme/Weather Toggle */}
+        <div className="relative overflow-hidden rounded-2xl border border-sky-200 dark:border-slate-800/80 bg-[#e8f4fe] dark:bg-[#07111e] px-3.5 sm:px-4 py-3 shadow-sm">
+          <HeaderSkyBackdrop />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/app-logo.png"
+                alt="QUỲNH TEA"
+                referrerPolicy="no-referrer"
+                className="w-9 h-9 object-contain rounded-xl bg-white/90 dark:bg-slate-950/75 p-1 border border-amber-400/40 shadow-md"
+              />
+              <div>
+                <div className="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                  <span>QUỲNH TEA · BISTRO, TEA &amp; CAFE</span>
+                  <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase">
+                    Menu Điện Tử
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-700 dark:text-slate-300">
+                  Thực đơn chọn món trực tiếp tại bàn, mang về &amp; giao tận nơi
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <ThemeWeatherTogglePill />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <ThemeWeatherTogglePill />
 
-            {isGuestMode && onBackToLogin && (
-              <div className="flex flex-wrap items-center gap-2">
-                {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setCustomerModalMode('register')}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0 shadow"
-                    >
-                      <UserPlus className="w-3.5 h-3.5" />
-                      <span>Đăng Ký Khách Hàng</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCustomerModalMode('login')}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-700 dark:text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <LogIn className="w-3.5 h-3.5" />
-                      <span>Đăng Nhập Khách</span>
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={onBackToLogin}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <LogIn className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Đăng Nhập Nhân Viên / Quản Lý</span>
-                </button>
-              </div>
-            )}
+              {isGuestMode && onBackToLogin && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setCustomerModalMode('register')}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0 shadow"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>Đăng Ký Khách Hàng</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCustomerModalMode('login')}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/85 hover:bg-white dark:bg-cyan-500/15 dark:hover:bg-cyan-500/25 border border-sky-300 dark:border-cyan-400/40 text-sky-800 dark:text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <LogIn className="w-3.5 h-3.5" />
+                        <span>Đăng Nhập Khách</span>
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onBackToLogin}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-800 border border-sky-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <LogIn className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
+                    <span>Đăng Nhập Nhân Viên / Quản Lý</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Logged-in Customer Account Banner */}
         {isCustomerAccount && currentUser && (
-          <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl bg-white dark:bg-slate-900/90 border border-cyan-500/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-sky-700 dark:text-cyan-300 shrink-0">
                 <UserCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0 text-xs space-y-0.5">
-                <div className="font-bold text-white flex flex-wrap items-center gap-2">
+                <div className="font-bold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
                   <span>Khách hàng: {currentUser.fullName}</span>
-                  <span className="font-mono text-cyan-300 text-[11px] tabular-nums">
+                  <span className="font-mono text-sky-700 dark:text-cyan-300 text-[11px] tabular-nums">
                     {currentUser.phone || currentUser.username}
                   </span>
                 </div>
                 {currentUser.address && (
-                  <div className="text-[11px] text-slate-300 truncate">
-                    Địa chỉ giao: <span className="text-amber-300">{currentUser.address}</span>
+                  <div className="text-[11px] text-slate-700 dark:text-slate-300 truncate">
+                    Địa chỉ giao: <span className="text-amber-700 dark:text-amber-300">{currentUser.address}</span>
                   </div>
                 )}
-                <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span className="inline-flex items-center gap-1 text-emerald-300 font-mono tabular-nums">
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-mono tabular-nums">
                     <MapPin className="w-3 h-3 shrink-0" />
                     {typeof currentUser.lat === 'number' && typeof currentUser.lng === 'number'
                       ? `Vị trí GPS: ${currentUser.lat.toFixed(5)}, ${currentUser.lng.toFixed(5)}`
                       : 'Chưa ghim tọa độ GPS'}
                   </span>
                   {currentUser.locationNote && (
-                    <span className="text-slate-300 truncate">· {currentUser.locationNote}</span>
+                    <span className="text-slate-700 dark:text-slate-300 truncate">· {currentUser.locationNote}</span>
                   )}
                 </div>
               </div>
@@ -1629,7 +1633,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               <button
                 type="button"
                 onClick={() => setShowOrderTracker((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-400/45 text-emerald-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-400/45 text-emerald-800 dark:text-emerald-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
               >
                 <Navigation className="w-3.5 h-3.5" />
                 <span>
@@ -1642,7 +1646,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCustomerProfileModal(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-400/45 text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-400/45 text-sky-800 dark:text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Đổi SĐT · Địa Chỉ · Vị Trí</span>
@@ -1652,7 +1656,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                 <button
                   type="button"
                   onClick={onCustomerLogout}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-200 hover:text-rose-200 text-xs font-semibold cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-rose-100 dark:hover:bg-rose-950/60 border border-slate-300 dark:border-slate-700 hover:border-rose-500/40 text-slate-800 dark:text-slate-200 hover:text-rose-200 text-xs font-semibold cursor-pointer shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Đăng Xuất</span>
@@ -1901,20 +1905,20 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             {/* Compact Social Share Discount Card */}
             {isSharePromoActive && (
               <div
-                className={`rounded-2xl bg-gradient-to-br from-pink-950/55 via-slate-900/95 to-amber-950/45 border border-pink-500/35 px-3 py-2.5 shadow-lg flex flex-col justify-between gap-2 ${
+                className={`rounded-2xl bg-gradient-to-br from-pink-50 via-white to-amber-50 dark:from-pink-950/55 dark:via-slate-900/95 dark:to-amber-950/45 border border-pink-300 dark:border-pink-500/35 px-3 py-2.5 shadow-lg flex flex-col justify-between gap-2 ${
                   activePromoItem ? 'lg:col-span-5 xl:col-span-4' : 'lg:col-span-12'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-300 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-700 dark:text-pink-300 shrink-0">
                       <Gift className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[11.5px] font-extrabold text-white truncate">
+                      <div className="text-[11.5px] font-extrabold text-slate-900 dark:text-white truncate">
                         {shareConfig.promoTitle || 'Chia sẻ QUỲNH TEA'}
                       </div>
-                      <div className="text-[10px] text-slate-300 truncate">
+                      <div className="text-[10px] text-slate-700 dark:text-slate-300 truncate">
                         {shareCount > 0
                           ? `Đã giảm -${formatVnd(shareCount * shareConfig.discountPerShare)} (${shareCount} lần)`
                           : maxSharesLimit > 0
@@ -1923,13 +1927,13 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                       </div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold tabular-nums shrink-0">
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold tabular-nums shrink-0">
                     -{formatVnd(shareConfig.discountPerShare)}/lần
                   </span>
                 </div>
 
                 {shareDiscountToast && (
-                  <div className="text-[10px] font-bold text-emerald-300 leading-tight">
+                  <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 leading-tight">
                     {shareDiscountToast}
                   </div>
                 )}
@@ -1939,7 +1943,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                     [
                       { id: 'facebook', label: 'Facebook', cls: 'bg-blue-600 hover:bg-blue-500 text-white' },
                       { id: 'zalo', label: 'Zalo', cls: 'bg-sky-600 hover:bg-sky-500 text-white' },
-                      { id: 'threads', label: 'Threads', cls: 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600' },
+                      { id: 'threads', label: 'Threads', cls: 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-600' },
                       { id: 'telegram', label: 'Telegram', cls: 'bg-cyan-600 hover:bg-cyan-500 text-white' },
                     ] as const
                   ).map((p) => (
@@ -1977,8 +1981,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             {lastSubmittedOrder && (
               <div className="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="text-xs font-bold text-white">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span className="text-xs font-bold text-slate-900 dark:text-white">
                     Đã gửi đơn {lastSubmittedOrder.orderNumber} tới Quầy Bar &amp; Bếp ({lastSubmittedOrder.tableName})
                   </span>
                 </div>
@@ -1990,7 +1994,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                       setShowOrderTracker(false);
                     }
                   }}
-                  className="text-xs text-slate-300 hover:text-white cursor-pointer"
+                  className="text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 >
                   Ẩn thông báo
                 </button>
@@ -2018,24 +2022,24 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           <div className="xl:col-span-8 space-y-5">
             {/* Mobile Step 1 Guide: Quét mã QR chọn bàn trước khi chọn món */}
             {activeMobileTab === 'table_qr' && (
-              <div className="sm:hidden rounded-2xl bg-gradient-to-br from-[#092224] via-[#0b2b2e] to-[#041416] border-2 border-teal-400/50 p-4 shadow-xl space-y-3 animate-in fade-in duration-300">
+              <div className="sm:hidden rounded-2xl bg-gradient-to-br from-teal-50 via-white to-emerald-50 dark:from-[#092224] dark:via-[#0b2b2e] dark:to-[#041416] border-2 border-teal-400/50 p-4 shadow-xl space-y-3 animate-in fade-in duration-300">
                 <div className="flex items-start gap-3">
                   <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-teal-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black shadow-[0_0_16px_rgba(45,212,191,0.5)] shrink-0">
                     <QrCode className="w-6 h-6" strokeWidth={2.2} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-teal-400/20 text-teal-300 font-extrabold text-[10px] tracking-wide uppercase">
+                      <span className="px-2 py-0.5 rounded-full bg-teal-400/20 text-teal-700 dark:text-teal-300 font-extrabold text-[10px] tracking-wide uppercase">
                         Bước 1 · Bắt buộc
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400">
                         {hasScannedTable && selectedTable ? `Đã chọn: ${selectedTable.name}` : 'Chưa quét bàn'}
                       </span>
                     </div>
-                    <h2 className="text-sm font-extrabold text-white mt-1">
+                    <h2 className="text-sm font-extrabold text-slate-900 dark:text-white mt-1">
                       Quét QR chọn bàn
                     </h2>
-                    <p className="text-[11px] text-teal-100/80 leading-relaxed mt-0.5">
+                    <p className="text-[11px] text-teal-900/80 dark:text-teal-100/80 leading-relaxed mt-0.5">
                       Quý khách vui lòng quét mã QR đặt tại mặt bàn để hệ thống ghi nhận đúng vị trí và phục vụ chính xác.
                     </p>
                   </div>
@@ -2058,7 +2062,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                         setActiveMobileTab('ALL');
                         setActiveCategory('ALL');
                       }}
-                      className="py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs shrink-0 cursor-pointer transition-colors"
+                      className="py-2.5 px-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs shrink-0 cursor-pointer transition-colors"
                     >
                       Thoát
                     </button>
@@ -2066,7 +2070,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
                   {/* Quick Select Table chips if camera unavailable */}
                   <div className="space-y-1.5 pt-1">
-                    <span className="text-[10.5px] font-semibold text-slate-400">
+                    <span className="text-[10.5px] font-semibold text-slate-600 dark:text-slate-400">
                       Hoặc chọn nhanh bàn của bạn:
                     </span>
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
@@ -2080,7 +2084,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                             className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border shrink-0 cursor-pointer transition-all ${
                               hasScannedTable && selectedTable?.id === t.id
                                 ? 'bg-teal-400 text-slate-950 border-teal-300 shadow'
-                                : 'bg-slate-900/90 text-slate-300 border-teal-500/30 hover:border-teal-400'
+                                : 'bg-white dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-teal-500/30 hover:border-teal-400'
                             }`}
                           >
                             {t.name}
@@ -2093,21 +2097,21 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
             )}
 
             {/* Search & Table Quick Pill */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/75 border border-slate-800 rounded-2xl p-3">
-              <div className="relative flex-1 flex items-center bg-slate-950 border border-slate-800 focus-within:border-amber-400/70 rounded-xl px-3 py-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
+              <div className="relative flex-1 flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus-within:border-amber-400/70 rounded-xl px-3 py-2">
                 <Search className="w-4 h-4 text-slate-500 mr-2 shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm cà phê, trà đào, steak, mì ý, bánh..."
-                  className="w-full bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                  className="w-full bg-transparent text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="text-slate-500 hover:text-white cursor-pointer"
+                    className="text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -2115,7 +2119,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs">
                   <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <select
                     value={selectedTable?.id || selectedTableId}
@@ -2123,10 +2127,10 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                       onSelectTableId(e.target.value);
                       setHasScannedTable(true);
                     }}
-                    className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
+                    className="bg-transparent text-slate-900 dark:text-white font-semibold focus:outline-none cursor-pointer"
                   >
                     {tables.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-slate-900 text-white">
+                      <option key={t.id} value={t.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                         {t.name}
                       </option>
                     ))}
@@ -2140,7 +2144,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                     className={`px-3 py-2 rounded-xl border text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                       activeCallForSelectedTable
                         ? 'bg-cyan-500 text-slate-950 border-cyan-300 shadow'
-                        : 'bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border-cyan-400/50 text-cyan-200'
+                        : 'bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border-cyan-400/50 text-sky-800 dark:text-cyan-200'
                     }`}
                     title={
                       selectedTable?.assignedStaffName
@@ -2166,8 +2170,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   onClick={() => setOnlySignature((prev) => !prev)}
                   className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     onlySignature
-                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-800 dark:text-amber-200'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Món Đặc Sắc
@@ -2177,7 +2181,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowManageCategoriesModal(true)}
-                    className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                    className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-800 dark:text-amber-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <FolderPlus className="w-3.5 h-3.5" />
                     <span>Nhóm Món</span>
@@ -2214,14 +2218,14 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                     className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-950/40'
-                        : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+                        : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     <span>{cat.label}</span>
                     <span
                       className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                        active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-950 text-slate-400'
+                        active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {count}
@@ -2233,9 +2237,9 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
             {/* Menu Grid */}
             {filteredMenu.length === 0 ? (
-              <div className="p-12 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-2">
+              <div className="p-12 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-center space-y-2">
                 <Coffee className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-sm font-semibold text-slate-300">
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                   Không tìm thấy món phù hợp với từ khóa "{searchQuery}".
                 </p>
               </div>
@@ -2254,11 +2258,11 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   return (
                     <article
                       key={item.id}
-                      className={`group rounded-2xl bg-slate-900/80 border overflow-hidden flex flex-col transition-all duration-300 ${
+                      className={`group rounded-2xl bg-white dark:bg-slate-900/80 border overflow-hidden flex flex-col transition-all duration-300 ${
                         isJustAdded
                           ? 'border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.28)] -translate-y-0.5'
                           : !soldOut
-                          ? 'border-slate-800 hover:border-amber-500/45 hover:-translate-y-0.5'
+                          ? 'border-slate-200 dark:border-slate-800 hover:border-amber-500/45 hover:-translate-y-0.5'
                           : 'border-rose-500/30 opacity-80'
                       }`}
                     >
@@ -2269,7 +2273,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                           else cardImageRefs.current.delete(item.id);
                         }}
                         onClick={() => openCustomizeModal(item)}
-                        className="relative aspect-[4/3] w-full overflow-hidden bg-slate-950 cursor-pointer"
+                        className="relative aspect-[4/3] w-full overflow-hidden bg-slate-50 dark:bg-slate-950 cursor-pointer"
                       >
                         {sanitizeMenuImageUrl(item.imageUrl) ? (
                           <img
@@ -2294,7 +2298,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                               Mới
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-700 text-[10px] font-mono text-slate-200">
+                          <span className="px-2 py-0.5 rounded bg-white/90 dark:bg-slate-950/85 border border-slate-300 dark:border-slate-700 text-[10px] font-mono text-slate-800 dark:text-slate-200">
                             {item.code}
                           </span>
                           {item.isSignature && (
@@ -2308,8 +2312,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                           <div
                             className={`absolute top-2.5 right-2.5 px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${
                               lowStock
-                                ? 'bg-amber-950/90 border-amber-400/50 text-amber-200'
-                                : 'bg-slate-950/85 border-emerald-500/35 text-emerald-300'
+                                ? 'bg-amber-50 dark:bg-amber-950/90 border-amber-400/50 text-amber-800 dark:text-amber-200'
+                                : 'bg-white/90 dark:bg-slate-950/85 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
                             }`}
                           >
                             Còn {remainingStock}
@@ -2317,15 +2321,15 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                         )}
 
                         {soldOut && (
-                          <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center p-3">
-                            <span className="px-3 py-1.5 rounded-xl bg-rose-950/95 border border-rose-500/60 text-rose-200 text-xs font-extrabold uppercase tracking-wider shadow-lg">
+                          <div className="absolute inset-0 bg-white/70 dark:bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center p-3">
+                            <span className="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/95 border border-rose-500/60 text-rose-800 dark:text-rose-200 text-xs font-extrabold uppercase tracking-wider shadow-lg">
                               Đã bán hết
                             </span>
                           </div>
                         )}
 
-                        <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 text-[10px] text-slate-300 flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-amber-400" />
+                        <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-white/90 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 text-[10px] text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-amber-500 dark:text-amber-400" />
                           <span>{item.prepMinutes} phút</span>
                         </div>
                       </div>
@@ -2335,22 +2339,22 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                         <div className="space-y-1">
                           <h3
                             onClick={() => openCustomizeModal(item)}
-                            className="text-xs sm:text-sm font-bold text-white leading-snug group-hover:text-amber-300 transition-colors cursor-pointer line-clamp-2"
+                            className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-amber-300 transition-colors cursor-pointer line-clamp-2"
                           >
                             {item.name}
                           </h3>
-                          <p className="text-[10px] sm:text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                          <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                             {item.description}
                           </p>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1.5">
+                        <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-1.5">
                           <div>
-                            <div className="text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums">
+                            <div className="text-xs sm:text-sm font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
                               {formatVnd(item.price)}
                             </div>
                             {soldOut ? (
-                              <div className="text-[9px] sm:text-[10px] font-semibold text-rose-400">
+                              <div className="text-[9px] sm:text-[10px] font-semibold text-rose-600 dark:text-rose-400">
                                 Hết hàng
                               </div>
                             ) : item.supportsDrinkOptions ? (
@@ -2367,7 +2371,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                               onClick={() => quickAddItem(item)}
                               className={`inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all duration-300 cursor-pointer whitespace-nowrap ${
                                 soldOut
-                                  ? 'bg-rose-950/80 hover:bg-rose-900/80 border border-rose-500/45 text-rose-200'
+                                  ? 'bg-rose-50 dark:bg-rose-950/80 hover:bg-rose-100 dark:hover:bg-rose-900/80 border border-rose-500/45 text-rose-800 dark:text-rose-200'
                                   : isJustAdded
                                   ? 'bg-emerald-500 text-slate-950 shadow-[0_0_18px_rgba(16,185,129,0.55)] scale-105'
                                   : 'bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95'
@@ -2404,7 +2408,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           </div>
 
           {/* Right: Desktop Docked Order Cart */}
-          <aside className="hidden xl:flex xl:col-span-4 sticky top-4 self-start rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden max-h-[calc(100vh-7rem)] min-h-0 flex-col">
+          <aside className="hidden xl:flex xl:col-span-4 sticky top-4 self-start rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[calc(100vh-7rem)] min-h-0 flex-col">
             {renderCartContent()}
           </aside>
         </div>
@@ -2422,7 +2426,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       <div className="xl:hidden fixed bottom-[106px] sm:bottom-5 right-3 sm:right-5 z-40 flex flex-col items-end pointer-events-none">
         {/* Expandable Spring Floating Cart Card (Your Cart) */}
         <div
-          className={`mb-2.5 w-[min(calc(100vw-1.5rem),390px)] rounded-2xl bg-gradient-to-br from-[#062925] via-[#061922] to-[#040f18] border border-emerald-400/50 shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col min-h-0 origin-bottom-right transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`mb-2.5 w-[min(calc(100vw-1.5rem),390px)] rounded-2xl bg-gradient-to-br from-white via-emerald-50/40 to-sky-50/40 dark:from-[#062925] dark:via-[#061922] dark:to-[#040f18] border border-emerald-400/50 shadow-[0_24px_64px_rgba(15,23,42,0.28)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col min-h-0 origin-bottom-right transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
             showMobileCart
               ? `${
                   cart.length > 0
@@ -2438,7 +2442,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               <button
                 type="button"
                 onClick={() => setShowMobileCart(false)}
-                className="absolute top-3 right-3 z-10 p-1.5 rounded-lg bg-slate-900/90 text-slate-300 hover:text-white cursor-pointer"
+                className="absolute top-3 right-3 z-10 p-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 cursor-pointer"
                 title="Thu gọn đơn"
               >
                 <X className="w-4 h-4" />
@@ -2457,7 +2461,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               className={`flex items-center gap-1.5 px-3 py-2.5 rounded-full border font-extrabold text-xs shadow-[0_12px_30px_rgba(6,182,212,0.42)] cursor-pointer active:scale-95 transition-all ${
                 activeCallForSelectedTable
                   ? 'bg-cyan-400 text-slate-950 border-cyan-200 animate-pulse'
-                  : 'bg-slate-900/95 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 border-cyan-400/70'
+                  : 'bg-white dark:bg-slate-900/95 hover:bg-cyan-500 hover:text-slate-950 text-sky-700 dark:text-cyan-300 border-cyan-400/70'
               }`}
               title="Gọi nhân viên phục vụ bàn"
             >
@@ -2524,34 +2528,34 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
           onClick={() => setCustomizingItem(null)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col"
+            className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div>
-                <div className="text-[10px] font-mono text-amber-300 uppercase">
+                <div className="text-[10px] font-mono text-amber-700 dark:text-amber-300 uppercase">
                   {customizingItem.code} · {customizingItem.prepMinutes} phút chuẩn bị
                 </div>
-                <h3 className="text-base font-bold text-white">{customizingItem.name}</h3>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">{customizingItem.name}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setCustomizingItem(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-5 space-y-5 overflow-y-auto custom-scrollbar">
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                 {customizingItem.description}
               </p>
 
               {/* Size Selector */}
               {customizingItem.supportsDrinkOptions && (
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-white">Chọn Kích Cỡ (Size)</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">Chọn Kích Cỡ (Size)</div>
                   <div className="grid grid-cols-3 gap-2">
                     {(['S', 'M', 'L'] as const).map((sz) => {
                       const szPrice =
@@ -2564,12 +2568,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                           onClick={() => setCustomSize(sz)}
                           className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
                             active
-                              ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                              ? 'bg-amber-500/20 border-amber-400 text-amber-800 dark:text-amber-200'
+                              : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                           }`}
                         >
                           <div className="text-xs font-bold">Size {sz}</div>
-                          <div className="text-[11px] font-mono text-amber-300 tabular-nums mt-0.5">
+                          <div className="text-[11px] font-mono text-amber-700 dark:text-amber-300 tabular-nums mt-0.5">
                             {formatVnd(szPrice)}
                           </div>
                         </button>
@@ -2583,7 +2587,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               {customizingItem.supportsDrinkOptions && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <div className="text-xs font-bold text-white">Mức Đường</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Mức Đường</div>
                     <div className="flex flex-wrap gap-1.5">
                       {['0%', '30%', '50%', '70%', '100%'].map((level) => (
                         <button
@@ -2592,8 +2596,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                           onClick={() => setCustomSugar(level)}
                           className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                             customSugar === level
-                              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                              : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                              ? 'bg-cyan-500/20 border-cyan-400 text-sky-800 dark:text-cyan-200'
+                              : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
                           {level}
@@ -2603,7 +2607,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                   </div>
 
                   <div className="space-y-2">
-                    <div className="text-xs font-bold text-white">Mức Đá / Nhiệt Độ</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Mức Đá / Nhiệt Độ</div>
                     <div className="flex flex-wrap gap-1.5">
                       {['Nóng', 'Không đá', 'Ít đá', 'Đá vừa', 'Đá riêng'].map((iceOpt) => (
                         <button
@@ -2612,8 +2616,8 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                           onClick={() => setCustomIce(iceOpt)}
                           className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                             customIce === iceOpt
-                              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                              : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                              ? 'bg-cyan-500/20 border-cyan-400 text-sky-800 dark:text-cyan-200'
+                              : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
                           {iceOpt}
@@ -2627,7 +2631,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               {/* Toppings for drinks */}
               {customizingItem.supportsDrinkOptions && (
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-white">Topping Thêm</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">Topping Thêm</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {TOPPING_OPTIONS.map((tp) => {
                       const checked = customToppings.some((t) => t.name === tp.name);
@@ -2638,12 +2642,12 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                           onClick={() => toggleTopping(tp)}
                           className={`p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors ${
                             checked
-                              ? 'bg-amber-500/15 border-amber-400 text-amber-200'
-                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                              ? 'bg-amber-500/15 border-amber-400 text-amber-800 dark:text-amber-200'
+                              : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                           }`}
                         >
                           <span className="truncate font-medium">{tp.name}</span>
-                          <span className="font-mono text-amber-300 tabular-nums shrink-0">
+                          <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
                             +{formatVnd(tp.price)}
                           </span>
                         </button>
@@ -2655,27 +2659,27 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
 
               {/* Note */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-white">Ghi chú món</label>
+                <label className="block text-xs font-bold text-slate-900 dark:text-white">Ghi chú món</label>
                 <input
                   type="text"
                   value={customNote}
                   onChange={(e) => setCustomNote(e.target.value)}
                   placeholder="Ví dụ: ít béo, bò chín vừa, không hành..."
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
                 />
               </div>
             </div>
 
-            <div className="px-5 py-4 border-t border-slate-800 flex items-center justify-between gap-3 bg-slate-950/60">
-              <div className="inline-flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl p-1">
+            <div className="px-5 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/60">
+              <div className="inline-flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-1">
                 <button
                   type="button"
                   onClick={() => setCustomQty((q) => Math.max(1, q - 1))}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="w-7 text-center text-sm font-bold text-white tabular-nums">
+                <span className="w-7 text-center text-sm font-bold text-slate-900 dark:text-white tabular-nums">
                   {customQty}
                 </span>
                 <button
@@ -2691,7 +2695,7 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
                     }
                     setCustomQty((q) => q + 1);
                   }}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>

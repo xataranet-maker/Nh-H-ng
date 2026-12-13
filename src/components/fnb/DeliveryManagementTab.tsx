@@ -115,23 +115,23 @@ const DELIVERY_STATUS_META: Record<
 > = {
   WAIT_CONFIRM: {
     label: 'Chờ xác nhận',
-    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    badgeClass: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40',
   },
   PREPARING: {
     label: 'Đang chuẩn bị món',
-    badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+    badgeClass: 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border-cyan-500/40',
   },
   DELIVERING: {
     label: 'Đang giao hàng',
-    badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+    badgeClass: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
   },
   DELIVERED: {
     label: 'Đã giao thành công',
-    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+    badgeClass: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
   },
   CANCELLED: {
     label: 'Đã hủy giao',
-    badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+    badgeClass: 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/40',
   },
 };
 
@@ -334,19 +334,19 @@ const DeliveryRouteMap: React.FC<DeliveryRouteMapProps> = ({
   }, [route, storeName, customerName, driverLocation]);
 
   return (
-    <div className="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+    <div className="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950">
       <div ref={containerRef} className="w-full h-full z-0" />
       <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-2">
-        <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-400/50 text-[11px] font-bold text-amber-300 shadow">
+        <span className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950/90 border border-amber-400/50 text-[11px] font-bold text-amber-700 dark:text-amber-300 shadow">
           CH · Cửa hàng
         </span>
         {driverLocation && (
-          <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-emerald-400/60 text-[11px] font-bold text-emerald-300 shadow inline-flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950/90 border border-emerald-400/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shadow inline-flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             TX · Vị trí tài xế
           </span>
         )}
-        <span className="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-cyan-400/50 text-[11px] font-bold text-cyan-300 shadow">
+        <span className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950/90 border border-cyan-400/50 text-[11px] font-bold text-sky-700 dark:text-cyan-300 shadow">
           KH · Địa chỉ khách
         </span>
       </div>
@@ -665,16 +665,16 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
   }, [deliveryOrders]);
 
   const renderStepIcon = (maneuverType: string, modifier?: string) => {
-    if (maneuverType === 'arrive') return <Flag className="w-3.5 h-3.5 text-emerald-400" />;
+    if (maneuverType === 'arrive') return <Flag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
     if (maneuverType === 'depart') return <Store className="w-3.5 h-3.5 text-amber-400" />;
-    if (modifier === 'uturn') return <RotateCcw className="w-3.5 h-3.5 text-cyan-300" />;
+    if (modifier === 'uturn') return <RotateCcw className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-300" />;
     if (modifier && modifier.includes('left')) {
-      return <CornerUpLeft className="w-3.5 h-3.5 text-cyan-300" />;
+      return <CornerUpLeft className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-300" />;
     }
     if (modifier && modifier.includes('right')) {
-      return <CornerUpRight className="w-3.5 h-3.5 text-cyan-300" />;
+      return <CornerUpRight className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-300" />;
     }
-    return <ArrowUp className="w-3.5 h-3.5 text-slate-300" />;
+    return <ArrowUp className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />;
   };
 
   const osmDirectionsUrl = activeRoute
@@ -684,29 +684,29 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
     : null;
 
   return (
-    <div className="max-w-[1460px] mx-auto px-4 sm:px-6 py-5 space-y-5 text-slate-100">
+    <div className="max-w-[1460px] mx-auto px-4 sm:px-6 py-5 space-y-5 text-slate-900 dark:text-slate-100">
       {/* Header + Store Origin Banner */}
-      <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-sky-700 dark:text-cyan-300 shrink-0">
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+              <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Quản Lý Giao Đơn &amp; Bản Đồ Lộ Trình
               </h1>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Tự động lập bản đồ từ cửa hàng đến địa chỉ khách hàng đăng ký, tính số km và tuyến đường chi tiết.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5">
             <Store className="w-4 h-4 text-amber-400 shrink-0" />
             <div className="text-xs min-w-0">
-              <div className="font-bold text-amber-300 truncate">{storeLocation.storeName}</div>
-              <div className="text-[11px] text-slate-300 truncate max-w-[360px]">
+              <div className="font-bold text-amber-700 dark:text-amber-300 truncate">{storeLocation.storeName}</div>
+              <div className="text-[11px] text-slate-700 dark:text-slate-300 truncate max-w-[360px]">
                 Xuất phát: {storeLocation.address}
               </div>
             </div>
@@ -714,9 +714,9 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
               <button
                 type="button"
                 onClick={() => setEditingStore((v) => !v)}
-                className="ml-2 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                className="ml-2 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
               >
-                <Edit3 className="w-3 h-3 text-cyan-400" />
+                <Edit3 className="w-3 h-3 text-sky-600 dark:text-cyan-400" />
                 <span>Đổi địa chỉ quán</span>
               </button>
             )}
@@ -726,20 +726,20 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
         {editingStore && (
           <form
             onSubmit={handleSaveStoreLocation}
-            className="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
+            className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
           >
             <div>
-              <label className="block text-[11px] text-slate-400 mb-1">Tên cửa hàng</label>
+              <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Tên cửa hàng</label>
               <input
                 type="text"
                 value={storeNameDraft}
                 onChange={(e) => setStoreNameDraft(e.target.value)}
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
                 required
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] text-slate-400 mb-1">
+              <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
                 Địa chỉ cửa hàng (Điểm xuất phát trên Map) *
               </label>
               <input
@@ -747,18 +747,18 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                 value={storeAddressDraft}
                 onChange={(e) => setStoreAddressDraft(e.target.value)}
                 placeholder="VD: 1 Tràng Tiền, Hoàn Kiếm, Hà Nội"
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
                 required
               />
             </div>
             <div className="flex items-end gap-2">
               <div className="flex-1">
-                <label className="block text-[11px] text-slate-400 mb-1">SĐT Quán</label>
+                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">SĐT Quán</label>
                 <input
                   type="text"
                   value={storePhoneDraft}
                   onChange={(e) => setStorePhoneDraft(e.target.value)}
-                  className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
               <button
@@ -779,22 +779,22 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
 
         {/* Live GPS Broadcast Bar */}
         {canManageDelivery && (
-          <div className="rounded-xl bg-slate-950/90 border border-emerald-500/35 p-3 sm:px-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-emerald-500/35 p-3 sm:px-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-2.5 min-w-0">
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
                 isLiveGpsEnabled && localDriverGps
-                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-400'
+                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
               }`}>
                 <Radio className={`w-4 h-4 ${isLiveGpsEnabled ? 'animate-pulse' : ''}`} />
               </div>
               <div className="text-xs min-w-0 space-y-0.5">
-                <div className="font-bold text-white flex flex-wrap items-center gap-2">
+                <div className="font-bold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
                   <span>Phát Vị Trí Giao Hàng Thời Gian Thực (GPS)</span>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                     localDriverGps
-                      ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300'
-                      : 'bg-amber-500/15 border-amber-400/45 text-amber-300'
+                      ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-amber-500/15 border-amber-400/45 text-amber-700 dark:text-amber-300'
                   }`}>
                     {localDriverGps
                       ? `Đang phát · ${localDriverGps.updatedAt}`
@@ -803,7 +803,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       : 'Đang tạm tắt'}
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-400 font-mono truncate">
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 font-mono truncate">
                   {localDriverGps
                     ? `Tọa độ TX: ${localDriverGps.lat.toFixed(5)}, ${localDriverGps.lng.toFixed(5)}${
                         localDriverGps.accuracy ? ` (±${Math.round(localDriverGps.accuracy)}m)` : ''
@@ -820,7 +820,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold border cursor-pointer transition-colors ${
                   isLiveGpsEnabled
                     ? 'bg-emerald-500 text-slate-950 border-emerald-400 hover:bg-emerald-400'
-                    : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
                 {isLiveGpsEnabled ? 'Đang Bật GPS Trực Tiếp' : 'Bật GPS Trực Tiếp'}
@@ -829,7 +829,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                 type="button"
                 onClick={handleCaptureGpsOnce}
                 disabled={isPinningOnce}
-                className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-sky-800 dark:text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Crosshair className={`w-3.5 h-3.5 ${isPinningOnce ? 'animate-spin' : ''}`} />
                 <span>Cập nhật vị trí ngay</span>
@@ -837,7 +837,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
               <button
                 type="button"
                 onClick={() => publishGpsFix(storeLocation.lat, storeLocation.lng, 25)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-semibold cursor-pointer"
                 title="Đặt vị trí xuất phát tại cửa hàng nếu thiết bị không có GPS"
               >
                 Dùng vị trí quán
@@ -848,21 +848,21 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
 
         {/* 4 KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-4 py-3">
-            <div className="text-[11px] text-slate-400 font-medium">Tổng đơn giao hàng</div>
-            <div className="text-xl font-extrabold text-white mt-0.5 tabular-nums">{metrics.total}</div>
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 px-4 py-3">
+            <div className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Tổng đơn giao hàng</div>
+            <div className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">{metrics.total}</div>
           </div>
-          <div className="rounded-xl bg-slate-950/80 border border-amber-500/25 px-4 py-3">
-            <div className="text-[11px] text-amber-300 font-medium">Chờ xác nhận / Pha chế</div>
-            <div className="text-xl font-extrabold text-amber-300 mt-0.5 tabular-nums">{metrics.wait}</div>
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-amber-500/25 px-4 py-3">
+            <div className="text-[11px] text-amber-700 dark:text-amber-300 font-medium">Chờ xác nhận / Pha chế</div>
+            <div className="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">{metrics.wait}</div>
           </div>
-          <div className="rounded-xl bg-slate-950/80 border border-indigo-500/25 px-4 py-3">
-            <div className="text-[11px] text-indigo-300 font-medium">Đang giao trên đường</div>
-            <div className="text-xl font-extrabold text-indigo-300 mt-0.5 tabular-nums">{metrics.delivering}</div>
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-indigo-500/25 px-4 py-3">
+            <div className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">Đang giao trên đường</div>
+            <div className="text-xl font-extrabold text-indigo-700 dark:text-indigo-300 mt-0.5 tabular-nums">{metrics.delivering}</div>
           </div>
-          <div className="rounded-xl bg-slate-950/80 border border-emerald-500/25 px-4 py-3">
-            <div className="text-[11px] text-emerald-300 font-medium">Đã giao thành công</div>
-            <div className="text-xl font-extrabold text-emerald-300 mt-0.5 tabular-nums">{metrics.delivered}</div>
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-emerald-500/25 px-4 py-3">
+            <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">Đã giao thành công</div>
+            <div className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">{metrics.delivered}</div>
           </div>
         </div>
       </div>
@@ -870,16 +870,16 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
       {/* Main Split Workspace: Orders List (Left) + Map & Route Details (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left Column: Delivery Order List */}
-        <div className="xl:col-span-5 rounded-2xl bg-slate-900/85 border border-slate-800 overflow-hidden flex flex-col">
-          <div className="p-4 border-b border-slate-800 space-y-3">
-            <div className="relative flex items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+        <div className="xl:col-span-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="relative flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
               <Search className="w-4 h-4 text-slate-500 mr-2 shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm mã đơn, tên khách, SĐT, địa chỉ..."
-                className="w-full bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                className="w-full bg-transparent text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
               />
             </div>
 
@@ -901,7 +901,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                   className={`px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
                     statusFilter === f.id
                       ? 'bg-cyan-500 text-slate-950 border-cyan-400'
-                      : 'bg-slate-950 text-slate-300 border-slate-800 hover:text-white'
+                      : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {f.label}
@@ -912,7 +912,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
 
           <div className="p-3 space-y-2.5 max-h-[680px] overflow-y-auto custom-scrollbar">
             {filteredOrders.length === 0 ? (
-              <div className="py-12 text-center space-y-2 text-xs text-slate-400">
+              <div className="py-12 text-center space-y-2 text-xs text-slate-600 dark:text-slate-400">
                 <Truck className="w-9 h-9 text-slate-600 mx-auto" />
                 <p>Chưa có đơn giao hàng nào phù hợp bộ lọc.</p>
                 <p className="text-[11px] text-slate-500">
@@ -939,20 +939,20 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                     }}
                     className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-2 ${
                       isSelected
-                        ? 'bg-cyan-950/35 border-cyan-400/75 shadow-lg shadow-cyan-950/30'
-                        : 'bg-slate-950/75 border-slate-800 hover:border-slate-700'
+                        ? 'bg-cyan-50 dark:bg-cyan-950/35 border-cyan-400/75 shadow-lg shadow-cyan-950/30'
+                        : 'bg-slate-50 dark:bg-slate-950/75 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-mono font-extrabold text-white">
+                        <span className="text-xs font-mono font-extrabold text-slate-900 dark:text-white">
                           {ord.orderNumber}
                         </span>
                         <span
                           className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${
                             ord.status === 'PAID'
-                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-                              : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                              : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35'
                           }`}
                         >
                           {ord.status === 'PAID' ? 'Đã thanh toán' : 'Chưa thu tiền'}
@@ -964,39 +964,39 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                      <span className="font-bold text-amber-200 inline-flex items-center gap-1">
+                      <span className="font-bold text-amber-800 dark:text-amber-200 inline-flex items-center gap-1">
                         <User className="w-3.5 h-3.5 text-amber-400" />
                         {ord.customerName || 'Khách hàng'}
                       </span>
                       {ord.customerPhone && (
-                        <span className="text-slate-300 font-mono text-[11px] inline-flex items-center gap-1">
-                          <Phone className="w-3 h-3 text-cyan-400" />
+                        <span className="text-slate-700 dark:text-slate-300 font-mono text-[11px] inline-flex items-center gap-1">
+                          <Phone className="w-3 h-3 text-sky-600 dark:text-cyan-400" />
                           {ord.customerPhone}
                         </span>
                       )}
                     </div>
 
-                    <div className="text-[11px] text-slate-300 flex items-start gap-1.5 leading-snug">
-                      <MapPin className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                    <div className="text-[11px] text-slate-700 dark:text-slate-300 flex items-start gap-1.5 leading-snug">
+                      <MapPin className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                       <span>{ord.customerAddress || 'Chưa có địa chỉ'}</span>
                     </div>
 
-                    <div className="text-[11px] text-slate-400 truncate">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                       {ord.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                     </div>
 
-                    <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-2">
                         {kmValue !== undefined ? (
-                          <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-mono font-bold">
+                          <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-sky-800 dark:text-cyan-200 font-mono font-bold">
                             {kmValue} km{minValue ? ` · ~${minValue}p` : ''}
                           </span>
                         ) : (
                           <span className="text-slate-500">Nhấn xem hóa đơn &amp; QR</span>
                         )}
                       </div>
-                      <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-300 tabular-nums">
-                        <QrCode className="w-3.5 h-3.5 text-cyan-400" />
+                      <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
+                        <QrCode className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                         <span>{formatVnd(ord.total)}</span>
                       </span>
                     </div>
@@ -1010,22 +1010,22 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
         {/* Right Column: Interactive Map + Distance & Street-by-Street Path */}
         <div className="xl:col-span-7 space-y-4">
           {!selectedOrder ? (
-            <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-12 text-center space-y-2">
+            <div className="rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-2">
               <Navigation className="w-10 h-10 text-slate-600 mx-auto" />
-              <div className="text-sm font-bold text-slate-300">
+              <div className="text-sm font-bold text-slate-700 dark:text-slate-300">
                 Chọn một đơn giao hàng bên trái để xem bản đồ tuyến đường
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-4">
+            <div className="rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
               {/* Top Route Headline */}
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono font-extrabold">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-xs font-mono font-extrabold">
                       {selectedOrder.orderNumber}
                     </span>
-                    <span className="text-sm font-extrabold text-white">
+                    <span className="text-sm font-extrabold text-slate-900 dark:text-white">
                       {selectedOrder.customerName || 'Khách hàng'} · {selectedOrder.customerPhone || 'Chưa có SĐT'}
                     </span>
                     {(() => {
@@ -1038,11 +1038,11 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       );
                     })()}
                   </div>
-                  <div className="text-xs text-slate-300 flex items-start gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
+                  <div className="text-xs text-slate-700 dark:text-slate-300 flex items-start gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400 shrink-0 mt-0.5" />
                     <span>
-                      Từ <strong className="text-amber-300">{storeLocation.address}</strong> →{' '}
-                      <strong className="text-cyan-300">{selectedOrder.customerAddress}</strong>
+                      Từ <strong className="text-amber-700 dark:text-amber-300">{storeLocation.address}</strong> →{' '}
+                      <strong className="text-sky-700 dark:text-cyan-300">{selectedOrder.customerAddress}</strong>
                     </span>
                   </div>
                 </div>
@@ -1072,9 +1072,9 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                     type="button"
                     onClick={() => void fetchRouteForOrder(selectedOrder, true)}
                     disabled={isLoadingRoute}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${isLoadingRoute ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 text-sky-600 dark:text-cyan-400 ${isLoadingRoute ? 'animate-spin' : ''}`} />
                     <span>Tính lại đường</span>
                   </button>
                   {osmDirectionsUrl && (
@@ -1082,7 +1082,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       href={osmDirectionsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-200 inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-sky-800 dark:text-cyan-200 inline-flex items-center gap-1.5"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Mở Map lớn</span>
@@ -1092,10 +1092,10 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
               </div>
 
               {/* Direct Call & Phone Update Bar (Customer <-> Delivery) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl bg-slate-950/85 border border-slate-800 p-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 p-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-cyan-300 inline-flex items-center gap-1.5">
+                    <span className="font-bold text-sky-700 dark:text-cyan-300 inline-flex items-center gap-1.5">
                       <User className="w-3.5 h-3.5" />
                       <span>SĐT Khách Hàng: {selectedOrder.customerPhone || 'Chưa có'}</span>
                     </span>
@@ -1103,7 +1103,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       <button
                         type="button"
                         onClick={() => setEditingCustomerPhone((v) => !v)}
-                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-cyan-300 cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-[11px] font-bold text-sky-700 dark:text-cyan-300 cursor-pointer"
                       >
                         {editingCustomerPhone ? 'Đóng' : 'Cập nhật SĐT khách'}
                       </button>
@@ -1116,7 +1116,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                         value={customerPhoneDraft}
                         onChange={(e) => setCustomerPhoneDraft(e.target.value)}
                         placeholder="Nhập SĐT khách hàng..."
-                        className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-cyan-400"
+                        className="flex-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-cyan-400"
                       />
                       <button
                         type="button"
@@ -1148,7 +1148,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                           <span>Gọi Khách Hàng ({selectedOrder.customerPhone})</span>
                         </a>
                       ) : (
-                        <div className="text-[11px] text-amber-300">
+                        <div className="text-[11px] text-amber-700 dark:text-amber-300">
                           Hãy nhấn &ldquo;Cập nhật SĐT khách&rdquo; để gọi thoại nhanh.
                         </div>
                       );
@@ -1158,7 +1158,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-emerald-300 inline-flex items-center gap-1.5">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1.5">
                       <Truck className="w-3.5 h-3.5" />
                       <span>
                         SĐT Giao Hàng:{' '}
@@ -1186,7 +1186,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                       value={driverPhoneInput}
                       onChange={(e) => setDriverPhoneInput(e.target.value)}
                       placeholder="Nhập SĐT tài xế giao hàng..."
-                      className="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-emerald-400"
+                      className="flex-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-emerald-400"
                     />
                     <button
                       type="button"
@@ -1212,19 +1212,19 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                     </button>
                   </div>
                   {phoneFeedback && (
-                    <div className="text-[11px] text-emerald-300 font-semibold">{phoneFeedback}</div>
+                    <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">{phoneFeedback}</div>
                   )}
                 </div>
               </div>
 
               {/* Distance & Road Summary Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-xl bg-slate-950/90 border border-cyan-500/35 px-4 py-3">
-                  <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                    <Route className="w-3.5 h-3.5 text-cyan-400" />
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-cyan-500/35 px-4 py-3">
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                    <Route className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                     <span>Tổng số km giao hàng</span>
                   </div>
-                  <div className="text-xl font-extrabold text-cyan-300 mt-0.5 tabular-nums">
+                  <div className="text-xl font-extrabold text-sky-700 dark:text-cyan-300 mt-0.5 tabular-nums">
                     {isLoadingRoute
                       ? 'Đang tính...'
                       : activeRoute
@@ -1235,12 +1235,12 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-slate-950/90 border border-amber-500/35 px-4 py-3">
-                  <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-amber-500/35 px-4 py-3">
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
                     <span>Thời gian dự kiến</span>
                   </div>
-                  <div className="text-xl font-extrabold text-amber-300 mt-0.5 tabular-nums">
+                  <div className="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
                     {isLoadingRoute
                       ? '...'
                       : activeRoute
@@ -1251,22 +1251,22 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-slate-950/90 border border-slate-800 px-4 py-3">
-                  <div className="text-[11px] text-slate-400">Tuyến đường chính</div>
-                  <div className="text-xs font-bold text-slate-100 mt-1 line-clamp-2 leading-snug">
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 px-4 py-3">
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400">Tuyến đường chính</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-1 line-clamp-2 leading-snug">
                     {activeRoute?.roadSummary || selectedOrder.deliveryRouteSummary || 'Đang xác định tuyến đường...'}
                   </div>
                 </div>
               </div>
 
               {routeError && (
-                <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs">
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-500/40 text-rose-800 dark:text-rose-200 text-xs">
                   {routeError}
                 </div>
               )}
 
               {activeRoute?.note && (
-                <div className="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-[11px]">
+                <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-[11px]">
                   {activeRoute.note}
                 </div>
               )}
@@ -1308,16 +1308,16 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                 return (
                   <>
                     {liveRemainingKm !== null && (
-                      <div className="px-3 py-2 rounded-xl bg-emerald-950/40 border border-emerald-500/35 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                      <div className="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/35 text-xs text-emerald-800 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 font-semibold">
-                          <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                          <Radio className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 animate-pulse" />
                           <span>
                             Tài xế đang cách điểm giao{' '}
-                            <strong className="text-white font-mono">{liveRemainingKm} km</strong>
+                            <strong className="text-slate-900 dark:text-white font-mono">{liveRemainingKm} km</strong>
                           </span>
                         </span>
                         {liveDriverPos?.updatedAt && (
-                          <span className="text-[11px] font-mono text-emerald-300">
+                          <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
                             Cập nhật GPS: {liveDriverPos.updatedAt}
                           </span>
                         )}
@@ -1346,14 +1346,14 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
               })()}
 
               {/* Turn-by-turn Street Instructions */}
-              <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-sky-700 dark:text-cyan-300 flex items-center gap-1.5">
                     <Navigation className="w-3.5 h-3.5" />
                     <span>Lộ trình đi theo đường nào ({activeRoute?.steps.length || 0} chặng)</span>
                   </h3>
                   {activeRoute && (
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
                       {activeRoute.mode === 'osrm-live' ? 'Đường bộ thực tế' : 'Ước lượng khoảng cách'}
                     </span>
                   )}
@@ -1364,18 +1364,18 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                     {activeRoute.steps.map((step, idx) => (
                       <li
                         key={`${idx}-${step.streetName}`}
-                        className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-xs"
+                        className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 text-xs"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-5 h-5 rounded-full bg-slate-800 text-[10px] font-mono font-bold text-slate-300 flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
                           <span className="shrink-0">
                             {renderStepIcon(step.maneuverType, step.maneuverModifier)}
                           </span>
-                          <span className="text-slate-200 leading-snug">{step.instruction}</span>
+                          <span className="text-slate-800 dark:text-slate-200 leading-snug">{step.instruction}</span>
                         </div>
-                        <span className="text-[11px] font-mono text-cyan-300 shrink-0 tabular-nums">
+                        <span className="text-[11px] font-mono text-sky-700 dark:text-cyan-300 shrink-0 tabular-nums">
                           {step.distanceMeters >= 1000
                             ? `${(step.distanceMeters / 1000).toFixed(2)} km`
                             : `${step.distanceMeters} m`}
@@ -1391,17 +1391,17 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
               </div>
 
               {/* Order Items + Dispatch Actions */}
-              <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-white">
+                    <span className="font-bold text-slate-900 dark:text-white">
                       Chi tiết đơn ({selectedOrder.items.reduce((s, i) => s + i.quantity, 0)} món)
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded border text-[10px] font-bold ${
                         selectedOrder.status === 'PAID'
-                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-                          : 'bg-amber-500/15 text-amber-300 border-amber-400/40'
+                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/40'
+                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/40'
                       }`}
                     >
                       {selectedOrder.status === 'PAID'
@@ -1415,7 +1415,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                         : 'Chờ khách thanh toán'}
                     </span>
                   </div>
-                  <span className="font-extrabold text-amber-300 text-sm tabular-nums">
+                  <span className="font-extrabold text-amber-700 dark:text-amber-300 text-sm tabular-nums">
                     Tổng thu: {formatVnd(selectedOrder.total)}
                   </span>
                 </div>
@@ -1424,11 +1424,11 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                   {selectedOrder.items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-start justify-between gap-2 text-slate-300"
+                      className="flex items-start justify-between gap-2 text-slate-700 dark:text-slate-300"
                     >
                       <div className="min-w-0">
                         <div>
-                          <strong className="text-white">{item.quantity}x</strong> {item.name}
+                          <strong className="text-slate-900 dark:text-white">{item.quantity}x</strong> {item.name}
                           {item.size ? ` (${item.size})` : ''}
                         </div>
                         {item.toppings && item.toppings.length > 0 && (
@@ -1442,27 +1442,27 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                           </div>
                         )}
                       </div>
-                      <span className="font-mono text-amber-300 tabular-nums shrink-0">
+                      <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
                         {formatVnd(item.unitPrice * item.quantity)}
                       </span>
                     </div>
                   ))}
                   {selectedOrder.note && (
-                    <div className="text-[11px] text-cyan-300 italic pt-1">
+                    <div className="text-[11px] text-sky-700 dark:text-cyan-300 italic pt-1">
                       Ghi chú khách: {selectedOrder.note}
                     </div>
                   )}
                 </div>
 
                 {canManageDelivery && (
-                  <div className="pt-3 border-t border-slate-800 space-y-2.5">
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
                         value={driverInput}
                         onChange={(e) => setDriverInput(e.target.value)}
                         placeholder="Tên nhân viên giao hàng / Shipper..."
-                        className="flex-1 min-w-[180px] rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                        className="flex-1 min-w-[180px] rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
                       />
                       <button
                         type="button"
@@ -1492,7 +1492,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                             }
                           );
                         }}
-                        className="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer"
+                        className="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-sky-800 dark:text-cyan-200 text-xs font-bold cursor-pointer"
                       >
                         Đang chuẩn bị
                       </button>
@@ -1544,7 +1544,7 @@ export const DeliveryManagementTab: React.FC<DeliveryManagementTabProps> = ({
                           onUpdateOrderDeliveryStatus(selectedOrder.id, 'CANCELLED');
                           onUpdateOrderStatus?.(selectedOrder.id, 'CANCELLED');
                         }}
-                        className="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <XCircle className="w-3.5 h-3.5" />
                         <span>Hủy đơn</span>

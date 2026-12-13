@@ -748,25 +748,25 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
   if (!hasSalaryAccess) {
     return (
       <div className="p-6 max-w-2xl mx-auto my-10">
-        <div className="bg-slate-900 border border-rose-800/60 rounded-2xl p-8 text-center space-y-4 shadow-2xl">
-          <div className="w-16 h-16 rounded-2xl bg-rose-950/80 border border-rose-700/50 flex items-center justify-center mx-auto text-rose-400">
+        <div className="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800/60 rounded-2xl p-8 text-center space-y-4 shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-950/80 border border-rose-700/50 flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
             <Lock className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-lg font-bold text-white uppercase tracking-wide">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white uppercase tracking-wide">
               Khu Vực Bảng Lương Được Bảo Mật
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               Tài khoản{' '}
-              <span className="font-mono font-bold text-cyan-300">
+              <span className="font-mono font-bold text-sky-700 dark:text-cyan-300">
                 @{currentUser?.username || 'khách'}
               </span>{' '}
               chưa được cấp thẩm quyền truy cập{' '}
-              <span className="font-semibold text-white">Tab Bảng Lương</span>.
+              <span className="font-semibold text-slate-900 dark:text-white">Tab Bảng Lương</span>.
             </p>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Để đảm bảo tính bí mật thu nhập nhân viên, vui lòng liên hệ Quản trị viên để được cấp quyền trong mục{' '}
-              <span className="text-emerald-300 font-semibold">
+              <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
                 ADMIN &rarr; Bảo Mật Lương
               </span>
               .
@@ -782,22 +782,22 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
       <div className="p-6 max-w-md mx-auto my-10">
         <form
           onSubmit={handleUnlockPin}
-          className="bg-slate-900 border border-amber-700/60 rounded-2xl p-6 sm:p-7 space-y-5 shadow-2xl"
+          className="bg-white dark:bg-slate-900 border border-amber-700/60 rounded-2xl p-6 sm:p-7 space-y-5 shadow-2xl"
         >
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-amber-950/70 border border-amber-600/50 flex items-center justify-center mx-auto text-amber-400">
+            <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/70 border border-amber-600/50 flex items-center justify-center mx-auto text-amber-400">
               <KeyRound className="w-7 h-7" />
             </div>
-            <h2 className="text-base font-bold text-white uppercase tracking-wide">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wide">
               Xác Thực Mã PIN Bảng Lương
             </h2>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Nhập mã PIN bảo mật lớp 2 để mở khóa thông tin bảng lương nhân viên.
             </p>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-300">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Mã PIN bảo mật
             </label>
             <div className="relative flex items-center">
@@ -810,12 +810,12 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                 }}
                 placeholder="Nhập mã PIN..."
                 autoFocus
-                className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-mono text-white focus:outline-hidden"
+                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-amber-500 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-mono text-slate-900 dark:text-white focus:outline-hidden"
               />
               <button
                 type="button"
                 onClick={() => setShowPinInput((v) => !v)}
-                className="absolute right-3 text-slate-400 hover:text-white cursor-pointer"
+                className="absolute right-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 title={showPinInput ? 'Ẩn mã PIN' : 'Hiện mã PIN'}
               >
                 {showPinInput ? (
@@ -826,7 +826,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               </button>
             </div>
             {pinError && (
-              <div className="flex items-center gap-1.5 text-[11px] text-rose-400 font-semibold pt-1">
+              <div className="flex items-center gap-1.5 text-[11px] text-rose-600 dark:text-rose-400 font-semibold pt-1">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>{pinError}</span>
               </div>
@@ -850,24 +850,24 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
   return (
     <div className="p-3 sm:p-6 max-w-[1680px] mx-auto space-y-4 text-xs">
       {/* Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="px-7 sm:px-0 text-center xl:text-left">
-          <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center xl:justify-start gap-2 uppercase tracking-wide">
-            <Wallet className="w-5 h-5 text-emerald-400 shrink-0" />
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center xl:justify-start gap-2 uppercase tracking-wide">
+            <Wallet className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>BẢNG LƯƠNG NHÂN VIÊN (HC &amp; NS)</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-xs">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-mono text-xs">
               {viewMode === 'OVERVIEW'
                 ? `NĂM ${selectedYear}`
                 : `THÁNG ${selectedMonth}/${selectedYear}`}
             </span>
             {salarySecurity?.enabled && (
-              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-cyan-950/90 border border-cyan-700/50 text-cyan-300 font-semibold normal-case">
+              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/90 border border-cyan-700/50 text-sky-700 dark:text-cyan-300 font-semibold normal-case">
                 <ShieldCheck className="w-3 h-3" />
                 <span>Bảo mật đang bật</span>
               </span>
             )}
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             {viewMode === 'OVERVIEW'
               ? 'Bảng lương tổng hợp 12 tháng — di chuột vào từng ô tháng để hiện nút "Xem" và mở nhanh phiếu lương của nhân viên.'
               : `Chế độ xem chi tiết Tháng ${selectedMonth}/${selectedYear} — mỗi nhân viên gồm 2 hàng ngang: hàng trên là số ngày/giờ làm, hàng dưới là số tiền tương ứng.`}
@@ -877,14 +877,14 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
         {/* Mode Switcher + Time + Privacy + Export */}
         <div className="flex flex-wrap items-center justify-center xl:justify-end gap-2">
           {/* 2 View Modes */}
-          <div className="grid grid-cols-2 sm:flex bg-slate-900 border border-slate-800 rounded-lg p-1 text-xs font-semibold">
+          <div className="grid grid-cols-2 sm:flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setViewMode('OVERVIEW')}
               className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                 viewMode === 'OVERVIEW'
                   ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
@@ -896,7 +896,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                 viewMode === 'DETAIL'
                   ? 'bg-cyan-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <TableProperties className="w-3.5 h-3.5" />
@@ -906,11 +906,11 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
 
           {/* Year or Month/Year Switcher */}
           {viewMode === 'OVERVIEW' ? (
-            <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1">
+            <div className="flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1">
               <button
                 type="button"
                 onClick={() => setSelectedYear((y) => y - 1)}
-                className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 title="Năm trước"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -918,10 +918,10 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="bg-transparent text-white font-bold font-mono focus:outline-hidden cursor-pointer px-1"
+                className="bg-transparent text-slate-900 dark:text-white font-bold font-mono focus:outline-hidden cursor-pointer px-1"
               >
                 {[2024, 2025, 2026, 2027, 2028].map((y) => (
-                  <option key={y} value={y} className="bg-slate-900 text-white">
+                  <option key={y} value={y} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                     Năm {y}
                   </option>
                 ))}
@@ -929,18 +929,18 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedYear((y) => y + 1)}
-                className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 title="Năm sau"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           ) : (
-            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 font-mono font-bold text-slate-200">
+            <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 font-mono font-bold text-slate-800 dark:text-slate-200">
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 title="Tháng trước"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -951,7 +951,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 title="Tháng sau"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -965,8 +965,8 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
             onClick={() => setIsAmountMasked((v) => !v)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
               isAmountMasked
-                ? 'bg-amber-950/60 border-amber-600/50 text-amber-300 hover:bg-amber-900/60'
-                : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-cyan-500/50'
+                ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-600/50 text-amber-700 dark:text-amber-300 hover:bg-amber-900/60'
+                : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-cyan-500/50'
             }`}
           >
             {isAmountMasked ? (
@@ -981,7 +981,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
             <button
               type="button"
               onClick={handleLockNow}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-700/50 text-rose-300 text-xs font-semibold cursor-pointer transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/70 border border-rose-700/50 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer transition-colors"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>Khóa Ngay</span>
@@ -1007,12 +1007,12 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
       </div>
 
       {isAmountMasked && (
-        <div className="bg-amber-950/40 border border-amber-700/50 text-amber-200 px-4 py-2 rounded-xl text-xs flex items-center justify-between gap-2">
+        <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-700/50 text-amber-800 dark:text-amber-200 px-4 py-2 rounded-xl text-xs flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <EyeOff className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
               Đang bật chế độ che số liệu lương trên màn hình. Nhấn{' '}
-              <span className="font-bold text-white">&quot;Hiện số liệu&quot;</span> để xem hoặc mở phiếu lương.
+              <span className="font-bold text-slate-900 dark:text-white">&quot;Hiện số liệu&quot;</span> để xem hoặc mở phiếu lương.
             </span>
           </div>
           <button
@@ -1026,66 +1026,66 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
       )}
 
       {toastMsg && (
-        <div className="bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl flex items-center justify-between">
           <div>
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">
+            <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-semibold">
               Nhân Sự Hiển Thị
             </div>
-            <div className="text-xl font-bold font-mono text-white mt-0.5 tabular-nums">
+            <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-0.5 tabular-nums">
               {kpiSummary.staffCount}{' '}
-              <span className="text-xs font-sans font-normal text-slate-400">
+              <span className="text-xs font-sans font-normal text-slate-600 dark:text-slate-400">
                 nhân viên
               </span>
             </div>
           </div>
-          <Users className="w-5 h-5 text-cyan-400" />
+          <Users className="w-5 h-5 text-sky-600 dark:text-cyan-400" />
         </div>
 
-        <div className="bg-emerald-950/25 border border-emerald-800/40 p-3.5 rounded-xl flex items-center justify-between">
+        <div className="bg-emerald-50 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/40 p-3.5 rounded-xl flex items-center justify-between">
           <div>
-            <div className="text-[10px] text-emerald-300 uppercase font-semibold">
+            <div className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold">
               {viewMode === 'OVERVIEW'
                 ? `Tổng Thực Lĩnh (${focusedMonth === 'ALL' ? `Năm ${selectedYear}` : `Tháng ${focusedMonth}/${selectedYear}`})`
                 : `Tổng Thực Lĩnh (Tháng ${selectedMonth}/${selectedYear})`}
             </div>
-            <div className="text-xl font-bold font-mono text-emerald-400 mt-0.5 tabular-nums">
+            <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
               {isAmountMasked ? '••••••' : formatVnd(kpiSummary.primaryNet)}{' '}
               <span className="text-xs font-sans font-normal text-emerald-300/80">
                 VNĐ
               </span>
             </div>
           </div>
-          <Banknote className="w-5 h-5 text-emerald-400" />
+          <Banknote className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
         </div>
 
-        <div className="bg-cyan-950/25 border border-cyan-800/40 p-3.5 rounded-xl flex items-center justify-between">
+        <div className="bg-cyan-50 dark:bg-cyan-950/25 border border-cyan-200 dark:border-cyan-800/40 p-3.5 rounded-xl flex items-center justify-between">
           <div>
-            <div className="text-[10px] text-cyan-300 uppercase font-semibold">
+            <div className="text-[10px] text-sky-700 dark:text-cyan-300 uppercase font-semibold">
               {viewMode === 'OVERVIEW'
                 ? `Thực Lĩnh Tháng ${kpiSummary.secondaryMonth}/${selectedYear}`
                 : `Tổng Thu Nhập (Mục I · T${selectedMonth}/${selectedYear})`}
             </div>
-            <div className="text-xl font-bold font-mono text-cyan-300 mt-0.5 tabular-nums">
+            <div className="text-xl font-bold font-mono text-sky-700 dark:text-cyan-300 mt-0.5 tabular-nums">
               {isAmountMasked ? '••••••' : formatVnd(kpiSummary.secondaryNet)}{' '}
               <span className="text-xs font-sans font-normal text-cyan-300/80">
                 VNĐ
               </span>
             </div>
           </div>
-          <ReceiptText className="w-5 h-5 text-cyan-400" />
+          <ReceiptText className="w-5 h-5 text-sky-600 dark:text-cyan-400" />
         </div>
       </div>
 
       {/* Filters & Month Bar */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-3">
+      <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -1095,14 +1095,14 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm họ tên, mã NV..."
-                className="w-full sm:w-56 bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-hidden"
+                className="w-full sm:w-56 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-hidden"
               />
             </div>
 
             <select
               value={filterDept}
               onChange={(e) => setFilterDept(e.target.value)}
-              className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 cursor-pointer"
+              className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
             >
               <option value="ALL">Tất cả bộ phận</option>
               {departments.map((d) => (
@@ -1117,7 +1117,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               onChange={(e) =>
                 setFilterShift(e.target.value as 'ALL' | 'DAY' | 'NIGHT')
               }
-              className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 cursor-pointer"
+              className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
             >
               <option value="ALL">Tất cả ca</option>
               <option value="DAY">Ca Ngày</option>
@@ -1125,7 +1125,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
             </select>
           </div>
 
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[11px] text-slate-600 dark:text-slate-400">
             {viewMode === 'OVERVIEW'
               ? 'Di chuột vào ô từng tháng để hiện nút "Xem" và mở phiếu lương chi tiết.'
               : 'Mỗi nhân viên hiển thị 2 hàng ngang (trên: ngày/giờ, dưới: tiền) — cuộn ngang để xem toàn bộ phiếu lương.'}
@@ -1133,8 +1133,8 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
         </div>
 
         {/* Month bar */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/70">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mr-1">
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800/70">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-600 dark:text-slate-400 mr-1">
             {viewMode === 'OVERVIEW' ? 'Tháng hiển thị:' : 'Chọn tháng chi tiết:'}
           </span>
 
@@ -1145,7 +1145,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors cursor-pointer ${
                 focusedMonth === 'ALL'
                   ? 'bg-emerald-600 text-white border-emerald-500'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border-slate-800'
+                  : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border-slate-200 dark:border-slate-800'
               }`}
             >
               Tất cả T1–T12
@@ -1187,8 +1187,8 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                   isActive
                     ? 'bg-cyan-600 text-white border-cyan-500'
                     : isCurrent
-                    ? 'bg-emerald-950/70 text-emerald-300 border-emerald-600/70 hover:bg-emerald-900/70'
-                    : 'bg-slate-950 text-slate-300 hover:bg-slate-800 border-slate-800'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-600/70 hover:bg-emerald-900/70'
+                    : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800'
                 }`}
               >
                 T{m}
@@ -1200,7 +1200,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
             <button
               type="button"
               onClick={() => handleJumpToMonthScroll(currentCalendarMonth)}
-              className="ml-auto px-2.5 py-1 rounded-md text-[11px] font-semibold bg-cyan-950/60 hover:bg-cyan-900/70 text-cyan-300 border border-cyan-700/60 cursor-pointer transition-colors"
+              className="ml-auto px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-50 dark:bg-cyan-950/60 hover:bg-cyan-900/70 text-sky-700 dark:text-cyan-300 border border-cyan-700/60 cursor-pointer transition-colors"
             >
               Cuộn tới tháng hiện tại (T{currentCalendarMonth})
             </button>
@@ -1210,18 +1210,18 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
 
       {/* MODE 1: OVERVIEW 12 MONTHS TABLE */}
       {viewMode === 'OVERVIEW' ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xl">
           <div
             ref={tableScrollRef}
             className="overflow-auto custom-scrollbar max-h-[68vh] relative"
           >
             <table className="w-full border-collapse text-left text-[11px]">
-              <thead className="sticky top-0 z-20 bg-slate-950">
-                <tr className="border-b border-slate-700 text-slate-200 uppercase text-[10px] tracking-wider">
-                  <th className="sticky left-0 z-30 bg-slate-950 py-3 px-3 border-r border-slate-800 w-[185px] min-w-[185px] max-w-[185px] font-bold text-white">
+              <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-950">
+                <tr className="border-b border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 uppercase text-[10px] tracking-wider">
+                  <th className="sticky left-0 z-30 bg-slate-50 dark:bg-slate-950 py-3 px-3 border-r border-slate-200 dark:border-slate-800 w-[185px] min-w-[185px] max-w-[185px] font-bold text-slate-900 dark:text-white">
                     Họ Tên Nhân Viên
                   </th>
-                  <th className="sticky left-[185px] z-30 bg-slate-950 py-3 px-2.5 border-r border-slate-700 w-[108px] min-w-[108px] max-w-[108px] font-bold text-cyan-300 shadow-[4px_0_12px_rgba(0,0,0,0.65)]">
+                  <th className="sticky left-[185px] z-30 bg-slate-50 dark:bg-slate-950 py-3 px-2.5 border-r border-slate-300 dark:border-slate-700 w-[108px] min-w-[108px] max-w-[108px] font-bold text-sky-700 dark:text-cyan-300 shadow-[4px_0_12px_rgba(0,0,0,0.65)]">
                     Mã Nhân Viên
                   </th>
 
@@ -1237,22 +1237,22 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                         }}
                         className={`py-2.5 px-2.5 text-center border-r border-slate-800 min-w-[140px] font-extrabold text-xs ${
                           isCurrent
-                            ? 'bg-emerald-950/70 text-emerald-300'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
                             : m % 2 === 1
-                            ? 'bg-slate-900/95 text-cyan-300'
-                            : 'bg-slate-950 text-slate-200'
+                            ? 'bg-white dark:bg-slate-900/95 text-sky-700 dark:text-cyan-300'
+                            : 'bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <div className="flex flex-col items-center gap-0.5">
                           <div className="flex items-center gap-1.5">
                             <span>Tháng {m}</span>
                             {isCurrent && (
-                              <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-mono">
+                              <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-[9px] font-mono">
                                 Hiện tại
                               </span>
                             )}
                           </div>
-                          <span className="text-[9px] font-normal text-slate-400 normal-case">
+                          <span className="text-[9px] font-normal text-slate-600 dark:text-slate-400 normal-case">
                             Phiếu lương T{m}/{selectedYear}
                           </span>
                         </div>
@@ -1262,7 +1262,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                 {overviewRows.length === 0 ? (
                   <tr>
                     <td
@@ -1276,19 +1276,19 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                   overviewRows.map(({ staff, monthsData }) => (
                     <tr
                       key={staff.employeeId}
-                      className="hover:bg-slate-800/35 transition-colors group"
+                      className="hover:bg-slate-200 dark:hover:bg-slate-800/35 transition-colors group"
                     >
                       {/* Sticky Name */}
-                      <td className="sticky left-0 z-10 bg-slate-950 group-hover:bg-slate-900 py-2.5 px-3 border-r border-slate-800 w-[185px] min-w-[185px] max-w-[185px]">
+                      <td className="sticky left-0 z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900 py-2.5 px-3 border-r border-slate-200 dark:border-slate-800 w-[185px] min-w-[185px] max-w-[185px]">
                         <button
                           type="button"
                           onClick={() => onViewProfile?.(staff)}
                           title="Nhấn để xem hồ sơ nhân viên"
-                          className="font-bold text-slate-100 group-hover:text-cyan-300 hover:underline text-left truncate block w-full cursor-pointer"
+                          className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-cyan-300 hover:underline text-left truncate block w-full cursor-pointer"
                         >
                           {staff.fullName}
                         </button>
-                        <div className="text-[10px] text-slate-400 truncate">
+                        <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">
                           {normalizeQuynhTeaDepartment(staff.department, staff.workUnit)} ·{' '}
                           <span
                             className={
@@ -1306,7 +1306,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                       <td
                         onClick={() => onViewProfile?.(staff)}
                         title="Nhấn để xem hồ sơ nhân viên"
-                        className="sticky left-[185px] z-10 bg-slate-950 group-hover:bg-slate-900 py-2.5 px-2.5 border-r border-slate-700 w-[108px] min-w-[108px] max-w-[108px] font-mono font-bold text-cyan-400 hover:text-cyan-200 cursor-pointer whitespace-nowrap shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
+                        className="sticky left-[185px] z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900 py-2.5 px-2.5 border-r border-slate-300 dark:border-slate-700 w-[108px] min-w-[108px] max-w-[108px] font-mono font-bold text-sky-600 dark:text-cyan-400 hover:text-cyan-200 cursor-pointer whitespace-nowrap shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
                       >
                         {staff.employeeId}
                       </td>
@@ -1324,7 +1324,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                           <td
                             key={`${staff.employeeId}-m${m}`}
                             className={`p-1.5 border-r border-slate-800/80 align-middle ${
-                              m % 2 === 1 ? 'bg-slate-900/25' : ''
+                              m % 2 === 1 ? 'bg-white dark:bg-slate-900/25' : ''
                             }`}
                           >
                             <button
@@ -1332,18 +1332,18 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                               onClick={() => handleOpenSlipModal(slip)}
                               className={`group/cell relative w-full rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer overflow-hidden ${
                                 hasActivity
-                                  ? 'bg-slate-950/90 border-slate-800 hover:border-cyan-500/70 hover:bg-slate-900'
-                                  : 'bg-slate-950/40 border-slate-800/50 hover:border-slate-600'
+                                  ? 'bg-slate-50 dark:bg-slate-950/90 border-slate-200 dark:border-slate-800 hover:border-cyan-500/70 hover:bg-slate-100 dark:hover:bg-slate-900'
+                                  : 'bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800/50 hover:border-slate-400 dark:hover:border-slate-600'
                               }`}
                             >
                               {/* Slip mini summary inside cell */}
                               <div className="transition-opacity duration-150 group-hover/cell:opacity-20">
-                                <div className="flex items-center justify-between gap-1 text-[9px] text-slate-400">
+                                <div className="flex items-center justify-between gap-1 text-[9px] text-slate-600 dark:text-slate-400">
                                   <span className="font-medium">
                                     Phiếu lương T{m}
                                   </span>
                                   {cell.isIssued && (
-                                    <span className="px-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold">
+                                    <span className="px-1 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold">
                                       Đã phát
                                     </span>
                                   )}
@@ -1351,9 +1351,9 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                                 <div
                                   className={`font-mono font-bold text-[11px] mt-0.5 tabular-nums truncate ${
                                     isAmountMasked
-                                      ? 'text-slate-400'
+                                      ? 'text-slate-600 dark:text-slate-400'
                                       : slip.netSalaryAmount > 0
-                                      ? 'text-emerald-400'
+                                      ? 'text-emerald-600 dark:text-emerald-400'
                                       : 'text-slate-500'
                                   }`}
                                 >
@@ -1363,7 +1363,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                                     ? `${formatVnd(slip.netSalaryAmount)}đ`
                                     : '—'}
                                 </div>
-                                <div className="text-[9px] font-mono text-slate-400 mt-0.5 truncate">
+                                <div className="text-[9px] font-mono text-slate-600 dark:text-slate-400 mt-0.5 truncate">
                                   {slip.workDaysCount > 0
                                     ? `${slip.workDaysCount} công`
                                     : 'Chưa có công'}
@@ -1371,7 +1371,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                               </div>
 
                               {/* Hover "Xem" overlay */}
-                              <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover/cell:opacity-100 transition-opacity duration-150 bg-slate-950/65 backdrop-blur-[1px]">
+                              <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover/cell:opacity-100 transition-opacity duration-150 bg-slate-50 dark:bg-slate-950/65 backdrop-blur-[1px]">
                                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-cyan-600 text-white font-bold text-[11px] shadow-lg">
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Xem</span>
@@ -1387,12 +1387,12 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               </tbody>
 
               {overviewRows.length > 0 && (
-                <tfoot className="sticky bottom-0 z-20 bg-slate-950 border-t-2 border-slate-700">
+                <tfoot className="sticky bottom-0 z-20 bg-slate-50 dark:bg-slate-950 border-t-2 border-slate-300 dark:border-slate-700">
                   <tr className="font-mono font-bold text-[11px]">
-                    <td className="sticky left-0 z-30 bg-slate-950 py-2.5 px-3 border-r border-slate-800 text-white font-sans uppercase text-[10px] tracking-wider">
+                    <td className="sticky left-0 z-30 bg-slate-50 dark:bg-slate-950 py-2.5 px-3 border-r border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-sans uppercase text-[10px] tracking-wider">
                       Tổng Cộng ({overviewRows.length} NV)
                     </td>
-                    <td className="sticky left-[185px] z-30 bg-slate-950 py-2.5 px-2.5 border-r border-slate-700 text-cyan-400 text-[10px] shadow-[4px_0_12px_rgba(0,0,0,0.65)]">
+                    <td className="sticky left-[185px] z-30 bg-slate-50 dark:bg-slate-950 py-2.5 px-2.5 border-r border-slate-300 dark:border-slate-700 text-sky-600 dark:text-cyan-400 text-[10px] shadow-[4px_0_12px_rgba(0,0,0,0.65)]">
                       Năm {selectedYear}
                     </td>
 
@@ -1401,7 +1401,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                       return (
                         <td
                           key={`ov-total-${m}`}
-                          className="py-2.5 px-2.5 text-center border-r border-slate-800 text-emerald-400 tabular-nums"
+                          className="py-2.5 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 tabular-nums"
                         >
                           {isAmountMasked
                             ? '••••••'
@@ -1419,21 +1419,21 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
         </div>
       ) : (
         /* MODE 2: DETAILED HORIZONTAL SALARY SLIP TABLE */
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xl">
           <div className="overflow-auto custom-scrollbar max-h-[68vh] relative">
             <table className="w-full border-collapse text-left text-[11px]">
-              <thead className="sticky top-0 z-20 bg-slate-950">
+              <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-slate-950">
                 {/* Row 1: Group Sections */}
-                <tr className="border-b border-slate-800 text-slate-200 uppercase text-[10px] tracking-wider">
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 uppercase text-[10px] tracking-wider">
                   <th
                     rowSpan={2}
-                    className="sticky left-0 z-30 bg-slate-950 py-3 px-3 border-r border-slate-800 w-[185px] min-w-[185px] max-w-[185px] font-bold text-white align-middle"
+                    className="sticky left-0 z-30 bg-slate-50 dark:bg-slate-950 py-3 px-3 border-r border-slate-200 dark:border-slate-800 w-[185px] min-w-[185px] max-w-[185px] font-bold text-slate-900 dark:text-white align-middle"
                   >
                     Họ Tên Nhân Viên
                   </th>
                   <th
                     rowSpan={2}
-                    className="sticky left-[185px] z-30 bg-slate-950 py-3 px-2.5 border-r border-slate-700 w-[108px] min-w-[108px] max-w-[108px] font-bold text-cyan-300 align-middle shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
+                    className="sticky left-[185px] z-30 bg-slate-50 dark:bg-slate-950 py-3 px-2.5 border-r border-slate-300 dark:border-slate-700 w-[108px] min-w-[108px] max-w-[108px] font-bold text-sky-700 dark:text-cyan-300 align-middle shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
                   >
                     Mã Nhân Viên
                   </th>
@@ -1444,14 +1444,14 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                       colSpan={grp.colSpan}
                       className={`py-2 px-2 text-center border-r border-slate-700 font-extrabold text-[11px] ${
                         grp.id === 'secV'
-                          ? 'bg-emerald-950/75 text-emerald-300'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/75 text-emerald-700 dark:text-emerald-300'
                           : grp.id === 'secI'
-                          ? 'bg-cyan-950/60 text-cyan-300'
+                          ? 'bg-cyan-50 dark:bg-cyan-950/60 text-sky-700 dark:text-cyan-300'
                           : grp.id === 'secII' ||
                             grp.id === 'secIII' ||
                             grp.id === 'secIV'
-                          ? 'bg-rose-950/40 text-rose-200'
-                          : 'bg-slate-900/95 text-slate-200'
+                          ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+                          : 'bg-white dark:bg-slate-900/95 text-slate-800 dark:text-slate-200'
                       }`}
                     >
                       {grp.label}
@@ -1460,14 +1460,14 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
 
                   <th
                     rowSpan={2}
-                    className="py-3 px-3 text-center border-l border-slate-700 bg-slate-950 text-cyan-300 font-bold min-w-[105px] align-middle"
+                    className="py-3 px-3 text-center border-l border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sky-700 dark:text-cyan-300 font-bold min-w-[105px] align-middle"
                   >
                     Phiếu Lương
                   </th>
                 </tr>
 
                 {/* Row 2: Horizontal Salary Slip Item Headings */}
-                <tr className="border-b border-slate-700 text-[10px] font-bold">
+                <tr className="border-b border-slate-300 dark:border-slate-700 text-[10px] font-bold">
                   {DETAIL_COLUMNS.map((col) => (
                     <th
                       key={col.id}
@@ -1475,19 +1475,19 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                         col.minWidth || 'min-w-[110px]'
                       } ${
                         col.key === 'netSalaryAmount'
-                          ? 'bg-emerald-950/60 text-emerald-300'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                           : col.emphasize === 'rose'
-                          ? 'bg-rose-950/30 text-rose-300'
+                          ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300'
                           : col.emphasize === 'amber'
-                          ? 'bg-amber-950/25 text-amber-300'
+                          ? 'bg-amber-50 dark:bg-amber-950/25 text-amber-700 dark:text-amber-300'
                           : col.emphasize === 'cyan'
-                          ? 'bg-cyan-950/25 text-cyan-300'
-                          : 'bg-slate-950 text-slate-300'
+                          ? 'bg-cyan-50 dark:bg-cyan-950/25 text-sky-700 dark:text-cyan-300'
+                          : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <div>{col.label}</div>
                       {col.type === 'paired' && (
-                        <div className="text-[8.5px] font-normal text-slate-400 normal-case mt-0.5">
+                        <div className="text-[8.5px] font-normal text-slate-600 dark:text-slate-400 normal-case mt-0.5">
                           Trên: {col.qtyUnit} · Dưới: VNĐ
                         </div>
                       )}
@@ -1510,15 +1510,15 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                   detailRows.map(({ staff, slipData, isIssued }, empIdx) => {
                     const isHovered = hoveredEmpId === staff.employeeId;
                     const rowStripeBg = isHovered
-                      ? 'bg-slate-800/45'
+                      ? 'bg-slate-100 dark:bg-slate-800/45'
                       : empIdx % 2 === 1
-                      ? 'bg-slate-900/30'
+                      ? 'bg-white dark:bg-slate-900/30'
                       : '';
                     const stickyCellBg = isHovered
-                      ? 'bg-slate-900'
+                      ? 'bg-white dark:bg-slate-900'
                       : empIdx % 2 === 1
                       ? 'bg-[#091122]'
-                      : 'bg-slate-950';
+                      : 'bg-slate-50 dark:bg-slate-950';
 
                     const getAmountTextClass = (
                       col: DetailColumnDef,
@@ -1526,18 +1526,18 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                     ) => {
                       if (numVal === 0 || isAmountMasked) return 'text-slate-600';
                       if (col.key === 'netSalaryAmount')
-                        return 'text-emerald-400 font-extrabold';
+                        return 'text-emerald-600 dark:text-emerald-400 font-extrabold';
                       if (col.emphasize === 'emerald')
-                        return 'text-emerald-300 font-bold';
+                        return 'text-emerald-700 dark:text-emerald-300 font-bold';
                       if (col.emphasize === 'cyan')
-                        return 'text-cyan-300 font-bold';
+                        return 'text-sky-700 dark:text-cyan-300 font-bold';
                       if (col.emphasize === 'amber')
-                        return 'text-amber-300 font-bold';
+                        return 'text-amber-700 dark:text-amber-300 font-bold';
                       if (col.emphasize === 'rose')
-                        return 'text-rose-300 font-bold';
+                        return 'text-rose-700 dark:text-rose-300 font-bold';
                       if (col.emphasize === 'white')
-                        return 'text-white font-bold';
-                      return 'text-slate-200';
+                        return 'text-slate-900 dark:text-white font-bold';
+                      return 'text-slate-800 dark:text-slate-200';
                     };
 
                     return (
@@ -1551,22 +1551,22 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                           {/* Sticky Left Name */}
                           <td
                             rowSpan={2}
-                            className={`sticky left-0 z-10 ${stickyCellBg} py-2.5 px-3 border-r border-b-2 border-slate-800 w-[185px] min-w-[185px] max-w-[185px] align-middle transition-colors`}
+                            className={`sticky left-0 z-10 ${stickyCellBg} py-2.5 px-3 border-r border-b-2 border-slate-200 dark:border-slate-800 w-[185px] min-w-[185px] max-w-[185px] align-middle transition-colors`}
                           >
                             <button
                               type="button"
                               onClick={() => onViewProfile?.(staff)}
                               title="Nhấn để xem hồ sơ nhân viên"
                               className={`font-bold ${
-                                isHovered ? 'text-cyan-300' : 'text-slate-100'
+                                isHovered ? 'text-sky-700 dark:text-cyan-300' : 'text-slate-900 dark:text-slate-100'
                               } hover:underline text-left truncate block w-full cursor-pointer`}
                             >
                               {staff.fullName}
                             </button>
-                            <div className="text-[10px] text-slate-400 truncate flex items-center gap-1 mt-0.5">
+                            <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate flex items-center gap-1 mt-0.5">
                               <span>{normalizeQuynhTeaDepartment(staff.department, staff.workUnit)}</span>
                               {isIssued && (
-                                <span className="px-1 rounded bg-emerald-500/15 text-emerald-300 text-[9px]">
+                                <span className="px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px]">
                                   Đã phát
                                 </span>
                               )}
@@ -1578,7 +1578,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                             rowSpan={2}
                             onClick={() => onViewProfile?.(staff)}
                             title="Nhấn để xem hồ sơ nhân viên"
-                            className={`sticky left-[185px] z-10 ${stickyCellBg} py-2.5 px-2.5 border-r border-b-2 border-slate-700 w-[108px] min-w-[108px] max-w-[108px] font-mono font-bold text-cyan-400 hover:text-cyan-200 cursor-pointer whitespace-nowrap align-middle shadow-[4px_0_12px_rgba(0,0,0,0.65)] transition-colors`}
+                            className={`sticky left-[185px] z-10 ${stickyCellBg} py-2.5 px-2.5 border-r border-b-2 border-slate-300 dark:border-slate-700 w-[108px] min-w-[108px] max-w-[108px] font-mono font-bold text-sky-600 dark:text-cyan-400 hover:text-cyan-200 cursor-pointer whitespace-nowrap align-middle shadow-[4px_0_12px_rgba(0,0,0,0.65)] transition-colors`}
                           >
                             {staff.employeeId}
                           </td>
@@ -1600,10 +1600,10 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                                     isAmountMasked || numQty === 0
                                       ? 'text-slate-600'
                                       : col.groupId === 'secIV'
-                                      ? 'text-rose-300 font-semibold'
+                                      ? 'text-rose-700 dark:text-rose-300 font-semibold'
                                       : col.groupId === 'sec2'
-                                      ? 'text-amber-300 font-semibold'
-                                      : 'text-cyan-300 font-semibold'
+                                      ? 'text-amber-700 dark:text-amber-300 font-semibold'
+                                      : 'text-sky-700 dark:text-cyan-300 font-semibold'
                                   }`}
                                 >
                                   {formattedQty}
@@ -1619,7 +1619,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                                 <td
                                   key={`${staff.employeeId}-${col.id}`}
                                   rowSpan={2}
-                                  className="py-2 px-2.5 border-r border-b-2 border-slate-800/80 text-center text-slate-300 whitespace-nowrap align-middle"
+                                  className="py-2 px-2.5 border-r border-b-2 border-slate-200 dark:border-slate-800/80 text-center text-slate-700 dark:text-slate-300 whitespace-nowrap align-middle"
                                 >
                                   {String(rawVal || '—')}
                                 </td>
@@ -1634,7 +1634,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                                   className={`py-2 px-2.5 border-r border-b-2 border-slate-800/80 text-center font-mono whitespace-nowrap tabular-nums align-middle ${
                                     isAmountMasked || numVal === 0
                                       ? 'text-slate-600'
-                                      : 'text-slate-200 font-semibold'
+                                      : 'text-slate-800 dark:text-slate-200 font-semibold'
                                   }`}
                                 >
                                   {formatQtyValue(rawVal, col.qtyUnit, isAmountMasked)}
@@ -1648,7 +1648,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                                 rowSpan={2}
                                 className={`py-2 px-2.5 border-r border-b-2 border-slate-800/80 text-right font-mono whitespace-nowrap tabular-nums align-middle ${
                                   col.key === 'netSalaryAmount'
-                                    ? 'bg-emerald-950/20'
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/20'
                                     : ''
                                 } ${getAmountTextClass(col, numVal)}`}
                               >
@@ -1660,12 +1660,12 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                           {/* Open Slip Button (rowSpan=2) */}
                           <td
                             rowSpan={2}
-                            className="py-1.5 px-2.5 text-center border-l border-b-2 border-slate-800 align-middle"
+                            className="py-1.5 px-2.5 text-center border-l border-b-2 border-slate-200 dark:border-slate-800 align-middle"
                           >
                             <button
                               type="button"
                               onClick={() => handleOpenSlipModal(slipData)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/40 font-semibold text-[11px] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-cyan-600/20 hover:bg-cyan-600 text-sky-700 dark:text-cyan-300 hover:text-white border border-cyan-500/40 font-semibold text-[11px] transition-colors cursor-pointer"
                             >
                               <Eye className="w-3 h-3" />
                               <span>Xem</span>
@@ -1704,18 +1704,18 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
               </tbody>
 
               {detailRows.length > 0 && (
-                <tfoot className="sticky bottom-0 z-20 bg-slate-950 border-t-2 border-slate-700">
+                <tfoot className="sticky bottom-0 z-20 bg-slate-50 dark:bg-slate-950 border-t-2 border-slate-300 dark:border-slate-700">
                   {/* Footer Row 1: Totals for single columns + Top totals (days/hours) for paired columns */}
                   <tr className="font-mono font-bold text-[11px]">
                     <td
                       rowSpan={2}
-                      className="sticky left-0 z-30 bg-slate-950 py-2 px-3 border-r border-slate-800 text-white font-sans uppercase text-[10px] tracking-wider align-middle"
+                      className="sticky left-0 z-30 bg-slate-50 dark:bg-slate-950 py-2 px-3 border-r border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-sans uppercase text-[10px] tracking-wider align-middle"
                     >
                       Tổng Cộng ({detailRows.length} NV)
                     </td>
                     <td
                       rowSpan={2}
-                      className="sticky left-[185px] z-30 bg-slate-950 py-2 px-2.5 border-r border-slate-700 text-cyan-400 text-[10px] align-middle shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
+                      className="sticky left-[185px] z-30 bg-slate-50 dark:bg-slate-950 py-2 px-2.5 border-r border-slate-300 dark:border-slate-700 text-sky-600 dark:text-cyan-400 text-[10px] align-middle shadow-[4px_0_12px_rgba(0,0,0,0.65)]"
                     >
                       T{selectedMonth}/{selectedYear}
                     </td>
@@ -1730,10 +1730,10 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                               isAmountMasked || round1(totQty) === 0
                                 ? 'text-slate-600'
                                 : col.groupId === 'secIV'
-                                ? 'text-rose-300'
+                                ? 'text-rose-700 dark:text-rose-300'
                                 : col.groupId === 'sec2'
-                                ? 'text-amber-300'
-                                : 'text-cyan-300'
+                                ? 'text-amber-700 dark:text-amber-300'
+                                : 'text-sky-700 dark:text-cyan-300'
                             }`}
                           >
                             {formatQtyValue(totQty, col.qtyUnit, isAmountMasked)}
@@ -1746,7 +1746,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                           <td
                             key={`tot-${col.id}`}
                             rowSpan={2}
-                            className="py-2 px-2 text-center border-r border-slate-800 text-slate-500 align-middle"
+                            className="py-2 px-2 text-center border-r border-slate-200 dark:border-slate-800 text-slate-500 align-middle"
                           >
                             —
                           </td>
@@ -1759,7 +1759,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                           <td
                             key={`tot-${col.id}`}
                             rowSpan={2}
-                            className="py-2 px-2.5 text-center border-r border-slate-800 text-slate-200 whitespace-nowrap tabular-nums align-middle"
+                            className="py-2 px-2.5 text-center border-r border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-nowrap tabular-nums align-middle"
                           >
                             {formatQtyValue(totQ, col.qtyUnit, isAmountMasked)}
                           </td>
@@ -1773,14 +1773,14 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                           rowSpan={2}
                           className={`py-2 px-2.5 border-r border-slate-800 text-right tabular-nums whitespace-nowrap align-middle ${
                             col.key === 'netSalaryAmount'
-                              ? 'text-emerald-400 bg-emerald-950/30'
+                              ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30'
                               : col.emphasize === 'rose'
-                              ? 'text-rose-300'
+                              ? 'text-rose-700 dark:text-rose-300'
                               : col.emphasize === 'amber'
-                              ? 'text-amber-300'
+                              ? 'text-amber-700 dark:text-amber-300'
                               : col.emphasize === 'cyan'
-                              ? 'text-cyan-300'
-                              : 'text-slate-200'
+                              ? 'text-sky-700 dark:text-cyan-300'
+                              : 'text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           {formatCurrencyValue(totalVal, isAmountMasked)}
@@ -1788,7 +1788,7 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                       );
                     })}
 
-                    <td rowSpan={2} className="py-2 px-2 border-l border-slate-800" />
+                    <td rowSpan={2} className="py-2 px-2 border-l border-slate-200 dark:border-slate-800" />
                   </tr>
 
                   {/* Footer Row 2: Total VND amounts for paired columns */}
@@ -1802,10 +1802,10 @@ export const HRSalaryTable: React.FC<HRSalaryTableProps> = ({
                           key={`tot-${col.id}-amt`}
                           className={`py-1 px-2.5 border-r border-slate-800 text-right tabular-nums whitespace-nowrap ${
                             col.emphasize === 'rose'
-                              ? 'text-rose-300'
+                              ? 'text-rose-700 dark:text-rose-300'
                               : col.emphasize === 'emerald'
-                              ? 'text-emerald-300'
-                              : 'text-slate-200'
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           {formatCurrencyValue(totAmt, isAmountMasked)}

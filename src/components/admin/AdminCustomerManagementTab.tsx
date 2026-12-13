@@ -197,7 +197,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
 
   if (currentUser.role !== 'admin') {
     return (
-      <div className="p-12 text-center text-rose-400 font-bold text-xs uppercase tracking-wider">
+      <div className="p-12 text-center text-rose-600 dark:text-rose-400 font-bold text-xs uppercase tracking-wider">
         Chỉ Quản trị viên (Admin) mới có quyền truy cập Tab Quản Lý Khách Hàng.
       </div>
     );
@@ -537,15 +537,15 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
       : null;
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5 text-slate-100">
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5 text-slate-900 dark:text-slate-100">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2.5">
+          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
             <Users className="w-5 h-5 text-amber-400 shrink-0" />
             <span>Quản Lý Khách Hàng &amp; Vị Trí Giao Hàng</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Theo dõi hồ sơ khách hàng đăng ký, số điện thoại, địa chỉ và tọa độ GPS phục vụ giao tận nơi.
           </p>
         </div>
@@ -561,35 +561,35 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
       </div>
 
       {toastMsg && (
-        <div className="rounded-xl bg-emerald-950/90 border border-emerald-500/50 text-emerald-200 px-4 py-2.5 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-500/50 text-emerald-800 dark:text-emerald-200 px-4 py-2.5 text-xs font-semibold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* 4-Column Summary KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
-          <div className="text-[11px] text-slate-400 font-medium">Tổng khách hàng</div>
-          <div className="text-xl font-extrabold text-white mt-0.5 tabular-nums">
+        <div className="rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-4 py-3">
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Tổng khách hàng</div>
+          <div className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">
             {metrics.totalCustomers}
           </div>
         </div>
-        <div className="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
-          <div className="text-[11px] text-slate-400 font-medium">Đã ghim vị trí GPS</div>
-          <div className="text-xl font-extrabold text-cyan-300 mt-0.5 tabular-nums">
+        <div className="rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-4 py-3">
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Đã ghim vị trí GPS</div>
+          <div className="text-xl font-extrabold text-sky-700 dark:text-cyan-300 mt-0.5 tabular-nums">
             {metrics.pinnedGps}
           </div>
         </div>
-        <div className="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
-          <div className="text-[11px] text-slate-400 font-medium">Đơn đã đặt</div>
-          <div className="text-xl font-extrabold text-emerald-300 mt-0.5 tabular-nums">
+        <div className="rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-4 py-3">
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Đơn đã đặt</div>
+          <div className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5 tabular-nums">
             {metrics.totalOrders}
           </div>
         </div>
-        <div className="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
-          <div className="text-[11px] text-slate-400 font-medium">Doanh thu từ khách</div>
-          <div className="text-xl font-extrabold text-amber-300 mt-0.5 tabular-nums">
+        <div className="rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-4 py-3">
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Doanh thu từ khách</div>
+          <div className="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
             {formatVnd(metrics.totalSpent)}
           </div>
         </div>
@@ -598,29 +598,29 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
       {/* Main Split Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left: Customer Directory & Search */}
-        <div className="xl:col-span-7 rounded-2xl bg-slate-900/85 border border-slate-800 overflow-hidden">
-          <div className="p-4 border-b border-slate-800 space-y-3">
-            <div className="relative flex items-center bg-slate-950 border border-slate-800 focus-within:border-amber-400/70 rounded-xl px-3 py-2">
+        <div className="xl:col-span-7 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="relative flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus-within:border-amber-400/70 rounded-xl px-3 py-2">
               <Search className="w-4 h-4 text-slate-500 mr-2 shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm tên khách hàng, SĐT, địa chỉ, ghi chú vị trí..."
-                className="w-full bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                className="w-full bg-transparent text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="text-slate-500 hover:text-white cursor-pointer"
+                  className="text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-950 border border-slate-800 rounded-xl text-[11px]">
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px]">
               {(
                 [
                   { id: 'ALL', label: 'Tất cả' },
@@ -636,7 +636,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                   className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     filterKind === tab.id
                       ? 'bg-amber-500 text-slate-950 shadow'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -645,11 +645,11 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
             </div>
           </div>
 
-          <div className="divide-y divide-slate-800/80 max-h-[680px] overflow-y-auto custom-scrollbar">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800/80 max-h-[680px] overflow-y-auto custom-scrollbar">
             {filteredCustomers.length === 0 ? (
               <div className="py-14 px-6 text-center space-y-3">
                 <Users className="w-9 h-9 text-slate-600 mx-auto" />
-                <div className="text-sm font-bold text-slate-300">
+                <div className="text-sm font-bold text-slate-700 dark:text-slate-300">
                   {customerAccounts.length === 0
                     ? 'Chưa có tài khoản khách hàng nào đăng ký.'
                     : 'Không tìm thấy khách hàng phù hợp.'}
@@ -687,41 +687,41 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                     onClick={() => setSelectedUsername(c.username)}
                     className={`p-4 transition-colors cursor-pointer space-y-2.5 ${
                       isSelected
-                        ? 'bg-cyan-950/30'
-                        : 'hover:bg-slate-950/60'
+                        ? 'bg-cyan-50 dark:bg-cyan-950/30'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-950/60'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+                        <div className="text-sm font-bold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
                           <span className="truncate">{c.fullName}</span>
-                          <span className="text-xs font-mono text-cyan-300 tabular-nums">
+                          <span className="text-xs font-mono text-sky-700 dark:text-cyan-300 tabular-nums">
                             {c.phone || c.username}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-300 mt-1 flex items-start gap-1.5">
+                        <div className="text-xs text-slate-700 dark:text-slate-300 mt-1 flex items-start gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                           <span>{c.address || 'Chưa cập nhật địa chỉ'}</span>
                         </div>
                         {c.locationNote && (
-                          <div className="text-[11px] text-slate-400 mt-0.5 pl-5">
+                          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 pl-5">
                             Ghi chú vị trí: {c.locationNote}
                           </div>
                         )}
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="text-xs font-extrabold text-amber-300 tabular-nums">
+                        <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
                           {formatVnd(spent)}
                         </div>
-                        <div className="text-[11px] text-slate-400 tabular-nums">
+                        <div className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                           {ordList.length} đơn hàng
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
-                      <div className="text-slate-400 font-mono tabular-nums">
+                      <div className="text-slate-600 dark:text-slate-400 font-mono tabular-nums">
                         {hasGps
                           ? `GPS: ${c.lat!.toFixed(5)}, ${c.lng!.toFixed(5)}`
                           : 'Chưa ghim tọa độ GPS'}
@@ -734,7 +734,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                         <button
                           type="button"
                           onClick={() => openEditModal(c)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-200 font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-sky-800 dark:text-cyan-200 font-semibold transition-colors cursor-pointer"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>Sửa &amp; Vị trí</span>
@@ -746,7 +746,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                             setResetPasswordInput('');
                             setPasswordError(null);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-700 dark:text-amber-300 font-semibold transition-colors cursor-pointer"
                         >
                           <KeyRound className="w-3 h-3" />
                           <span>Đổi MK</span>
@@ -754,7 +754,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                         <button
                           type="button"
                           onClick={() => handleDeleteCustomer(c)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-600 text-rose-300 hover:text-white font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-600 text-rose-700 dark:text-rose-300 hover:text-white font-semibold transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Xóa</span>
@@ -769,30 +769,30 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
         </div>
 
         {/* Right: Customer Location Map & Detail Panel */}
-        <div className="xl:col-span-5 rounded-2xl bg-slate-900/85 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div className="xl:col-span-5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
           {!selectedCustomer ? (
-            <div className="py-12 text-center space-y-2 text-xs text-slate-400">
+            <div className="py-12 text-center space-y-2 text-xs text-slate-600 dark:text-slate-400">
               <Compass className="w-9 h-9 text-slate-600 mx-auto" />
-              <div className="font-semibold text-slate-300">
+              <div className="font-semibold text-slate-700 dark:text-slate-300">
                 Chọn một khách hàng để xem vị trí trên bản đồ &amp; lịch sử đơn
               </div>
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-800">
+              <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div className="min-w-0">
-                  <h3 className="text-base font-extrabold text-white truncate">
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white truncate">
                     {selectedCustomer.fullName}
                   </h3>
-                  <div className="text-xs text-slate-300 flex flex-wrap items-center gap-2 mt-0.5">
-                    <span className="inline-flex items-center gap-1 font-mono text-cyan-300 tabular-nums">
+                  <div className="text-xs text-slate-700 dark:text-slate-300 flex flex-wrap items-center gap-2 mt-0.5">
+                    <span className="inline-flex items-center gap-1 font-mono text-sky-700 dark:text-cyan-300 tabular-nums">
                       <Phone className="w-3.5 h-3.5" />
                       {selectedCustomer.phone || selectedCustomer.username}
                     </span>
                     {selectedDistanceKm !== null && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono text-amber-300 tabular-nums">
+                        <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums">
                           Cách quán ~{selectedDistanceKm.toFixed(2)} km
                         </span>
                       </>
@@ -805,12 +805,12 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                     type="button"
                     onClick={() => void handleQuickGeocodeSelected(selectedCustomer)}
                     disabled={isQuickGeocoding}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer disabled:opacity-50"
                   >
                     {isQuickGeocoding ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-400" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600 dark:text-cyan-400" />
                     ) : (
-                      <Navigation className="w-3.5 h-3.5 text-cyan-400" />
+                      <Navigation className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                     )}
                     <span>Định vị lại</span>
                   </button>
@@ -827,18 +827,18 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
 
               <div className="space-y-1.5 text-xs">
                 <div>
-                  <span className="text-slate-400">Địa chỉ: </span>
-                  <span className="text-white font-medium">
+                  <span className="text-slate-600 dark:text-slate-400">Địa chỉ: </span>
+                  <span className="text-slate-900 dark:text-white font-medium">
                     {selectedCustomer.address || 'Chưa cập nhật'}
                   </span>
                 </div>
                 {selectedCustomer.locationNote && (
                   <div>
-                    <span className="text-slate-400">Ghi chú vị trí: </span>
-                    <span className="text-amber-200">{selectedCustomer.locationNote}</span>
+                    <span className="text-slate-600 dark:text-slate-400">Ghi chú vị trí: </span>
+                    <span className="text-amber-800 dark:text-amber-200">{selectedCustomer.locationNote}</span>
                   </div>
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
                   <span className="font-mono tabular-nums">
                     {selectedHasGps
                       ? `Tọa độ: ${selectedCustomer.lat!.toFixed(6)}, ${selectedCustomer.lng!.toFixed(6)}`
@@ -849,7 +849,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                       href={`https://www.google.com/maps/search/?api=1&query=${selectedCustomer.lat},${selectedCustomer.lng}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200 font-semibold"
+                      className="inline-flex items-center gap-1 text-sky-700 dark:text-cyan-300 hover:text-cyan-200 font-semibold"
                     >
                       <span>Mở Google Maps</span>
                       <ExternalLink className="w-3 h-3" />
@@ -869,8 +869,8 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                 heightClass="h-60"
               />
 
-              <div className="pt-2 border-t border-slate-800 space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-white">
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white">
                   <span className="inline-flex items-center gap-1.5">
                     <ShoppingBag className="w-4 h-4 text-amber-400" />
                     <span>Lịch sử đơn hàng ({selectedCustomerOrders.length})</span>
@@ -886,17 +886,17 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                     {selectedCustomerOrders.slice(0, 8).map((ord) => (
                       <div
                         key={ord.id}
-                        className="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 text-[11px] space-y-1"
+                        className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 text-[11px] space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono font-bold text-white">
+                          <span className="font-mono font-bold text-slate-900 dark:text-white">
                             {ord.orderNumber} · {ord.tableName}
                           </span>
-                          <span className="font-bold text-amber-300 tabular-nums">
+                          <span className="font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                             {formatVnd(ord.total)}
                           </span>
                         </div>
-                        <div className="text-slate-400 truncate">
+                        <div className="text-slate-600 dark:text-slate-400 truncate">
                           {ord.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                         </div>
                         <div className="text-slate-500 text-[10px]">{ord.createdAt}</div>
@@ -920,8 +920,8 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
             className="w-full max-w-xl rounded-2xl bg-[#0b1324] border border-amber-500/40 shadow-2xl overflow-hidden text-xs max-h-[92dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Users className="w-4 h-4 text-amber-400" />
                 <span>
                   {editorMode === 'create'
@@ -932,7 +932,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
               <button
                 type="button"
                 onClick={() => setEditorMode(null)}
-                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -943,14 +943,14 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
               className="p-5 space-y-3.5 overflow-y-auto custom-scrollbar"
             >
               {formError && (
-                <div className="p-3 rounded-xl bg-rose-950/75 border border-rose-500/45 text-rose-200 font-medium">
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/75 border border-rose-500/45 text-rose-800 dark:text-rose-200 font-medium">
                   {formError}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Họ và tên khách hàng *
                   </label>
                   <input
@@ -958,12 +958,12 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                     value={draftName}
                     onChange={(e) => setDraftName(e.target.value)}
                     placeholder="VD: Nguyễn Minh Tâm"
-                    className="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 px-3 py-2 text-white focus:outline-none"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-400 px-3 py-2 text-slate-900 dark:text-white focus:outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Số điện thoại *
                   </label>
                   <input
@@ -971,7 +971,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                     value={draftPhone}
                     onChange={(e) => setDraftPhone(e.target.value)}
                     placeholder="VD: 0912345678"
-                    className="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 px-3 py-2 text-white font-mono focus:outline-none"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-400 px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none"
                     required
                   />
                 </div>
@@ -979,7 +979,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
 
               {editorMode === 'create' && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Mật khẩu đăng nhập cho khách *
                   </label>
                   <input
@@ -987,7 +987,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                     value={draftPassword}
                     onChange={(e) => setDraftPassword(e.target.value)}
                     placeholder="Tối thiểu 4 ký tự"
-                    className="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 px-3 py-2 text-white focus:outline-none"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-400 px-3 py-2 text-slate-900 dark:text-white focus:outline-none"
                     required
                   />
                 </div>
@@ -995,14 +995,14 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
 
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <label className="text-[11px] font-semibold text-slate-300">
+                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                     Địa chỉ giao hàng *
                   </label>
                   <button
                     type="button"
                     onClick={() => void handleGeocodeDraftAddress()}
                     disabled={isGeocoding}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 dark:text-cyan-300 hover:text-cyan-200 cursor-pointer disabled:opacity-50"
                   >
                     {isGeocoding ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -1017,13 +1017,13 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                   value={draftAddress}
                   onChange={(e) => setDraftAddress(e.target.value)}
                   placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 px-3 py-2 text-white focus:outline-none resize-none"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-400 px-3 py-2 text-slate-900 dark:text-white focus:outline-none resize-none"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Ghi chú vị trí (tùy chọn)
                 </label>
                 <input
@@ -1031,13 +1031,13 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                   value={draftLocationNote}
                   onChange={(e) => setDraftLocationNote(e.target.value)}
                   placeholder="VD: Cổng bảo vệ khu B, hẻm đối diện..."
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 px-3 py-2 text-white focus:outline-none"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-400 px-3 py-2 text-slate-900 dark:text-white focus:outline-none"
                 />
               </div>
 
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-cyan-300 tabular-nums">
+                  <span className="text-[11px] font-mono text-sky-700 dark:text-cyan-300 tabular-nums">
                     {typeof draftLat === 'number' && typeof draftLng === 'number'
                       ? `Tọa độ ghim: ${draftLat.toFixed(6)}, ${draftLng.toFixed(6)}`
                       : 'Chưa có tọa độ (tự định vị khi lưu hoặc chạm bản đồ)'}
@@ -1046,7 +1046,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                     type="button"
                     onClick={handleCaptureDraftGps}
                     disabled={isLocating}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 font-bold text-[11px] cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-800 dark:text-emerald-200 font-bold text-[11px] cursor-pointer disabled:opacity-50"
                   >
                     {isLocating ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -1072,11 +1072,11 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setEditorMode(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
                 >
                   Hủy
                 </button>
@@ -1113,26 +1113,26 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
             className="w-full max-w-sm rounded-2xl bg-[#0b1324] border border-amber-500/40 shadow-2xl overflow-hidden text-xs"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white">
+            <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Đổi Mật Khẩu · {passwordTarget.fullName}
               </h3>
               <button
                 type="button"
                 onClick={() => setPasswordTarget(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+                className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveResetPassword} className="p-5 space-y-3">
               {passwordError && (
-                <div className="p-2.5 rounded-lg bg-rose-950/75 border border-rose-500/45 text-rose-200">
+                <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/75 border border-rose-500/45 text-rose-800 dark:text-rose-200">
                   {passwordError}
                 </div>
               )}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Mật khẩu mới (tối thiểu 4 ký tự) *
                 </label>
                 <input
@@ -1140,7 +1140,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                   value={resetPasswordInput}
                   onChange={(e) => setResetPasswordInput(e.target.value)}
                   placeholder="Nhập mật khẩu mới cho khách hàng"
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 px-3 py-2 text-white focus:outline-none"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-400 px-3 py-2 text-slate-900 dark:text-white focus:outline-none"
                   required
                 />
               </div>
@@ -1148,7 +1148,7 @@ export const AdminCustomerManagementTab: React.FC<AdminCustomerManagementTabProp
                 <button
                   type="button"
                   onClick={() => setPasswordTarget(null)}
-                  className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-semibold cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
                 >
                   Hủy
                 </button>

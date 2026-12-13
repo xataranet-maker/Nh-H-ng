@@ -167,7 +167,7 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
   }, [lat, lng, storeLat, storeLng, storeName, customerLabel, readOnly]);
 
   return (
-    <div className="relative rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950">
+    <div className="relative rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950">
       <div ref={containerRef} className={`w-full ${heightClass}`} />
       {!readOnly && (
         <div className="pointer-events-none absolute bottom-2 left-2 z-[400] px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-700 text-[10.5px] text-slate-200 shadow">

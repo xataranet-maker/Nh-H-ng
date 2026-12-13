@@ -770,7 +770,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${combinedStaff.length} nhân viên`,
         description: 'Hồ sơ nhân sự, khóa nghỉ chế độ/thôi việc, phép năm & QR cá nhân',
         icon: Users,
-        accent: 'text-cyan-300 border-cyan-800/50 bg-cyan-950/20',
+        accent: 'text-sky-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/50 bg-cyan-50 dark:bg-cyan-950/20',
       },
       {
         id: 'ATTENDANCE' as HrBackupCategoryId,
@@ -779,7 +779,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${flatAttendancePreviewCount} dòng công`,
         description: 'Lịch sử chấm công hằng ngày, tăng ca & nhật ký điểm danh',
         icon: CalendarCheck,
-        accent: 'text-emerald-300 border-emerald-800/50 bg-emerald-950/20',
+        accent: 'text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50 bg-emerald-50 dark:bg-emerald-950/20',
       },
       {
         id: 'TIMEKEEPING' as HrBackupCategoryId,
@@ -788,7 +788,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_TIMEKEEPING')} máy CC · ${countOf('HR_ATT_REQ')} đơn`,
         description: 'Dữ liệu máy chấm công & đơn xác nhận bất thường QT-FM-008',
         icon: Clock,
-        accent: 'text-blue-300 border-blue-800/50 bg-blue-950/20',
+        accent: 'text-blue-700 dark:text-blue-300 border-blue-800/50 bg-blue-950/20',
       },
       {
         id: 'MATRIX' as HrBackupCategoryId,
@@ -797,7 +797,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${matrixSnapshotCount} bảng dữ liệu`,
         description: 'Toàn bộ ma trận công chi tiết các tháng, ngày lễ & quẹt thẻ gốc',
         icon: Layers,
-        accent: 'text-amber-300 border-amber-800/50 bg-amber-950/20',
+        accent: 'text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/20',
       },
       {
         id: 'ATT_CONFIRM' as HrBackupCategoryId,
@@ -806,7 +806,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_ATT_CONFIRM')} phiếu`,
         description: 'Phiếu xác nhận giờ công & tăng ca hàng tháng của nhân viên',
         icon: CalendarCheck2,
-        accent: 'text-cyan-300 border-cyan-800/50 bg-cyan-950/20',
+        accent: 'text-sky-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/50 bg-cyan-50 dark:bg-cyan-950/20',
       },
       {
         id: 'OVERTIME' as HrBackupCategoryId,
@@ -815,7 +815,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_OVERTIME')} bản ghi`,
         description: 'Danh sách đăng ký làm thêm giờ theo ca & bộ phận',
         icon: Timer,
-        accent: 'text-orange-300 border-orange-800/50 bg-orange-950/20',
+        accent: 'text-orange-700 dark:text-orange-300 border-orange-800/50 bg-orange-950/20',
       },
       {
         id: 'LEAVES' as HrBackupCategoryId,
@@ -824,7 +824,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${resolvedLeaveRecords.length} đơn phép`,
         description: 'Đơn đăng ký nghỉ phép QT-FM-007 & danh sách nghỉ phép',
         icon: Plane,
-        accent: 'text-amber-300 border-amber-800/50 bg-amber-950/20',
+        accent: 'text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/20',
       },
       {
         id: 'CONTRACTS' as HrBackupCategoryId,
@@ -833,7 +833,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_CONTRACTS')} hợp đồng`,
         description: 'Danh sách hợp đồng lao động & tệp đính kèm nhân sự',
         icon: FileText,
-        accent: 'text-indigo-300 border-indigo-800/50 bg-indigo-950/20',
+        accent: 'text-indigo-700 dark:text-indigo-300 border-indigo-800/50 bg-indigo-950/20',
       },
       {
         id: 'PAYROLL_SALARY' as HrBackupCategoryId,
@@ -842,7 +842,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_SALARY_CONFIGS')} cấu hình · ${countOf('HR_SLIPS')} phiếu`,
         description: 'Cấu hình lương/phụ cấp, công thức OVT & BH, phiếu lương đã phát hành',
         icon: Banknote,
-        accent: 'text-emerald-300 border-emerald-800/50 bg-emerald-950/20',
+        accent: 'text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50 bg-emerald-50 dark:bg-emerald-950/20',
       },
       {
         id: 'ASSETS' as HrBackupCategoryId,
@@ -851,7 +851,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_ASSETS')} tài sản`,
         description: 'Danh mục tài sản, thiết bị & tình trạng bàn giao sử dụng',
         icon: Package,
-        accent: 'text-amber-300 border-amber-800/50 bg-amber-950/20',
+        accent: 'text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/20',
       },
       {
         id: 'DOCS' as HrBackupCategoryId,
@@ -860,7 +860,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_DOCS')} công văn`,
         description: 'Công văn, quyết định & văn bản hành chính nội bộ',
         icon: ScrollText,
-        accent: 'text-teal-300 border-teal-800/50 bg-teal-950/20',
+        accent: 'text-teal-700 dark:text-teal-300 border-teal-800/50 bg-teal-950/20',
       },
       {
         id: 'TRAINING' as HrBackupCategoryId,
@@ -869,7 +869,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_TRAINING')} khóa`,
         description: 'Hồ sơ và tài liệu đào tạo nội bộ các bộ phận',
         icon: GraduationCap,
-        accent: 'text-blue-300 border-blue-800/50 bg-blue-950/20',
+        accent: 'text-blue-700 dark:text-blue-300 border-blue-800/50 bg-blue-950/20',
       },
       {
         id: 'ANNOUNCEMENTS' as HrBackupCategoryId,
@@ -878,7 +878,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         countText: `${countOf('HR_ANN_GRP')} thông báo`,
         description: 'Thông báo chung & thông báo cá nhân do HC & NS phát hành',
         icon: Megaphone,
-        accent: 'text-rose-300 border-rose-800/50 bg-rose-950/20',
+        accent: 'text-rose-700 dark:text-rose-300 border-rose-800/50 bg-rose-50 dark:bg-rose-950/20',
       },
     ],
     [combinedStaff.length, flatAttendancePreviewCount, matrixSnapshotCount, resolvedLeaveRecords.length, customData]
@@ -1359,12 +1359,12 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
 
   return (
     <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
-      <div className="pb-4 border-b border-slate-800 px-7 sm:px-0 text-center sm:text-left">
-        <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2">
+      <div className="pb-4 border-b border-slate-200 dark:border-slate-800 px-7 sm:px-0 text-center sm:text-left">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <HardDriveDownload className="w-5 h-5 text-teal-400 shrink-0" />
           <span>Sao Lưu &amp; Khôi Phục Toàn Bộ Dữ Liệu ({moduleName})</span>
         </h2>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
           Cho phép sao lưu toàn bộ dữ liệu tất cả các tab của Phòng HC &amp; NS (Nhân viên, Dữ liệu công, Bảng công ma trận, Xác nhận công, Tăng ca, Nghỉ phép, Hợp đồng, Bảng lương/Phiếu lương, Tài sản, Công văn, Đào tạo, Thông báo) qua Excel (.xlsx) hoặc JSON.
         </p>
       </div>
@@ -1373,12 +1373,12 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
         <div
           className={`p-4 rounded-xl border text-xs flex items-center gap-2.5 ${
             statusMessage.type === 'success'
-              ? 'bg-emerald-950/40 border-emerald-800 text-emerald-300'
-              : 'bg-red-950/40 border-red-800 text-red-300'
+              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+              : 'bg-red-50 dark:bg-red-950/40 border-red-800 text-red-700 dark:text-red-300'
           }`}
         >
           {statusMessage.type === 'success' ? (
-            <CheckCircle className="w-4 h-4 shrink-0 text-emerald-400" />
+            <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           ) : (
             <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
           )}
@@ -1387,14 +1387,14 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
       )}
 
       {/* Danh sách toàn bộ các tab của phòng HC & NS */}
-      <div className="bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+      <div className="bg-white dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800/80">
           <div>
-            <h3 className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Layers className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
               <span>Danh Mục Dữ Liệu Các Tab Phòng HC &amp; NS ({selectedCategories.size}/{hrCategories.length} đã chọn)</span>
             </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
               Mặc định chọn tất cả để sao lưu trọn vẹn toàn bộ phòng HC &amp; NS, hoặc tích chọn riêng từng tab cần xuất.
             </p>
           </div>
@@ -1402,14 +1402,14 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
             <button
               type="button"
               onClick={selectAllCategories}
-              className="px-2.5 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-700/60 text-emerald-300 text-[11px] font-semibold cursor-pointer transition-colors"
+              className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-700/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold cursor-pointer transition-colors"
             >
               Chọn tất cả
             </button>
             <button
               type="button"
               onClick={clearAllCategories}
-              className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold cursor-pointer transition-colors"
+              className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-semibold cursor-pointer transition-colors"
             >
               Bỏ chọn
             </button>
@@ -1427,18 +1427,18 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
                 className={`rounded-xl border p-3 transition-all cursor-pointer select-none flex flex-col justify-between gap-2 ${
                   isSelected
                     ? `${cat.accent} ring-1 ring-emerald-500/40`
-                    : 'bg-slate-950/60 border-slate-800/80 text-slate-400 opacity-65 hover:opacity-90'
+                    : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80 text-slate-600 dark:text-slate-400 opacity-65 hover:opacity-90'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     {isSelected ? (
-                      <CheckSquare className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     ) : (
                       <Square className="w-4 h-4 text-slate-600 shrink-0" />
                     )}
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span className="text-xs font-bold text-white truncate">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                       {cat.tabLabel}
                     </span>
                   </div>
@@ -1452,19 +1452,19 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
                       );
                     }}
                     title={`Xuất riêng file Excel cho mục ${cat.tabLabel}`}
-                    className="p-1 rounded bg-slate-950/80 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white shrink-0 cursor-pointer"
+                    className="p-1 rounded bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/70 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shrink-0 cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                   </button>
                 </div>
 
-                <p className="text-[11px] text-slate-400 leading-snug line-clamp-2">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug line-clamp-2">
                   {cat.description}
                 </p>
 
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/50 text-[10px] font-mono">
-                  <span className="text-slate-400 truncate">{cat.sheetKeys.join(' + ')}</span>
-                  <span className="px-1.5 py-0.5 rounded bg-slate-950/80 text-slate-200 font-semibold shrink-0">
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 dark:border-slate-800/50 text-[10px] font-mono">
+                  <span className="text-slate-600 dark:text-slate-400 truncate">{cat.sheetKeys.join(' + ')}</span>
+                  <span className="px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-950/80 text-slate-800 dark:text-slate-200 font-semibold shrink-0">
                     {cat.countText}
                   </span>
                 </div>
@@ -1476,12 +1476,12 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
 
       {/* Xuất & Khôi phục */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 space-y-4">
-          <div className="flex items-center gap-2 font-bold text-sm text-white">
-            <HardDriveUpload className="w-4 h-4 text-cyan-400" />
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
+            <HardDriveUpload className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
             <span>1. Xuất Dữ Liệu Sao Lưu (Backup)</span>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Xuất toàn bộ các tab Phòng HC &amp; NS hoặc theo danh mục đã chọn ra file Excel (.xlsx) đa sheet và JSON (.json).
           </p>
 
@@ -1489,10 +1489,10 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
             <button
               type="button"
               onClick={handleExportAllExcel}
-              className="w-full flex items-center justify-between p-3 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-600/60 text-emerald-200 text-xs font-bold transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-600/60 text-emerald-800 dark:text-emerald-200 text-xs font-bold transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Sao Lưu Toàn Bộ Dữ Liệu HC &amp; NS (.xlsx)</span>
               </div>
               <span className="text-[10px] text-emerald-300/80 font-mono">Tất cả 13 nhóm tab</span>
@@ -1501,13 +1501,13 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
             <button
               type="button"
               onClick={handleExportExcel}
-              className="w-full flex items-center justify-between p-3 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <FileSpreadsheet className="w-4 h-4 text-cyan-400" />
+                <FileSpreadsheet className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
                 <span>Xuất Excel Theo Danh Mục Đã Chọn (.xlsx)</span>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">
                 {selectedCategories.size}/{hrCategories.length} mục đã chọn
               </span>
             </button>
@@ -1515,7 +1515,7 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
             <button
               type="button"
               onClick={handleExportLeaveOnlyExcel}
-              className="w-full flex items-center justify-between p-3 rounded-lg bg-slate-950 hover:bg-slate-800 border border-amber-800/40 text-amber-200 text-xs font-semibold transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-amber-200 dark:border-amber-800/40 text-amber-800 dark:text-amber-200 text-xs font-semibold transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <Plane className="w-4 h-4 text-amber-400" />
@@ -1529,31 +1529,31 @@ export const BackupRestore: React.FC<BackupRestoreProps> = ({
             <button
               type="button"
               onClick={handleExportJson}
-              className="w-full flex items-center justify-between p-3 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <FileJson className="w-4 h-4 text-amber-400" />
                 <span>Xuất File Backup Đầy Đủ JSON (.json)</span>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">
                 Giữ nguyên 100% cấu trúc
               </span>
             </button>
           </div>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 space-y-4">
-          <div className="flex items-center gap-2 font-bold text-sm text-white">
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
             <HardDriveDownload className="w-4 h-4 text-teal-400" />
             <span>2. Khôi Phục Dữ Liệu Từ File (Restore)</span>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Tự động nhận diện và khôi phục dữ liệu cho toàn bộ các tab HC &amp; NS từ file Excel (.xlsx/.xls) hoặc file Backup JSON (.json).
           </p>
 
-          <label className="border-2 border-dashed border-slate-700 hover:border-cyan-500/60 rounded-xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors bg-slate-950/40">
-            <FileUp className="w-8 h-8 text-cyan-400" />
-            <div className="text-xs font-semibold text-slate-200 text-center">
+          <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-cyan-500/60 rounded-xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors bg-slate-50 dark:bg-slate-950/40">
+            <FileUp className="w-8 h-8 text-sky-600 dark:text-cyan-400" />
+            <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 text-center">
               Bấm vào đây để chọn file backup (.xlsx, .xls hoặc .json)
             </div>
             <div className="text-[11px] text-slate-500 flex items-center gap-1 text-center">

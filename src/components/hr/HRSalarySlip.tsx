@@ -78,7 +78,7 @@ interface CurrencyInputCellProps {
 const CurrencyInputCell: React.FC<CurrencyInputCellProps> = ({
   value,
   onChange,
-  accentClass = 'text-slate-100',
+  accentClass = 'text-slate-900 dark:text-slate-100',
   placeholder = '0',
   isManual,
   onResetManual,
@@ -114,7 +114,7 @@ const CurrencyInputCell: React.FC<CurrencyInputCellProps> = ({
 
   if (masked) {
     return (
-      <div className="w-full min-w-[96px] bg-slate-950/70 border border-slate-800/70 rounded px-2 py-1 text-right font-mono text-[11px] text-slate-500 select-none">
+      <div className="w-full min-w-[96px] bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/70 rounded px-2 py-1 text-right font-mono text-[11px] text-slate-500 select-none">
         ••••••
       </div>
     );
@@ -131,8 +131,8 @@ const CurrencyInputCell: React.FC<CurrencyInputCellProps> = ({
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         onChange={(e) => setDraft(e.target.value.replace(/[^\d]/g, ''))}
-        className={`w-full min-w-[96px] bg-slate-950/70 hover:bg-slate-900 focus:bg-slate-900 border ${
-          isManual ? 'border-amber-500/60' : 'border-slate-800/90 focus:border-emerald-500'
+        className={`w-full min-w-[96px] bg-slate-50 dark:bg-slate-950/70 hover:bg-slate-900 focus:bg-slate-900 border ${
+          isManual ? 'border-amber-500/60' : 'border-slate-200 dark:border-slate-800/90 focus:border-emerald-500'
         } rounded px-2 py-1 text-right font-mono text-[11px] focus:outline-hidden transition-colors ${accentClass}`}
       />
       {isManual && onResetManual && (
@@ -140,7 +140,7 @@ const CurrencyInputCell: React.FC<CurrencyInputCellProps> = ({
           type="button"
           onClick={onResetManual}
           title="Đang nhập tay — Nhấn để tính lại theo công thức OVT & BH"
-          className="p-1 rounded text-amber-400 hover:text-amber-300 hover:bg-slate-800 shrink-0 cursor-pointer"
+          className="p-1 rounded text-amber-400 hover:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" />
         </button>
@@ -666,24 +666,24 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
   if (!hasSalaryAccess) {
     return (
       <div className="p-6 max-w-2xl mx-auto my-10">
-        <div className="bg-slate-900 border border-rose-800/60 rounded-2xl p-8 text-center space-y-4 shadow-2xl">
-          <div className="w-16 h-16 rounded-2xl bg-rose-950/80 border border-rose-700/50 flex items-center justify-center mx-auto text-rose-400">
+        <div className="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800/60 rounded-2xl p-8 text-center space-y-4 shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-950/80 border border-rose-700/50 flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
             <Lock className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-lg font-bold text-white uppercase tracking-wide">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white uppercase tracking-wide">
               Khu Vực Lương Được Bảo Mật
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               Tài khoản{' '}
-              <span className="font-mono font-bold text-cyan-300">
+              <span className="font-mono font-bold text-sky-700 dark:text-cyan-300">
                 @{currentUser?.username || 'khách'}
               </span>{' '}
-              chưa được cấp thẩm quyền truy cập <span className="font-semibold text-white">Tab Phiếu Lương</span>.
+              chưa được cấp thẩm quyền truy cập <span className="font-semibold text-slate-900 dark:text-white">Tab Phiếu Lương</span>.
             </p>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Để đảm bảo tính bí mật thu nhập nhân viên, vui lòng liên hệ Quản trị viên để được cấp quyền trong mục{' '}
-              <span className="text-emerald-300 font-semibold">ADMIN &rarr; Bảo Mật Lương</span>.
+              <span className="text-emerald-700 dark:text-emerald-300 font-semibold">ADMIN &rarr; Bảo Mật Lương</span>.
             </p>
           </div>
         </div>
@@ -696,22 +696,22 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
       <div className="p-6 max-w-md mx-auto my-10">
         <form
           onSubmit={handleUnlockPin}
-          className="bg-slate-900 border border-amber-700/60 rounded-2xl p-6 sm:p-7 space-y-5 shadow-2xl"
+          className="bg-white dark:bg-slate-900 border border-amber-700/60 rounded-2xl p-6 sm:p-7 space-y-5 shadow-2xl"
         >
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-amber-950/70 border border-amber-600/50 flex items-center justify-center mx-auto text-amber-400">
+            <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/70 border border-amber-600/50 flex items-center justify-center mx-auto text-amber-400">
               <KeyRound className="w-7 h-7" />
             </div>
-            <h2 className="text-base font-bold text-white uppercase tracking-wide">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wide">
               Xác Thực Mã PIN Phiếu Lương
             </h2>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Nhập mã PIN bảo mật lớp 2 để mở khóa thông tin lương của nhân viên.
             </p>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-300">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               Mã PIN bảo mật
             </label>
             <div className="relative flex items-center">
@@ -724,19 +724,19 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
                 }}
                 placeholder="Nhập mã PIN..."
                 autoFocus
-                className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-mono text-white focus:outline-hidden"
+                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-amber-500 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-mono text-slate-900 dark:text-white focus:outline-hidden"
               />
               <button
                 type="button"
                 onClick={() => setShowPinInput((v) => !v)}
-                className="absolute right-3 text-slate-400 hover:text-white cursor-pointer"
+                className="absolute right-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 title={showPinInput ? 'Ẩn mã PIN' : 'Hiện mã PIN'}
               >
                 {showPinInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
             {pinError && (
-              <div className="flex items-center gap-1.5 text-[11px] text-rose-400 font-semibold pt-1">
+              <div className="flex items-center gap-1.5 text-[11px] text-rose-600 dark:text-rose-400 font-semibold pt-1">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>{pinError}</span>
               </div>
@@ -757,26 +757,26 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
   return (
     <div className="p-3 sm:p-6 max-w-[100vw] space-y-4">
       {/* Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="w-full xl:w-auto px-7 sm:px-4 xl:px-0">
           <div className="flex flex-col sm:flex-row items-center justify-center xl:justify-start gap-3 text-center sm:text-left">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
               <Banknote className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-lg font-bold text-white flex flex-wrap items-center justify-center sm:justify-start gap-2 uppercase tracking-wide">
+              <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center sm:justify-start gap-2 uppercase tracking-wide">
                 <span>Cấu Hình Phiếu Lương &amp; Phụ Cấp Nhân Viên</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono">
                   {allStaff.length} Nhân viên
                 </span>
                 {salarySecurity?.enabled && (
-                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-cyan-950/90 border border-cyan-700/50 text-cyan-300 font-semibold normal-case">
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/90 border border-cyan-700/50 text-sky-700 dark:text-cyan-300 font-semibold normal-case">
                     <ShieldCheck className="w-3 h-3" />
                     <span>Bảo mật đang bật</span>
                   </span>
                 )}
               </h2>
-              <p className="text-xs text-slate-400 mt-1 sm:mt-0.5 text-center sm:text-left">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 sm:mt-0.5 text-center sm:text-left">
                 Thiết lập lương cơ bản, các khoản phụ cấp, trợ cấp, thưởng và tổng lương tính OVT &amp; BH.
               </p>
             </div>
@@ -790,8 +790,8 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
             onClick={() => setIsAmountMasked((v) => !v)}
             className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
               isAmountMasked
-                ? 'bg-amber-950/60 border-amber-600/50 text-amber-300 hover:bg-amber-900/60'
-                : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-cyan-500/50'
+                ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-600/50 text-amber-700 dark:text-amber-300 hover:bg-amber-900/60'
+                : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-cyan-500/50'
             }`}
             title={isAmountMasked ? 'Hiện số tiền lương' : 'Che số tiền lương trên màn hình'}
           >
@@ -803,7 +803,7 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
             <button
               type="button"
               onClick={handleLockNow}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-700/50 text-rose-300 text-xs font-semibold cursor-pointer transition-colors"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/70 border border-rose-700/50 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer transition-colors"
               title="Khóa ngay Tab Phiếu Lương"
             >
               <Lock className="w-3.5 h-3.5" />
@@ -811,11 +811,11 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
             </button>
           )}
 
-          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-center bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-200">
+          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Tháng trước"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -826,21 +826,21 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
             <button
               type="button"
               onClick={handleNextMonth}
-              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+              className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               title="Tháng sau"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex bg-slate-900 border border-slate-800 rounded-lg p-1 text-xs font-semibold">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setSubTab('CONFIG')}
               className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer text-center ${
                 subTab === 'CONFIG'
                   ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Cấu Hình Bảng Lương
@@ -851,11 +851,11 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
               className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                 subTab === 'ISSUED'
                   ? 'bg-cyan-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <span>Phiếu Đã Phát Hành</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-950/60 text-[10px] font-mono">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-50 dark:bg-slate-950/60 text-[10px] font-mono">
                 {salarySlips.length}
               </span>
             </button>
@@ -864,12 +864,12 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
       </div>
 
       {isAmountMasked && (
-        <div className="bg-amber-950/40 border border-amber-700/50 text-amber-200 px-4 py-2 rounded-xl text-xs flex items-center justify-between gap-2">
+        <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-700/50 text-amber-800 dark:text-amber-200 px-4 py-2 rounded-xl text-xs flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <EyeOff className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
               Đang bật chế độ che số liệu lương trên màn hình. Nhấn{' '}
-              <span className="font-bold text-white">&quot;Hiện số liệu&quot;</span> để xem chi tiết hoặc chỉnh sửa.
+              <span className="font-bold text-slate-900 dark:text-white">&quot;Hiện số liệu&quot;</span> để xem chi tiết hoặc chỉnh sửa.
             </span>
           </div>
           <button
@@ -883,8 +883,8 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
       )}
 
       {toastMsg && (
-        <div className="bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
@@ -893,13 +893,13 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
       <div className="flex flex-col xl:flex-row items-center justify-between gap-3">
         <div className="w-full max-w-md mx-auto xl:max-w-none xl:w-auto xl:mx-0 grid grid-cols-[minmax(0,1fr)_auto] sm:flex items-center justify-center xl:justify-start gap-2">
           <div className="relative min-w-0">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Tìm tên, mã NV..."
-              className="w-full sm:w-48 bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-hidden"
+              className="w-full sm:w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-hidden"
             />
           </div>
 
@@ -907,7 +907,7 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
             <select
               value={filterDept}
               onChange={(e) => setFilterDept(e.target.value)}
-              className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-hidden shrink-0"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-500 focus:outline-hidden shrink-0"
             >
               <option value="ALL">Tất cả bộ phận</option>
               {departments.map((d) => (
@@ -926,8 +926,8 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
               onClick={() => setShowFormulaBar((v) => !v)}
               className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                 showFormulaBar
-                  ? 'bg-amber-950/70 border-amber-500/60 text-amber-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/50 hover:text-amber-300'
+                  ? 'bg-amber-50 dark:bg-amber-950/70 border-amber-500/60 text-amber-700 dark:text-amber-300'
+                  : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-amber-500/50 hover:text-amber-300'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -944,18 +944,18 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
+              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
             >
-              <Upload className="w-3.5 h-3.5 text-cyan-400" />
+              <Upload className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
               <span>Nhập Excel</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportExcel}
-              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
+              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Xuất Excel</span>
             </button>
 
@@ -973,9 +973,9 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
 
       {/* Collapsible OVT & BH Formula Selector */}
       {subTab === 'CONFIG' && showFormulaBar && (
-        <div className="bg-slate-900/95 border border-amber-500/40 rounded-xl p-4 space-y-3">
+        <div className="bg-white dark:bg-slate-900/95 border border-amber-500/40 rounded-xl p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
               <Calculator className="w-4 h-4" />
               <span>
                 Chọn các khoản tính vào &quot;Tổng lương tính OVT và BH&quot;
@@ -997,8 +997,8 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
                   key={field.key}
                   className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${
                     checked
-                      ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200 font-semibold'
-                      : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500/50 text-emerald-800 dark:text-emerald-200 font-semibold'
+                      : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <input
@@ -1019,33 +1019,33 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
         <>
           {/* Summary Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between">
+            <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl flex items-center justify-between">
               <div>
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">
+                <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-semibold">
                   Nhân Viên Hiển Thị
                 </div>
-                <div className="text-lg font-bold font-mono text-white mt-0.5">
-                  {filteredRows.length} <span className="text-xs font-sans text-slate-400">NV</span>
+                <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+                  {filteredRows.length} <span className="text-xs font-sans text-slate-600 dark:text-slate-400">NV</span>
                 </div>
               </div>
-              <Users className="w-5 h-5 text-cyan-400" />
+              <Users className="w-5 h-5 text-sky-600 dark:text-cyan-400" />
             </div>
 
-            <div className="bg-amber-950/25 border border-amber-700/50 p-3.5 rounded-xl">
-              <div className="text-[10px] text-amber-300 uppercase font-semibold">
+            <div className="bg-amber-50 dark:bg-amber-950/25 border border-amber-700/50 p-3.5 rounded-xl">
+              <div className="text-[10px] text-amber-700 dark:text-amber-300 uppercase font-semibold">
                 Tổng Lương Tính OVT và BH
               </div>
-              <div className="text-lg font-bold font-mono text-amber-300 mt-0.5">
+              <div className="text-lg font-bold font-mono text-amber-700 dark:text-amber-300 mt-0.5">
                 {isAmountMasked ? '••••••' : formatVnd(columnTotals.ovtInsuranceBase)}{' '}
                 <span className="text-xs font-sans font-normal text-amber-400/80">VNĐ</span>
               </div>
             </div>
 
-            <div className="bg-emerald-950/30 border border-emerald-700/50 p-3.5 rounded-xl">
-              <div className="text-[10px] text-emerald-300 uppercase font-semibold">
+            <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-700/50 p-3.5 rounded-xl">
+              <div className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold">
                 Tổng Lương Chính (Cấu Hình)
               </div>
-              <div className="text-lg font-bold font-mono text-emerald-300 mt-0.5">
+              <div className="text-lg font-bold font-mono text-emerald-700 dark:text-emerald-300 mt-0.5">
                 {isAmountMasked ? '••••••' : formatVnd(columnTotals.totalSalary)}{' '}
                 <span className="text-xs font-sans font-normal text-emerald-400/80">VNĐ</span>
               </div>
@@ -1053,79 +1053,79 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
           </div>
 
           {/* Rules Info Strip */}
-          <div className="bg-cyan-950/25 border border-cyan-800/50 rounded-xl px-4 py-2.5 text-[11px] text-slate-300 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <div className="bg-cyan-50 dark:bg-cyan-950/25 border border-cyan-200 dark:border-cyan-800/50 rounded-xl px-4 py-2.5 text-[11px] text-slate-700 dark:text-slate-300 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
             <div>
-              <span className="font-bold text-cyan-300">Trợ cấp tiền ăn tăng ca:</span> Tự động tính ={' '}
-              <span className="font-mono font-bold text-emerald-300">Số buổi tăng ca ra sau 6 giờ</span> (ca ngày &gt; 18:00, ca đêm &gt; 06:00) × đơn giá cấu hình ở cột{' '}
-              <span className="font-semibold text-white">&quot;Phụ cấp tiền ăn&quot;</span> (cộng ngoài lương chính, cập nhật linh hoạt theo từng thời điểm).
+              <span className="font-bold text-sky-700 dark:text-cyan-300">Trợ cấp tiền ăn tăng ca:</span> Tự động tính ={' '}
+              <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">Số buổi tăng ca ra sau 6 giờ</span> (ca ngày &gt; 18:00, ca đêm &gt; 06:00) × đơn giá cấu hình ở cột{' '}
+              <span className="font-semibold text-slate-900 dark:text-white">&quot;Phụ cấp tiền ăn&quot;</span> (cộng ngoài lương chính, cập nhật linh hoạt theo từng thời điểm).
             </div>
             <div>
-              <span className="font-bold text-amber-300">Phụ cấp hiếu hỷ:</span> Cộng ngoài lương chính khi có ngày nghỉ phép cưới hoặc người nhà mất trong tháng.{' '}
-              <span className="font-bold text-orange-300">Thuế TNCN 10%:</span> Nhập mức ngưỡng thu nhập để tính 10% trên số tiền vượt mức đó.
+              <span className="font-bold text-amber-700 dark:text-amber-300">Phụ cấp hiếu hỷ:</span> Cộng ngoài lương chính khi có ngày nghỉ phép cưới hoặc người nhà mất trong tháng.{' '}
+              <span className="font-bold text-orange-700 dark:text-orange-300">Thuế TNCN 10%:</span> Nhập mức ngưỡng thu nhập để tính 10% trên số tiền vượt mức đó.
             </div>
           </div>
 
           {/* Salary Configuration Table */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+          <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xl">
             <div className="w-full overflow-x-auto overflow-y-auto custom-scrollbar max-h-[65vh]">
               <table className="w-full min-w-[2700px] text-left text-xs border-collapse">
                 <thead className="bg-[#1b2e1e] text-emerald-100 text-[11px] sticky top-0 z-20 shadow-md">
-                  <tr className="border-b border-emerald-800/70">
-                    <th className="py-3 px-2 text-center border-r border-emerald-800/60 w-[44px] sm:sticky sm:left-0 sm:z-30 bg-[#1b2e1e] font-bold">
+                  <tr className="border-b border-emerald-200 dark:border-emerald-800/70">
+                    <th className="py-3 px-2 text-center border-r border-emerald-200 dark:border-emerald-800/60 w-[44px] sm:sticky sm:left-0 sm:z-30 bg-[#1b2e1e] font-bold">
                       STT
                     </th>
-                    <th className="py-3 px-3 text-left border-r border-emerald-800/60 min-w-[185px] sm:sticky sm:left-[44px] sm:z-30 bg-[#1b2e1e] font-bold">
+                    <th className="py-3 px-3 text-left border-r border-emerald-200 dark:border-emerald-800/60 min-w-[185px] sm:sticky sm:left-[44px] sm:z-30 bg-[#1b2e1e] font-bold">
                       Họ Tên Nhân Viên
                     </th>
-                    <th className="py-3 px-2.5 text-center border-r border-emerald-800/60 min-w-[105px] sm:sticky sm:left-[229px] sm:z-30 bg-[#1b2e1e] font-bold">
+                    <th className="py-3 px-2.5 text-center border-r border-emerald-200 dark:border-emerald-800/60 min-w-[105px] sm:sticky sm:left-[229px] sm:z-30 bg-[#1b2e1e] font-bold">
                       Mã Nhân Viên
                     </th>
                     {SALARY_NUMERIC_FIELDS.map((field) => (
                       <th
                         key={field.key}
-                        className="py-2.5 px-2.5 text-center border-r border-emerald-800/60 min-w-[118px] font-bold leading-tight"
+                        className="py-2.5 px-2.5 text-center border-r border-emerald-200 dark:border-emerald-800/60 min-w-[118px] font-bold leading-tight"
                       >
                         <div>{field.label}</div>
                         {field.key === 'mealAllowance' && (
-                          <div className="text-[9px] font-normal text-cyan-300 mt-0.5">
+                          <div className="text-[9px] font-normal text-sky-700 dark:text-cyan-300 mt-0.5">
                             Ngoài lương · Đơn giá/buổi &gt;6h
                           </div>
                         )}
                         {field.key === 'bereavementWeddingAllowance' && (
-                          <div className="text-[9px] font-normal text-amber-300 mt-0.5">
+                          <div className="text-[9px] font-normal text-amber-700 dark:text-amber-300 mt-0.5">
                             Ngoài lương · Cưới / Tang
                           </div>
                         )}
                       </th>
                     ))}
-                    <th className="py-2.5 px-2.5 text-center border-r border-emerald-800/60 min-w-[125px] bg-[#2a2224] text-rose-200 font-bold leading-tight">
+                    <th className="py-2.5 px-2.5 text-center border-r border-emerald-200 dark:border-emerald-800/60 min-w-[125px] bg-[#2a2224] text-rose-800 dark:text-rose-200 font-bold leading-tight">
                       <div>Công đoàn phí</div>
                       <div className="text-[9px] font-normal text-rose-300/80 mt-0.5">
                         Khấu trừ cá nhân
                       </div>
                     </th>
-                    <th className="py-2.5 px-2.5 text-center border-r border-emerald-800/60 min-w-[155px] bg-[#2b231e] text-orange-200 font-bold leading-tight">
+                    <th className="py-2.5 px-2.5 text-center border-r border-emerald-200 dark:border-emerald-800/60 min-w-[155px] bg-[#2b231e] text-orange-800 dark:text-orange-200 font-bold leading-tight">
                       <div>Thuế TNCN 10%</div>
                       <div className="text-[9px] font-normal text-orange-300/80 mt-0.5">
                         Mức tính phần vượt
                       </div>
                     </th>
-                    <th className="py-2.5 px-2.5 text-center border-r border-emerald-800/60 min-w-[148px] bg-[#213824] text-amber-200 font-bold leading-tight">
+                    <th className="py-2.5 px-2.5 text-center border-r border-emerald-200 dark:border-emerald-800/60 min-w-[148px] bg-[#213824] text-amber-800 dark:text-amber-200 font-bold leading-tight">
                       <div>Tổng lương tính OVT và BH</div>
                     </th>
-                    <th className="py-2.5 px-2.5 text-center border-r border-emerald-800/60 min-w-[138px] bg-[#244028] text-emerald-200 font-bold leading-tight">
+                    <th className="py-2.5 px-2.5 text-center border-r border-emerald-200 dark:border-emerald-800/60 min-w-[138px] bg-[#244028] text-emerald-800 dark:text-emerald-200 font-bold leading-tight">
                       <div>Tổng lương chính</div>
                       <div className="text-[9px] font-normal text-emerald-300/80 mt-0.5">
                         Ngoài Hiếu Hỷ &amp; Tiền ăn
                       </div>
                     </th>
-                    <th className="py-2.5 px-3 text-center min-w-[155px] bg-[#1b2e1e] text-cyan-200 font-bold leading-tight whitespace-nowrap">
+                    <th className="py-2.5 px-3 text-center min-w-[155px] bg-[#1b2e1e] text-sky-800 dark:text-cyan-200 font-bold leading-tight whitespace-nowrap">
                       <div>Xem Phiếu Lương</div>
                     </th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-800/80 text-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80 text-slate-800 dark:text-slate-200">
                   {filteredRows.length === 0 ? (
                     <tr>
                       <td colSpan={23} className="py-12 text-center text-slate-500">
@@ -1136,53 +1136,53 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
                     filteredRows.map(({ staff, config }, idx) => (
                       <tr
                         key={staff.employeeId}
-                        className="hover:bg-slate-800/40 transition-colors group"
+                        className="hover:bg-slate-200 dark:hover:bg-slate-800/40 transition-colors group"
                       >
-                        <td className="py-2 px-2 text-center font-mono text-slate-400 border-r border-slate-800 sm:sticky sm:left-0 sm:z-10 bg-slate-950 group-hover:bg-slate-900">
+                        <td className="py-2 px-2 text-center font-mono text-slate-600 dark:text-slate-400 border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-0 sm:z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900">
                           {idx + 1}
                         </td>
-                        <td className="py-2 px-3 border-r border-slate-800 sm:sticky sm:left-[44px] sm:z-10 bg-slate-950 group-hover:bg-slate-900">
-                          <div className="font-bold text-white truncate max-w-[165px]">
+                        <td className="py-2 px-3 border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-[44px] sm:z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900">
+                          <div className="font-bold text-slate-900 dark:text-white truncate max-w-[165px]">
                             {staff.fullName}
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-slate-600 dark:text-slate-400">
                             {staff.department} · {staff.position}
                           </div>
                         </td>
-                        <td className="py-2 px-2.5 text-center font-mono font-bold text-cyan-300 border-r border-slate-800 sm:sticky sm:left-[229px] sm:z-10 bg-slate-950 group-hover:bg-slate-900">
+                        <td className="py-2 px-2.5 text-center font-mono font-bold text-sky-700 dark:text-cyan-300 border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-[229px] sm:z-10 bg-slate-50 dark:bg-slate-950 group-hover:bg-slate-900">
                           {staff.employeeId}
                         </td>
 
                         {SALARY_NUMERIC_FIELDS.map((field) => (
-                          <td key={field.key} className="py-1.5 px-1.5 border-r border-slate-800">
+                          <td key={field.key} className="py-1.5 px-1.5 border-r border-slate-200 dark:border-slate-800">
                             <CurrencyInputCell
                               value={Number(config[field.key]) || 0}
                               onChange={(val) => handleFieldChange(config, field.key, val)}
                               masked={isAmountMasked}
                               accentClass={
                                 field.key === 'basicSalary'
-                                  ? 'text-cyan-200 font-bold'
-                                  : 'text-slate-100'
+                                  ? 'text-sky-800 dark:text-cyan-200 font-bold'
+                                  : 'text-slate-900 dark:text-slate-100'
                               }
                             />
                           </td>
                         ))}
 
-                        <td className="py-1.5 px-1.5 border-r border-slate-800 bg-rose-950/10">
+                        <td className="py-1.5 px-1.5 border-r border-slate-200 dark:border-slate-800 bg-rose-50 dark:bg-rose-950/10">
                           <CurrencyInputCell
                             value={Number(config.unionFee) || 0}
                             onChange={(val) => handleUnionFeeChange(config, val)}
                             masked={isAmountMasked}
-                            accentClass="text-rose-300 font-semibold"
+                            accentClass="text-rose-700 dark:text-rose-300 font-semibold"
                           />
                         </td>
 
-                        <td className="py-1.5 px-1.5 border-r border-slate-800 bg-orange-950/10">
+                        <td className="py-1.5 px-1.5 border-r border-slate-200 dark:border-slate-800 bg-orange-950/10">
                           <CurrencyInputCell
                             value={Number(config.personalIncomeTax) || 0}
                             onChange={(val) => handlePitThresholdChange(config, val)}
                             masked={isAmountMasked}
-                            accentClass="text-orange-300 font-bold"
+                            accentClass="text-orange-700 dark:text-orange-300 font-bold"
                           />
                           {!isAmountMasked && (Number(config.personalIncomeTax) || 0) > 0 && (
                             <div className="text-[9px] text-right font-mono text-orange-300/80 mt-0.5 pr-1">
@@ -1198,18 +1198,18 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
                           )}
                         </td>
 
-                        <td className="py-1.5 px-1.5 border-r border-slate-800 bg-amber-950/10">
+                        <td className="py-1.5 px-1.5 border-r border-slate-200 dark:border-slate-800 bg-amber-50 dark:bg-amber-950/10">
                           <CurrencyInputCell
                             value={Number(config.ovtInsuranceBase) || 0}
                             onChange={(val) => handleOvtBaseManualChange(config, val)}
                             masked={isAmountMasked}
-                            accentClass="text-amber-300 font-bold"
+                            accentClass="text-amber-700 dark:text-amber-300 font-bold"
                             isManual={Boolean(config.ovtInsuranceManual)}
                             onResetManual={() => handleResetOvtManual(config)}
                           />
                         </td>
 
-                        <td className="py-2 px-3 text-right font-mono font-bold text-emerald-300 border-r border-slate-800 bg-emerald-950/15 whitespace-nowrap">
+                        <td className="py-2 px-3 text-right font-mono font-bold text-emerald-700 dark:text-emerald-300 border-r border-slate-200 dark:border-slate-800 bg-emerald-50 dark:bg-emerald-950/15 whitespace-nowrap">
                           {isAmountMasked ? '•••••• ₫' : `${formatVnd(config.totalSalary)} ₫`}
                         </td>
 
@@ -1229,35 +1229,35 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
                   )}
                 </tbody>
 
-                <tfoot className="bg-slate-950 border-t-2 border-emerald-700/60 font-mono text-[11px] sticky bottom-0 z-20">
+                <tfoot className="bg-slate-50 dark:bg-slate-950 border-t-2 border-emerald-700/60 font-mono text-[11px] sticky bottom-0 z-20">
                   <tr>
                     <td
                       colSpan={3}
-                      className="py-2.5 px-3 font-sans font-bold text-emerald-300 uppercase border-r border-slate-800 sm:sticky sm:left-0 sm:z-30 bg-slate-950"
+                      className="py-2.5 px-3 font-sans font-bold text-emerald-700 dark:text-emerald-300 uppercase border-r border-slate-200 dark:border-slate-800 sm:sticky sm:left-0 sm:z-30 bg-slate-50 dark:bg-slate-950"
                     >
                       Tổng Cộng ({filteredRows.length} NV)
                     </td>
                     {SALARY_NUMERIC_FIELDS.map((field) => (
                       <td
                         key={field.key}
-                        className="py-2.5 px-2 text-right font-bold text-slate-200 border-r border-slate-800 whitespace-nowrap"
+                        className="py-2.5 px-2 text-right font-bold text-slate-800 dark:text-slate-200 border-r border-slate-200 dark:border-slate-800 whitespace-nowrap"
                       >
                         {isAmountMasked ? '••••••' : formatVnd(columnTotals[field.key])}
                       </td>
                     ))}
-                    <td className="py-2.5 px-2.5 text-right font-bold text-rose-300 border-r border-slate-800 whitespace-nowrap bg-rose-950/20">
+                    <td className="py-2.5 px-2.5 text-right font-bold text-rose-700 dark:text-rose-300 border-r border-slate-200 dark:border-slate-800 whitespace-nowrap bg-rose-50 dark:bg-rose-950/20">
                       {isAmountMasked ? '••••••' : formatVnd(columnTotals.unionFee)}
                     </td>
-                    <td className="py-2.5 px-2.5 text-right font-bold text-orange-300 border-r border-slate-800 whitespace-nowrap bg-orange-950/20">
+                    <td className="py-2.5 px-2.5 text-right font-bold text-orange-700 dark:text-orange-300 border-r border-slate-200 dark:border-slate-800 whitespace-nowrap bg-orange-950/20">
                       {isAmountMasked ? '••••••' : formatVnd(columnTotals.personalIncomeTax)}
                     </td>
-                    <td className="py-2.5 px-2.5 text-right font-bold text-amber-300 border-r border-slate-800 whitespace-nowrap bg-amber-950/20">
+                    <td className="py-2.5 px-2.5 text-right font-bold text-amber-700 dark:text-amber-300 border-r border-slate-200 dark:border-slate-800 whitespace-nowrap bg-amber-50 dark:bg-amber-950/20">
                       {isAmountMasked ? '•••••• ₫' : `${formatVnd(columnTotals.ovtInsuranceBase)} ₫`}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-emerald-300 border-r border-slate-800 whitespace-nowrap bg-emerald-950/25">
+                    <td className="py-2.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-300 border-r border-slate-200 dark:border-slate-800 whitespace-nowrap bg-emerald-50 dark:bg-emerald-950/25">
                       {isAmountMasked ? '•••••• ₫' : `${formatVnd(columnTotals.totalSalary)} ₫`}
                     </td>
-                    <td className="py-2.5 px-3 text-center font-sans text-[10px] text-cyan-300">
+                    <td className="py-2.5 px-3 text-center font-sans text-[10px] text-sky-700 dark:text-cyan-300">
                       T{selectedMonth}/{selectedYear}
                     </td>
                   </tr>
@@ -1268,29 +1268,29 @@ export const HRSalarySlip: React.FC<HRSalarySlipProps> = ({
         </>
       ) : (
         /* Issued Salary Slips List */
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs">
           {filteredIssuedSlips.length === 0 ? (
             <div className="py-10 text-center text-slate-500">
               Chưa có phiếu lương nào được phát hành. Vui lòng xác nhận công và gửi phiếu lương từ tab{' '}
-              <span className="text-cyan-400 font-semibold">Xác Nhận Công</span>.
+              <span className="text-sky-600 dark:text-cyan-400 font-semibold">Xác Nhận Công</span>.
             </div>
           ) : (
-            <div className="divide-y divide-slate-800">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800">
               {filteredIssuedSlips.map((s) => (
                 <div
                   key={s.id}
-                  className="py-3 flex flex-wrap items-center justify-between gap-3 text-slate-300"
+                  className="py-3 flex flex-wrap items-center justify-between gap-3 text-slate-700 dark:text-slate-300"
                 >
                   <div>
-                    <div className="font-bold text-white text-sm">
+                    <div className="font-bold text-slate-900 dark:text-white text-sm">
                       Tháng {s.month} ·{' '}
                       {s.attendanceSummary?.fullName || s.salaryConfig?.fullName || s.employeeId}{' '}
-                      <span className="text-cyan-400 font-mono text-xs">({s.employeeId})</span>
+                      <span className="text-sky-600 dark:text-cyan-400 font-mono text-xs">({s.employeeId})</span>
                     </div>
-                    <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 font-mono mt-0.5">
                       Cập nhật: {s.uploadDate}
                       {s.salaryConfig && (
-                        <span className="text-emerald-400 ml-2">
+                        <span className="text-emerald-600 dark:text-emerald-400 ml-2">
                           · Tổng lương cấu hình:{' '}
                           {isAmountMasked ? '•••••• ₫' : `${formatVnd(s.salaryConfig.totalSalary)} ₫`}
                         </span>

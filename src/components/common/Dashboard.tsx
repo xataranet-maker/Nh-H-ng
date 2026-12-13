@@ -781,15 +781,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <div className="px-2 py-3 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 max-w-7xl mx-auto text-xs">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 pb-4 border-b border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="w-full md:w-auto text-center md:text-left">
-          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white flex flex-wrap items-center justify-center md:justify-start gap-2">
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white flex flex-wrap items-center justify-center md:justify-start gap-2">
             <span>TỔNG QUAN NHÀ HÀNG, TRÀ &amp; CAFE · HC &amp; NS</span>
-            <span className="text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">
+            <span className="text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-sky-600 dark:text-cyan-400 border border-cyan-500/20 font-mono">
               THÁNG {selectedMonth}/{selectedYear}
             </span>
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Điều hành quầy Bar, Bếp, Menu khách đặt món và báo cáo tổng hợp nhân lực, ngày công, tăng ca.
           </p>
         </div>
@@ -805,15 +805,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </button>
 
           {/* Month / Year picker */}
-          <div className="flex items-center justify-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5">
-            <CalendarDays className="w-4 h-4 text-cyan-400" />
+          <div className="flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5">
+            <CalendarDays className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(Number(e.target.value))}
-              className="bg-transparent text-white font-bold focus:outline-hidden cursor-pointer"
+              className="bg-transparent text-slate-900 dark:text-white font-bold focus:outline-hidden cursor-pointer"
             >
               {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                <option key={m} value={m} className="bg-slate-900 text-white">
+                <option key={m} value={m} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                   Tháng {m}
                 </option>
               ))}
@@ -821,10 +821,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-transparent text-cyan-300 font-bold focus:outline-hidden cursor-pointer ml-1"
+              className="bg-transparent text-sky-700 dark:text-cyan-300 font-bold focus:outline-hidden cursor-pointer ml-1"
             >
               {[2025, 2026, 2027].map((y) => (
-                <option key={y} value={y} className="bg-slate-900 text-white">
+                <option key={y} value={y} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                   {y}
                 </option>
               ))}
@@ -853,22 +853,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
         <div
           onClick={() => onNavigate('fnb_tables_orders')}
-          className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/85 backdrop-blur-md border border-amber-500/25 hover:border-amber-400/60 transition-all cursor-pointer group"
+          className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/85 shadow-sm backdrop-blur-md border border-amber-500/25 hover:border-amber-400/60 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider leading-tight">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider leading-tight">
               Doanh Thu &amp; Tạm Tính
             </span>
-            <div className="p-1.5 sm:p-2 rounded-lg bg-amber-500/15 text-amber-300 shrink-0">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">
               <Receipt className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="mt-2 sm:mt-2.5 text-base sm:text-xl font-bold font-mono text-amber-300 tabular-nums truncate">
+          <div className="mt-2 sm:mt-2.5 text-base sm:text-xl font-bold font-mono text-amber-700 dark:text-amber-300 tabular-nums truncate">
             {(fnbMetrics.paidRevenue + fnbMetrics.pendingRevenue).toLocaleString('vi-VN')}đ
           </div>
-          <div className="mt-1.5 text-[10px] text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+          <div className="mt-1.5 text-[10px] text-slate-600 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
             <span className="truncate">Đã thu: {fnbMetrics.paidRevenue.toLocaleString('vi-VN')}đ</span>
-            <span className="text-amber-300 group-hover:underline flex items-center gap-0.5 shrink-0">
+            <span className="text-amber-700 dark:text-amber-300 group-hover:underline flex items-center gap-0.5 shrink-0">
               POS Thu Ngân <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -876,23 +876,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         <div
           onClick={() => onNavigate('fnb_tables_orders')}
-          className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/85 backdrop-blur-md border border-emerald-500/25 hover:border-emerald-400/60 transition-all cursor-pointer group"
+          className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/85 shadow-sm backdrop-blur-md border border-emerald-500/25 hover:border-emerald-400/60 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider leading-tight">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider leading-tight">
               Bàn Đang Phục Vụ
             </span>
-            <div className="p-1.5 sm:p-2 rounded-lg bg-emerald-500/15 text-emerald-300 shrink-0">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
               <ChefHat className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="mt-2 sm:mt-2.5 text-base sm:text-xl font-bold font-mono text-emerald-300 tabular-nums">
+          <div className="mt-2 sm:mt-2.5 text-base sm:text-xl font-bold font-mono text-emerald-700 dark:text-emerald-300 tabular-nums">
             {fnbMetrics.occupiedTables} / {fnbMetrics.totalSeatingTables}{' '}
-            <span className="text-[11px] sm:text-xs font-sans text-slate-400">bàn</span>
+            <span className="text-[11px] sm:text-xs font-sans text-slate-600 dark:text-slate-400">bàn</span>
           </div>
-          <div className="mt-1.5 text-[10px] text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+          <div className="mt-1.5 text-[10px] text-slate-600 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
             <span className="truncate">{fnbMetrics.activeOrderCount} đơn đang chờ bar/bếp</span>
-            <span className="text-emerald-300 group-hover:underline flex items-center gap-0.5 shrink-0">
+            <span className="text-emerald-700 dark:text-emerald-300 group-hover:underline flex items-center gap-0.5 shrink-0">
               Màn hình Bếp <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -900,23 +900,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         <div
           onClick={() => onNavigate('customer_menu')}
-          className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/85 backdrop-blur-md border border-cyan-500/25 hover:border-cyan-400/60 transition-all cursor-pointer group"
+          className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/85 shadow-sm backdrop-blur-md border border-cyan-500/25 hover:border-cyan-400/60 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider leading-tight">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider leading-tight">
               Menu Khách Chọn Món
             </span>
-            <div className="p-1.5 sm:p-2 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-cyan-500/15 text-sky-700 dark:text-cyan-300 shrink-0">
               <Coffee className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="mt-2 sm:mt-2.5 text-base sm:text-xl font-bold font-mono text-cyan-300 tabular-nums">
+          <div className="mt-2 sm:mt-2.5 text-base sm:text-xl font-bold font-mono text-sky-700 dark:text-cyan-300 tabular-nums">
             {fnbMetrics.availableMenuCount} / {fnbMetrics.totalMenuCount}{' '}
-            <span className="text-[11px] sm:text-xs font-sans text-slate-400">món</span>
+            <span className="text-[11px] sm:text-xs font-sans text-slate-600 dark:text-slate-400">món</span>
           </div>
-          <div className="mt-1.5 text-[10px] text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+          <div className="mt-1.5 text-[10px] text-slate-600 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
             <span className="truncate">Cafe · Trà · Món Âu · Bánh</span>
-            <span className="text-cyan-300 group-hover:underline flex items-center gap-0.5 shrink-0">
+            <span className="text-sky-700 dark:text-cyan-300 group-hover:underline flex items-center gap-0.5 shrink-0">
               Đặt món <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -924,25 +924,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         <div
           onClick={() => onNavigate('fnb_menu_inventory')}
-          className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/85 backdrop-blur-md border border-slate-800 hover:border-purple-400/50 transition-all cursor-pointer group"
+          className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/85 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 hover:border-purple-400/50 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider leading-tight">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider leading-tight">
               Kho Nguyên Liệu Bar/Bếp
             </span>
-            <div className="p-1.5 sm:p-2 rounded-lg bg-purple-500/15 text-purple-300 shrink-0">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-300 shrink-0">
               <UtensilsCrossed className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="mt-2 sm:mt-2.5 text-base sm:text-xl font-bold font-mono text-white tabular-nums">
+          <div className="mt-2 sm:mt-2.5 text-base sm:text-xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
             {fnbIngredients.length}{' '}
-            <span className="text-[11px] sm:text-xs font-sans text-slate-400">mặt hàng</span>
+            <span className="text-[11px] sm:text-xs font-sans text-slate-600 dark:text-slate-400">mặt hàng</span>
           </div>
-          <div className="mt-1.5 text-[10px] text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-            <span className={`truncate ${fnbMetrics.lowStockCount > 0 ? 'text-rose-400 font-semibold' : ''}`}>
+          <div className="mt-1.5 text-[10px] text-slate-600 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span className={`truncate ${fnbMetrics.lowStockCount > 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : ''}`}>
               {fnbMetrics.lowStockCount > 0 ? `${fnbMetrics.lowStockCount} nguyên liệu sắp hết` : 'Định mức tồn kho ổn định'}
             </span>
-            <span className="text-purple-300 group-hover:underline flex items-center gap-0.5 shrink-0">
+            <span className="text-purple-700 dark:text-purple-300 group-hover:underline flex items-center gap-0.5 shrink-0">
               Quản lý kho <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -964,29 +964,29 @@ export const Dashboard: React.FC<DashboardProps> = ({
       />
 
       {/* 0B. SƠ ĐỒ BÀN PHỤC VỤ & THANH TOÁN (MỖI BÀN TƯƠNG ỨNG 1 NHÂN VIÊN + BÀN ADMIN THÊM) */}
-      <section className="rounded-2xl bg-[#0a1222]/85 backdrop-blur-md border border-slate-800 p-3 sm:p-5 space-y-3.5 sm:space-y-4">
-        <div className="flex flex-col gap-3 pb-3 border-b border-slate-800">
+      <section className="rounded-2xl bg-white/95 dark:bg-[#0a1222]/85 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3 sm:p-5 space-y-3.5 sm:space-y-4">
+        <div className="flex flex-col gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="text-center lg:text-left">
-              <h2 className="text-sm sm:text-base font-bold text-white uppercase tracking-wider flex flex-wrap items-center justify-center lg:justify-start gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white uppercase tracking-wider flex flex-wrap items-center justify-center lg:justify-start gap-2">
                 <UtensilsCrossed className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>Danh Sách Bàn Khách Đặt Món (Theo Nhân Viên)</span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-mono">
+                <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[11px] font-mono">
                   {employeeTableRows.length} Bàn · {allStaffData.length} Nhân Viên
                 </span>
               </h2>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
                 Hiển thị chi tiết từng bàn, các món khách đặt kèm đơn giá, tổng số tiền cần thanh toán và thanh toán Tiền mặt / Chuyển khoản QR Ngân hàng.
               </p>
             </div>
 
             {/* Admin Actions + Current Bank Pill */}
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <div className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] flex items-center justify-center gap-1.5">
-                <Landmark className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="text-slate-400">TK nhận:</span>
-                <span className="font-bold text-white">{activeBankConfig.bankShortName}</span>
-                <span className="font-mono text-cyan-300">{activeBankConfig.accountNumber}</span>
+              <div className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] flex items-center justify-center gap-1.5">
+                <Landmark className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="text-slate-600 dark:text-slate-400">TK nhận:</span>
+                <span className="font-bold text-slate-900 dark:text-white">{activeBankConfig.bankShortName}</span>
+                <span className="font-mono text-sky-700 dark:text-cyan-300">{activeBankConfig.accountNumber}</span>
               </div>
 
               {isAdmin && (
@@ -1005,7 +1005,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAssignTableStaffModal(true)}
-                      className="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500 hover:text-white border border-indigo-400/50 text-indigo-200 font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer shadow whitespace-nowrap transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500 hover:text-white border border-indigo-400/50 text-indigo-800 dark:text-indigo-200 font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer shadow whitespace-nowrap transition-colors"
                       title="Cấu hình nhân viên phụ trách theo từng bàn"
                     >
                       <UserCog className="w-3.5 h-3.5" />
@@ -1016,7 +1016,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowManageCategoriesModal(true)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer shadow whitespace-nowrap"
+                      className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer shadow whitespace-nowrap"
                     >
                       <FolderPlus className="w-3.5 h-3.5" />
                       <span>Nhóm Món</span>
@@ -1036,7 +1036,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowBankSettingsModal(true)}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-500/45 text-emerald-300 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-500/45 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                     >
                       <Landmark className="w-3.5 h-3.5" />
                       <span>Ngân Hàng &amp; STK</span>
@@ -1045,7 +1045,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowShareDiscountModal(true)}
-                    className="px-3 py-1.5 rounded-lg bg-pink-500/20 hover:bg-pink-500 hover:text-slate-950 border border-pink-400/50 text-pink-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                    className="px-3 py-1.5 rounded-lg bg-pink-500/20 hover:bg-pink-500 hover:text-slate-950 border border-pink-400/50 text-pink-800 dark:text-pink-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                     title="Cấu hình số tiền giảm hóa đơn mỗi lần khách chia sẻ trang lên Mạng Xã Hội"
                   >
                     <Share2 className="w-3.5 h-3.5" />
@@ -1063,7 +1063,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('payment_kiosk')}
-                className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 border border-amber-400/50 text-amber-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 border border-amber-400/50 text-amber-800 dark:text-amber-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                 title="Mở màn hình Tab Thanh Toán & Hiển thị mã QR cho khách"
               >
                 <CreditCard className="w-3.5 h-3.5" />
@@ -1080,11 +1080,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 placeholder="Tìm bàn, tên NV, món..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-2 sm:py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-2 sm:py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1 text-[11px] w-full sm:w-auto">
+            <div className="flex flex-wrap items-center justify-center gap-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-1 text-[11px] w-full sm:w-auto">
               {(
                 [
                   { id: 'ALL', label: `Tất cả (${employeeTableRows.length})` },
@@ -1105,7 +1105,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer transition-colors whitespace-nowrap flex items-center justify-center ${
                     tableStatusFilter === tab.id
                       ? 'bg-amber-500 text-slate-950'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -1116,7 +1116,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {filteredEmployeeTables.length === 0 ? (
-          <div className="py-10 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+          <div className="py-10 text-center text-slate-500 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
             Không tìm thấy bàn nào phù hợp với bộ lọc hiện tại.
           </div>
         ) : (
@@ -1126,24 +1126,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 key={row.tableId}
                 className={`rounded-xl border p-3.5 sm:p-4 flex flex-col justify-between gap-3 transition-all ${
                   row.items.length > 0
-                    ? 'bg-slate-950/85 border-amber-500/35 hover:border-amber-400/70'
-                    : 'bg-slate-950/75 border-emerald-500/30 hover:border-emerald-400/70'
+                    ? 'bg-slate-50 dark:bg-slate-950/85 border-amber-500/35 hover:border-amber-400/70'
+                    : 'bg-slate-50 dark:bg-slate-950/75 border-emerald-500/30 hover:border-emerald-400/70'
                 }`}
               >
                 <div className="space-y-3">
                   {/* Table Header + Assigned Staff */}
-                  <div className="space-y-2 pb-2.5 border-b border-slate-800/80">
+                  <div className="space-y-2 pb-2.5 border-b border-slate-200 dark:border-slate-800/80">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono font-extrabold text-xs">
+                          <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 font-mono font-extrabold text-xs">
                             {row.tableName}
                           </span>
-                          <span className="font-bold text-white text-sm truncate">
+                          <span className="font-bold text-slate-900 dark:text-white text-sm truncate">
                             {row.staff ? row.staff.fullName : 'Chưa phân công NV'}
                           </span>
                         </div>
-                        <div className="text-[10px] text-slate-400 mt-1 truncate font-mono">
+                        <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 truncate font-mono">
                           {row.staff
                             ? `${row.staff.employeeId} · ${row.zoneLabel}`
                             : `${row.zoneLabel} · Khách tự do`}
@@ -1168,11 +1168,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           ) : null;
                         })()}
                         {row.items.length > 0 ? (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
                             Đang phục vụ
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
                             Bàn trống · Chờ khách
                           </span>
                         )}
@@ -1188,7 +1188,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             className={`p-1 rounded-md border cursor-pointer transition-colors ${
                               editingTableStaffId === row.tableId
                                 ? 'bg-cyan-500 text-slate-950 border-cyan-400'
-                                : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-cyan-300 hover:text-cyan-200'
+                                : 'bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border-slate-300 dark:border-slate-700 text-sky-700 dark:text-cyan-300 hover:text-cyan-200'
                             }`}
                             title="Phân công / Đổi nhân viên phụ trách bàn này"
                           >
@@ -1200,7 +1200,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => onDeleteTable(row.tableId)}
-                            className="p-1 rounded-md bg-slate-900 hover:bg-rose-950/70 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 cursor-pointer"
+                            className="p-1 rounded-md bg-white dark:bg-slate-900 hover:bg-rose-100 dark:hover:bg-rose-950/70 border border-slate-200 dark:border-slate-800 hover:border-rose-500/40 text-slate-600 dark:text-slate-400 hover:text-rose-300 cursor-pointer"
                             title="Xóa bàn này"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1230,7 +1230,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                               });
                               setEditingTableStaffId(null);
                             }}
-                            className="flex-1 rounded-lg bg-slate-900 border border-cyan-500/50 px-2.5 py-1.5 text-[11px] text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
+                            className="flex-1 rounded-lg bg-white dark:bg-slate-900 border border-cyan-500/50 px-2.5 py-1.5 text-[11px] text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
                           >
                             <option value="">-- Chưa phân công (Tự do) --</option>
                             {allStaffData.map((s) => (
@@ -1242,7 +1242,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => setEditingTableStaffId(null)}
-                            className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                             title="Đóng"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -1258,17 +1258,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <span>Thành tiền</span>
                     </div>
                     {row.items.length === 0 ? (
-                      <div className="py-5 px-3 rounded-lg border border-dashed border-emerald-500/30 bg-emerald-950/10 text-center text-[11px] text-slate-400 space-y-1">
+                      <div className="py-5 px-3 rounded-lg border border-dashed border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/10 text-center text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
                         {row.lastPaidAt ? (
                           <>
-                            <div className="text-emerald-300 font-semibold">
+                            <div className="text-emerald-700 dark:text-emerald-300 font-semibold">
                               Đã hoàn tất thanh toán ({row.lastPaidAmount.toLocaleString('vi-VN')}đ
                               {row.lastPaymentMethod
                                 ? ` · ${row.lastPaymentMethod === 'CASH' ? 'Tiền mặt' : 'QR Bank'}`
                                 : ''}
                               )
                             </div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[10px] text-slate-600 dark:text-slate-400">
                               Bàn đã tự động trở về trạng thái trống chờ khách mới.
                             </div>
                           </>
@@ -1294,22 +1294,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           return (
                             <div
                               key={item.id}
-                              className="p-2 rounded-lg bg-slate-900/75 border border-slate-800/80 flex items-start justify-between gap-2"
+                              className="p-2 rounded-lg bg-white dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800/80 flex items-start justify-between gap-2"
                             >
                               <div className="min-w-0">
-                                <div className="font-semibold text-slate-100 leading-snug">
-                                  <span className="font-mono font-bold text-cyan-300 mr-1.5">
+                                <div className="font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                                  <span className="font-mono font-bold text-sky-700 dark:text-cyan-300 mr-1.5">
                                     {item.quantity}x
                                   </span>
                                   <span>{item.name}</span>
                                 </div>
-                                <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                <div className="text-[10px] text-slate-600 dark:text-slate-400 font-mono mt-0.5">
                                   {hasTpPrice ? 'Giá món:' : 'Đơn giá:'}{' '}
                                   {baseUnit.toLocaleString('vi-VN')}đ
                                   {item.size ? ` · Size ${item.size}` : ''}
                                 </div>
                                 {item.toppings && item.toppings.length > 0 && (
-                                  <div className="text-[10px] text-amber-300 font-mono mt-0.5 leading-snug">
+                                  <div className="text-[10px] text-amber-700 dark:text-amber-300 font-mono mt-0.5 leading-snug">
                                     + Topping:{' '}
                                     {item.toppings
                                       .map((t) =>
@@ -1322,7 +1322,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                 )}
                               </div>
                               <div className="text-right shrink-0">
-                                <span className="font-mono font-bold text-slate-200 tabular-nums block">
+                                <span className="font-mono font-bold text-slate-800 dark:text-slate-200 tabular-nums block">
                                   {(item.unitPrice * item.quantity).toLocaleString('vi-VN')}đ
                                 </span>
                                 {hasTpPrice && (
@@ -1340,10 +1340,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </div>
 
                 {/* Total Due + Cash / Bank QR Payment Actions */}
-                <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2.5">
                   <div className="space-y-1">
                     {row.items.length > 0 && row.discount > 0 && (
-                      <div className="flex items-center justify-between text-[11px] text-pink-300">
+                      <div className="flex items-center justify-between text-[11px] text-pink-700 dark:text-pink-300">
                         <span>Giảm chia sẻ MXH:</span>
                         <span className="font-mono font-bold tabular-nums">
                           -{row.discount.toLocaleString('vi-VN')}đ
@@ -1351,12 +1351,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
                     )}
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 font-semibold">
+                      <span className="text-slate-600 dark:text-slate-400 font-semibold">
                         {row.items.length > 0 ? 'Tổng tiền cần thanh toán' : 'Trạng thái bàn'}
                       </span>
                       <span
                         className={`text-base font-extrabold font-mono tabular-nums ${
-                          row.items.length > 0 ? 'text-amber-300' : 'text-emerald-400 text-xs'
+                          row.items.length > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-400 text-xs'
                         }`}
                       >
                         {row.items.length > 0
@@ -1399,7 +1399,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             initiatedBy: currentUser.fullName || currentUser.username,
                           }).then((doc) => setActiveStationCheckout(doc));
                         }}
-                        className="py-2 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-500/40 text-emerald-200 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap text-center"
+                        className="py-2 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap text-center"
                       >
                         <Banknote className="w-3.5 h-3.5 shrink-0" />
                         <span>Tiền Mặt</span>
@@ -1456,7 +1456,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             seedItems: row.isSample ? row.items : undefined,
                           })
                         }
-                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-cyan-200 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap text-center"
+                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-sky-800 dark:text-cyan-200 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap text-center"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Thêm món</span>
@@ -1466,7 +1466,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenMenuForTable(row.tableId)}
-                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap text-center"
+                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap text-center"
                       >
                         <Coffee className="w-3.5 h-3.5 text-amber-400" />
                         <span>Mở Menu đặt</span>
@@ -1480,17 +1480,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
         )}
 
         {/* Saved Complete Customer Invoices Panel */}
-        <div className="pt-4 border-t border-slate-800/80 space-y-3">
+        <div className="pt-4 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center justify-center sm:justify-start gap-2 text-center sm:text-left">
-              <div className="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 shrink-0">
+              <div className="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 shrink-0">
                 <Receipt className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                   Hóa Đơn Khách Hàng Đã Lưu Đầy Đủ ({fnbOrders.filter((o) => o.status === 'PAID').length})
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   Mỗi hóa đơn khi xác nhận đã nhận đủ sẽ tự động lưu đầy đủ món, tổng tiền, khách đưa, tiền thừa, thu ngân &amp; mã giao dịch.
                 </p>
               </div>
@@ -1503,13 +1503,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 value={savedInvoiceSearch}
                 onChange={(e) => setSavedInvoiceSearch(e.target.value)}
                 placeholder="Tìm mã HĐ, bàn, khách hàng..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50"
               />
             </div>
           </div>
 
           {savedPaidInvoices.length === 0 ? (
-            <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center text-xs text-slate-500">
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center text-xs text-slate-500">
               Chưa có hóa đơn đã thanh toán nào khớp tìm kiếm.
             </div>
           ) : (
@@ -1517,36 +1517,36 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {savedPaidInvoices.map((ord) => (
                 <div
                   key={ord.id}
-                  className="p-3 sm:p-3.5 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-emerald-500/45 transition-colors space-y-2 text-xs"
+                  className="p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/45 transition-colors space-y-2 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono font-bold text-white">{ord.orderNumber}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 text-[10px] font-bold">
+                        <span className="font-mono font-bold text-slate-900 dark:text-white">{ord.orderNumber}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
                           {ord.tableName}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate mt-0.5">
                         {ord.customerName || 'Khách tại bàn'}
                         {ord.cashierName ? ` · Thu ngân: ${ord.cashierName}` : ''}
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold shrink-0">
                       Đã nhận đủ
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-1.5 text-[11px] bg-slate-900/75 rounded-lg p-2 border border-slate-800/80">
+                  <div className="grid grid-cols-3 gap-1.5 text-[11px] bg-white dark:bg-slate-900/75 rounded-lg p-2 border border-slate-200 dark:border-slate-800/80">
                     <div>
-                      <div className="text-slate-400 text-[10px]">Cần TT</div>
-                      <div className="font-mono font-bold text-amber-300">
+                      <div className="text-slate-600 dark:text-slate-400 text-[10px]">Cần TT</div>
+                      <div className="font-mono font-bold text-amber-700 dark:text-amber-300">
                         {ord.total.toLocaleString('vi-VN')}đ
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-400 text-[10px]">Khách đưa</div>
-                      <div className="font-mono font-bold text-white">
+                      <div className="text-slate-600 dark:text-slate-400 text-[10px]">Khách đưa</div>
+                      <div className="font-mono font-bold text-slate-900 dark:text-white">
                         {(typeof ord.cashTendered === 'number'
                           ? ord.cashTendered
                           : ord.total
@@ -1554,8 +1554,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-400 text-[10px]">Tiền thừa</div>
-                      <div className="font-mono font-bold text-emerald-300">
+                      <div className="text-slate-600 dark:text-slate-400 text-[10px]">Tiền thừa</div>
+                      <div className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
                         {(typeof ord.changeAmount === 'number'
                           ? ord.changeAmount
                           : 0
@@ -1565,14 +1565,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   </div>
 
                   <div className="flex flex-col items-center gap-2 pt-1 text-[11px]">
-                    <span className="text-slate-400 truncate max-w-full font-mono text-center">
+                    <span className="text-slate-600 dark:text-slate-400 truncate max-w-full font-mono text-center">
                       {ord.paymentMethod === 'VIETQR' ? 'VietQR' : 'Tiền mặt'}
                       {ord.transferRef ? ` · ${ord.transferRef}` : ''} · {ord.paidAt || ord.createdAt}
                     </span>
                     <button
                       type="button"
                       onClick={() => setViewingSavedOrder(ord)}
-                      className="w-full py-1.5 px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-cyan-200 font-bold text-[11px] flex items-center justify-center cursor-pointer transition-colors"
+                      className="w-full py-1.5 px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-sky-800 dark:text-cyan-200 font-bold text-[11px] flex items-center justify-center cursor-pointer transition-colors"
                     >
                       Xem &amp; In HĐ
                     </button>
@@ -1589,22 +1589,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
         {/* Tổng nhân lực */}
         <div
           onClick={() => onNavigate('staff_list')}
-          className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/80 backdrop-blur-md border border-slate-800 hover:border-cyan-500/40 transition-all cursor-pointer group"
+          className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/80 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 hover:border-cyan-500/40 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Tổng Nhân Lực</span>
-            <div className="p-1.5 sm:p-2 rounded-lg bg-cyan-500/10 text-cyan-400 shrink-0">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Tổng Nhân Lực</span>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-cyan-500/10 text-sky-600 dark:text-cyan-400 shrink-0">
               <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
           <div className="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-            <div className="text-xl sm:text-2xl font-bold font-mono text-white tabular-nums">
-              {totalStaffCount} <span className="text-xs text-slate-400 font-sans">NS</span>
+            <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white tabular-nums">
+              {totalStaffCount} <span className="text-xs text-slate-600 dark:text-slate-400 font-sans">NS</span>
             </div>
           </div>
-          <div className="mt-2 text-[10px] text-slate-400 flex justify-between gap-1">
+          <div className="mt-2 text-[10px] text-slate-600 dark:text-slate-400 flex justify-between gap-1">
             <span className="truncate">Toàn nhà hàng &amp; cafe</span>
-            <span className="text-cyan-400 group-hover:underline flex items-center gap-0.5 shrink-0">
+            <span className="text-sky-600 dark:text-cyan-400 group-hover:underline flex items-center gap-0.5 shrink-0">
               Hồ sơ <ArrowUpRight className="w-3 h-3" />
             </span>
           </div>
@@ -1613,23 +1613,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
         {/* Nhân lực ca ngày */}
         <div
           onClick={() => onNavigate('hr_matrix_timekeeping')}
-          className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/80 backdrop-blur-md border border-slate-800 hover:border-amber-500/40 transition-all cursor-pointer group"
+          className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/80 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nhân Lực Ca Ngày</span>
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Nhân Lực Ca Ngày</span>
             <div className="p-1.5 sm:p-2 rounded-lg bg-amber-500/10 text-amber-400 shrink-0">
               <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
           <div className="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-            <div className="text-xl sm:text-2xl font-bold font-mono text-amber-300 tabular-nums">
-              {dayShiftCount} <span className="text-xs text-slate-400 font-sans">NV</span>
+            <div className="text-xl sm:text-2xl font-bold font-mono text-amber-700 dark:text-amber-300 tabular-nums">
+              {dayShiftCount} <span className="text-xs text-slate-600 dark:text-slate-400 font-sans">NV</span>
             </div>
             <span className="text-[10px] text-amber-400 font-mono font-semibold">
               {Math.round((dayShiftCount / (totalStaffCount || 1)) * 100)}%
             </span>
           </div>
-          <div className="mt-2 text-[10px] text-slate-400 flex justify-between gap-1">
+          <div className="mt-2 text-[10px] text-slate-600 dark:text-slate-400 flex justify-between gap-1">
             <span className="truncate">Ca sáng &amp; hành chính</span>
             <span className="text-amber-400 group-hover:underline shrink-0">Chi tiết</span>
           </div>
@@ -1638,23 +1638,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
         {/* Nhân lực ca chiều-tối / đêm */}
         <div
           onClick={() => onNavigate('hr_matrix_timekeeping')}
-          className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/80 backdrop-blur-md border border-slate-800 hover:border-purple-500/40 transition-all cursor-pointer group"
+          className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/80 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 hover:border-purple-500/40 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nhân Lực Ca Tối</span>
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Nhân Lực Ca Tối</span>
             <div className="p-1.5 sm:p-2 rounded-lg bg-purple-500/10 text-purple-400 shrink-0">
               <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
           <div className="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-            <div className="text-xl sm:text-2xl font-bold font-mono text-purple-300 tabular-nums">
-              {nightShiftCount} <span className="text-xs text-slate-400 font-sans">NV</span>
+            <div className="text-xl sm:text-2xl font-bold font-mono text-purple-700 dark:text-purple-300 tabular-nums">
+              {nightShiftCount} <span className="text-xs text-slate-600 dark:text-slate-400 font-sans">NV</span>
             </div>
             <span className="text-[10px] text-purple-400 font-mono font-semibold">
               {Math.round((nightShiftCount / (totalStaffCount || 1)) * 100)}%
             </span>
           </div>
-          <div className="mt-2 text-[10px] text-slate-400 flex justify-between gap-1">
+          <div className="mt-2 text-[10px] text-slate-600 dark:text-slate-400 flex justify-between gap-1">
             <span className="truncate">Ca chiều-tối quán</span>
             <span className="text-purple-400 group-hover:underline shrink-0">Chi tiết</span>
           </div>
@@ -1663,50 +1663,50 @@ export const Dashboard: React.FC<DashboardProps> = ({
         {/* Số nhân viên đi làm */}
         <div
           onClick={() => onNavigate('hr_matrix_timekeeping')}
-          className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/80 backdrop-blur-md border border-slate-800 hover:border-emerald-500/40 transition-all cursor-pointer group"
+          className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/80 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Số NV Đi Làm</span>
-            <div className="p-1.5 sm:p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Số NV Đi Làm</span>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
           <div className="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-            <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-400 tabular-nums">
-              {presentCount} <span className="text-xs text-slate-400 font-sans">NV</span>
+            <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+              {presentCount} <span className="text-xs text-slate-600 dark:text-slate-400 font-sans">NV</span>
             </div>
-            <span className="text-[10px] text-emerald-400 font-mono font-semibold">
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold">
               {Math.round((presentCount / (totalStaffCount || 1)) * 100)}% có mặt
             </span>
           </div>
-          <div className="mt-2 text-[10px] text-slate-400 flex justify-between gap-1">
+          <div className="mt-2 text-[10px] text-slate-600 dark:text-slate-400 flex justify-between gap-1">
             <span className="truncate">Có phát sinh công</span>
-            <span className="text-emerald-400 group-hover:underline shrink-0">Bảng công</span>
+            <span className="text-emerald-600 dark:text-emerald-400 group-hover:underline shrink-0">Bảng công</span>
           </div>
         </div>
 
         {/* Số nhân viên nghỉ */}
         <div
           onClick={() => onNavigate('hr_leaves')}
-          className="col-span-2 lg:col-span-1 p-3 sm:p-4 rounded-xl bg-[#0a1222]/80 backdrop-blur-md border border-slate-800 hover:border-rose-500/40 transition-all cursor-pointer group"
+          className="col-span-2 lg:col-span-1 p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/80 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 hover:border-rose-500/40 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Số NV Nghỉ / Vắng</span>
-            <div className="p-1.5 sm:p-2 rounded-lg bg-rose-500/10 text-rose-400 shrink-0">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Số NV Nghỉ / Vắng</span>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
               <UserX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
           <div className="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-            <div className="text-xl sm:text-2xl font-bold font-mono text-rose-400 tabular-nums">
-              {leaveCount} <span className="text-xs text-slate-400 font-sans">NV</span>
+            <div className="text-xl sm:text-2xl font-bold font-mono text-rose-600 dark:text-rose-400 tabular-nums">
+              {leaveCount} <span className="text-xs text-slate-600 dark:text-slate-400 font-sans">NV</span>
             </div>
-            <span className="text-[10px] text-rose-400 font-mono font-semibold">
+            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-mono font-semibold">
               Nghỉ phép / Không lương
             </span>
           </div>
-          <div className="mt-2 text-[10px] text-slate-400 flex justify-between gap-1">
+          <div className="mt-2 text-[10px] text-slate-600 dark:text-slate-400 flex justify-between gap-1">
             <span className="truncate">Quản lý phép năm</span>
-            <span className="text-rose-400 group-hover:underline shrink-0">Đăng ký phép</span>
+            <span className="text-rose-600 dark:text-rose-400 group-hover:underline shrink-0">Đăng ký phép</span>
           </div>
         </div>
       </div>
@@ -1720,9 +1720,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
       />
 
       {/* 3. QUICK NAVIGATION */}
-      <div className="p-3 sm:p-4 rounded-xl bg-[#0a1222]/80 backdrop-blur-md border border-slate-800 space-y-3.5">
-        <h2 className="text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center justify-center sm:justify-start gap-2">
-          <ClipboardCheck className="w-4 h-4 text-emerald-400" />
+      <div className="p-3 sm:p-4 rounded-xl bg-white/95 dark:bg-[#0a1222]/80 shadow-sm backdrop-blur-md border border-slate-200 dark:border-slate-800 space-y-3.5">
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center justify-center sm:justify-start gap-2">
+          <ClipboardCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <span>Truy Cập Nhanh Phân Hệ HC &amp; NS</span>
         </h2>
 
@@ -1730,55 +1730,55 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('staff_list')}
-            className="p-3 sm:p-3.5 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
+            className="p-3 sm:p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
           >
-            <div className="text-xs font-semibold text-emerald-300">Hồ Sơ Nhân Sự</div>
-            <div className="text-[10px] text-slate-400 mt-1">Quản lý nhân viên nhà hàng &amp; bar</div>
+            <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Hồ Sơ Nhân Sự</div>
+            <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">Quản lý nhân viên nhà hàng &amp; bar</div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('hr_matrix_timekeeping')}
-            className="p-3 sm:p-3.5 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
+            className="p-3 sm:p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
           >
-            <div className="text-xs font-semibold text-amber-300">Bảng Công Ma Trận HC-NS</div>
-            <div className="text-[10px] text-slate-400 mt-1">Ma trận giờ công &amp; quẹt thẻ</div>
+            <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">Bảng Công Ma Trận HC-NS</div>
+            <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">Ma trận giờ công &amp; quẹt thẻ</div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('timekeeping')}
-            className="p-3 sm:p-3.5 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
+            className="p-3 sm:p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
           >
-            <div className="text-xs font-semibold text-cyan-300">Dữ Liệu Công (MQT)</div>
-            <div className="text-[10px] text-slate-400 mt-1">Đối soát máy quẹt thẻ vs bảng công</div>
+            <div className="text-xs font-semibold text-sky-700 dark:text-cyan-300">Dữ Liệu Công (MQT)</div>
+            <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">Đối soát máy quẹt thẻ vs bảng công</div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('hr_leaves')}
-            className="p-3 sm:p-3.5 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
+            className="p-3 sm:p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
           >
-            <div className="text-xs font-semibold text-rose-300">Quản Lý Đăng Ký Phép</div>
-            <div className="text-[10px] text-slate-400 mt-1">Đơn xin phép QT-FM-007</div>
+            <div className="text-xs font-semibold text-rose-700 dark:text-rose-300">Quản Lý Đăng Ký Phép</div>
+            <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">Đơn xin phép QT-FM-007</div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('hr_payroll')}
-            className="p-3 sm:p-3.5 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
+            className="p-3 sm:p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
           >
-            <div className="text-xs font-semibold text-indigo-300">Bảng Công &amp; Phiếu Lương</div>
-            <div className="text-[10px] text-slate-400 mt-1">Tính lương &amp; phát hành phiếu</div>
+            <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Bảng Công &amp; Phiếu Lương</div>
+            <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">Tính lương &amp; phát hành phiếu</div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('hr_announcements')}
-            className="p-3 sm:p-3.5 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
+            className="p-3 sm:p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800/80 flex flex-col items-center justify-center text-center transition-colors cursor-pointer"
           >
-            <div className="text-xs font-semibold text-purple-300">Bản Tin &amp; Quy Định</div>
-            <div className="text-[10px] text-slate-400 mt-1">Nội quy &amp; văn bản QUỲNH TEA</div>
+            <div className="text-xs font-semibold text-purple-700 dark:text-purple-300">Bản Tin &amp; Quy Định</div>
+            <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">Nội quy &amp; văn bản QUỲNH TEA</div>
           </button>
         </div>
       </div>
@@ -1787,15 +1787,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {showPlanModal && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#0f172a] border border-cyan-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Plus className="w-4 h-4 text-cyan-400" />
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Plus className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
                 <span>Tạo Kế Hoạch / Lịch Ca Mới</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setShowPlanModal(false)}
-                className="text-slate-400 hover:text-white cursor-pointer flex items-center justify-center"
+                className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer flex items-center justify-center"
               >
                 ✕
               </button>
@@ -1803,11 +1803,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
             <form onSubmit={handleCreatePlan} className="space-y-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Bộ phận nhận</label>
+                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Bộ phận nhận</label>
                 <select
                   value={targetDept}
                   onChange={(e) => setTargetDept(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 text-xs"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 text-xs"
                 >
                   <option value="Bếp & Quầy Bar">Bếp &amp; Quầy Bar</option>
                   <option value="Toàn Nhà Hàng - Cafe">Toàn Nhà Hàng - Cafe</option>
@@ -1816,34 +1816,34 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Tiêu đề kế hoạch / sự việc</label>
+                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Tiêu đề kế hoạch / sự việc</label>
                 <input
                   type="text"
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   placeholder="Ví dụ: Kế hoạch tăng ca tháng tới..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 text-xs"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 text-xs"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Nội dung chi tiết</label>
+                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Nội dung chi tiết</label>
                 <textarea
                   rows={4}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Nhập nội dung kế hoạch hoặc lịch phân ca nhân sự..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 text-xs"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200 text-xs"
                   required
                 />
               </div>
 
-              <div className="flex justify-center gap-2 pt-2 border-t border-slate-800">
+              <div className="flex justify-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setShowPlanModal(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-slate-300 text-xs font-semibold cursor-pointer flex items-center justify-center"
+                  className="px-4 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer flex items-center justify-center"
                 >
                   Hủy
                 </button>

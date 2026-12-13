@@ -1,5 +1,5 @@
-import React, { useEffect, useState, createContext, useContext, useCallback } from 'react';
-import { Sun, Moon, CloudSun, CloudRain, Cloud, Thermometer, MapPin, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'light' | 'dark' | 'auto';
 
@@ -13,7 +13,7 @@ export interface WeatherInfo {
 }
 
 const THEME_STORAGE_KEY = 'quynhtea_theme_mode_v1';
-const THEME_EVENT = 'quynhtea_theme_changed';
+export const THEME_EVENT = 'quynhtea_theme_changed';
 
 export function getSavedThemeMode(): ThemeMode {
   if (typeof window === 'undefined') return 'auto';
@@ -23,7 +23,7 @@ export function getSavedThemeMode(): ThemeMode {
       return raw;
     }
   } catch {
-    // ignore
+    // ignore storage errors
   }
   return 'auto';
 }
@@ -34,14 +34,14 @@ export function saveThemeMode(mode: ThemeMode): void {
     window.localStorage.setItem(THEME_STORAGE_KEY, mode);
     window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: mode }));
   } catch {
-    // ignore
+    // ignore storage errors
   }
 }
 
 export function isSystemDarkActive(mode: ThemeMode): boolean {
   if (mode === 'dark') return true;
   if (mode === 'light') return false;
-  // Auto mode: default dark after 16:00 (16h) until 06:00 (6h)
+  // Auto schedule: Dark from 16:00 until 05:59; Light from 06:00 until 15:59
   const hour = new Date().getHours();
   return hour >= 16 || hour < 6;
 }
@@ -56,14 +56,114 @@ export function applyThemeToHtml(isDark: boolean): void {
     root.classList.remove('dark');
     root.style.colorScheme = 'light';
   }
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', isDark ? '#090f1a' : '#e8f3fe');
+  }
 }
 
-// Weather hook & helper
+interface ViewTransitionLike {
+  ready: Promise<void>;
+  finished: Promise<void>;
+}
+
+/**
+ * Switches between Light and Dark mode with a slow radial ripple originating
+ * from the toggle button coordinates (or top-left fallback), matching the video.
+ */
+export function toggleThemeWithRipple(params: {
+  nextMode: ThemeMode;
+  originEl?: HTMLElement | null;
+  clientX?: number;
+  clientY?: number;
+}): void {
+  const nextIsDark = isSystemDarkActive(params.nextMode);
+
+  let cx = params.clientX;
+  let cy = params.clientY;
+  if ((cx === undefined || cy === undefined || (cx === 0 && cy === 0)) && params.originEl) {
+    const rect = params.originEl.getBoundingClientRect();
+    cx = rect.left + rect.width / 2;
+    cy = rect.top + rect.height / 2;
+  }
+  if (cx === undefined || cy === undefined) {
+    cx = typeof window !== 'undefined' ? window.innerWidth / 2 : 0;
+    cy = typeof window !== 'undefined' ? 28 : 0;
+  }
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  const docAny = document as unknown as {
+    startViewTransition?: (cb: () => void) => ViewTransitionLike;
+  };
+
+  if (
+    typeof document !== 'undefined' &&
+    typeof docAny.startViewTransition === 'function' &&
+    !prefersReducedMotion
+  ) {
+    const endRadius = Math.hypot(
+      Math.max(cx, window.innerWidth - cx),
+      Math.max(cy, window.innerHeight - cy)
+    );
+
+    const root = document.documentElement;
+    root.classList.add('theme-ripple-transitioning');
+
+    const transition = docAny.startViewTransition(() => {
+      flushSync(() => {
+        saveThemeMode(params.nextMode);
+        applyThemeToHtml(nextIsDark);
+      });
+    });
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${cx}px ${cy}px)`,
+              `circle(${endRadius}px at ${cx}px ${cy}px)`,
+            ],
+          },
+          {
+            duration: 1250,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {
+        // ignore aborted view transition
+      });
+
+    transition.finished
+      .finally(() => {
+        root.classList.remove('theme-ripple-transitioning');
+      })
+      .catch(() => {
+        root.classList.remove('theme-ripple-transitioning');
+      });
+    return;
+  }
+
+  // Fallback smooth fade if View Transitions API is unavailable
+  const root = document.documentElement;
+  root.classList.add('theme-fallback-transition');
+  saveThemeMode(params.nextMode);
+  applyThemeToHtml(nextIsDark);
+  window.setTimeout(() => {
+    root.classList.remove('theme-fallback-transition');
+  }, 1100);
+}
+
 export function useRealtimeWeather() {
   const [weather, setWeather] = useState<WeatherInfo>({
     temp: 26,
-    condition: 'Nắng ấm nhẹ · Chill',
-    locationName: 'Cầu Đất · Đà Lạt & Sài Gòn',
+    condition: 'Mây nhẹ · Mát mẻ',
+    locationName: 'QUỲNH TEA',
     isRainy: false,
     humidity: 72,
     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
@@ -71,49 +171,75 @@ export function useRealtimeWeather() {
 
   useEffect(() => {
     let isMounted = true;
-    const fetchWeather = async () => {
+
+    const fetchForCoords = async (lat: number, lng: number) => {
       try {
-        // Open-Meteo API for Dalat / Ho Chi Minh City coordinates
         const res = await fetch(
-          'https://api.open-meteo.com/v1/forecast?latitude=11.9404&longitude=108.4583&current=temperature_2m,relative_humidity_2m,weather_code',
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,weather_code`,
           { signal: AbortSignal.timeout(6000) }
         );
         if (!res.ok) return;
         const data = await res.json();
         const current = data?.current;
         if (current && isMounted) {
-          const temp = Math.round(current.temperature_2m || 25);
-          const humidity = Math.round(current.relative_humidity_2m || 70);
+          const temp = Math.round(Number(current.temperature_2m ?? 25));
+          const humidity = Math.round(Number(current.relative_humidity_2m ?? 70));
           const code = Number(current.weather_code ?? 0);
-          let condition = 'Nắng đẹp · Không khí trong lành';
+          let condition = 'Nắng đẹp';
           let isRainy = false;
           if (code >= 50 && code <= 67) {
-            condition = 'Mưa rào nhẹ · Ấm áp bên ly trà';
+            condition = 'Mưa nhẹ';
             isRainy = true;
-          } else if (code >= 71) {
-            condition = 'Mưa lớn / Sương mù';
+          } else if (code >= 71 && code <= 99) {
+            condition = 'Mưa rào';
             isRainy = true;
           } else if (code >= 1 && code <= 3) {
-            condition = 'Có mây · Mát mẻ';
+            condition = 'Có mây';
           }
           setWeather({
             temp,
             condition,
-            locationName: 'QUỲNH TEA · Cầu Đất & Chi Nhánh',
+            locationName: 'QUỲNH TEA',
             isRainy,
             humidity,
-            updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            updatedAt: new Date().toLocaleTimeString('vi-VN', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
           });
         }
       } catch {
-        // fallback to default
+        // keep cached/fallback weather
       }
     };
-    void fetchWeather();
-    const timer = setInterval(fetchWeather, 600_000); // every 10 mins
+
+    const runFetch = () => {
+      // Default Dalat / Ho Chi Minh region coordinates; refine via geolocation if already granted
+      if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+        navigator.permissions
+          .query({ name: 'geolocation' })
+          .then((status) => {
+            if (status.state === 'granted' && navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                (pos) => void fetchForCoords(pos.coords.latitude, pos.coords.longitude),
+                () => void fetchForCoords(10.8231, 106.6297),
+                { timeout: 4000, maximumAge: 300000 }
+              );
+            } else {
+              void fetchForCoords(10.8231, 106.6297);
+            }
+          })
+          .catch(() => void fetchForCoords(10.8231, 106.6297));
+      } else {
+        void fetchForCoords(10.8231, 106.6297);
+      }
+    };
+
+    runFetch();
+    const timer = window.setInterval(runFetch, 600_000);
     return () => {
       isMounted = false;
-      clearInterval(timer);
+      window.clearInterval(timer);
     };
   }, []);
 

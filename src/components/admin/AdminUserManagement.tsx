@@ -294,13 +294,13 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   return (
     <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="w-full lg:w-auto px-7 sm:px-0 text-center lg:text-left">
-          <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center justify-center lg:justify-start gap-2">
             {activeSubTab === 'security' ? (
-              <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+              <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : activeSubTab === 'downloads' ? (
-              <Download className="w-5 h-5 text-cyan-400 shrink-0" />
+              <Download className="w-5 h-5 text-sky-600 dark:text-cyan-400 shrink-0" />
             ) : (
               <Users className="w-5 h-5 text-blue-400 shrink-0" />
             )}
@@ -312,7 +312,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 : 'Quản Trị Người Dùng & Phân Quyền Hệ Thống'}
             </span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1 text-center lg:text-left">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 text-center lg:text-left">
             {activeSubTab === 'security'
               ? 'Kiểm soát nghiêm ngặt tài khoản được phép xem lương nhân viên, khóa mã PIN lớp 2 và che số liệu.'
               : activeSubTab === 'downloads'
@@ -322,14 +322,14 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2 shrink-0">
-          <div className="bg-slate-900 border border-slate-800 rounded-lg p-1 flex flex-wrap text-xs font-semibold">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-1 flex flex-wrap text-xs font-semibold">
             <button
               type="button"
               onClick={() => setActiveSubTab('users')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                 activeSubTab === 'users'
                   ? 'bg-cyan-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
@@ -341,7 +341,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                 activeSubTab === 'security'
                   ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -353,7 +353,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                 activeSubTab === 'downloads'
                   ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Download className="w-3.5 h-3.5" />
@@ -375,8 +375,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       </div>
 
       {securityToast && (
-        <div className="bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-500/60 text-emerald-800 dark:text-emerald-200 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{securityToast}</span>
         </div>
       )}
@@ -391,7 +391,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
             return (
               <div
                 key={u.username}
-                className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs space-y-3"
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-xs space-y-3"
               >
                 <div className="flex justify-between items-start gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -399,17 +399,17 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       {u.fullName.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-white text-sm truncate">{u.fullName}</div>
-                      <div className="text-[11px] text-cyan-400 font-mono truncate">@{u.username}</div>
+                      <div className="font-bold text-slate-900 dark:text-white text-sm truncate">{u.fullName}</div>
+                      <div className="text-[11px] text-sky-600 dark:text-cyan-400 font-mono truncate">@{u.username}</div>
                     </div>
                   </div>
 
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-950 text-cyan-300 border border-cyan-800/40 uppercase shrink-0">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-50 dark:bg-cyan-950 text-sky-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/40 uppercase shrink-0">
                     {u.role}
                   </span>
                 </div>
 
-                <div className="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 text-slate-300 space-y-1.5">
+                <div className="bg-slate-50 dark:bg-slate-950/60 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 space-y-1.5">
                   <div className="flex justify-between gap-2">
                     <span className="text-slate-500">
                       {u.role === 'customer' ? 'Số điện thoại:' : 'Phòng ban:'}
@@ -424,18 +424,18 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   )}
                   <div className="flex justify-between">
                     <span className="text-slate-500">Mật khẩu:</span>
-                    <span className="font-mono text-slate-400">••••••</span>
+                    <span className="font-mono text-slate-600 dark:text-slate-400">••••••</span>
                   </div>
                   {u.role !== 'customer' && (
-                    <div className="flex justify-between items-center pt-1 border-t border-slate-800/80">
+                    <div className="flex justify-between items-center pt-1 border-t border-slate-200 dark:border-slate-800/80">
                       <span className="text-slate-500">Quyền xem Lương:</span>
                       {canViewSalary ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/50 text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-700/50 text-[10px] font-semibold">
                           <Unlock className="w-3 h-3" />
                           <span>Được phép xem</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-800/50 text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 text-[10px] font-semibold">
                           <Lock className="w-3 h-3" />
                           <span>Đang khóa</span>
                         </span>
@@ -451,7 +451,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       setEditingUser(u);
                       setNewPassword(u.password || '');
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                     title="Đổi mật khẩu tài khoản"
                   >
                     <KeyRound className="w-3.5 h-3.5" />
@@ -466,8 +466,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         draftSecurity.allowedUsernames.some(
                           (x) => x.trim().toLowerCase() === u.username.trim().toLowerCase()
                         )
-                          ? 'bg-emerald-950/50 hover:bg-emerald-900/50 border-emerald-700/50 text-emerald-300'
-                          : 'bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-300'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-900/50 border-emerald-700/50 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-300 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       {draftSecurity.allowedUsernames.some(
@@ -497,12 +497,12 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         /* TAB BẢO MẬT LƯƠNG */
         <form onSubmit={handleSaveSecurity} className="space-y-5 text-xs">
           {/* Master Switch Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                   draftSecurity.enabled
-                    ? 'bg-emerald-600/20 border-emerald-500/40 text-emerald-400'
+                    ? 'bg-emerald-600/20 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
                     : 'bg-amber-600/20 border-amber-500/40 text-amber-400'
                 }`}
               >
@@ -513,12 +513,12 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 )}
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Chế Độ Bảo Mật Bí Mật Lương Nhân Viên
                 </h3>
-                <p className="text-slate-400 mt-0.5 leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
                   Khi bật, chỉ những tài khoản hoặc vai trò được Admin đánh dấu bên dưới mới được phép mở Tab{' '}
-                  <span className="text-emerald-300 font-semibold">Phiếu Lương</span> và xem chi tiết lương trong hồ sơ nhân viên.
+                  <span className="text-emerald-700 dark:text-emerald-300 font-semibold">Phiếu Lương</span> và xem chi tiết lương trong hồ sơ nhân viên.
                 </p>
                 {liveSecurity.updatedAt && (
                   <p className="text-[11px] text-slate-500 font-mono mt-1">
@@ -528,7 +528,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               </div>
             </div>
 
-            <label className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer shrink-0 select-none">
+            <label className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer shrink-0 select-none">
               <input
                 type="checkbox"
                 checked={draftSecurity.enabled}
@@ -537,7 +537,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               />
               <span
                 className={`font-bold ${
-                  draftSecurity.enabled ? 'text-emerald-300' : 'text-amber-300'
+                  draftSecurity.enabled ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                 }`}
               >
                 {draftSecurity.enabled ? 'Đang BẬT bảo mật' : 'Đang TẮT bảo mật'}
@@ -547,13 +547,13 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Per-user Explicit Permissions */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                <div className="flex items-center gap-2 font-bold text-sm text-white">
-                  <Users className="w-4 h-4 text-cyan-400" />
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+                <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
+                  <Users className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
                   <span>Tài Khoản Có Thẩm Quyền Xem Lương</span>
                 </div>
-                <span className="text-[11px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-700/50 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-700/50 px-2 py-0.5 rounded">
                   {draftSecurity.allowedUsernames.length} tài khoản
                 </span>
               </div>
@@ -576,8 +576,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         isRoot ? 'cursor-not-allowed' : 'cursor-pointer'
                       } ${
                         isUserChecked
-                          ? 'bg-emerald-950/30 border-emerald-600/50'
-                          : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-600/50'
+                          : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -589,13 +589,13 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                           className="w-4 h-4 accent-emerald-500 cursor-pointer shrink-0"
                         />
                         <div className="min-w-0">
-                          <div className="font-bold text-white truncate">
+                          <div className="font-bold text-slate-900 dark:text-white truncate">
                             {u.fullName}{' '}
-                            <span className="text-cyan-400 font-mono text-[11px] font-normal">
+                            <span className="text-sky-600 dark:text-cyan-400 font-mono text-[11px] font-normal">
                               (@{u.username})
                             </span>
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-slate-600 dark:text-slate-400">
                             Vai trò: <span className="uppercase font-mono">{u.role}</span> · Bộ phận:{' '}
                             {u.department || 'HỆ THỐNG'}
                           </div>
@@ -604,15 +604,15 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
                       <div className="shrink-0 text-right">
                         {isRoot ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/50 font-semibold">
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-50 dark:bg-cyan-950 text-sky-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/50 font-semibold">
                             Admin gốc
                           </span>
                         ) : effectiveAllowed ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/50 font-semibold">
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 font-semibold">
                             Được xem
                           </span>
                         ) : (
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800/50 font-semibold">
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 font-semibold">
                             Bị chặn
                           </span>
                         )}
@@ -621,19 +621,19 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   );
                 })}
               </div>
-              <p className="text-[11px] text-slate-400">
-                Lưu ý: Tài khoản <span className="font-mono text-cyan-300">@quynhtea</span> là Quản trị viên gốc nên luôn có quyền truy cập để cấu hình bảo mật.
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                Lưu ý: Tài khoản <span className="font-mono text-sky-700 dark:text-cyan-300">@quynhtea</span> là Quản trị viên gốc nên luôn có quyền truy cập để cấu hình bảo mật.
               </p>
             </div>
 
             {/* Role Grants + PIN + Masking */}
             <div className="space-y-5">
               {/* Role-based Access */}
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
-                <div className="font-bold text-sm text-white border-b border-slate-800 pb-2">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+                <div className="font-bold text-sm text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-2">
                   Cấp Quyền Theo Nhóm Vai Trò (Tùy Chọn)
                 </div>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   Mặc định để trống để chỉ cấp quyền theo từng tài khoản cụ thể ở cột bên trái. Nếu chọn vai trò ở đây, mọi tài khoản thuộc vai trò đó đều xem được lương.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -644,8 +644,8 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         key={item.role}
                         className={`flex items-start gap-2 p-2.5 rounded-lg border cursor-pointer transition-colors ${
                           checked
-                            ? 'bg-cyan-950/35 border-cyan-600/50 text-cyan-200'
-                            : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                            ? 'bg-cyan-50 dark:bg-cyan-950/35 border-cyan-600/50 text-sky-800 dark:text-cyan-200'
+                            : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
                         <input
@@ -656,7 +656,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         />
                         <div>
                           <div className="font-semibold text-[11px]">{item.label}</div>
-                          <div className="text-[10px] text-slate-400">{item.desc}</div>
+                          <div className="text-[10px] text-slate-600 dark:text-slate-400">{item.desc}</div>
                         </div>
                       </label>
                     );
@@ -665,13 +665,13 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               </div>
 
               {/* Layer 2 PIN & Screen Privacy */}
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
-                <div className="flex items-center gap-2 font-bold text-sm text-white border-b border-slate-800 pb-2">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+                <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-2">
                   <KeyRound className="w-4 h-4 text-amber-400" />
                   <span>Bảo Vệ Lớp 2 &amp; Che Số Liệu Trên Màn Hình</span>
                 </div>
 
-                <label className="flex items-start gap-2.5 p-3 rounded-lg bg-slate-950/70 border border-slate-800 cursor-pointer">
+                <label className="flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={draftSecurity.requirePasscode}
@@ -679,10 +679,10 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                     className="mt-0.5 accent-amber-500 cursor-pointer"
                   />
                   <div>
-                    <div className="font-semibold text-white">
+                    <div className="font-semibold text-slate-900 dark:text-white">
                       Yêu cầu nhập Mã PIN bảo mật khi mở Tab Phiếu Lương
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                       Ngay cả người có thẩm quyền vẫn phải nhập thêm mã PIN riêng này để mở khóa bảng lương (phòng trường hợp quên đăng xuất).
                     </div>
                   </div>
@@ -690,7 +690,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
                 {draftSecurity.requirePasscode && (
                   <div className="space-y-1.5 pl-1">
-                    <label className="block text-slate-300 font-semibold">
+                    <label className="block text-slate-700 dark:text-slate-300 font-semibold">
                       Mã PIN / Mật khẩu mở khóa Tab Phiếu Lương (tối thiểu 4 ký tự)
                     </label>
                     <div className="relative flex items-center">
@@ -699,12 +699,12 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         value={draftSecurity.passcode}
                         onChange={(e) => updateSecurityField('passcode', e.target.value)}
                         placeholder="Nhập mã PIN bảo mật lương..."
-                        className="w-full bg-slate-950 border border-amber-600/50 focus:border-amber-400 rounded-lg pl-3 pr-10 py-2 text-slate-100 font-mono focus:outline-hidden"
+                        className="w-full bg-slate-50 dark:bg-slate-950 border border-amber-600/50 focus:border-amber-400 rounded-lg pl-3 pr-10 py-2 text-slate-900 dark:text-slate-100 font-mono focus:outline-hidden"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPin((v) => !v)}
-                        className="absolute right-2.5 text-slate-400 hover:text-white cursor-pointer"
+                        className="absolute right-2.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                         title={showPin ? 'Ẩn mã PIN' : 'Hiện mã PIN'}
                       >
                         {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -713,7 +713,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   </div>
                 )}
 
-                <label className="flex items-start gap-2.5 p-3 rounded-lg bg-slate-950/70 border border-slate-800 cursor-pointer">
+                <label className="flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={draftSecurity.maskValuesByDefault}
@@ -721,10 +721,10 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                     className="mt-0.5 accent-emerald-500 cursor-pointer"
                   />
                   <div>
-                    <div className="font-semibold text-white">
+                    <div className="font-semibold text-slate-900 dark:text-white">
                       Tự động che số tiền lương (••••••) khi mới vào Tab Phiếu Lương
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                       Tránh lộ thông tin lương qua màn hình; nhấn nút &quot;Hiện số liệu&quot; trong Tab Phiếu Lương khi cần xem hoặc chỉnh sửa.
                     </div>
                   </div>
@@ -748,16 +748,16 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         /* TAB LINK TẢI BỘ CÀI ĐẶT */
         <form onSubmit={handleSaveInstallerLinks} className="space-y-5 text-xs">
           {/* Quick fill GitHub Releases */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-sky-600 dark:text-cyan-400 shrink-0">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-white">Điền Nhanh Link Từ GitHub Releases</h3>
-                <p className="text-slate-400 leading-relaxed">
-                  Nếu bạn đã chạy workflow <span className="font-mono text-cyan-300">publish-release</span> (bằng cách gắn tag{' '}
-                  <span className="font-mono text-slate-200">v1.0.0</span> hoặc tạo Release trên GitHub), nhập tên repo bên dưới để tự tạo 4 link tải trực tiếp.
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Điền Nhanh Link Từ GitHub Releases</h3>
+                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Nếu bạn đã chạy workflow <span className="font-mono text-sky-700 dark:text-cyan-300">publish-release</span> (bằng cách gắn tag{' '}
+                  <span className="font-mono text-slate-800 dark:text-slate-200">v1.0.0</span> hoặc tạo Release trên GitHub), nhập tên repo bên dưới để tự tạo 4 link tải trực tiếp.
                 </p>
               </div>
             </div>
@@ -771,7 +771,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   if (linkError) setLinkError(null);
                 }}
                 placeholder="VD: quynhtea/quynhtea-app hoặc https://github.com/owner/repo"
-                className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500"
+                className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500"
               />
               <button
                 type="button"
@@ -785,22 +785,22 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           </div>
 
           {linkError && (
-            <div className="bg-rose-950/70 border border-rose-600/60 text-rose-200 px-4 py-2.5 rounded-xl text-xs font-semibold">
+            <div className="bg-rose-50 dark:bg-rose-950/70 border border-rose-600/60 text-rose-800 dark:text-rose-200 px-4 py-2.5 rounded-xl text-xs font-semibold">
               {linkError}
             </div>
           )}
 
           {/* Version + 4 Platform Links */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <h3 className="text-sm font-bold text-white">Đường Dẫn Tải Trực Tiếp Theo Hệ Điều Hành</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Đường Dẫn Tải Trực Tiếp Theo Hệ Điều Hành</h3>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   Để trống nếu chưa phát hành cho hệ điều hành đó. Chỉ chấp nhận link https:// hoặc http://.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-slate-400">Phiên bản:</span>
+                <span className="text-slate-600 dark:text-slate-400">Phiên bản:</span>
                 <input
                   type="text"
                   value={draftLinks.releaseVersion || ''}
@@ -809,7 +809,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   }
                   placeholder="VD: v2.1.0"
                   maxLength={32}
-                  className="w-28 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100 font-mono text-xs focus:outline-none focus:border-cyan-500"
+                  className="w-28 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-slate-100 font-mono text-xs focus:outline-none focus:border-cyan-500"
                 />
               </div>
             </div>
@@ -844,17 +844,17 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 return (
                   <div
                     key={item.key}
-                    className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2"
+                    className="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <label className="font-bold text-slate-200">{item.label}</label>
+                      <label className="font-bold text-slate-800 dark:text-slate-200">{item.label}</label>
                       <div className="flex items-center gap-1.5">
                         {safeHref && (
                           <a
                             href={safeHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[10px] font-semibold"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sky-700 dark:text-cyan-300 text-[10px] font-semibold"
                             title="Mở thử liên kết"
                           >
                             <ExternalLink className="w-3 h-3" />
@@ -868,7 +868,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                               setDraftLinks((prev) => ({ ...prev, [item.key]: '' }));
                               if (linkError) setLinkError(null);
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300 text-[10px] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-600 dark:text-slate-400 hover:text-rose-300 text-[10px] cursor-pointer"
                             title="Xóa link"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -885,7 +885,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         if (linkError) setLinkError(null);
                       }}
                       placeholder="https://github.com/.../releases/latest/download/..."
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500 font-mono text-[11px]"
+                      className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500 font-mono text-[11px]"
                     />
                     <div className="text-[10px] text-slate-500">{item.hint}</div>
                   </div>
@@ -894,11 +894,11 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
             </div>
 
             {draftLinks.updatedAt && (
-              <div className="text-[11px] text-slate-400 pt-1">
-                Cập nhật gần nhất: <span className="text-slate-200">{draftLinks.updatedAt}</span>
+              <div className="text-[11px] text-slate-600 dark:text-slate-400 pt-1">
+                Cập nhật gần nhất: <span className="text-slate-800 dark:text-slate-200">{draftLinks.updatedAt}</span>
                 {draftLinks.updatedBy ? (
                   <>
-                    {' '}bởi <span className="text-cyan-300">{draftLinks.updatedBy}</span>
+                    {' '}bởi <span className="text-sky-700 dark:text-cyan-300">{draftLinks.updatedBy}</span>
                   </>
                 ) : null}
               </div>
@@ -919,47 +919,47 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
       {showAdd && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-sm w-full p-5 space-y-4 text-xs">
-            <h3 className="text-base font-bold text-white">Tạo Tài Khoản Mới</h3>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-sm w-full p-5 space-y-4 text-xs">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Tạo Tài Khoản Mới</h3>
             <form onSubmit={handleAdd} className="space-y-3">
               <div>
-                <label className="block text-slate-300 mb-1">Tên đăng nhập</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1">Tên đăng nhập</label>
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="VD: user01"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 mb-1">Mật khẩu</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1">Mật khẩu</label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Mật khẩu"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 mb-1">Họ và tên hiển thị</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1">Họ và tên hiển thị</label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="VD: Nguyễn Văn A"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 mb-1">Vai trò (Role)</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1">Vai trò (Role)</label>
                 <select
                   value={role}
                   onChange={(e) => {
@@ -979,7 +979,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                         : DEFAULT_STORE_DEPARTMENT
                     );
                   }}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                 >
                   <option value="store_manager">Quản Lý Bar &amp; Bếp / Phục Vụ</option>
                   <option value="hr">HC &amp; NS</option>
@@ -992,11 +992,11 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-300 mb-1">Bộ phận QUỲNH TEA</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1">Bộ phận QUỲNH TEA</label>
                 <select
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-slate-800 dark:text-slate-200"
                 >
                   {QUYNH_TEA_DEPARTMENTS.map((dept) => (
                     <option key={dept} value={dept}>
@@ -1011,7 +1011,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAdd(false)}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
                 >
                   Hủy
                 </button>
@@ -1028,22 +1028,22 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       )}
 
       {editingUser && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">Đổi Mật Khẩu Tài Khoản</h3>
-                  <div className="text-[11px] text-cyan-400 font-mono">@{editingUser.username} ({editingUser.fullName})</div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Đổi Mật Khẩu Tài Khoản</h3>
+                  <div className="text-[11px] text-sky-600 dark:text-cyan-400 font-mono">@{editingUser.username} ({editingUser.fullName})</div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingUser(null)}
-                className="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer"
+                className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-sm font-bold px-2 py-1 cursor-pointer"
               >
                 ✕
               </button>
@@ -1051,7 +1051,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
             <form onSubmit={handleSavePassword} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Mật khẩu mới
                 </label>
                 <input
@@ -1060,7 +1060,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Nhập mật khẩu mới..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-amber-400"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-amber-400"
                 />
               </div>
 
@@ -1068,7 +1068,7 @@ export const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold cursor-pointer"
                 >
                   Hủy
                 </button>

@@ -378,20 +378,20 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
       onClick={onClose}
     >
       <div
-        className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl text-slate-100 space-y-5 max-h-[92dvh] overflow-y-auto custom-scrollbar"
+        className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl text-slate-900 dark:text-slate-100 space-y-5 max-h-[92dvh] overflow-y-auto custom-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-sky-600 dark:text-cyan-400">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Mã QR Truy Cập Ứng Dụng</span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Chia sẻ đường dẫn Menu Chọn Món tại bàn hoặc ứng dụng Quản lý Nhà hàng &amp; Cafe
               </p>
             </div>
@@ -399,7 +399,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             title="Đóng"
           >
             <X className="w-5 h-5" />
@@ -408,15 +408,15 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
 
         {/* QR Code Showcase */}
         <div className="flex flex-col items-center">
-          <div className="relative p-4 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-cyan-500/30 shadow-xl shadow-cyan-950/30">
+          <div className="relative p-4 rounded-2xl bg-gradient-to-br from-white via-slate-50 to-sky-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border border-sky-200 dark:border-cyan-500/30 shadow-xl shadow-slate-200/60 dark:shadow-cyan-950/30">
             <div className="bg-white p-3 rounded-xl shadow-inner">
               <AppQRCodeSvg value={qrUrl} size={248} theme={theme} svgRef={svgRef} />
             </div>
             <div className="mt-3 text-center">
-              <div className="text-xs font-bold tracking-wider text-white uppercase">
+              <div className="text-xs font-bold tracking-wider text-slate-900 dark:text-white uppercase">
                 QUỲNH TEA V2.1
               </div>
-              <div className="text-[10px] text-cyan-400 font-mono mt-0.5 flex items-center justify-center gap-1">
+              <div className="text-[10px] text-sky-600 dark:text-cyan-400 font-mono mt-0.5 flex items-center justify-center gap-1">
                 <Smartphone className="w-3 h-3" />
                 <span>Mở Camera điện thoại hoặc Zalo để quét</span>
               </div>
@@ -426,8 +426,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
 
         {/* Theme Selector */}
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
             <span>Phong cách nhận diện QR:</span>
           </label>
           <div className="grid grid-cols-3 gap-2 text-xs">
@@ -436,8 +436,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
               onClick={() => setTheme('quynhtea')}
               className={`p-2 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
                 theme === 'quynhtea'
-                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-sm'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-cyan-500/20 border-cyan-400 text-sky-800 dark:text-cyan-200 shadow-sm'
+                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <div>QUỲNH TEA</div>
@@ -449,7 +449,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
               className={`p-2 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
                 theme === 'classic'
                   ? 'bg-slate-100 text-slate-950 border-white shadow-sm'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <div>Đen Trắng</div>
@@ -460,8 +460,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
               onClick={() => setTheme('industrial')}
               className={`p-2 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
                 theme === 'industrial'
-                  ? 'bg-sky-500/20 border-sky-400 text-sky-200 shadow-sm'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-sky-500/20 border-sky-400 text-sky-800 dark:text-sky-200 shadow-sm'
+                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <div>Công Nghiệp</div>
@@ -473,8 +473,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
         {/* Target URL Input & Presets */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-              <Link2 className="w-3.5 h-3.5 text-cyan-400" />
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <Link2 className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
               <span>Đường dẫn mã hóa trong QR:</span>
             </label>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -483,8 +483,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
                 onClick={() => setQrUrl(SHARED_APP_URL)}
                 className={`px-2 py-0.5 rounded text-[10px] border cursor-pointer transition-colors ${
                   qrUrl === SHARED_APP_URL
-                    ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 font-bold'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-cyan-500/20 border-cyan-500/50 text-sky-700 dark:text-cyan-300 font-bold'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Link Chính Thức
@@ -494,8 +494,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
                 onClick={() => setQrUrl(`${currentOrigin}?menu=1`)}
                 className={`px-2 py-0.5 rounded text-[10px] border cursor-pointer transition-colors ${
                   qrUrl === `${currentOrigin}?menu=1`
-                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 font-bold'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Link Menu Chọn Món
@@ -505,8 +505,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
                 onClick={() => setQrUrl(`${currentOrigin}?catalog=1`)}
                 className={`px-2 py-0.5 rounded text-[10px] border cursor-pointer transition-colors ${
                   qrUrl === `${currentOrigin}?catalog=1`
-                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 font-bold'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-700 dark:text-amber-300 font-bold'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Link Catalog
@@ -517,8 +517,8 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
                   onClick={() => setQrUrl(currentOrigin)}
                   className={`px-2 py-0.5 rounded text-[10px] border cursor-pointer transition-colors ${
                     qrUrl === currentOrigin
-                      ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 font-bold'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                      ? 'bg-cyan-500/20 border-cyan-500/50 text-sky-700 dark:text-cyan-300 font-bold'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Link Hiện Tại
@@ -533,22 +533,22 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
               value={qrUrl}
               onChange={(e) => setQrUrl(e.target.value)}
               placeholder="https://..."
-              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 font-mono focus:border-cyan-500 focus:outline-hidden"
+              className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 font-mono focus:border-cyan-500 focus:outline-hidden"
             />
             <button
               type="button"
               onClick={handleCopyLink}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
               title="Sao chép đường dẫn"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-300">Đã chép</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-emerald-700 dark:text-emerald-300">Đã chép</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-cyan-400" />
+                  <Copy className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
                   <span>Copy</span>
                 </>
               )}
@@ -557,7 +557,7 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Download Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
           <button
             type="button"
             onClick={() => handleDownloadPng(false)}
@@ -570,18 +570,18 @@ export const AppQRModal: React.FC<AppQRModalProps> = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={() => handleDownloadPng(true)}
-            className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-cyan-500/40 text-sky-800 dark:text-cyan-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <ImageIcon className="w-4 h-4 text-cyan-400" />
+            <ImageIcon className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
             <span>Tải Thẻ In (PNG)</span>
           </button>
 
           <button
             type="button"
             onClick={handleDownloadSvg}
-            className="px-3 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Download className="w-4 h-4 text-slate-400" />
+            <Download className="w-4 h-4 text-slate-600 dark:text-slate-400" />
             <span>Tải Vector (SVG)</span>
           </button>
         </div>

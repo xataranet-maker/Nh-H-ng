@@ -33,7 +33,7 @@ export const StaffCallAlertBanner: React.FC<StaffCallAlertBannerProps> = ({
         unacknowledgedCount > 0 ? 'animate-pulse' : ''
       }`}
     >
-      <div className="bg-slate-950 rounded-[15px] p-3.5 sm:p-4 text-slate-100 space-y-3">
+      <div className="bg-slate-50 dark:bg-slate-950 rounded-[15px] p-3.5 sm:p-4 text-slate-900 dark:text-slate-100 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap border-b border-cyan-500/30 pb-2">
           <div className="flex items-center gap-2">
             <div
@@ -41,8 +41,8 @@ export const StaffCallAlertBanner: React.FC<StaffCallAlertBannerProps> = ({
                 unacknowledgedCount > 0 ? 'bg-cyan-400 animate-ping' : 'bg-emerald-400'
               }`}
             />
-            <h3 className="text-xs sm:text-sm font-extrabold text-cyan-300 uppercase tracking-wider flex items-center gap-2">
-              <BellRing className="w-4 h-4 text-cyan-400 shrink-0" />
+            <h3 className="text-xs sm:text-sm font-extrabold text-sky-700 dark:text-cyan-300 uppercase tracking-wider flex items-center gap-2">
+              <BellRing className="w-4 h-4 text-sky-600 dark:text-cyan-400 shrink-0" />
               <span>
                 CÓ {pendingCalls.length} BÀN ĐANG GỌI PHỤC VỤ ({contextLabel})
               </span>
@@ -60,7 +60,7 @@ export const StaffCallAlertBanner: React.FC<StaffCallAlertBannerProps> = ({
                 <span>Xác nhận &amp; Tắt âm thanh</span>
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full border border-emerald-500/35">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full border border-emerald-500/35">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Đã xác nhận tắt âm thanh</span>
               </span>
@@ -71,12 +71,12 @@ export const StaffCallAlertBanner: React.FC<StaffCallAlertBannerProps> = ({
               onClick={replayAnnouncement}
               className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
                 isSpeaking
-                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-cyan-200'
+                  ? 'bg-cyan-500/20 border-cyan-400 text-sky-800 dark:text-cyan-200'
+                  : 'bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border-slate-300 dark:border-slate-700 text-sky-800 dark:text-cyan-200'
               }`}
               title="Phát lại giọng đọc tên nhân viên và tên bàn đang gọi"
             >
-              <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'animate-bounce text-cyan-300' : ''}`} />
+              <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'animate-bounce text-sky-700 dark:text-cyan-300' : ''}`} />
               <span>
                 {audioNeedsInteraction
                   ? 'Nhấn để bật loa gọi phục vụ'
@@ -94,8 +94,8 @@ export const StaffCallAlertBanner: React.FC<StaffCallAlertBannerProps> = ({
             return (
               <div
                 key={call.id}
-                className={`p-3 rounded-xl bg-slate-900 border-2 shadow-lg space-y-2.5 text-xs flex flex-col justify-between ${
-                  isAck ? 'border-slate-700' : 'border-cyan-400/70'
+                className={`p-3 rounded-xl bg-white dark:bg-slate-900 border-2 shadow-lg space-y-2.5 text-xs flex flex-col justify-between ${
+                  isAck ? 'border-slate-300 dark:border-slate-700' : 'border-cyan-400/70'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -103,17 +103,17 @@ export const StaffCallAlertBanner: React.FC<StaffCallAlertBannerProps> = ({
                     <span className="px-2.5 py-0.5 rounded bg-cyan-400 text-slate-950 font-black text-xs inline-block">
                       {call.tableName}
                     </span>
-                    <div className="text-[11px] font-mono text-slate-300 mt-1">
+                    <div className="text-[11px] font-mono text-slate-700 dark:text-slate-300 mt-1">
                       {call.callNumber} · {call.createdAt}
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold shrink-0">
                     Đang gọi phục vụ
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-slate-950/90 border border-slate-800 space-y-1">
-                  <div className="flex items-center gap-1.5 text-cyan-300 font-bold">
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 space-y-1">
+                  <div className="flex items-center gap-1.5 text-sky-700 dark:text-cyan-300 font-bold">
                     <UserCheck className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">
                       {call.assignedStaffName
@@ -124,18 +124,18 @@ export const StaffCallAlertBanner: React.FC<StaffCallAlertBannerProps> = ({
                     </span>
                   </div>
                   {call.customerName && (
-                    <div className="text-[11px] text-slate-300">
-                      Khách: <strong className="text-white">{call.customerName}</strong>
+                    <div className="text-[11px] text-slate-700 dark:text-slate-300">
+                      Khách: <strong className="text-slate-900 dark:text-white">{call.customerName}</strong>
                     </div>
                   )}
                   {call.note && (
-                    <div className="text-[11px] text-amber-300 italic">
+                    <div className="text-[11px] text-amber-700 dark:text-amber-300 italic">
                       Yêu cầu: {call.note}
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-center gap-1.5 pt-1 border-t border-slate-800">
+                <div className="flex items-center justify-center gap-1.5 pt-1 border-t border-slate-200 dark:border-slate-800">
                   {onResolveCall && (
                     <button
                       type="button"
@@ -153,7 +153,7 @@ export const StaffCallAlertBanner: React.FC<StaffCallAlertBannerProps> = ({
                     <button
                       type="button"
                       onClick={() => confirmAndMuteCall(call.id)}
-                      className="py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
+                      className="py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/50 text-sky-800 dark:text-cyan-200 font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
                       title="Xác nhận đã nghe gọi bàn này và tắt chuông"
                     >
                       <VolumeX className="w-3.5 h-3.5 shrink-0" />

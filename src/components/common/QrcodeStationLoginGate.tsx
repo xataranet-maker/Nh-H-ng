@@ -24,7 +24,8 @@ import {
 } from '../../lib/qrLogin';
 import { playSuccessChime } from '../../lib/attendanceQr';
 import { AdminContactFooter } from './AdminContactFooter';
-import { GlassyWaveBackdrop } from './GlassyWaveBackdrop';
+import { HeaderSkyBackdrop } from './HeaderSkyBackdrop';
+import { ThemeWeatherTogglePill } from './ThemeWeatherTogglePill';
 
 interface QrcodeStationLoginGateProps {
   onApprovedQrcodeLogin: (approvedByName?: string) => void;
@@ -135,37 +136,36 @@ export const QrcodeStationLoginGate: React.FC<QrcodeStationLoginGateProps> = ({
   };
 
   return (
-    <div className="min-h-dvh bg-[#020810] text-slate-100 flex flex-col justify-between safe-area-page select-none relative overflow-hidden">
-      <GlassyWaveBackdrop variant="vivid" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.12),transparent_58%)]" />
-
+    <div className="min-h-dvh bg-slate-100 dark:bg-[#090f1a] text-slate-900 dark:text-slate-100 flex flex-col justify-between safe-area-page select-none relative overflow-hidden">
       {/* Header */}
-      <div className="relative z-10 max-w-5xl mx-auto w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="relative z-10 max-w-5xl mx-auto w-full rounded-2xl border border-sky-200 dark:border-slate-800/90 bg-[#e8f4fe] dark:bg-[#07111e] px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 overflow-hidden shadow-sm">
+        <HeaderSkyBackdrop />
+        <div className="relative z-10 flex items-center gap-2.5">
           <img
             src="/app-logo.png"
             alt="QUỲNH TEA Bistro, Tea & Cafe V2.1"
             className="w-9 h-9 object-contain drop-shadow-md shrink-0"
           />
           <div className="min-w-0">
-            <div className="font-bold text-sm tracking-tight text-white">QUỲNH TEA · BISTRO, TEA &amp; CAFE</div>
-            <div className="text-[10px] text-emerald-400 font-mono tracking-wider uppercase truncate">
+            <div className="font-bold text-sm tracking-tight text-slate-900 dark:text-white">QUỲNH TEA · BISTRO, TEA &amp; CAFE</div>
+            <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono tracking-wider uppercase truncate">
               TRẠM CHẤM CÔNG QRCODE · ĐĂNG NHẬP BẰNG QR
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+          <ThemeWeatherTogglePill showWeather={false} />
           <button
             type="button"
             onClick={handleCopyLink}
-            className="flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 text-xs font-semibold cursor-pointer transition-colors"
+            className="flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-white/85 hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sky-700 dark:text-cyan-300 text-xs font-semibold cursor-pointer transition-colors"
             title="Sao chép đường link riêng cho Trạm QRCODE (?qrcode=1)"
           >
             {copiedLink ? (
-              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : (
-              <Link2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              <Link2 className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400 shrink-0" />
             )}
             <span className="truncate">{copiedLink ? 'Đã chép Link' : 'Chép Link Riêng'}</span>
           </button>
@@ -173,7 +173,7 @@ export const QrcodeStationLoginGate: React.FC<QrcodeStationLoginGateProps> = ({
           <button
             type="button"
             onClick={onBackToLogin}
-            className="flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
+            className="flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-white/85 hover:bg-white dark:bg-slate-800/90 dark:hover:bg-slate-700 border border-sky-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">Đăng nhập thường</span>
@@ -182,23 +182,23 @@ export const QrcodeStationLoginGate: React.FC<QrcodeStationLoginGateProps> = ({
       </div>
 
       {/* Main Zalo-Style QR Login Card */}
-      <div className="relative z-10 w-full max-w-lg mx-auto my-6 bg-slate-900/95 border border-emerald-500/35 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+      <div className="relative z-10 w-full max-w-lg mx-auto my-6 bg-white/95 dark:bg-slate-900/95 border border-emerald-300 dark:border-emerald-500/35 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
         <div className="text-center space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
             <QrCode className="w-3.5 h-3.5" />
             <span>Mở Trạm Chấm Công QRCODE</span>
           </div>
-          <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+          <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Quét Mã QR Để Đăng Nhập Trang QRCODE
           </h1>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Thiết bị này sẽ tự động mở thẳng vào <strong className="text-emerald-300">Tab Chấm Công QRCODE</strong> (không đăng nhập quyền Admin lên máy chấm công).
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Thiết bị này sẽ tự động mở thẳng vào <strong className="text-emerald-700 dark:text-emerald-300">Tab Chấm Công QRCODE</strong> (không đăng nhập quyền Admin lên máy chấm công).
           </p>
         </div>
 
         {/* QR Code Box */}
         <div className="flex flex-col items-center">
-          <div className="relative p-4 rounded-2xl bg-white border-4 border-emerald-400/60 shadow-[0_0_36px_rgba(16,185,129,0.22)]">
+          <div className="relative p-4 rounded-2xl bg-white border-4 border-emerald-400/60 shadow-[0_0_36px_rgba(16,185,129,0.18)]">
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
@@ -242,60 +242,60 @@ export const QrcodeStationLoginGate: React.FC<QrcodeStationLoginGateProps> = ({
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-emerald-300 font-mono font-bold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-slate-950 border border-emerald-200 dark:border-slate-800 text-emerald-700 dark:text-emerald-300 font-mono font-bold">
               <Clock className="w-3.5 h-3.5" />
               <span>Hiệu lực: {mins}:{secs}</span>
             </span>
             <button
               type="button"
               onClick={initNewSession}
-              className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+              <RefreshCw className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
               <span>Làm mới QR</span>
             </button>
           </div>
         </div>
 
         {/* Instructions */}
-        <div className="p-4 rounded-2xl bg-slate-950/85 border border-slate-800 space-y-2.5 text-xs">
-          <div className="font-bold text-cyan-300 flex items-center gap-1.5 uppercase text-[11px] tracking-wider">
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
+          <div className="font-bold text-sky-700 dark:text-cyan-300 flex items-center gap-1.5 uppercase text-[11px] tracking-wider">
             <Smartphone className="w-4 h-4" />
             <span>Hướng Dẫn Quét Từ Thiết Bị Quản Trị Viên</span>
           </div>
-          <ol className="space-y-1.5 list-decimal list-inside text-[11px] leading-relaxed text-slate-300">
+          <ol className="space-y-1.5 list-decimal list-inside text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
             <li>
-              Trên điện thoại hoặc máy khác, đăng nhập bằng tài khoản <strong className="text-white">Quản trị viên (Admin)</strong>.
+              Trên điện thoại hoặc máy khác, đăng nhập bằng tài khoản <strong className="text-slate-900 dark:text-white">Quản trị viên (Admin)</strong>.
             </li>
             <li>
-              Mở mục <strong className="text-cyan-300">HOME → QUÉT ĐĂNG NHẬP</strong>.
+              Mở mục <strong className="text-sky-700 dark:text-cyan-300">HOME → QUÉT ĐĂNG NHẬP</strong>.
             </li>
             <li>
-              Quét mã QR ở trên — thiết bị này sẽ <strong className="text-emerald-300">tự động vào thẳng tab QRCODE chấm công</strong>.
+              Quét mã QR ở trên — thiết bị này sẽ <strong className="text-emerald-700 dark:text-emerald-300">tự động vào thẳng tab QRCODE chấm công</strong>.
             </li>
           </ol>
 
-          <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-[10px] text-slate-500">Đường link riêng trang này:</div>
-              <div className="text-[11px] font-mono text-cyan-300/90 truncate">{dedicatedUrl}</div>
+              <div className="text-[11px] font-mono text-sky-700 dark:text-cyan-300/90 truncate">{dedicatedUrl}</div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 rounded-md bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
                 title="Sao chép mã phiên qrl_..."
               >
-                {copiedCode ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                {copiedCode ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
                 <span>{copiedCode ? 'Đã chép mã' : 'Chép mã'}</span>
               </button>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="flex items-center justify-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>Bảo mật: Chỉ mở quyền Trạm Chấm Công QRCODE, an toàn cho thiết bị đặt tại cửa hàng.</span>
         </div>
       </div>

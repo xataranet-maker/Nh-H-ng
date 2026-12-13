@@ -42,8 +42,8 @@ export const LEAVE_TYPE_OPTIONS: {
     ko: '연차',
     fullLabel: 'Nghỉ phép / 연차',
     activeClass: 'bg-cyan-600/90 border-cyan-400 text-white shadow-[0_0_16px_rgba(6,182,212,0.35)]',
-    idleClass: 'bg-[#081020] border-cyan-500/35 text-cyan-200 hover:border-cyan-400/70 hover:bg-cyan-950/30',
-    badgeClass: 'bg-cyan-950/90 text-cyan-300 border-cyan-500/40',
+    idleClass: 'bg-[#081020] border-cyan-500/35 text-sky-800 dark:text-cyan-200 hover:border-cyan-400/70 hover:bg-cyan-100 dark:hover:bg-cyan-950/30',
+    badgeClass: 'bg-cyan-50 dark:bg-cyan-950/90 text-sky-700 dark:text-cyan-300 border-cyan-500/40',
   },
   {
     value: 'Nghỉ nửa phép',
@@ -51,8 +51,8 @@ export const LEAVE_TYPE_OPTIONS: {
     ko: '반차',
     fullLabel: 'Nghỉ nửa phép / 반차',
     activeClass: 'bg-indigo-600/90 border-indigo-400 text-white shadow-[0_0_16px_rgba(99,102,241,0.35)]',
-    idleClass: 'bg-[#081020] border-indigo-500/35 text-indigo-200 hover:border-indigo-400/70 hover:bg-indigo-950/30',
-    badgeClass: 'bg-indigo-950/90 text-indigo-300 border-indigo-500/40',
+    idleClass: 'bg-[#081020] border-indigo-500/35 text-indigo-800 dark:text-indigo-200 hover:border-indigo-400/70 hover:bg-indigo-950/30',
+    badgeClass: 'bg-indigo-50 dark:bg-indigo-950/90 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
   },
   {
     value: 'Nghỉ việc riêng',
@@ -60,8 +60,8 @@ export const LEAVE_TYPE_OPTIONS: {
     ko: '결근',
     fullLabel: 'Nghỉ việc riêng (Không lương) / 결근',
     activeClass: 'bg-amber-600/90 border-amber-400 text-white shadow-[0_0_16px_rgba(245,158,11,0.35)]',
-    idleClass: 'bg-[#081020] border-amber-500/35 text-amber-200 hover:border-amber-400/70 hover:bg-amber-950/30',
-    badgeClass: 'bg-amber-950/90 text-amber-300 border-amber-500/40',
+    idleClass: 'bg-[#081020] border-amber-500/35 text-amber-800 dark:text-amber-200 hover:border-amber-400/70 hover:bg-amber-100 dark:hover:bg-amber-950/30',
+    badgeClass: 'bg-amber-50 dark:bg-amber-950/90 text-amber-700 dark:text-amber-300 border-amber-500/40',
   },
   {
     value: 'Nghỉ cưới',
@@ -69,8 +69,8 @@ export const LEAVE_TYPE_OPTIONS: {
     ko: '결혼',
     fullLabel: 'Nghỉ cưới / 결혼',
     activeClass: 'bg-pink-600/90 border-pink-400 text-white shadow-[0_0_16px_rgba(236,72,153,0.35)]',
-    idleClass: 'bg-[#081020] border-pink-500/35 text-pink-200 hover:border-pink-400/70 hover:bg-pink-950/30',
-    badgeClass: 'bg-pink-950/90 text-pink-300 border-pink-500/40',
+    idleClass: 'bg-[#081020] border-pink-500/35 text-pink-800 dark:text-pink-200 hover:border-pink-400/70 hover:bg-pink-950/30',
+    badgeClass: 'bg-pink-50 dark:bg-pink-950/90 text-pink-700 dark:text-pink-300 border-pink-500/40',
   },
   {
     value: 'Về sớm',
@@ -78,8 +78,8 @@ export const LEAVE_TYPE_OPTIONS: {
     ko: '조퇴',
     fullLabel: 'Về sớm / 조퇴',
     activeClass: 'bg-purple-600/90 border-purple-400 text-white shadow-[0_0_16px_rgba(168,85,247,0.35)]',
-    idleClass: 'bg-[#081020] border-purple-500/35 text-purple-200 hover:border-purple-400/70 hover:bg-purple-950/30',
-    badgeClass: 'bg-purple-950/90 text-purple-300 border-purple-500/40',
+    idleClass: 'bg-[#081020] border-purple-500/35 text-purple-800 dark:text-purple-200 hover:border-purple-400/70 hover:bg-purple-950/30',
+    badgeClass: 'bg-purple-50 dark:bg-purple-950/90 text-purple-700 dark:text-purple-300 border-purple-500/40',
   },
   {
     value: 'Nghỉ ốm',
@@ -87,8 +87,8 @@ export const LEAVE_TYPE_OPTIONS: {
     ko: '병가',
     fullLabel: 'Nghỉ ốm / 병가',
     activeClass: 'bg-rose-600/90 border-rose-400 text-white shadow-[0_0_16px_rgba(244,63,94,0.35)]',
-    idleClass: 'bg-[#081020] border-rose-500/35 text-rose-200 hover:border-rose-400/70 hover:bg-rose-950/30',
-    badgeClass: 'bg-rose-950/90 text-rose-300 border-rose-500/40',
+    idleClass: 'bg-[#081020] border-rose-500/35 text-rose-800 dark:text-rose-200 hover:border-rose-400/70 hover:bg-rose-100 dark:hover:bg-rose-950/30',
+    badgeClass: 'bg-rose-50 dark:bg-rose-950/90 text-rose-700 dark:text-rose-300 border-rose-500/40',
   },
 ];
 
@@ -1174,22 +1174,22 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
         <div
           className={`flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border text-xs font-medium shadow-lg ${
             feedback.type === 'success'
-              ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200'
-              : 'bg-rose-950/90 border-rose-500/50 text-rose-200'
+              ? 'bg-emerald-50 dark:bg-emerald-950/90 border-emerald-500/50 text-emerald-800 dark:text-emerald-200'
+              : 'bg-rose-50 dark:bg-rose-950/90 border-rose-500/50 text-rose-800 dark:text-rose-200'
           }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
             )}
             <span>{feedback.text}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-slate-400 hover:text-white cursor-pointer"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1202,15 +1202,15 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
         <form
           onSubmit={handleSaveAndPrint}
           noValidate
-          className="xl:col-span-5 bg-[#080f1e] border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl"
+          className="xl:col-span-5 bg-[#080f1e] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl"
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
-            <div className="flex items-center gap-2 text-cyan-400 font-extrabold text-sm tracking-wide uppercase">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-2 text-sky-600 dark:text-cyan-400 font-extrabold text-sm tracking-wide uppercase">
               <FileText className="w-4 h-4 shrink-0" />
               <span>THÔNG TIN ĐĂNG KÝ NGHỈ</span>
             </div>
-            <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-[11px] font-mono text-slate-300">
+            <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300">
               Form QT-FM-007
             </span>
           </div>
@@ -1218,11 +1218,11 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
           {/* 1. CHỌN NHÂN VIÊN */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                1. CHỌN NHÂN VIÊN <span className="text-rose-400">*</span>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                1. CHỌN NHÂN VIÊN <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               {annualLeaveRemaining !== null && (
-                <span className="text-[11px] font-mono text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-mono text-sky-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-500/30 px-2 py-0.5 rounded">
                   Phép năm còn: {annualLeaveRemaining} / 12 ngày
                 </span>
               )}
@@ -1231,14 +1231,14 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
             {lockedEmployee ? (
               <div className="w-full bg-[#040a16] border border-cyan-500/40 rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="font-bold text-white uppercase">
+                  <span className="font-bold text-slate-900 dark:text-white uppercase">
                     {lockedEmployee.fullName}
                   </span>
-                  <span className="ml-2 font-mono text-cyan-400">
+                  <span className="ml-2 font-mono text-sky-600 dark:text-cyan-400">
                     ({lockedEmployee.employeeId})
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400">
                   {formatQuynhTeaDeptLabel(lockedEmployee.department)} · {lockedEmployee.position || DEFAULT_STAFF_POSITION}
                 </span>
               </div>
@@ -1246,7 +1246,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
               <select
                 value={selectedEmployeeId}
                 onChange={(e) => handleSelectEmployee(e.target.value)}
-                className="w-full bg-[#040a16] border border-cyan-500/50 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white font-medium outline-none cursor-pointer"
+                className="w-full bg-[#040a16] border border-cyan-500/50 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white font-medium outline-none cursor-pointer"
               >
                 <option value="">-- Vui lòng chọn nhân viên --</option>
                 {sortedStaff.map((s) => (
@@ -1258,7 +1258,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
             )}
 
             {!activeEmployee && (
-              <div className="bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs italic text-slate-400">
+              <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs italic text-slate-600 dark:text-slate-400">
                 * Chưa chọn nhân viên. Vui lòng chọn nhân viên để tự động điền đơn xin phép.
               </div>
             )}
@@ -1266,8 +1266,8 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
 
           {/* 2. LOẠI NGHỈ (NGHỈ GÌ) */}
           <div className="space-y-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
-              2. LOẠI NGHỈ (NGHỈ GÌ) <span className="text-rose-400">*</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              2. LOẠI NGHỈ (NGHỈ GÌ) <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {LEAVE_TYPE_OPTIONS.map((opt) => {
@@ -1290,13 +1290,13 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
           </div>
 
           {/* 3. THỜI GIAN DỰ KIẾN NGHỈ */}
-          <div className="bg-[#050b18] border border-slate-800 rounded-xl p-3.5 space-y-3">
+          <div className="bg-[#050b18] border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-cyan-400">
                 3. THỜI GIAN DỰ KIẾN NGHỈ:
               </div>
               {ISO_DATE_RE.test(fromDate) && ISO_DATE_RE.test(toDate) && toDate >= fromDate && (
-                <span className="text-[11px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-500/35 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/35 px-2 py-0.5 rounded">
                   {fromDate === toDate
                     ? `${formatDisplayDate(fromDate)} (${days} ngày)`
                     : `${formatDisplayDate(fromDate)} → ${formatDisplayDate(toDate)} (${days} ngày)`}
@@ -1306,18 +1306,18 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Từ Ngày:</label>
+                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Từ Ngày:</label>
                 <input
                   type="date"
                   value={fromDate}
                   onChange={(e) => handleFromDateChange(e.target.value)}
                   onBlur={handleNormalizeDateRangeOnBlur}
-                  className="w-full bg-[#081020] border border-slate-700 focus:border-cyan-400 rounded-lg px-3 py-2 text-xs text-white font-mono outline-none"
+                  className="w-full bg-[#081020] border border-slate-300 dark:border-slate-700 focus:border-cyan-400 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white font-mono outline-none"
                   required
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">
+                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
                   Đến Ngày:{' '}
                   {isSingleDayLeaveType && (
                     <span className="text-[10px] text-amber-400">(Trong ngày)</span>
@@ -1331,10 +1331,10 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                   onBlur={handleNormalizeDateRangeOnBlur}
                   className={`w-full bg-[#081020] border rounded-lg px-3 py-2 text-xs text-white font-mono outline-none ${
                     isSingleDayLeaveType
-                      ? 'border-slate-800 text-slate-500 cursor-not-allowed opacity-70'
+                      ? 'border-slate-200 dark:border-slate-800 text-slate-500 cursor-not-allowed opacity-70'
                       : ISO_DATE_RE.test(toDate) && ISO_DATE_RE.test(fromDate) && toDate < fromDate
                       ? 'border-rose-500 focus:border-rose-400'
-                      : 'border-slate-700 focus:border-cyan-400'
+                      : 'border-slate-300 dark:border-slate-700 focus:border-cyan-400'
                   }`}
                   required
                 />
@@ -1343,7 +1343,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
 
             {!isSingleDayLeaveType ? (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] text-slate-400 mr-1">Chọn nhanh số ngày:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 mr-1">Chọn nhanh số ngày:</span>
                 {[1, 2, 3, 5, 6, 7].map((dCount) => {
                   const isMatch =
                     ISO_DATE_RE.test(fromDate) &&
@@ -1356,8 +1356,8 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                       onClick={() => handleApplyQuickDuration(dCount)}
                       className={`px-2 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
                         isMatch
-                          ? 'bg-cyan-600/30 border-cyan-400 text-cyan-200'
-                          : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300'
+                          ? 'bg-cyan-600/30 border-cyan-400 text-sky-800 dark:text-cyan-200'
+                          : 'bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       {dCount} ngày
@@ -1366,14 +1366,14 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                 })}
               </div>
             ) : (
-              <div className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-500/25 rounded-lg px-2.5 py-1.5">
+              <div className="text-[11px] text-amber-300/90 bg-amber-50 dark:bg-amber-950/30 border border-amber-500/25 rounded-lg px-2.5 py-1.5">
                 Loại &ldquo;{leaveType}&rdquo; áp dụng trong 1 ngày. Hãy chọn &ldquo;Nghỉ phép&rdquo;, &ldquo;Nghỉ việc riêng&rdquo;, &ldquo;Nghỉ cưới&rdquo; hoặc &ldquo;Nghỉ ốm&rdquo; để đăng ký nhiều ngày liên tiếp.
               </div>
             )}
 
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Giờ vào:</label>
+                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Giờ vào:</label>
                 <input
                   type="time"
                   value={fromTime}
@@ -1381,12 +1381,12 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                     setFromTime(e.target.value);
                     setViewingHistoryRecord(null);
                   }}
-                  className="w-full bg-[#081020] border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-xs text-white font-mono outline-none"
+                  className="w-full bg-[#081020] border border-slate-300 dark:border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-xs text-slate-900 dark:text-white font-mono outline-none"
                   required
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Giờ ra:</label>
+                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Giờ ra:</label>
                 <input
                   type="time"
                   value={toTime}
@@ -1394,7 +1394,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                     setToTime(e.target.value);
                     setViewingHistoryRecord(null);
                   }}
-                  className="w-full bg-[#081020] border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-xs text-white font-mono outline-none"
+                  className="w-full bg-[#081020] border border-slate-300 dark:border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-xs text-slate-900 dark:text-white font-mono outline-none"
                   required
                 />
               </div>
@@ -1423,7 +1423,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                     }
                     setViewingHistoryRecord(null);
                   }}
-                  className="w-full bg-[#081020] border border-amber-500/60 focus:border-amber-400 rounded-lg px-2.5 py-2 text-xs text-amber-300 font-bold font-mono text-center outline-none"
+                  className="w-full bg-[#081020] border border-amber-500/60 focus:border-amber-400 rounded-lg px-2.5 py-2 text-xs text-amber-700 dark:text-amber-300 font-bold font-mono text-center outline-none"
                   required
                 />
               </div>
@@ -1432,8 +1432,8 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
 
           {/* 4. LÝ DO NGHỈ (사유) */}
           <div className="space-y-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
-              4. LÝ DO NGHỈ (사유) <span className="text-rose-400">*</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              4. LÝ DO NGHỈ (사유) <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <textarea
               rows={2}
@@ -1443,7 +1443,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                 setViewingHistoryRecord(null);
               }}
               placeholder="Nhập lý do xin nghỉ phép..."
-              className="w-full bg-[#040a16] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none resize-none"
+              className="w-full bg-[#040a16] border border-slate-300 dark:border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white outline-none resize-none"
               required
             />
             <div className="flex flex-wrap gap-1.5">
@@ -1455,7 +1455,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                     setReason(chip);
                     setViewingHistoryRecord(null);
                   }}
-                  className="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[11px] text-slate-300 hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/80 text-[11px] text-slate-700 dark:text-slate-300 hover:text-cyan-300 transition-colors cursor-pointer"
                 >
                   {chip}
                 </button>
@@ -1468,7 +1468,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
             <button
               type="button"
               onClick={handleResetForm}
-              className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold uppercase tracking-wide text-slate-200 transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>LÀM MỚI FORM</span>
@@ -1487,12 +1487,12 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
         <div ref={previewTopRef} className="xl:col-span-7 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-cyan-300">
                 <Eye className="w-4 h-4" />
                 <span>XEM TRƯỚC MẪU ĐƠN IN (A4 FORM PREVIEW)</span>
               </div>
               {viewingHistoryRecord && (
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-950/80 border border-amber-500/50 text-[11px] font-semibold text-amber-300">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/80 border border-amber-500/50 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                   Chế độ Xem Lịch Sử · Chỉ xem &amp; in lại (không lưu trùng)
                 </span>
               )}
@@ -1503,7 +1503,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                 <button
                   type="button"
                   onClick={() => setViewingHistoryRecord(null)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Quay lại đơn mới</span>
@@ -1512,7 +1512,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
               <button
                 type="button"
                 onClick={() => downloadPrintableHtmlQTFM007(activePreviewData)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
                 title="Tải file bản in A4 (.html) để mở & in trên trình duyệt ngoài"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1530,7 +1530,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
           </div>
 
           {/* Paper Container */}
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-2 sm:p-4 overflow-x-auto custom-scrollbar">
+          <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 sm:p-4 overflow-x-auto custom-scrollbar">
             <div className="min-w-[600px] max-w-[780px] mx-auto">
               <QTFM007Sheet data={activePreviewData} />
             </div>
@@ -1539,19 +1539,19 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
       </div>
 
       {/* BOTTOM SECTION: LỊCH SỬ NHÂN VIÊN ĐÃ ĐĂNG KÝ PHÉP */}
-      <div className="bg-[#080f1e] border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      <div className="bg-[#080f1e] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
+            <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-sky-600 dark:text-cyan-400">
               <History className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-white uppercase tracking-wide">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wide">
                 {lockedEmployee
                   ? `Lịch Sử Đăng Ký Phép Của ${lockedEmployee.fullName} (${scopedHistory.length})`
                   : `Danh Sách Lịch Sử Nhân Viên Đã Đăng Ký Phép (${scopedHistory.length})`}
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
                 Đồng bộ 2 chiều giữa HC &amp; NS và Hồ sơ nhân viên · Xem lại &amp; In lại trực tiếp không lưu thêm vào lịch sử.
               </p>
             </div>
@@ -1560,13 +1560,13 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
           <div className="flex flex-wrap items-center gap-2">
             {!lockedEmployee && (
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm tên, mã NV, lý do..."
-                  className="bg-[#040a16] border border-slate-700 focus:border-cyan-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white outline-none w-48 sm:w-56"
+                  className="bg-[#040a16] border border-slate-300 dark:border-slate-700 focus:border-cyan-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-white outline-none w-48 sm:w-56"
                 />
               </div>
             )}
@@ -1574,7 +1574,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="bg-[#040a16] border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none cursor-pointer"
+              className="bg-[#040a16] border border-slate-300 dark:border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 outline-none cursor-pointer"
             >
               <option value="ALL">Tất cả loại nghỉ</option>
               {LEAVE_TYPE_OPTIONS.map((opt) => (
@@ -1584,20 +1584,20 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
               ))}
             </select>
 
-            <div className="flex items-center gap-1.5 bg-[#040a16] border border-slate-700 rounded-lg px-2.5 py-1">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+            <div className="flex items-center gap-1.5 bg-[#040a16] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1">
+              <Calendar className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
               <input
                 type="month"
                 value={filterMonth}
                 onChange={(e) => setFilterMonth(e.target.value)}
-                className="bg-transparent text-xs text-slate-200 outline-none font-mono"
+                className="bg-transparent text-xs text-slate-800 dark:text-slate-200 outline-none font-mono"
                 title="Lọc theo tháng"
               />
               {filterMonth && (
                 <button
                   type="button"
                   onClick={() => setFilterMonth('')}
-                  className="text-slate-400 hover:text-white cursor-pointer"
+                  className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                   title="Xóa lọc tháng"
                 >
                   <X className="w-3 h-3" />
@@ -1615,7 +1615,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
           <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/60">
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900/60">
                   <th className="py-2.5 px-3">STT</th>
                   {!lockedEmployee && <th className="py-2.5 px-3">Nhân Viên</th>}
                   {!lockedEmployee && <th className="py-2.5 px-3">Bộ Phận / Chức Vụ</th>}
@@ -1627,7 +1627,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                   <th className="py-2.5 px-3 text-right">Thao Tác (Không lưu thêm)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
                 {scopedHistory.map((rec, index) => {
                   const typeMeta =
                     LEAVE_TYPE_OPTIONS.find((t) => t.value === rec.leaveType) ||
@@ -1639,29 +1639,29 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                       key={rec.id}
                       className={`transition-colors ${
                         isViewingThis
-                          ? 'bg-cyan-950/40'
-                          : 'hover:bg-slate-900/50'
+                          ? 'bg-cyan-50 dark:bg-cyan-950/40'
+                          : 'hover:bg-slate-100 dark:hover:bg-slate-900/50'
                       }`}
                     >
-                      <td className="py-2.5 px-3 font-mono text-slate-400">
+                      <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400">
                         {index + 1}
                       </td>
 
                       {!lockedEmployee && (
                         <td className="py-2.5 px-3">
-                          <div className="font-bold text-white uppercase">
+                          <div className="font-bold text-slate-900 dark:text-white uppercase">
                             {rec.fullName}
                           </div>
-                          <div className="text-[11px] font-mono text-cyan-400">
+                          <div className="text-[11px] font-mono text-sky-600 dark:text-cyan-400">
                             {rec.employeeId}
                           </div>
                         </td>
                       )}
 
                       {!lockedEmployee && (
-                        <td className="py-2.5 px-3 text-slate-300">
+                        <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">
                           <div>{rec.department ? formatQuynhTeaDeptLabel(rec.department) : '-'}</div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-[11px] text-slate-600 dark:text-slate-400">
                             {rec.position || '-'}
                           </div>
                         </td>
@@ -1675,30 +1675,30 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                         </span>
                       </td>
 
-                      <td className="py-2.5 px-3 font-mono whitespace-nowrap text-slate-200">
+                      <td className="py-2.5 px-3 font-mono whitespace-nowrap text-slate-800 dark:text-slate-200">
                         <div>
                           {formatDisplayDate(rec.fromDate)}
                           {rec.toDate && rec.toDate !== rec.fromDate
                             ? ` → ${formatDisplayDate(rec.toDate)}`
                             : ''}
                         </div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-[11px] text-slate-600 dark:text-slate-400">
                           {rec.fromTime} - {rec.toTime}
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-300 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap">
                         {rec.days} ngày
                       </td>
 
-                      <td className="py-2.5 px-3 text-slate-300 max-w-[260px]">
+                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 max-w-[260px]">
                         <div className="line-clamp-2" title={rec.reason}>
                           {rec.reason}
                         </div>
                       </td>
 
                       <td className="py-2.5 px-3 whitespace-nowrap">
-                        <div className="text-[11px] text-cyan-300 font-medium">
+                        <div className="text-[11px] text-sky-700 dark:text-cyan-300 font-medium">
                           {rec.createdBy || 'HC & NS'}
                         </div>
                         <div className="text-[10px] font-mono text-slate-500">
@@ -1714,7 +1714,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
                               isViewingThis
                                 ? 'bg-cyan-600 border-cyan-400 text-white'
-                                : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-cyan-300'
+                                : 'bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border-slate-300 dark:border-slate-700 text-sky-700 dark:text-cyan-300'
                             }`}
                             title="Xem lại mẫu đơn QT-FM-007 (không lưu thêm)"
                           >
@@ -1725,7 +1725,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                           <button
                             type="button"
                             onClick={() => handleReprintHistory(rec)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-950/80 hover:bg-teal-900 border border-teal-500/40 text-teal-200 text-[11px] font-semibold cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-950/80 hover:bg-teal-900 border border-teal-500/40 text-teal-800 dark:text-teal-200 text-[11px] font-semibold cursor-pointer transition-colors"
                             title="In lại đơn này (không lưu thêm vào lịch sử)"
                           >
                             <Printer className="w-3.5 h-3.5" />
@@ -1751,7 +1751,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                                 <button
                                   type="button"
                                   onClick={() => setDeleteConfirmId(null)}
-                                  className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] cursor-pointer"
+                                  className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[10px] cursor-pointer"
                                 >
                                   Hủy
                                 </button>
@@ -1760,7 +1760,7 @@ export const LeaveRegistrationWorkbench: React.FC<LeaveRegistrationWorkbenchProp
                               <button
                                 type="button"
                                 onClick={() => setDeleteConfirmId(rec.id)}
-                                className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-500/50 text-slate-400 hover:text-rose-300 cursor-pointer transition-colors"
+                                className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-rose-100 dark:hover:bg-rose-950/70 border border-slate-300 dark:border-slate-700 hover:border-rose-500/50 text-slate-600 dark:text-slate-400 hover:text-rose-300 cursor-pointer transition-colors"
                                 title="Xóa khỏi lịch sử"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

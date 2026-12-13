@@ -106,7 +106,7 @@ const FlyingItemSprite: React.FC<FlyingItemSpriteProps> = ({ item, onComplete })
         transform: `translate3d(${item.startRect.left}px, ${item.startRect.top}px, 0) scale(1)`,
         transformOrigin: 'center center',
       }}
-      className="fixed top-0 left-0 z-[120] pointer-events-none overflow-hidden rounded-[14px] ring-2 ring-emerald-400/85 shadow-[0_16px_38px_rgba(16,185,129,0.55)] bg-slate-900 will-change-transform"
+      className="fixed top-0 left-0 z-[120] pointer-events-none overflow-hidden rounded-[14px] ring-2 ring-emerald-400/85 shadow-[0_16px_38px_rgba(16,185,129,0.55)] bg-white dark:bg-slate-900 will-change-transform"
     >
       {safeImg ? (
         <img

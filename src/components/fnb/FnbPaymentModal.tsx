@@ -381,20 +381,20 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <Receipt className="w-4 h-4 text-amber-400 shrink-0" />
-              <h3 className="text-sm sm:text-base font-bold text-white truncate">{title}</h3>
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">{title}</h3>
             </div>
             {subtitle && (
-              <p className="text-[11px] text-slate-400 truncate mt-0.5">{subtitle}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate mt-0.5">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -404,35 +404,35 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
         <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
           {/* If VietQR or Cash payment succeeded inside modal, show verified receipt state */}
           {qrScanSuccess || cashPaidSuccess ? (
-            <div className="rounded-2xl bg-emerald-950/35 border border-emerald-500/45 p-6 text-center space-y-4">
-              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
+            <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-500/45 p-6 text-center space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-extrabold">
+                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-extrabold">
                   {qrScanSuccess
                     ? 'ĐÃ NHẬN ĐỦ · TỰ ĐỘNG LƯU HÓA ĐƠN (VIETQR)'
                     : 'ĐÃ NHẬN ĐỦ · TỰ ĐỘNG LƯU HÓA ĐƠN (TIỀN MẶT)'}
                 </div>
-                <h4 className="text-lg font-extrabold text-white">
+                <h4 className="text-lg font-extrabold text-slate-900 dark:text-white">
                   Đã Nhận Đủ {formatVnd((qrScanSuccess || cashPaidSuccess)!.amount)}
                 </h4>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-700 dark:text-slate-300">
                   Hóa đơn đã được tự động lưu đầy đủ thông tin khách hàng, chi tiết {items.length} món, thanh toán &amp; tiền thừa vào hệ thống.
                 </p>
               </div>
 
-              <div className="max-w-md mx-auto rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2 text-left text-[11px]">
+              <div className="max-w-md mx-auto rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 text-left text-[11px]">
                 <div className="flex justify-between gap-2">
-                  <span className="text-slate-400">Mã hóa đơn / Bàn</span>
-                  <span className="font-mono font-bold text-white">
+                  <span className="text-slate-600 dark:text-slate-400">Mã hóa đơn / Bàn</span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">
                     {invoiceNumber || 'HD-MOI'} · {tableName || title}
                   </span>
                 </div>
                 {customerName && (
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-400">Khách hàng</span>
-                    <span className="font-semibold text-slate-100">
+                    <span className="text-slate-600 dark:text-slate-400">Khách hàng</span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">
                       {customerName}
                       {customerPhone ? ` · ${customerPhone}` : ''}
                     </span>
@@ -440,58 +440,58 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                 )}
                 {cashierName && (
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-400">Thu ngân xác nhận</span>
-                    <span className="font-semibold text-cyan-200">{cashierName}</span>
+                    <span className="text-slate-600 dark:text-slate-400">Thu ngân xác nhận</span>
+                    <span className="font-semibold text-sky-800 dark:text-cyan-200">{cashierName}</span>
                   </div>
                 )}
                 <div className="flex justify-between gap-2">
-                  <span className="text-slate-400">Mã giao dịch</span>
-                  <span className="font-mono font-bold text-emerald-300">
+                  <span className="text-slate-600 dark:text-slate-400">Mã giao dịch</span>
+                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
                     {(qrScanSuccess || cashPaidSuccess)!.transferRef}
                   </span>
                 </div>
                 {qrScanSuccess ? (
                   <>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Ngân hàng nhận</span>
-                      <span className="font-semibold text-white">
+                      <span className="text-slate-600 dark:text-slate-400">Ngân hàng nhận</span>
+                      <span className="font-semibold text-slate-900 dark:text-white">
                         {bankConfig.bankShortName} · {bankConfig.accountNumber}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Nội dung</span>
-                      <span className="font-mono text-cyan-300">{transferMemo}</span>
+                      <span className="text-slate-600 dark:text-slate-400">Nội dung</span>
+                      <span className="font-mono text-sky-700 dark:text-cyan-300">{transferMemo}</span>
                     </div>
                   </>
                 ) : (
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-400">Hình thức</span>
-                    <span className="font-semibold text-emerald-300">
+                    <span className="text-slate-600 dark:text-slate-400">Hình thức</span>
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-300">
                       {deliveryMode ? 'Tiền mặt (COD)' : 'Tiền mặt tại quầy'}
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between gap-2 pt-1 border-t border-slate-800">
-                  <span className="text-slate-400">Số tiền cần thanh toán</span>
-                  <span className="font-mono font-bold text-amber-300">
+                <div className="flex justify-between gap-2 pt-1 border-t border-slate-200 dark:border-slate-800">
+                  <span className="text-slate-600 dark:text-slate-400">Số tiền cần thanh toán</span>
+                  <span className="font-mono font-bold text-amber-700 dark:text-amber-300">
                     {formatVnd((qrScanSuccess || cashPaidSuccess)!.amount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-slate-400">Số tiền khách đưa</span>
-                  <span className="font-mono font-bold text-white">
+                  <span className="text-slate-600 dark:text-slate-400">Số tiền khách đưa</span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">
                     {formatVnd((qrScanSuccess || cashPaidSuccess)!.cashTendered)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-slate-400">Số tiền thừa trả khách</span>
-                  <span className="font-mono font-bold text-emerald-300">
+                  <span className="text-slate-600 dark:text-slate-400">Số tiền thừa trả khách</span>
+                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
                     {formatVnd((qrScanSuccess || cashPaidSuccess)!.changeAmount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-slate-400">Thời gian lưu</span>
-                  <span className="font-mono text-slate-200">
+                  <span className="text-slate-600 dark:text-slate-400">Thời gian lưu</span>
+                  <span className="font-mono text-slate-800 dark:text-slate-200">
                     {(qrScanSuccess || cashPaidSuccess)!.paidAt}
                   </span>
                 </div>
@@ -512,7 +512,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                       <span>Xác Nhận Giao Thành Công</span>
                     </button>
                   ) : (
-                    <span className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5">
+                    <span className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-800 dark:text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5">
                       <PackageCheck className="w-4 h-4" />
                       <span>Đơn đã xác nhận giao thành công</span>
                     </span>
@@ -520,7 +520,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowSavedReceiptModal(true)}
-                    className="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-sky-800 dark:text-cyan-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Printer className="w-4 h-4" />
                     <span>Xem &amp; In Hóa Đơn</span>
@@ -528,7 +528,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs cursor-pointer"
                   >
                     Đóng
                   </button>
@@ -546,7 +546,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold text-xs cursor-pointer"
                   >
                     Hoàn Tất &amp; Đóng
                   </button>
@@ -556,12 +556,12 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
           ) : (
             <>
               {/* Itemized Bill Summary */}
-              <div className="rounded-xl bg-slate-950/85 border border-slate-800 overflow-hidden">
-                <div className="px-3.5 py-2 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div className="px-3.5 py-2 bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                   <span>Chi Tiết Món Đã Đặt ({items.length})</span>
                   <span>Thành Tiền</span>
                 </div>
-                <div className="max-h-40 overflow-y-auto custom-scrollbar divide-y divide-slate-800/70">
+                <div className="max-h-40 overflow-y-auto custom-scrollbar divide-y divide-slate-200 dark:divide-slate-800/70">
                   {items.map((item) => {
                     const toppingPerUnit = (item.toppings || []).reduce(
                       (s, t) => s + Math.max(0, Number(t.price) || 0),
@@ -581,13 +581,13 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                         className="px-3.5 py-2 flex items-start justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <div className="font-semibold text-slate-100">
-                            <span className="font-mono text-amber-300 mr-1.5">
+                          <div className="font-semibold text-slate-900 dark:text-slate-100">
+                            <span className="font-mono text-amber-700 dark:text-amber-300 mr-1.5">
                               {item.quantity}x
                             </span>
                             {item.name}
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">
                             {hasToppingPrices ? 'Giá món:' : 'Đơn giá:'} {formatVnd(baseUnitPrice)}
                             {item.size ? ` · Size ${item.size}` : ''}
                           </div>
@@ -600,7 +600,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                                 )
                                 .join(', ')}
                               {toppingPerUnit > 0 && (
-                                <span className="text-amber-200 font-bold">
+                                <span className="text-amber-800 dark:text-amber-200 font-bold">
                                   {' '}
                                   = +{formatVnd(toppingPerUnit * item.quantity)}
                                 </span>
@@ -609,7 +609,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           )}
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="font-mono font-bold text-slate-200 tabular-nums block">
+                          <span className="font-mono font-bold text-slate-800 dark:text-slate-200 tabular-nums block">
                             {formatVnd(item.unitPrice * item.quantity)}
                           </span>
                           {hasToppingPrices && (
@@ -623,32 +623,32 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                     );
                   })}
                 </div>
-                <div className="px-3.5 py-2.5 bg-slate-900/70 border-t border-slate-800 space-y-1.5">
+                <div className="px-3.5 py-2.5 bg-white dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
                   {toppingsSubtotal > 0 ? (
                     <>
-                      <div className="flex items-center justify-between gap-2 text-slate-400">
+                      <div className="flex items-center justify-between gap-2 text-slate-600 dark:text-slate-400">
                         <span>Tiền món chính</span>
                         <span className="font-mono tabular-nums">{formatVnd(baseItemsSubtotal)}</span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-amber-300">
+                      <div className="flex items-center justify-between gap-2 text-amber-700 dark:text-amber-300">
                         <span>Tiền topping thêm</span>
                         <span className="font-mono font-bold tabular-nums">
                           +{formatVnd(toppingsSubtotal)}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-slate-200 font-semibold pt-1 border-t border-slate-800/80">
+                      <div className="flex items-center justify-between gap-2 text-slate-800 dark:text-slate-200 font-semibold pt-1 border-t border-slate-200 dark:border-slate-800/80">
                         <span>Tổng tiền (Món + Topping)</span>
                         <span className="font-mono tabular-nums">{formatVnd(itemsSubtotal)}</span>
                       </div>
                     </>
                   ) : (
-                    <div className="flex items-center justify-between gap-2 text-slate-400">
+                    <div className="flex items-center justify-between gap-2 text-slate-600 dark:text-slate-400">
                       <span>Tổng tiền các món</span>
                       <span className="font-mono tabular-nums">{formatVnd(itemsSubtotal)}</span>
                     </div>
                   )}
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-slate-400">Giảm giá / Chia sẻ MXH (VNĐ)</label>
+                    <label className="text-slate-600 dark:text-slate-400">Giảm giá / Chia sẻ MXH (VNĐ)</label>
                     <input
                       type="number"
                       min={0}
@@ -660,20 +660,20 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           Math.min(itemsSubtotal, Math.max(0, Number(e.target.value) || 0))
                         )
                       }
-                      className="w-28 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 font-mono text-white focus:outline-none focus:border-amber-400"
+                      className="w-28 text-right rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2 py-1 font-mono text-slate-900 dark:text-white focus:outline-none focus:border-amber-400"
                     />
                   </div>
 
                   {!alreadyPaid && shareConfig.enabled && shareConfig.discountPerShare > 0 && (
-                    <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
-                        <span className="inline-flex items-center gap-1 text-pink-300 font-bold">
+                        <span className="inline-flex items-center gap-1 text-pink-700 dark:text-pink-300 font-bold">
                           <Gift className="w-3 h-3 shrink-0" />
                           <span>
                             Chia sẻ trang lên MXH giảm ngay -{formatVnd(shareConfig.discountPerShare)}/lần
                           </span>
                         </span>
-                        <span className="text-slate-400 font-mono">
+                        <span className="text-slate-600 dark:text-slate-400 font-mono">
                           Đã chia sẻ: {modalShareCount}
                           {shareConfig.maxSharesPerOrder > 0
                             ? `/${shareConfig.maxSharesPerOrder}`
@@ -687,7 +687,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => handleSocialShareClick('Facebook')}
-                          className="px-2.5 py-1 rounded-lg bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/45 text-blue-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                          className="px-2.5 py-1 rounded-lg bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/45 text-blue-800 dark:text-blue-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
                         >
                           <Share2 className="w-3 h-3" />
                           <span>Facebook (-{formatVnd(shareConfig.discountPerShare)})</span>
@@ -697,7 +697,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => handleSocialShareClick('Zalo')}
-                          className="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                          className="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-800 dark:text-sky-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
                         >
                           <Share2 className="w-3 h-3" />
                           <span>Zalo (-{formatVnd(shareConfig.discountPerShare)})</span>
@@ -707,7 +707,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => handleSocialShareClick('Threads')}
-                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-600 text-slate-800 dark:text-slate-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
                         >
                           <Share2 className="w-3 h-3" />
                           <span>Threads</span>
@@ -717,14 +717,14 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => handleSocialShareClick('Telegram')}
-                          className="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-cyan-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                          className="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-sky-800 dark:text-cyan-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
                         >
                           <Share2 className="w-3 h-3" />
                           <span>Telegram</span>
                         </a>
                       </div>
                       {shareToastMsg && (
-                        <div className="text-[10px] text-emerald-300 font-semibold">
+                        <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-semibold">
                           {shareToastMsg}
                         </div>
                       )}
@@ -734,19 +734,19 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
               </div>
 
               {/* 3-Box Payment Amount Calculator (Always visible for every invoice) */}
-              <div className="rounded-xl bg-slate-950/90 border border-amber-500/35 p-3.5 space-y-2.5">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-amber-500/35 p-3.5 space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
+                    <div className="text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold">
                       Số tiền cần thanh toán
                     </div>
-                    <div className="text-lg font-extrabold font-mono text-amber-300 tabular-nums mt-0.5">
+                    <div className="text-lg font-extrabold font-mono text-amber-700 dark:text-amber-300 tabular-nums mt-0.5">
                       {formatVnd(netTotal)}
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-900/90 border border-cyan-500/45">
-                    <label className="block text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900/90 border border-cyan-500/45">
+                    <label className="block text-[10px] uppercase tracking-wider text-sky-700 dark:text-cyan-300 font-semibold">
                       Số tiền khách đưa (VNĐ)
                     </label>
                     <input
@@ -758,17 +758,17 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                         setCashInputStr(e.target.value.replace(/\D/g, ''));
                       }}
                       placeholder="0"
-                      className="w-full mt-0.5 bg-transparent border-b border-slate-700 focus:border-cyan-400 text-lg font-extrabold font-mono text-white tabular-nums focus:outline-none"
+                      className="w-full mt-0.5 bg-transparent border-b border-slate-300 dark:border-slate-700 focus:border-cyan-400 text-lg font-extrabold font-mono text-slate-900 dark:text-white tabular-nums focus:outline-none"
                     />
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/40">
-                    <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900/90 border border-emerald-500/40">
+                    <div className="text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold">
                       {cashShort > 0 ? 'Còn thiếu' : 'Số tiền thừa trả khách'}
                     </div>
                     <div
                       className={`text-lg font-extrabold font-mono tabular-nums mt-0.5 ${
-                        cashShort > 0 ? 'text-rose-400' : 'text-emerald-400'
+                        cashShort > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
                       }`}
                     >
                       {cashShort > 0 ? formatVnd(cashShort) : formatVnd(cashChange)}
@@ -778,7 +778,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
 
                 {quickCashOptions.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] text-slate-400 mr-1">Khách đưa nhanh:</span>
+                    <span className="text-[10px] text-slate-600 dark:text-slate-400 mr-1">Khách đưa nhanh:</span>
                     {quickCashOptions.map((amt) => (
                       <button
                         key={amt}
@@ -789,8 +789,8 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                         }}
                         className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
                           cashTendered === amt
-                            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                            : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-800 dark:text-emerald-200'
+                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
                         {amt === netTotal ? `Đủ (${formatVnd(amt)})` : formatVnd(amt)}
@@ -801,8 +801,8 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
               </div>
 
               {alreadyPaid ? (
-                <div className="rounded-2xl bg-emerald-950/35 border border-emerald-500/45 p-5 text-center space-y-3">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold">
+                <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-500/45 p-5 text-center space-y-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>
                       Hóa đơn đã thanh toán (
@@ -830,7 +830,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           <span>Xác Nhận Giao Thành Công</span>
                         </button>
                       ) : (
-                        <span className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5">
+                        <span className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-800 dark:text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5">
                           <PackageCheck className="w-4 h-4" />
                           <span>Đơn hàng đã giao thành công</span>
                         </span>
@@ -838,7 +838,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                       <button
                         type="button"
                         onClick={onClose}
-                        className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                        className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs cursor-pointer"
                       >
                         Đóng
                       </button>
@@ -863,8 +863,8 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   onClick={() => setPaymentMethod('CASH')}
                   className={`p-3 rounded-xl border flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${
                     paymentMethod === 'CASH'
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-lg shadow-emerald-950/40'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-800 dark:text-emerald-200 shadow-lg shadow-emerald-950/40'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <Banknote className="w-4 h-4" />
@@ -875,8 +875,8 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                   onClick={() => setPaymentMethod('VIETQR')}
                   className={`p-3 rounded-xl border flex items-center justify-center gap-2 font-bold transition-all cursor-pointer ${
                     paymentMethod === 'VIETQR'
-                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-lg shadow-cyan-950/40'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                      ? 'bg-cyan-500/20 border-cyan-400 text-sky-800 dark:text-cyan-200 shadow-lg shadow-cyan-950/40'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <QrCode className="w-4 h-4" />
@@ -886,17 +886,17 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
 
               {/* Method 1: Cash */}
               {paymentMethod === 'CASH' ? (
-                <div className="rounded-xl bg-slate-950/85 border border-emerald-500/30 p-4 space-y-3">
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-950/85 border border-emerald-500/30 p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-emerald-300">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300">
                       Thanh Toán Bằng Tiền Mặt
                     </span>
-                    <span className="text-slate-300 font-mono">
-                      Khách đưa: <strong className="text-white">{formatVnd(cashTendered)}</strong> ·{' '}
+                    <span className="text-slate-700 dark:text-slate-300 font-mono">
+                      Khách đưa: <strong className="text-slate-900 dark:text-white">{formatVnd(cashTendered)}</strong> ·{' '}
                       {cashShort > 0 ? (
-                        <strong className="text-rose-400">Thiếu {formatVnd(cashShort)}</strong>
+                        <strong className="text-rose-600 dark:text-rose-400">Thiếu {formatVnd(cashShort)}</strong>
                       ) : (
-                        <strong className="text-emerald-400">Trả lại {formatVnd(cashChange)}</strong>
+                        <strong className="text-emerald-600 dark:text-emerald-400">Trả lại {formatVnd(cashChange)}</strong>
                       )}
                     </span>
                   </div>
@@ -913,9 +913,9 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                 </div>
               ) : (
                 /* Method 2: Bank Transfer VietQR */
-                <div className="rounded-xl bg-slate-950/90 border border-cyan-500/35 p-4 space-y-4">
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-cyan-500/35 p-4 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-cyan-300 font-bold">
+                    <div className="flex items-center gap-1.5 text-sky-700 dark:text-cyan-300 font-bold">
                       <ScanLine className="w-4 h-4" />
                       <span>Mã QR Chuyển Khoản Ngân Hàng (VietQR)</span>
                     </div>
@@ -923,23 +923,23 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowBankEditor((prev) => !prev)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold cursor-pointer"
                       >
-                        <Settings2 className="w-3 h-3 text-emerald-400" />
+                        <Settings2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         <span>{showBankEditor ? 'Ẩn cấu hình TK' : 'Sửa Ngân hàng & STK'}</span>
                       </button>
                     ) : (
-                      <span className="text-[10px] text-slate-400 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         TK do Admin cấu hình
                       </span>
                     )}
                   </div>
 
                   {canEditBank && showBankEditor && (
-                    <div className="p-3 rounded-xl bg-slate-900 border border-emerald-500/30 space-y-2.5">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/30 space-y-2.5">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
-                          <label className="block text-[10px] text-slate-400 mb-1">Ngân hàng</label>
+                          <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">Ngân hàng</label>
                           <select
                             value={
                               BANK_DIRECTORY.some((b) => b.bin === bankConfig.bankBin)
@@ -947,7 +947,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                                 : 'CUSTOM'
                             }
                             onChange={(e) => handleBankChange(e.target.value)}
-                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-xs text-slate-900 dark:text-white"
                           >
                             {BANK_DIRECTORY.map((bank) => (
                               <option key={bank.bin} value={bank.bin}>
@@ -958,7 +958,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[10px] text-slate-400 mb-1">
+                          <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">
                             Số tài khoản
                           </label>
                           <input
@@ -970,11 +970,11 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                                 accountNumber: e.target.value.replace(/\s+/g, ''),
                               })
                             }
-                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-white"
+                            className="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] text-slate-400 mb-1">
+                          <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">
                             Chủ tài khoản
                           </label>
                           <input
@@ -986,13 +986,13 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                                 accountName: e.target.value.toUpperCase(),
                               })
                             }
-                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
                           />
                         </div>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="block text-[10px] text-slate-400 mb-1">
+                          <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">
                             Tên ngân hàng hiển thị
                           </label>
                           <input
@@ -1004,11 +1004,11 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                                 bankShortName: e.target.value,
                               })
                             }
-                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] text-slate-400 mb-1">
+                          <label className="block text-[10px] text-slate-600 dark:text-slate-400 mb-1">
                             Mã BIN NAPAS (6 số)
                           </label>
                           <input
@@ -1020,7 +1020,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                                 bankBin: e.target.value.replace(/\D/g, '').slice(0, 8),
                               })
                             }
-                            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-white"
+                            className="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-white"
                           />
                         </div>
                       </div>
@@ -1043,7 +1043,7 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                           </div>
                         )}
                       </div>
-                      <div className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-cyan-300">
+                      <div className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-sky-700 dark:text-cyan-300">
                         <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
                         <span>Đang chờ khách quét QR ngân hàng...</span>
                       </div>
@@ -1051,45 +1051,45 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
 
                     {/* Bank Details & Amount */}
                     <div className="sm:col-span-7 space-y-2.5">
-                      <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-950/50 to-slate-900 border border-cyan-500/35">
-                        <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                      <div className="p-3 rounded-xl bg-gradient-to-br from-sky-50 to-white dark:from-cyan-950/50 dark:to-slate-900 border border-sky-200 dark:border-cyan-500/35">
+                        <div className="text-[10px] uppercase tracking-wider text-sky-700 dark:text-cyan-300 font-semibold">
                           Số tiền cần thanh toán
                         </div>
-                        <div className="text-2xl font-extrabold font-mono text-amber-300 tabular-nums mt-0.5">
+                        <div className="text-2xl font-extrabold font-mono text-amber-700 dark:text-amber-300 tabular-nums mt-0.5">
                           {formatVnd(netTotal)}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5 text-[11px]">
+                      <div className="p-3 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-1.5 text-[11px]">
                         <div className="flex justify-between gap-2">
-                          <span className="text-slate-400">Ngân hàng:</span>
-                          <span className="font-bold text-white">{bankConfig.bankShortName}</span>
+                          <span className="text-slate-600 dark:text-slate-400">Ngân hàng:</span>
+                          <span className="font-bold text-slate-900 dark:text-white">{bankConfig.bankShortName}</span>
                         </div>
                         <div className="flex justify-between items-center gap-2">
-                          <span className="text-slate-400">Số tài khoản:</span>
+                          <span className="text-slate-600 dark:text-slate-400">Số tài khoản:</span>
                           <button
                             type="button"
                             onClick={handleCopyAccount}
-                            className="inline-flex items-center gap-1 font-mono font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                            className="inline-flex items-center gap-1 font-mono font-bold text-sky-700 dark:text-cyan-300 hover:text-cyan-200 cursor-pointer"
                             title="Sao chép số tài khoản"
                           >
                             <span>{bankConfig.accountNumber}</span>
                             {copiedAccount ? (
-                              <Check className="w-3 h-3 text-emerald-400" />
+                              <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                             ) : (
                               <Copy className="w-3 h-3" />
                             )}
                           </button>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <span className="text-slate-400">Chủ tài khoản:</span>
-                          <span className="font-bold text-slate-100">
+                          <span className="text-slate-600 dark:text-slate-400">Chủ tài khoản:</span>
+                          <span className="font-bold text-slate-900 dark:text-slate-100">
                             {bankConfig.accountName}
                           </span>
                         </div>
-                        <div className="flex justify-between gap-2 pt-1 border-t border-slate-800">
-                          <span className="text-slate-400">Nội dung CK:</span>
-                          <span className="font-mono font-semibold text-amber-200">
+                        <div className="flex justify-between gap-2 pt-1 border-t border-slate-200 dark:border-slate-800">
+                          <span className="text-slate-600 dark:text-slate-400">Nội dung CK:</span>
+                          <span className="font-mono font-semibold text-amber-800 dark:text-amber-200">
                             {transferMemo}
                           </span>
                         </div>
@@ -1104,8 +1104,8 @@ export const FnbPaymentModal: React.FC<FnbPaymentModalProps> = ({
                         <span>Khách Quét QR Thành Công · Xác Nhận Thanh Toán</span>
                       </button>
 
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-                        <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-400">
+                        <Sparkles className="w-3 h-3 text-sky-600 dark:text-cyan-400 shrink-0" />
                         <span>
                           Mã QR chuẩn VietQR tự động điền sẵn số tiền {formatVnd(netTotal)} và nội dung chuyển khoản.
                         </span>

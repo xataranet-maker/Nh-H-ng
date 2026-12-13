@@ -19,7 +19,7 @@ export const BrandLogoBadge: React.FC<BrandLogoBadgeProps> = ({
   return (
     <div className={`relative inline-flex items-center select-none shrink-0 ${className}`}>
       <div
-        className={`relative ${dimensionClasses} rounded-xl bg-slate-900/60 border border-amber-400/40 shadow-[0_0_20px_rgba(245,158,11,0.28)] overflow-hidden flex items-center justify-center p-0.5`}
+        className={`relative ${dimensionClasses} rounded-xl bg-white dark:bg-slate-900/60 border border-amber-400/40 shadow-[0_0_20px_rgba(245,158,11,0.28)] overflow-hidden flex items-center justify-center p-0.5`}
       >
         <img
           src="/app-logo.png"
