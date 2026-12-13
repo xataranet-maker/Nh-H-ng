@@ -1558,42 +1558,44 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <ThemeWeatherTogglePill />
+            {isGuestMode && (
+              <div className="flex flex-wrap items-center gap-2.5">
+                <ThemeWeatherTogglePill />
 
-              {isGuestMode && onBackToLogin && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setCustomerModalMode('register')}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0 shadow"
-                      >
-                        <UserPlus className="w-3.5 h-3.5" />
-                        <span>Đăng Ký Khách Hàng</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCustomerModalMode('login')}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/85 hover:bg-white dark:bg-cyan-500/15 dark:hover:bg-cyan-500/25 border border-sky-300 dark:border-cyan-400/40 text-sky-800 dark:text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        <LogIn className="w-3.5 h-3.5" />
-                        <span>Đăng Nhập Khách</span>
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={onBackToLogin}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-800 border border-sky-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <LogIn className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
-                    <span>Đăng Nhập Nhân Viên / Quản Lý</span>
-                  </button>
-                </div>
-              )}
-            </div>
+                {onBackToLogin && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setCustomerModalMode('register')}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0 shadow"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          <span>Đăng Ký Khách Hàng</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCustomerModalMode('login')}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/85 hover:bg-white dark:bg-cyan-500/15 dark:hover:bg-cyan-500/25 border border-sky-300 dark:border-cyan-400/40 text-sky-800 dark:text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <LogIn className="w-3.5 h-3.5" />
+                          <span>Đăng Nhập Khách</span>
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onBackToLogin}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white dark:bg-slate-900 dark:hover:bg-slate-800 border border-sky-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <LogIn className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
+                      <span>Đăng Nhập Nhân Viên / Quản Lý</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
