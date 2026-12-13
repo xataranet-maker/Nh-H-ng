@@ -4,6 +4,7 @@ import {
   Menu, Cloud, CloudOff, RefreshCw, LogOut, 
   Clock, Shield, Lock, QrCode
 } from 'lucide-react';
+import { ThemeWeatherTogglePill } from './ThemeWeatherTogglePill';
 
 export type SyncStatusKind = 'idle' | 'turso' | 'local' | 'firestore' | 'error';
 
@@ -139,6 +140,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             <span className="text-[10px] text-slate-400 font-mono">({lastSyncTime})</span>
           )}
         </button>
+
+        <ThemeWeatherTogglePill />
       </div>
 
       {/* Zone 3: User Info & Actions */}

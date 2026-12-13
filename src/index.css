@@ -479,5 +479,14 @@ input[type="month"] {
   animation: teaAuraSpin 32s linear infinite;
 }
 
+/* Smooth System-wide Light & Dark Theme Transitions */
+body, div, span, header, footer, section, article, nav, aside, button, input, select, textarea, card {
+  transition: background-color 1.2s cubic-bezier(0.4, 0, 0.2, 1),
+              color 1.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 1.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
 
 

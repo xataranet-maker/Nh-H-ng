@@ -65,6 +65,7 @@ import { CustomerTableQrScannerModal } from './CustomerTableQrScannerModal';
 import { CustomerMobileBottomNav, CustomerMobileNavTab } from './CustomerMobileBottomNav';
 import { FlyingCartItemData, FlyingCartItemOverlay } from './FlyingCartItemOverlay';
 import { resolveApiUrl } from '../../lib/apiBase';
+import { ThemeWeatherTogglePill } from '../common/ThemeWeatherTogglePill';
 import {
   buildSocialShareUrl,
   getShareableMenuUrl,
@@ -1532,57 +1533,65 @@ export const CustomerMenuTab: React.FC<CustomerMenuTabProps> = ({
       )}
 
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-6 pb-32 sm:pb-16">
-        {/* Guest Top Bar if opened directly from Login / ?menu=1 */}
-        {isGuestMode && onBackToLogin && (
-          <div className="hidden sm:flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/app-logo.png"
-                alt="QUỲNH TEA"
-                referrerPolicy="no-referrer"
-                className="w-8 h-8 object-contain"
-              />
-              <div>
-                <div className="text-sm font-bold text-white tracking-tight">
-                  QUỲNH TEA · BISTRO, TEA &amp; CAFE
-                </div>
-                <div className="text-[11px] text-amber-300">
-                  Menu Chọn Món Điện Tử Tại Bàn, Mang Về &amp; Giao Tận Nơi
-                </div>
+        {/* Universal Menu Header with Quỳnh Tea Logo & Theme/Weather Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/app-logo.png"
+              alt="QUỲNH TEA"
+              referrerPolicy="no-referrer"
+              className="w-9 h-9 object-contain rounded-xl bg-slate-950/60 p-1 border border-amber-400/30 shadow-md"
+            />
+            <div>
+              <div className="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <span>QUỲNH TEA · BISTRO, TEA &amp; CAFE</span>
+                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-extrabold uppercase">
+                  Menu Điện Tử
+                </span>
+              </div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                Thực đơn chọn món trực tiếp tại bàn, mang về &amp; giao tận nơi
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setCustomerModalMode('register')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <UserPlus className="w-3.5 h-3.5" />
-                    <span>Đăng Ký Khách Hàng</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCustomerModalMode('login')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <LogIn className="w-3.5 h-3.5" />
-                    <span>Đăng Nhập Khách</span>
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={onBackToLogin}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <LogIn className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Đăng Nhập Nhân Viên / Quản Lý</span>
-              </button>
-            </div>
           </div>
-        )}
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ThemeWeatherTogglePill />
+
+            {isGuestMode && onBackToLogin && (
+              <div className="flex flex-wrap items-center gap-2">
+                {!isCustomerAccount && onRegisterCustomer && onCustomerLogin && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setCustomerModalMode('register')}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0 shadow"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      <span>Đăng Ký Khách Hàng</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCustomerModalMode('login')}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-700 dark:text-cyan-200 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>Đăng Nhập Khách</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={onBackToLogin}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Đăng Nhập Nhân Viên / Quản Lý</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
 
         {/* Logged-in Customer Account Banner */}
         {isCustomerAccount && currentUser && (
