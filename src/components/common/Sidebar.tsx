@@ -321,7 +321,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       const estimatedItemCount = tab.groups.reduce((s, g) => s + g.items.length, 0);
       const estimatedHeight = Math.min(460, 74 + estimatedItemCount * 42 + tab.groups.length * 22);
       const clampedTop = Math.max(
-        14,
+        66,
         Math.min(rect.top - 8, viewportH - estimatedHeight - 16)
       );
       setFlyoutState({
@@ -425,7 +425,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onMouseLeave={handleSidebarMouseLeave}
           className={`relative flex flex-col overflow-hidden select-none safe-area-top safe-area-bottom transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none bg-white/95 dark:bg-[#0b1220]/90 backdrop-blur-2xl border-r md:border border-slate-200/90 dark:border-white/[0.13] shadow-[0_12px_36px_rgba(15,23,42,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] ${
             effectiveCollapsed
-              ? 'h-full md:h-auto md:max-h-[calc(100dvh-24px)] w-[252px] md:w-[54px] md:rounded-[26px]'
+              ? 'h-full md:h-auto md:max-h-full w-[252px] md:w-[54px] md:rounded-[26px]'
               : 'h-full w-[252px] md:w-[244px] md:rounded-[24px]'
           }`}
         >

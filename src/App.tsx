@@ -4140,72 +4140,73 @@ export default function App() {
     currentUser.role === 'qrcode' || currentUser.role === 'payment_kiosk';
 
   return (
-    <div className="flex h-dvh bg-slate-100 dark:bg-[#090f1a] overflow-hidden text-slate-900 dark:text-slate-100 relative safe-area-inset-shell">
+    <div className="flex flex-col h-dvh bg-slate-100 dark:bg-[#090f1a] overflow-hidden text-slate-900 dark:text-slate-100 relative safe-area-inset-shell">
       {!isQrcodeKioskAccount && (
-        <Sidebar
-          tabs={visibleTabs}
-          activeTabId={activeTab}
-          activeItemId={activeItem}
-          onTabChange={(id) => {
-            setActiveTab(id);
+        <TopBar
+          currentUser={currentUser}
+          activeTabLabel={currentTab ? translations[language][currentTab.label] || currentTab.label : ''}
+          activeItemLabel={currentItem ? translations[language][currentItem.label] || currentItem.label : ''}
+          toggleSidebar={() => {
+            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+              setIsSidebarOpen((prev) => !prev);
+            } else {
+              setIsSidebarCollapsed((prev) => !prev);
+            }
           }}
-          onItemClick={(id) => {
-            setActiveItem(id);
-          }}
-          language={language}
-          userRole={currentUser?.role}
-          isOpen={isSidebarOpen}
-          setIsOpen={setIsSidebarOpen}
-          isCollapsed={isSidebarCollapsed}
-          setIsCollapsed={setIsSidebarCollapsed}
-          onOpenDownload={() => setShowAppDownloadModal(true)}
+          isSidebarOpen={
+            typeof window !== 'undefined' && window.innerWidth < 768
+              ? isSidebarOpen
+              : !isSidebarCollapsed
+          }
+          isSyncing={isSyncing}
+          onSync={() => performSync(true, { manual: true })}
+          lastSyncTime={lastSyncTime}
+          syncStatus={syncStatus}
+          syncDetail={syncDetail}
+          onOpenQR={() => setShowAppQR(true)}
           onLogout={handleLogout}
-        />
-      )}
-      <div className="relative z-10 flex-1 flex flex-col h-full overflow-hidden w-full min-w-0">
-        {!isQrcodeKioskAccount && (
-          <TopBar
-            currentUser={currentUser}
-            activeTabLabel={currentTab ? translations[language][currentTab.label] || currentTab.label : ''}
-            activeItemLabel={currentItem ? translations[language][currentItem.label] || currentItem.label : ''}
-            toggleSidebar={() => {
-              if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                setIsSidebarOpen((prev) => !prev);
-              } else {
-                setIsSidebarCollapsed((prev) => !prev);
-              }
-            }}
-            isSidebarOpen={
-              typeof window !== 'undefined' && window.innerWidth < 768
-                ? isSidebarOpen
-                : !isSidebarCollapsed
-            }
-            isSyncing={isSyncing}
-            onSync={() => performSync(true, { manual: true })}
-            lastSyncTime={lastSyncTime}
-            syncStatus={syncStatus}
-            syncDetail={syncDetail}
-            onOpenQR={() => setShowAppQR(true)}
-            onLogout={handleLogout}
-            hideOnMobile={
-              (currentUser.role === 'staff' && activeItem.toLowerCase() !== 'home_announcements') ||
-              currentUser.role === 'customer' ||
-              currentUser.role === 'guest'
-            }
-          />
-        )}
-
-        <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden relative bg-transparent custom-scrollbar">{renderContent()}</main>
-        <AdminContactFooter
-          variant="bar"
-          className={
+          hideOnMobile={
+            (currentUser.role === 'staff' && activeItem.toLowerCase() !== 'home_announcements') ||
             currentUser.role === 'customer' ||
-            currentUser.role === 'guest' ||
-            activeItem === 'customer_menu'
-              ? 'hidden sm:block'
-              : ''
+            currentUser.role === 'guest'
           }
         />
+      )}
+      <div className="relative z-10 flex-1 flex min-h-0 overflow-hidden w-full min-w-0">
+        {!isQrcodeKioskAccount && (
+          <Sidebar
+            tabs={visibleTabs}
+            activeTabId={activeTab}
+            activeItemId={activeItem}
+            onTabChange={(id) => {
+              setActiveTab(id);
+            }}
+            onItemClick={(id) => {
+              setActiveItem(id);
+            }}
+            language={language}
+            userRole={currentUser?.role}
+            isOpen={isSidebarOpen}
+            setIsOpen={setIsSidebarOpen}
+            isCollapsed={isSidebarCollapsed}
+            setIsCollapsed={setIsSidebarCollapsed}
+            onOpenDownload={() => setShowAppDownloadModal(true)}
+            onLogout={handleLogout}
+          />
+        )}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+          <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden relative bg-transparent custom-scrollbar">{renderContent()}</main>
+          <AdminContactFooter
+            variant="bar"
+            className={
+              currentUser.role === 'customer' ||
+              currentUser.role === 'guest' ||
+              activeItem === 'customer_menu'
+                ? 'hidden sm:block'
+                : ''
+            }
+          />
+        </div>
       </div>
 
       {/* Modal Hồ Sơ Nhân Viên khi nhấn vào nhân viên bất kỳ */}
