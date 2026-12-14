@@ -106,14 +106,20 @@ export const HeaderSkyBackdrop: React.FC<HeaderSkyBackdropProps> = ({ className 
 
         {/* Shooting Star 1 */}
         <span
-          style={{ animation: 'headerShootingStar 7.5s ease-in-out infinite', animationDelay: '0.8s' }}
-          className="absolute top-2 left-[8%] w-20 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-cyan-200 to-white shadow-[0_0_8px_rgba(165,243,252,0.9)]"
+          style={{ animation: 'headerShootingStar 5.6s linear infinite', animationDelay: '0.6s' }}
+          className="absolute top-1 left-[6%] w-20 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-cyan-200 to-white shadow-[0_0_8px_rgba(165,243,252,0.9)] after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-1 after:h-1 after:rounded-full after:bg-white after:shadow-[0_0_8px_2px_rgba(165,243,252,0.95)]"
         />
 
         {/* Shooting Star 2 */}
         <span
-          style={{ animation: 'headerShootingStar 9.5s ease-in-out infinite', animationDelay: '4.6s' }}
-          className="absolute top-1 left-[42%] w-24 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-sky-200 to-white shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+          style={{ animation: 'headerShootingStar 7.2s linear infinite', animationDelay: '3.2s' }}
+          className="absolute top-0.5 left-[42%] w-24 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-sky-200 to-white shadow-[0_0_8px_rgba(255,255,255,0.9)] after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-1 after:h-1 after:rounded-full after:bg-white after:shadow-[0_0_8px_2px_rgba(255,255,255,0.95)]"
+        />
+
+        {/* Shooting Star 3 */}
+        <span
+          style={{ animation: 'headerShootingStar 6.4s linear infinite', animationDelay: '5.1s' }}
+          className="hidden sm:block absolute top-1.5 left-[68%] w-20 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-cyan-200 to-white shadow-[0_0_8px_rgba(165,243,252,0.85)] after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-1 after:h-1 after:rounded-full after:bg-white after:shadow-[0_0_8px_2px_rgba(165,243,252,0.95)]"
         />
       </div>
     </div>

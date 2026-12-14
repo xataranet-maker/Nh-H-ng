@@ -118,8 +118,8 @@ export const ThemeSwitch3DButton: React.FC<ThemeSwitch3DButtonProps> = ({ classN
         />
         {/* Shooting star inside pill */}
         <span
-          style={{ animation: 'pillShootingStar 4.2s ease-in-out infinite' }}
-          className="absolute top-2 left-1 w-6 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-cyan-200 to-white"
+          style={{ animation: 'pillShootingStar 4.2s linear infinite' }}
+          className="absolute top-1.5 left-1 w-5 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-cyan-200 to-white after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[2.5px] after:h-[2.5px] after:rounded-full after:bg-white after:shadow-[0_0_5px_1.5px_rgba(165,243,252,0.95)]"
         />
       </div>
 
