@@ -53,11 +53,11 @@ export const CustomerMobileBottomNav: React.FC<CustomerMobileBottomNavProps> = (
     <div className="fixed bottom-3 inset-x-2.5 z-40 sm:hidden pointer-events-none flex justify-center">
       <div className="relative w-full max-w-[430px] pt-[20px] pointer-events-auto select-none">
         {/* Pill Backdrop with Sliding Center Curved Notch */}
-        <div className="relative h-[64px] w-full flex items-stretch drop-shadow-[0_10px_28px_rgba(0,0,0,0.68)]">
+        <div className="relative h-[64px] w-full flex items-stretch drop-shadow-[0_10px_24px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_10px_28px_rgba(0,0,0,0.68)]">
           {/* Left wing smoothly resizes to active tab */}
           <div
             style={{ width: leftWingWidth }}
-            className="h-[64px] shrink-0 rounded-l-2xl bg-[#0d2426]/[0.95] border-y border-l border-teal-200/[0.28] backdrop-blur-xl transition-[width] duration-300 ease-out"
+            className="h-[64px] shrink-0 rounded-l-2xl bg-white/[0.96] dark:bg-[#0d2426]/[0.95] border-y border-l border-slate-200 dark:border-teal-200/[0.28] transition-[width] duration-300 ease-out"
           />
 
           {/* Curved Notch SVG Bridge (72px wide, moves along with active tab) */}
@@ -69,12 +69,12 @@ export const CustomerMobileBottomNav: React.FC<CustomerMobileBottomNavProps> = (
           >
             <path
               d="M 0,0.5 L 2,0.5 C 10,0.5 8,34 36,34 C 64,34 62,0.5 70,0.5 L 72,0.5 L 72,63.5 L 0,63.5 Z"
-              fill="rgba(13, 36, 38, 0.95)"
+              className="fill-white/[0.96] dark:fill-[#0d2426]/[0.95]"
             />
             <path
               d="M 0,0.5 L 2,0.5 C 10,0.5 8,34 36,34 C 64,34 62,0.5 70,0.5 L 72,0.5"
               fill="none"
-              stroke="rgba(153, 246, 228, 0.28)"
+              className="stroke-slate-200 dark:stroke-teal-200/[0.28]"
               strokeWidth="1"
             />
             <line
@@ -82,21 +82,21 @@ export const CustomerMobileBottomNav: React.FC<CustomerMobileBottomNavProps> = (
               y1="63.5"
               x2="72"
               y2="63.5"
-              stroke="rgba(153, 246, 228, 0.28)"
+              className="stroke-slate-200 dark:stroke-teal-200/[0.28]"
               strokeWidth="1"
             />
           </svg>
 
           {/* Right wing fills remaining width */}
-          <div className="flex-1 min-w-[14px] h-[64px] rounded-r-2xl bg-[#0d2426]/[0.95] border-y border-r border-teal-200/[0.28] backdrop-blur-xl transition-all duration-300 ease-out" />
+          <div className="flex-1 min-w-[14px] h-[64px] rounded-r-2xl bg-white/[0.96] dark:bg-[#0d2426]/[0.95] border-y border-r border-slate-200 dark:border-teal-200/[0.28] transition-all duration-300 ease-out" />
 
           {/* Sliding Raised Glowing Circular Button displaying the active tab's icon */}
           <div
             style={{ left: centerExpr }}
-            className="absolute -top-[18px] -translate-x-1/2 w-[48px] h-[48px] rounded-full flex items-center justify-center bg-gradient-to-br from-teal-300 via-teal-500 to-emerald-700 border border-teal-200/75 shadow-[0_0_24px_rgba(45,212,191,0.72)] transition-[left] duration-300 ease-out pointer-events-none z-20"
+            className="absolute -top-[18px] -translate-x-1/2 w-[48px] h-[48px] rounded-full flex items-center justify-center bg-gradient-to-br from-teal-400 via-teal-500 to-emerald-600 border border-white/80 dark:border-teal-200/75 shadow-[0_6px_20px_rgba(20,184,166,0.45)] dark:shadow-[0_0_24px_rgba(45,212,191,0.72)] transition-[left] duration-300 ease-out pointer-events-none z-20"
           >
-            <div className="w-[34px] h-[34px] rounded-full border-2 border-white/85 flex items-center justify-center bg-teal-400/15">
-              <ActiveIcon className="w-[18px] h-[18px] text-slate-900 dark:text-white" strokeWidth={2.2} />
+            <div className="w-[34px] h-[34px] rounded-full border-2 border-white/90 flex items-center justify-center bg-teal-400/20">
+              <ActiveIcon className="w-[18px] h-[18px] text-white" strokeWidth={2.2} />
             </div>
           </div>
 
@@ -119,10 +119,10 @@ export const CustomerMobileBottomNav: React.FC<CustomerMobileBottomNavProps> = (
                     className={`mb-1 transition-all duration-200 ${
                       isActive
                         ? 'opacity-0 scale-50 pointer-events-none'
-                        : 'opacity-100 scale-100 text-slate-700 dark:text-slate-300/85 hover:text-slate-900 dark:hover:text-white'
+                        : 'opacity-100 scale-100 text-slate-600 dark:text-slate-300/85 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
-                    <Icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
+                    <Icon className="w-[18px] h-[18px]" strokeWidth={1.9} />
                   </div>
                   <span
                     className={`text-[9.5px] leading-none tracking-tight whitespace-nowrap truncate max-w-[58px] transition-colors ${
@@ -130,7 +130,7 @@ export const CustomerMobileBottomNav: React.FC<CustomerMobileBottomNavProps> = (
                         ? 'font-extrabold text-teal-700 dark:text-teal-300'
                         : tab.id === 'table_qr' && selectedTableName
                         ? 'font-bold text-emerald-700 dark:text-emerald-300'
-                        : 'font-medium text-slate-700 dark:text-slate-300/80'
+                        : 'font-semibold text-slate-700 dark:text-slate-300/85'
                     }`}
                   >
                     {tab.id === 'table_qr' && selectedTableName
