@@ -20,6 +20,9 @@ import {
   MapPin,
   Loader2,
   Check,
+  LayoutGrid,
+  ChevronRight,
+  Sparkles,
 } from 'lucide-react';
 import { AppQRModal } from './AppQRModal';
 import { AppDownloadModal } from './AppDownloadModal';
@@ -673,10 +676,10 @@ export const Login: React.FC<LoginProps> = ({
             <button
               type="button"
               onClick={onOpenCatalog}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/85 hover:bg-white dark:bg-[#081523]/75 dark:hover:bg-cyan-500/20 border border-sky-200 dark:border-white/12 hover:border-sky-400 dark:hover:border-cyan-300/40 text-slate-800 dark:text-slate-200 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-300 dark:border-amber-400/45 text-amber-800 dark:text-amber-200 text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              <span>Catalog App</span>
+              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" />
+              <span>Giới thiệu App</span>
             </button>
           )}
           {showDownloadAction && (
@@ -812,7 +815,7 @@ export const Login: React.FC<LoginProps> = ({
                       </div>
                     </div>
 
-                    {/* Remember me & PIN / Tools link */}
+                    {/* Remember me */}
                     <div className="flex items-center justify-between gap-2 text-[11.5px] pt-0.5">
                       <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 cursor-pointer group">
                         <button
@@ -830,13 +833,6 @@ export const Login: React.FC<LoginProps> = ({
                         </button>
                         <span>Ghi nhớ tài khoản</span>
                       </label>
-                      <button
-                        type="button"
-                        onClick={() => triggerFlip(true, 'tools')}
-                        className="text-slate-600 hover:text-sky-700 dark:text-slate-400 dark:hover:text-cyan-300 transition-colors cursor-pointer"
-                      >
-                        Mở Tiện Ích &amp; Trạm?
-                      </button>
                     </div>
 
                     {/* Luminous Primary CTA Button */}
@@ -892,6 +888,29 @@ export const Login: React.FC<LoginProps> = ({
                         <span className="whitespace-nowrap">Quét Mã QR</span>
                       </motion.button>
                     </div>
+                    {/* Prominent Full-Width Utilities & Stations Trigger */}
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.015 }}
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => triggerFlip(true, 'tools')}
+                      className="group w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/12 via-teal-500/12 to-sky-500/12 hover:from-emerald-500/20 hover:via-teal-500/20 hover:to-sky-500/20 dark:from-emerald-500/18 dark:via-teal-500/18 dark:to-cyan-500/18 dark:hover:from-emerald-500/28 dark:hover:via-teal-500/28 dark:hover:to-cyan-500/28 border border-teal-400/60 dark:border-cyan-400/50 shadow-[0_4px_14px_rgba(20,184,166,0.14)] dark:shadow-[0_4px_18px_rgba(34,211,238,0.16)] transition-all cursor-pointer text-left"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                          <LayoutGrid className="w-4.5 h-4.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-tight truncate">
+                            Mở Tiện Ích &amp; Trạm Riêng
+                          </div>
+                          <div className="text-[11px] text-teal-800 dark:text-cyan-200/85 leading-tight truncate mt-0.5">
+                            Trạm QR • Thanh toán • Bộ cài • Catalog
+                          </div>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-teal-700 dark:text-cyan-300 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                    </motion.button>
                   </form>
 
                   {/* Bottom 3D Flip Trigger ("Don't have an account? Sign Up") */}
@@ -1230,8 +1249,8 @@ export const Login: React.FC<LoginProps> = ({
                             className="p-3 rounded-xl bg-slate-50 hover:bg-amber-50 dark:bg-[#05101c]/85 dark:hover:bg-amber-500/15 border border-slate-200 dark:border-white/14 hover:border-amber-400 dark:hover:border-amber-400/60 text-left space-y-1 transition-all cursor-pointer"
                           >
                             <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                            <div className="text-xs font-bold text-slate-900 dark:text-white">Catalog QUỲNH TEA</div>
-                            <div className="text-[11px] text-slate-600 dark:text-slate-400">Giới thiệu chi tiết tab</div>
+                            <div className="text-xs font-bold text-slate-900 dark:text-white">Giới Thiệu Ứng Dụng</div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-400">Xem chức năng từng tab</div>
                           </button>
                         ) : (
                           <button
@@ -1275,6 +1294,38 @@ export const Login: React.FC<LoginProps> = ({
             </div>
           </motion.div>
         </motion.div>
+
+        {/* Always-Visible App Feature Intro Banner directly below the Login Card */}
+        {onOpenCatalog && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={{ scale: 1.015 }}
+            whileTap={{ scale: 0.985 }}
+            onClick={onOpenCatalog}
+            className="mt-3.5 w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/95 hover:bg-amber-50/90 dark:bg-[#0c1626]/90 dark:hover:bg-[#101f35] border border-amber-300/80 dark:border-amber-400/40 shadow-[0_8px_24px_rgba(245,158,11,0.12)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all cursor-pointer text-left group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-sm shrink-0">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-tight truncate">
+                  Giới Thiệu Chức Năng QUỲNH TEA
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-tight truncate mt-0.5">
+                  Xem chi tiết Menu QR, Bếp KDS, Giao đơn &amp; Nhân sự
+                </div>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200 text-[11px] font-bold shrink-0">
+              <span>Xem</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </span>
+          </motion.button>
+        )}
       </main>
 
       {/* Quiet Compact Footer */}
