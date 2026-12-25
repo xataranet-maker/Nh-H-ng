@@ -77,11 +77,7 @@ export const ThemeSwitch3DButton: React.FC<ThemeSwitch3DButtonProps> = ({ classN
     <button
       type="button"
       onClick={handleToggle}
-      className={`relative inline-flex items-center h-8 w-[68px] sm:h-9 sm:w-[76px] p-1 rounded-full overflow-hidden shrink-0 cursor-pointer transition-all duration-700 ease-out border focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
-        isDark
-          ? 'bg-gradient-to-b from-[#0a1222] via-[#13203b] to-[#192949] border-slate-600/75 shadow-[inset_0_2px_6px_rgba(0,0,0,0.85),0_0_16px_rgba(56,189,248,0.22)]'
-          : 'bg-gradient-to-b from-[#89c9f4] via-[#bae3fc] to-[#e0f2fe] border-sky-300/90 shadow-[inset_0_2px_6px_rgba(255,255,255,0.65),0_2px_12px_rgba(56,189,248,0.3)]'
-      } ${className}`}
+      className={`relative inline-flex items-center h-8 w-[68px] sm:h-9 sm:w-[76px] p-1 bg-transparent border-0 shadow-none overflow-visible shrink-0 cursor-pointer transition-all duration-700 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 rounded-full ${className}`}
       title={
         isDark
           ? 'Đang ở chế độ Tối (bầu trời sao) — Bấm để chuyển sang Sáng'
