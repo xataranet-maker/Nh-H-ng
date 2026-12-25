@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { UserAccount } from '../../types';
 import {
-  Menu,
+  LayoutGrid,
+  PanelLeftClose,
+  X,
   Cloud,
   CloudOff,
   RefreshCw,
@@ -78,20 +80,40 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Dynamic Sky Backdrop: Moving Clouds + Rain (Light) / Stars + Shooting Stars (Dark) */}
       <HeaderSkyBackdrop />
 
-      {/* Zone 1: Mobile Menu Trigger & Theme Switch (Title/Breadcrumbs removed per user request) */}
-      <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
+      {/* Zone 1: Prominent Utilities/Menu Trigger & Theme Switch */}
+      <div className="relative z-10 flex items-center gap-2 sm:gap-3 min-w-0 pr-2">
         <button
           type="button"
           onClick={toggleSidebar}
-          className={`md:hidden p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
+          aria-expanded={isSidebarOpen}
+          className={`inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl font-bold text-xs whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
             isSidebarOpen
-              ? 'bg-sky-500/20 text-sky-700 dark:bg-indigo-500/20 dark:text-indigo-300'
-              : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-800/70'
+              ? 'bg-white/95 hover:bg-sky-50 text-sky-800 border border-sky-400 shadow-sm dark:bg-cyan-500/20 dark:hover:bg-cyan-500/30 dark:text-cyan-200 dark:border-cyan-400/60'
+              : 'bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 hover:from-sky-500 hover:via-cyan-500 hover:to-teal-500 text-white border border-white/40 dark:border-cyan-300/45 shadow-[0_2px_10px_rgba(2,132,199,0.38)] dark:shadow-[0_2px_14px_rgba(34,211,238,0.32)]'
           }`}
-          title="Mở menu"
-          aria-label="Mở menu"
+          title={
+            isSidebarOpen
+              ? 'Thu gọn bảng tiện ích & menu (phím M)'
+              : 'Mở bảng tiện ích & menu điều hướng (phím M)'
+          }
+          aria-label={
+            isSidebarOpen ? 'Đóng bảng tiện ích' : 'Mở bảng tiện ích'
+          }
         >
-          <Menu className="w-4 h-4 text-sky-700 dark:text-cyan-400" />
+          {isSidebarOpen ? (
+            <>
+              <X className="w-4 h-4 shrink-0 md:hidden" />
+              <PanelLeftClose className="w-4 h-4 shrink-0 hidden md:block" />
+              <span className="sm:hidden">Đóng</span>
+              <span className="hidden sm:inline">Đóng tiện ích</span>
+            </>
+          ) : (
+            <>
+              <LayoutGrid className="w-4 h-4 shrink-0" />
+              <span className="sm:hidden">Tiện ích</span>
+              <span className="hidden sm:inline">Mở tiện ích</span>
+            </>
+          )}
         </button>
 
         <ThemeSwitch3DButton />
@@ -163,12 +185,12 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       {/* Zone 3: User Info & Actions */}
-      <div className="relative z-10 flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <div className="relative z-10 flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         {onOpenQR && (
           <button
             type="button"
             onClick={onOpenQR}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/80 hover:bg-white border border-sky-300 text-sky-800 hover:text-sky-950 dark:bg-cyan-500/15 dark:hover:bg-cyan-500/25 dark:border-cyan-500/40 dark:text-cyan-300 dark:hover:text-cyan-200 transition-colors cursor-pointer backdrop-blur-sm"
+            className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-white/80 hover:bg-white border border-sky-300 text-sky-800 hover:text-sky-950 dark:bg-cyan-500/15 dark:hover:bg-cyan-500/25 dark:border-cyan-500/40 dark:text-cyan-300 dark:hover:text-cyan-200 transition-colors cursor-pointer backdrop-blur-sm"
             title="Hiển thị & tải Mã QR truy cập ứng dụng"
           >
             <QrCode className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
@@ -176,7 +198,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
         )}
 
-        <div className="flex items-center gap-2 pl-2.5 border-l border-sky-200 dark:border-slate-800">
+        <div className="flex items-center gap-2 pl-2 sm:pl-2.5 border-l border-sky-200 dark:border-slate-800">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-inner">
             {currentUser?.fullName ? currentUser.fullName.charAt(0).toUpperCase() : 'U'}
           </div>

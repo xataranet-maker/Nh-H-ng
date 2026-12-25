@@ -457,7 +457,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 setIsCollapsed(!effectiveCollapsed);
               }}
               className="group flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
-              title={effectiveCollapsed ? 'Mở rộng menu (phím M)' : 'Thu gọn thành thanh dock (phím M)'}
+              title={effectiveCollapsed ? 'Mở bảng tiện ích (phím M)' : 'Thu gọn thành thanh dock (phím M)'}
             >
               <img
                 src="/app-logo.png"
@@ -515,7 +515,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <MagneticDockButton
                   mouseY={cursorClientY}
                   isHovered={hoveredDockId === '__expand'}
-                  label="Mở rộng cột menu (phím M)"
+                  label="Mở bảng tiện ích (phím M)"
+                  accentClass="bg-gradient-to-br from-sky-600 to-teal-600 text-white shadow-[0_2px_10px_rgba(2,132,199,0.35)] border border-sky-300/60 dark:border-cyan-300/40"
                   onClick={() => {
                     setFlyoutState(null);
                     setIsCollapsed(false);
@@ -527,7 +528,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }}
                   onHoverEnd={() => setHoveredDockId((p) => (p === '__expand' ? null : p))}
                 >
-                  <PanelLeftOpen className="w-4 h-4 text-amber-600 dark:text-amber-300" />
+                  <PanelLeftOpen
+                    className={`w-4 h-4 transition-colors ${
+                      hoveredDockId === '__expand'
+                        ? 'text-sky-700 dark:text-cyan-300'
+                        : 'text-white'
+                    }`}
+                  />
                 </MagneticDockButton>
 
                 <MagneticDockButton
@@ -575,7 +582,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Section Heading (Expanded mode) */}
           {!effectiveCollapsed && (
             <div className="relative z-10 px-4 pt-1 pb-1 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400/80 shrink-0 flex items-center justify-between">
-              <span>Danh mục điều hướng</span>
+              <span>Tiện ích & điều hướng</span>
               <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">M</span>
             </div>
           )}
